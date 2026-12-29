@@ -22,7 +22,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت و بررسی فایل رسمی مدل یا واردکردن فایل GGUF موجود را فراهم می‌کند و آن را در Ollama ثبت می‌کند. خود افزونه همچنان جداگانه در Chrome بارگذاری می‌شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
+مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت فایل رسمی و بررسی SHA-256 آن، یا واردکردن نسخهٔ موجود از همان فایل رسمی با تطبیق دقیق SHA-256 را فراهم می‌کند و سپس آن را در Ollama ثبت می‌کند. فایل GGUF دلخواه یا مدل‌های دیگر از این مسیر وارد نمی‌شوند؛ آن‌ها را جداگانه در Ollama نصب کنید. خود افزونه همچنان جداگانه در Chrome بارگذاری می‌شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
 
 ## دریافت، نصب و راه‌اندازی
 
@@ -48,7 +48,7 @@
 
 Ollama را از [وب‌سایت رسمی](https://ollama.com/download) نصب و باز کنید. اگر از قبل نصب است، آن را دوباره نصب نکنید. در بستهٔ استخراج‌شدهٔ تازینو، فایل **Tazino Setup.exe** را با دابل‌کلیک اجرا کنید.
 
-دستیار گرافیکی Windows اتصال به Ollama را بررسی می‌کند، مجوز مبدأ دقیق افزونه را به تنظیمات کاربر اضافه می‌کند و فهرست مدل‌ها را می‌خواند. اگر مدل پیش‌فرض نصب نباشد، می‌توانید فایل رسمی حدود ۱٫۹۱ گیگابایتی را از داخل همان پنجره دریافت و صحت آن را بررسی کنید یا فایل GGUF موجود را با پنجرهٔ انتخاب فایل وارد کنید. سپس دستیار مدل را در Ollama ثبت می‌کند و وجود آن را دوباره بررسی می‌کند.
+دستیار گرافیکی Windows اتصال به Ollama را بررسی می‌کند، مجوز مبدأ دقیق افزونه را به تنظیمات کاربر اضافه می‌کند و فهرست مدل‌ها را می‌خواند. اگر مدل پیش‌فرض نصب نباشد، می‌توانید فایل رسمی حدود ۱٫۹۱ گیگابایتی را از داخل همان پنجره دریافت و SHA-256 آن را بررسی کنید یا نسخهٔ موجود از همان فایل رسمی را با پنجرهٔ انتخاب فایل وارد کنید؛ فایل انتخاب‌شده فقط در صورت تطبیق دقیق SHA-256 پذیرفته می‌شود. سپس دستیار مدل را در Ollama ثبت می‌کند و وجود آن را دوباره بررسی می‌کند.
 
 پس از افزودن مجوز اتصال، Ollama را کاملاً از System Tray ببندید و دوباره باز کنید؛ سپس به پنجرهٔ تازینو برگردید و اتصال را تازه‌سازی کنید. دستیار Ollama را نصب، اجرا یا خاموش نمی‌کند. فایل GGUF اصلی فقط پس از موفقیت و با تأیید شما حذف می‌شود.
 
@@ -161,7 +161,7 @@ Do not use **Code → Download ZIP** for normal installation; it is a source arc
 
 Install and open [Ollama](https://ollama.com/download). If it is already installed, do not install it again. In the extracted Tazino package, double-click **Tazino Setup.exe**.
 
-The Windows graphical assistant checks the local Ollama connection, adds permission for this exact extension origin to the user environment, and reads the installed-model list. When the default model is missing, choose the official download (about 1.91 GB) with file-integrity verification, or select an existing GGUF file with the file picker. The assistant registers the model in Ollama and verifies that it appears in the model list.
+The Windows graphical assistant checks the local Ollama connection, adds permission for this exact extension origin to the user environment, and reads the installed-model list. When the default model is missing, choose the official download (about 1.91 GB) with SHA-256 verification, or select an existing copy of that exact official GGUF file. Other GGUF files are rejected because their SHA-256 must match the pinned official model. The assistant registers the verified model in Ollama and confirms that it appears in the model list.
 
 After adding connection permission, fully quit Ollama from its system tray and reopen it. Return to Tazino and refresh the connection. The assistant does not install, start, or shut down Ollama. The original GGUF file is removed only after a successful import and your confirmation.
 

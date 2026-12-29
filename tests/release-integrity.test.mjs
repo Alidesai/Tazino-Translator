@@ -459,3 +459,22 @@ test('graphical setup source and benchmark assets are present', async () => {
   const readme = await read('README.md');
   assert.ok(readme.includes('Tazino Translator ' + manifest.version));
 });
+
+
+test('setup documentation matches the shipped GUI and its exact official-model import check', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  assert.match(gui, /ExpectedSha256 = "[a-f0-9]{64}"/);
+  assert.match(gui, /SHA-256 فایل با مدل رسمی تطبیق ندارد/);
+
+  for (const file of ['README.md', 'guide.html', 'setup.html', 'strings.js']) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /(?:scripts[\\/]|پوشهٔ <code>scripts<\\/code>)/i, file + ' must not refer to removed setup scripts');
+    assert.doesNotMatch(source, /existing GGUF file|select an existing GGUF file|فایل GGUF موجود|یک فایل GGUF موجود/i,
+      file + ' must not imply arbitrary GGUF files can be imported');
+  }
+  for (const file of ['README.md', 'setup.html', 'strings.js']) {
+    assert.match(await read(file), /SHA-256/i, file + ' must explain the official model checksum check');
+  }
+  const guide = await read('guide.html');
+  assert.match(guide, /Tazino Setup\.exe/);
+});
