@@ -157,7 +157,7 @@ jobs:
 
           test -f "$PACKAGE/manifest.json"
           test -f "$PACKAGE/Tazino Setup.exe"
-          PACKAGE_VERSION="$(node -p "require('./$PACKAGE/manifest.json').version")"
+          PACKAGE_VERSION="$(node -e "console.log(require(process.argv[1]).version)" "$PACKAGE/manifest.json")"
           test "$PACKAGE_VERSION" = "$VERSION" || { echo "Package manifest version does not match release version." >&2; exit 1; }
 
           for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json release-files.txt; do
@@ -172,7 +172,7 @@ jobs:
           (cd "$STAGE" && zip -qr "$ZIP" "Tazino-Translator-$VERSION")
           unzip -t "$ZIP"
 
-          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)(update\.json|release-files\.txt)
+          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)(update\.json|release-files\.txt)$'; then
             echo "Development or repository-only files entered the release ZIP." >&2
             exit 1
           fi
