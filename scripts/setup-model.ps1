@@ -22,7 +22,8 @@ function Import-Model([string]$ModelPath) {
   try {
     $safePath = $ModelPath.Replace('\', '/')
     if ($safePath.Contains('"') -or $safePath.Contains([char]10) -or $safePath.Contains([char]13)) { throw 'The selected path contains unsupported quote or line-break characters.' }
-    Set-Content -LiteralPath (Join-Path $tempDir 'Modelfile') -Encoding Ascii -Value ('FROM "' + $safePath + '"')
+    $encoding = New-Object System.Text.UTF8Encoding -ArgumentList $false
+    [System.IO.File]::WriteAllText((Join-Path $tempDir 'Modelfile'), ('FROM "' + $safePath + '"'), $encoding)
     Write-Host 'Importing the verified model into Ollama...' -ForegroundColor Yellow
     & ollama create $ModelName -f (Join-Path $tempDir 'Modelfile')
     if ($LASTEXITCODE -ne 0) { throw 'Ollama could not import the model. The GGUF file was not changed.' }
