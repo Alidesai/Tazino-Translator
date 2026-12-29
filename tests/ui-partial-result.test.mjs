@@ -59,3 +59,13 @@ test('floating panel ignores delayed progress, thinking, chunks, and terminal ev
     assert.match(block, guard, name + ' must ignore events after completion or failure');
   }
 });
+
+
+test('a restored incomplete popup draft keeps the retry action available', () => {
+  const start = popup.indexOf('function showStoredResult(');
+  const end = popup.indexOf('\nfunction applyReadingScale()', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = popup.slice(start, end);
+  assert.match(handler, /if \(resultIsPartial\) showRetry\(\)/);
+  assert.match(handler, /else hideRetry\(\)/);
+});

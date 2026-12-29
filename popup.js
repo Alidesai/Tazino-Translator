@@ -552,7 +552,8 @@ function showStoredResult(translation, target, incomplete = false) {
   $('copy').disabled = false;
   $('copy').classList.remove('copied');
   $('copyLabel').textContent = t('copy');
-  hideRetry();
+  if (resultIsPartial) showRetry();
+  else hideRetry();
   setResultStatus(resultIsPartial ? t('interruptedPartial') : t('lastTranslation'), resultIsPartial ? 'warn' : 'ok');
   $('resultMeta').textContent = '';
   updateClearButton();
