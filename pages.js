@@ -24,10 +24,6 @@
         title: 'راه‌اندازی — تازینو',
         setupTitle: 'راه‌اندازی',
         setupLead: 'نصب و آماده‌سازی تازینو، قدم‌به‌قدم.',
-        setupConfirmTitle: 'یک نکتهٔ مهم دربارهٔ متن‌های شما',
-        setupConfirmButton: 'راهنما را خواندم و ادامه می‌دهم',
-        setupConfirmDone: 'تأیید شد · می‌توانید از تازینو استفاده کنید',
-        setupConfirmFailed: 'ذخیرهٔ تأیید انجام نشد. دوباره تلاش کنید.',
         setupOriginKicker: 'اتصال افزونه به Ollama',
         setupOriginTitle: 'مبدأ دقیق این نصب',
         setupOriginBody: 'Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند. فقط همین مبدأ را اضافه کنید و از مجاز کردن همهٔ افزونه‌ها خودداری کنید.',
@@ -46,10 +42,6 @@
         title: 'Setup — Tazino',
         setupTitle: 'Setup',
         setupLead: 'Set up Tazino step by step.',
-        setupConfirmTitle: 'One important note about your text',
-        setupConfirmButton: 'I’ve read the guide — continue',
-        setupConfirmDone: 'Confirmed · You can now use Tazino',
-        setupConfirmFailed: 'Your confirmation could not be saved. Please try again.',
         setupOriginKicker: 'Connect Tazino to Ollama',
         setupOriginTitle: 'Exact origin for this installation',
         setupOriginBody: 'Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS. Add only this origin; avoid allowing every browser extension.',
@@ -110,13 +102,6 @@
     for (const el of document.querySelectorAll('[data-lang]')) {
       el.hidden = el.dataset.lang !== l;
     }
-    const confirmButton = document.getElementById('setupConfirm');
-    if (confirmButton?.dataset.accepted === 'true') {
-      const confirmedText = dict?.[l]?.setupConfirmDone || confirmButton.textContent;
-      confirmButton.textContent = confirmedText;
-      const confirmStatus = document.getElementById('setupConfirmStatus');
-      if (confirmStatus) confirmStatus.textContent = confirmedText;
-    }
     const helperStatus = document.getElementById('setupHelperStatus');
     if (helperStatus?.dataset.messageKey) {
       helperStatus.textContent = dict?.[l]?.[helperStatus.dataset.messageKey] || '';
@@ -136,34 +121,6 @@
     apply(lang, pageDict);
     document.documentElement.dataset.langReady = '1';
     if (document.body?.dataset?.page === 'setup') {
-      const confirmButton = document.getElementById('setupConfirm');
-      const confirmStatus = document.getElementById('setupConfirmStatus');
-      try {
-        const saved = await chrome.storage.local.get('tazinoSetupAccepted');
-        if (saved?.tazinoSetupAccepted === true && confirmButton) {
-          confirmButton.dataset.accepted = 'true';
-          confirmButton.disabled = true;
-          confirmButton.textContent = pageDict?.[lang]?.setupConfirmDone || confirmButton.textContent;
-          if (confirmStatus) confirmStatus.textContent = pageDict?.[lang]?.setupConfirmDone || '';
-        }
-      } catch { /* leave confirmation available */ }
-
-      confirmButton?.addEventListener('click', async () => {
-        if (confirmButton.disabled) return;
-        confirmButton.disabled = true;
-        try {
-          await chrome.storage.local.set({ tazinoSetupAccepted: true });
-          confirmButton.dataset.accepted = 'true';
-          const selectedLang = document.documentElement.lang === 'en' ? 'en' : 'fa';
-          confirmButton.textContent = pageDict?.[selectedLang]?.setupConfirmDone || confirmButton.textContent;
-          if (confirmStatus) confirmStatus.textContent = pageDict?.[selectedLang]?.setupConfirmDone || '';
-        } catch {
-          confirmButton.disabled = false;
-          const selectedLang = document.documentElement.lang === 'en' ? 'en' : 'fa';
-          if (confirmStatus) confirmStatus.textContent = pageDict?.[selectedLang]?.setupConfirmFailed || '';
-        }
-      });
-
       const originNode = document.getElementById('extensionOrigin');
       const copyOriginButton = document.getElementById('copyExtensionOrigin');
       const downloadHelperButton = document.getElementById('downloadOllamaHelper');
