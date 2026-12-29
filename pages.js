@@ -33,6 +33,7 @@
         setupCopyOrigin: 'کپی مبدأ',
         setupOriginCopied: 'مبدأ افزونه کپی شد.',
         setupOriginCopyFailed: 'کپی خودکار انجام نشد؛ مبدأ را از کادر بالا دستی کپی کنید.',
+        setupOriginUnavailable: 'شناسهٔ این افزونه در دسترس نیست؛ نصب Chrome را دوباره بررسی کنید.',
         language: 'زبان صفحه'
       },
       en: {
@@ -48,6 +49,7 @@
         setupCopyOrigin: 'Copy origin',
         setupOriginCopied: 'The extension origin was copied.',
         setupOriginCopyFailed: 'Automatic copy failed. Copy the origin shown above manually.',
+        setupOriginUnavailable: 'The extension ID is unavailable. Check the Chrome extension installation.',
         language: 'Page language'
       }
     }
@@ -146,7 +148,7 @@
 
       copyOriginButton?.addEventListener('click', async () => {
         if (!origin) {
-          setHelperStatus('setupHelperUnavailable');
+          setHelperStatus('setupOriginUnavailable');
           return;
         }
         try {
