@@ -248,19 +248,55 @@ test('popup and settings localization keys exist in both languages', async () =>
   }
 });
 
-test('release workflow is manual, structurally complete, and packages only user-facing files', async () => {
+test('release workflow supports manual dispatch and only a scoped release-request push', async () => {
   const workflow = await read('.github/workflows/release.yml');
   assert.match(workflow, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(workflow, /^  push:/m);
-  assert.match(workflow, /build-windows-setup:[\s\S]*?Tazino Setup\.exe/);
-  assert.match(workflow, /package:[\s\S]*?needs: build-windows-setup/);
-  assert.match(workflow, /if: \$\{\{ !inputs\.publish_release \}\}/);
-  assert.match(workflow, /if: \$\{\{ inputs\.publish_release \}\}/);
+  assert.match(workflow, /push:\n    branches:\n      - main\n    paths:\n      - \.github\/release-request\.json/);
+  assert.match(workflow, /DISPATCH_PUBLISH_RELEASE/);
+  assert.match(workflow, /PUBLISH_RELEASE=true/);
+  assert.match(workflow, /release_notes_b64/);
+  assert.match(workflow, /if: \$\{\{ steps\.version\.outputs\.publish_release != 'true' \}\}/);
+  assert.match(workflow, /if: \$\{\{ steps\.version\.outputs\.publish_release == 'true' \}\}/);
+  assert.doesNotMatch(workflow, /if: \$\{\{ inputs\.publish_release \}\}/);
   assert.equal(workflow.split('name: Stage and validate the clean end-user package').length - 1, 1);
   assert.equal(workflow.split('name: Publish update metadata after the release is available').length - 1, 1);
+  assert.match(workflow, /done < release-files\.txt/);
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
+  assert.match(workflow, /release-files\\.txt/);
   assert.match(workflow, /git push origin HEAD:main/);
   assert.doesNotMatch(workflow, /if find \$PACKAGE[\s\S]{0,160}mkdir -p dist/);
+});
+
+test('one shared release-files manifest drives both test and release ZIP creation', async () => {
+  const lines = (await read('release-files.txt')).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  assert.ok(lines.length > 0);
+  assert.equal(new Set(lines).size, lines.length, 'Package paths must be unique.');
+  for (const file of lines) {
+    assert.equal(await exists(file), true, 'Package path is missing: ' + file);
+    assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|update\.json|release-files\.txt)(?:\/|$)/);
+  }
+  for (const required of ['LICENSE', 'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
+    assert.ok(lines.includes(required), 'Required end-user package path is missing: ' + required);
+  }
+  assert.match(await read('.github/workflows/quality.yml'), /release-files\.txt/);
+  assert.match(await read('.github/workflows/release.yml'), /release-files\.txt/);
+  assert.match(await read('.gitattributes'), /\/release-files\.txt export-ignore/);
+});
+
+test('privacy documentation lists only data the current extension actually stores', async () => {
+  const privacy = await read('PRIVACY.md');
+  assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
+  assert.match(privacy, /up to 15 recent translations/);
+  assert.match(privacy, /GitHub may receive your IP address/);
+});
+
+test('Windows setup prevents closing during active network or model operations', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  assert.match(gui, /FormClosing \+= delegate\(object sender, FormClosingEventArgs e\)/);
+  assert.match(gui, /if \(busy \|\| connectionCheckInProgress\)/);
+  assert.match(gui, /e\.Cancel = true/);
+  assert.match(gui, /connectionCheckInProgress = false/);
+  assert.match(gui, /if \(busy \|\| connectionCheckInProgress\) return/);
 });
 
 test('release workflow refuses to reuse a version tag for different source code', async () => {
