@@ -494,7 +494,6 @@ internal sealed class SetupForm : Form
                 throw new IOException("فایل مقصد هنگام دریافت ایجاد شد؛ فایل موجود دست‌نخورده باقی ماند.");
 
             File.Move(partialPath, modelPath);
-            downloaded = true;
             SetBusy(false, "فایل دریافت و تأیید شد؛ اکنون آن را در Ollama ثبت می‌کنیم.");
             await ImportVerifiedFileAsync(modelPath, true);
         }
@@ -508,7 +507,6 @@ internal sealed class SetupForm : Form
         finally
         {
             try { if (File.Exists(partialPath)) File.Delete(partialPath); } catch { }
-            if (!busy) await RefreshConnectionAsync();
         }
     }
 
@@ -536,8 +534,6 @@ internal sealed class SetupForm : Form
             SetBusy(true, "فایل معتبر است؛ در حال ثبت مدل در Ollama. ممکن است چند دقیقه زمان ببرد.");
             await RegisterModelWithOllamaAsync(modelPath);
             SetBusy(false, "مدل با موفقیت در Ollama ثبت شد.");
-            await RefreshConnectionAsync();
-
             if (downloadedByAssistant && File.Exists(modelPath))
             {
                 DialogResult keep = MessageBox.Show(this,
@@ -571,8 +567,8 @@ internal sealed class SetupForm : Form
         finally
         {
             if (busy) SetBusy(false, "آمادهٔ بررسی دوباره.");
-            await RefreshConnectionAsync();
         }
+        await RefreshConnectionAsync();
     }
 
     private async Task VerifyModelFileAsync(string path)
