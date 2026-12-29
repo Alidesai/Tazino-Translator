@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -64,7 +65,7 @@ internal sealed class SetupForm : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
 
-        http.Timeout = TimeSpan.FromMinutes(45);
+        http.Timeout = TimeSpan.FromHours(4.5);
 
         BuildInterface();
         Load += async delegate { await RefreshConnectionAsync(); };
@@ -341,10 +342,11 @@ internal sealed class SetupForm : Form
         Dictionary<string, object> root = json.Deserialize<Dictionary<string, object>>(payload);
         List<string> names = new List<string>();
         object raw;
-        if (root == null || !root.TryGetValue("models", out raw) || !(raw is object[]))
+        IEnumerable items;
+        if (root == null || !root.TryGetValue("models", out raw) || (items = raw as IEnumerable) == null)
             return names;
 
-        foreach (object item in (object[])raw)
+        foreach (object item in items)
         {
             Dictionary<string, object> model = item as Dictionary<string, object>;
             object value;
@@ -493,6 +495,7 @@ internal sealed class SetupForm : Form
 
             File.Move(partialPath, modelPath);
             downloaded = true;
+            SetBusy(false, "فایل دریافت و تأیید شد؛ اکنون آن را در Ollama ثبت می‌کنیم.");
             await ImportVerifiedFileAsync(modelPath, true);
         }
         catch (Exception ex)
