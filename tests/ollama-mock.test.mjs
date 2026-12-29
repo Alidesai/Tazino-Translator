@@ -167,7 +167,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
     });
   }
 
-  return { context, send, local, session, calls };
+  return { context, send, local, session, calls, chrome };
 }
 
 test('saving an alternative model persists and is returned by settings', async () => {
@@ -290,4 +290,114 @@ test('rejects a stream that closes after partial output without a terminal compl
     env.context.__tazinoTest.streamTranslation('Hello world.', settings, 'fa', null, () => {}),
     /ended the response before confirming/i
   );
+});
+
+
+test('a replaced request cannot send a stale completion while history storage is pending', async () => {
+  const env = await makeEnvironment();
+
+  let releaseHistoryWrite;
+  let enteredHistoryWriteResolve;
+  let finishedHistoryWriteResolve;
+  const historyWriteEntered = new Promise(resolve => { enteredHistoryWriteResolve = resolve; });
+  const historyWriteFinished = new Promise(resolve => { finishedHistoryWriteResolve = resolve; });
+  const historyWriteGate = new Promise(resolve => { releaseHistoryWrite = resolve; });
+  const originalSessionSet = env.session.set.bind(env.session);
+  let holdFirstHistoryWrite = true;
+  env.session.set = async items => {
+    if (holdFirstHistoryWrite && Object.hasOwn(items, 'tazinoHistory')) {
+      holdFirstHistoryWrite = false;
+      enteredHistoryWriteResolve();
+      await historyWriteGate;
+      const result = await originalSessionSet(items);
+      finishedHistoryWriteResolve();
+      return result;
+    }
+    return originalSessionSet(items);
+  };
+
+  let releaseSecondSettingsRead;
+  let secondSettingsReadResolve;
+  const secondSettingsReadStarted = new Promise(resolve => { secondSettingsReadResolve = resolve; });
+  const secondSettingsReadGate = new Promise(resolve => { releaseSecondSettingsRead = resolve; });
+  const originalLocalGet = env.local.get.bind(env.local);
+  let blockNextSettingsRead = false;
+  env.local.get = async keys => {
+    if (blockNextSettingsRead) {
+      blockNextSettingsRead = false;
+      secondSettingsReadResolve();
+      await secondSettingsReadGate;
+    }
+    return originalLocalGet(keys);
+  };
+
+  let latestRequestNumber = null;
+  const port = {
+    name: 'tazino-translation',
+    onDisconnect: makeEvent(),
+    onMessage: makeEvent(),
+    messages: [],
+    disconnected: false,
+    postMessage(message) {
+      if (this.disconnected) throw new Error('Port is disconnected.');
+      this.messages.push(message);
+      if (message.type === 'start') latestRequestNumber = message.requestNumber;
+      // Model the popup's behavior: a completion for its current request closes the port.
+      if (message.type === 'done' && message.requestNumber === latestRequestNumber) this.disconnect();
+    },
+    disconnect() {
+      if (this.disconnected) return;
+      this.disconnected = true;
+      for (const listener of this.onDisconnect.listeners) listener();
+    }
+  };
+
+  env.chrome.runtime.onConnect.listeners[0](port);
+  const sendPortMessage = message => {
+    for (const listener of port.onMessage.listeners) listener(message);
+  };
+  const waitFor = async (predicate, description) => {
+    const deadline = Date.now() + 2000;
+    while (Date.now() < deadline) {
+      if (predicate()) return;
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    throw new Error('Timed out waiting for ' + description);
+  };
+
+  try {
+    sendPortMessage({ type: 'translate', text: 'First request', target: 'fa', auto: false });
+    await waitFor(() => port.messages.some(message => message.type === 'start' && message.requestNumber === 1), 'first request start');
+    await historyWriteEntered;
+
+    // The second message replaces the first controller, but its settings read is held
+    // so the popup has not yet received the second request's start event.
+    blockNextSettingsRead = true;
+    sendPortMessage({ type: 'translate', text: 'Second request', target: 'fa', auto: false });
+    await secondSettingsReadStarted;
+
+    releaseHistoryWrite();
+    await historyWriteFinished;
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    assert.equal(port.disconnected, false, 'the old completion must not disconnect the active port');
+    assert.equal(
+      port.messages.some(message => message.type === 'done' && message.requestNumber === 1),
+      false,
+      'the replaced request must not publish a stale completion'
+    );
+
+    releaseSecondSettingsRead();
+    await waitFor(() => port.messages.some(message => message.type === 'done' && message.requestNumber === 2), 'second request completion');
+    assert.equal(port.disconnected, true, 'the current request should complete and close the port');
+    assert.ok(port.messages.some(message => message.type === 'start' && message.requestNumber === 2));
+    assert.deepEqual(
+      port.messages.filter(message => message.type === 'done').map(message => message.requestNumber),
+      [2]
+    );
+  } finally {
+    releaseHistoryWrite();
+    releaseSecondSettingsRead();
+    port.disconnect();
+  }
 });
