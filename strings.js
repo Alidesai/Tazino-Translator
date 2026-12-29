@@ -120,7 +120,11 @@
       setupHelpOpenGuide: 'باز کردن راهنمای کامل',
       setupHelpOpenSettings: 'تنظیمات مدل',
       setupHelpRefresh: 'بررسی دوباره',
-      setupBlockedResult: 'ترجمه شروع نشد. ابتدا مراحل راه‌اندازی بالا را انجام دهید و سپس اتصال را دوباره بررسی کنید.'
+      setupBlockedResult: 'ترجمه شروع نشد. ابتدا مراحل راه‌اندازی بالا را انجام دهید و سپس اتصال را دوباره بررسی کنید.',
+      updateAvailableTitle: 'نسخهٔ تازهٔ تازینو آماده است',
+      updateAvailableBody: 'نسخهٔ {0} منتشر شده است. برای دریافت آن به صفحهٔ رسمی دانلود بروید.',
+      updateOpen: 'مشاهدهٔ نسخه',
+      updateLater: 'بعداً
     },
     en: {
       appTitle: 'Tazino',
@@ -241,7 +245,11 @@
       setupHelpOpenGuide: 'Open the full setup guide',
       setupHelpOpenSettings: 'Model settings',
       setupHelpRefresh: 'Check again',
-      setupBlockedResult: 'Translation did not start. Complete the setup steps above, then check the connection again.'
+      setupBlockedResult: 'Translation did not start. Complete the setup steps above, then check the connection again.',
+      updateAvailableTitle: 'A new Tazino version is available',
+      updateAvailableBody: 'Version {0} has been published. Open the official download page to get it.',
+      updateOpen: 'View update',
+      updateLater: 'Later'
     }
   };
   const FALLBACK = 'fa';
