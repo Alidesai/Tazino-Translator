@@ -21,8 +21,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   model: 'Hy-MT3-1.8B-Q8_0:latest',
   targetLanguage: 'fa',
   keepAlive: '30m',
-  temperature: 0.15,
-  maxTokens: 6144,
+  temperature: 0.7,
+  maxTokens: 4096,
   timeoutSeconds: 180,
   think: false
 });
@@ -477,10 +477,13 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
-        temperature: hyMt ? 0.15 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature),
+        // Match Tencent's published Hy-MT3 1.8B/7B inference settings.
+        temperature: hyMt ? 0.7 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature),
         ...(hyMt ? { top_p: 0.6, top_k: 20, repeat_penalty: 1.05 } : {}),
         num_ctx: NUM_CTX,
-        num_predict: fitOutputTokens(settings, instruction, text)
+        num_predict: hyMt
+          ? Math.min(4096, fitOutputTokens({ ...settings, maxTokens: Math.min(Number(settings.maxTokens) || 4096, 4096) }, instruction, text))
+          : fitOutputTokens(settings, instruction, text)
       }
     };
     if (useThinkField) body.think = thinkEnabled;
