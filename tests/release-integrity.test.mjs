@@ -352,6 +352,8 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /SHA256\.Create\(\)/);
   assert.match(gui, /OLLAMA_ORIGINS/);
   assert.match(gui, /EnvironmentVariableTarget\.User/);
+  assert.match(gui, /string userValue = Environment\.GetEnvironmentVariable\("OLLAMA_ORIGINS", EnvironmentVariableTarget\.User\);/);
+  assert.match(gui, /string machineValue = Environment\.GetEnvironmentVariable\("OLLAMA_ORIGINS", EnvironmentVariableTarget\.Machine\) \?\? "";/);
   assert.match(gui, /effectiveValue = userValue == null \? machineValue : userValue/);
   assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
   assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
