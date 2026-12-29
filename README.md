@@ -41,7 +41,7 @@ flowchart TD
 
 ## دریافت، نصب و راه‌اندازی
 
-کاربران می‌توانند فایل‌های تازینو را از مخزن عمومی GitHub دریافت کنند و آن را به‌صورت افزونهٔ محلی (Unpacked) در Chrome یا مرورگر سازگار نصب کنند. بستهٔ نصب جداگانه و به‌روزرسانی خودکار وجود ندارد.
+برای نصب اولیه می‌توانید فایل‌های تازینو را از مخزن عمومی GitHub دریافت و به‌صورت افزونهٔ محلی (Unpacked) در Chrome یا مرورگر سازگار بارگذاری کنید. نسخه‌های اعلام‌شده از صفحهٔ Releases دریافت می‌شوند. تازینو فقط وجود نسخهٔ تازه را اطلاع می‌دهد و نصب یا جایگزینی خودکار انجام نمی‌دهد.
 
 ### ۱. دریافت و بارگذاری افزونه از GitHub
 
@@ -58,25 +58,25 @@ flowchart TD
 
 از [وب‌سایت Ollama](https://ollama.com/download) نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و برنامه را خودتان باز کنید. تازینو Ollama را به‌صورت خودکار اجرا یا خاموش نمی‌کند.
 
-### ۳. دریافت و ثبت مدل پیش‌فرض
+### ۳. راه‌اندازی مدل پیش‌فرض
 
-پس از نصب و بازکردن Ollama، برای دریافت و ثبت مدل از اسکریپت همراه تازینو استفاده کنید:
+Ollama را خودتان نصب و باز کنید. اگر از قبل نصب است، نیازی به نصب مجدد نیست. اسکریپت‌های تازینو ابتدا اتصال به Ollama و فهرست مدل‌های ثبت‌شده را بررسی می‌کنند و اگر مدل پیش‌فرض از قبل موجود باشد، بدون دانلود یا واردکردن مجدد متوقف می‌شوند.
 
-- **Windows:** از ریشهٔ پوشهٔ استخراج‌شده، PowerShell را باز کنید و اجرا کنید:
+**روش اول — دانلود با انتخاب محل ذخیره:**
 
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1
-  ```
+- **Windows:** در PowerShell از ریشهٔ پوشهٔ تازینو اجرا کنید: `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`
+- **macOS/Linux:** در Terminal اجرا کنید: `bash ./scripts/setup-model.sh`
 
-- **macOS و Linux:** از ریشهٔ همان پوشه، Terminal را باز کنید و اجرا کنید:
+اسکریپت پیش از دانلود از شما اجازه می‌گیرد، محل ذخیره را می‌پرسد و برای ساخت پوشهٔ جدید نیز تأیید می‌گیرد. فایل ابتدا با نام موقت دانلود و با اندازه و SHA-256 بررسی می‌شود. پس از واردکردن موفق مدل به Ollama، از شما می‌پرسد فایل اولیهٔ ۱٫۹۱ گیگابایتی را نگه دارید یا حذف کند؛ پاسخ پیش‌فرض حذف است. اگر فایلی با همان نام از قبل در پوشه باشد، آن را بازنویسی نمی‌کند.
 
-  ```sh
-  bash ./scripts/setup-model.sh
-  ```
+**روش دوم — واردکردن فایل موجود:**
 
-این اسکریپت فایل رسمی Tencent را دانلود می‌کند، اندازه و هش SHA-256 آن را برای بررسی کامل‌بودن و اصالت فایل می‌سنجد و سپس آن را با نام `Hy-MT3-1.8B-Q8_0` در Ollama ثبت می‌کند. اگر مدل از قبل نصب باشد، دوباره دانلود نمی‌شود. اگر Ollama باز نباشد یا دانلود/ثبت مدل شکست بخورد، اسکریپت متوقف می‌شود و فایل موقت را برای عیب‌یابی نگه می‌دارد.
+- **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1`
+- **macOS/Linux:** `bash ./scripts/import-model.sh`
 
-این اسکریپت Ollama را نصب، اجرا یا پیکربندی نمی‌کند. اگر ترجیح می‌دهید مدل را دستی وارد کنید، [فایل رسمی GGUF](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true) را دریافت کنید، در کنار آن فایلی به نام `Modelfile` با محتوای `FROM ./Hy-MT3-1.8B-Q8_0.gguf` بسازید و `ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile` را اجرا کنید.
+این اسکریپت فایل GGUF را با انتخاب‌گر سیستم‌عامل یا مسیر دستی دریافت می‌کند، اندازه و SHA-256 آن را بررسی می‌کند و پیش از ثبت مدل تأیید می‌گیرد. فایل اصلی شما جابه‌جا، کپی یا حذف نمی‌شود. اگر مدل از قبل در Ollama ثبت شده باشد، اسکریپت آن را تشخیص می‌دهد و کاری انجام نمی‌دهد.
+
+هر دو اسکریپت فقط مدل را با دستور رسمی `ollama create` ثبت می‌کنند؛ به پوشهٔ داخلی مدل‌های Ollama دست نمی‌زنند و Ollama را نصب، اجرا، خاموش یا پیکربندی نمی‌کنند. محل دانلود GGUF با محل داخلی نگهداری مدل‌های Ollama متفاوت است.
 
 ### ۴. اجازهٔ اتصال تازینو به Ollama
 
@@ -93,17 +93,18 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ## به‌روزرسانی تازینو از GitHub
 
-تازینو به‌صورت افزونهٔ محلی نصب می‌شود؛ بنابراین Chrome آن را از GitHub خودکار به‌روزرسانی نمی‌کند. هر زمان نسخهٔ تازه‌ای منتشر شد، این مراحل را انجام دهید:
+تازینو هنگام بازکردن Popup، حداکثر هر هفت روز یک بار فایل کوچک اعلام نسخه را از GitHub بررسی می‌کند. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی شاخهٔ `main` هیچ اعلانی ایجاد نمی‌کنند. این بررسی فقط اطلاعات نسخه را می‌خواند و متن ترجمه یا تاریخچه را ارسال نمی‌کند.
 
-1. در مخزن GitHub شمارهٔ نسخهٔ فعلی را در فایل `manifest.json` بررسی کنید و آن را با نسخهٔ نمایش‌داده‌شده در کارت افزونهٔ Chrome مقایسه کنید.
-2. از منوی **Code → Download ZIP** آخرین نسخهٔ شاخهٔ `main` را دانلود و در یک پوشهٔ موقت استخراج کنید.
-3. Chrome را کاملاً ببندید؛ مطمئن شوید همهٔ پنجره‌های آن بسته شده‌اند.
-4. پوشه‌ای را پیدا کنید که هنگام نصب اولیه با **Load unpacked** انتخاب کرده بودید. از کل آن یک کپی پشتیبان در محل دیگری بسازید.
-5. داخل پوشهٔ اصلی نصب، فایل‌ها و پوشه‌های نسخهٔ قبلی را پاک کنید؛ خود پوشهٔ اصلی را حذف یا جابه‌جا نکنید. سپس تمام محتویات پوشهٔ نسخهٔ تازه را که `manifest.json` مستقیماً داخل آن است، در همان مسیر اصلی کپی کنید. فایل‌ها را داخل یک زیرپوشهٔ اضافی قرار ندهید.
-6. Chrome را دوباره باز کنید، به `chrome://extensions` بروید و روی **Reload** کارت تازینو بزنید.
-7. شمارهٔ نسخهٔ نمایش‌داده‌شده در کارت افزونه را با مقدار `version` در فایل `manifest.json` نسخهٔ جدید مقایسه کنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را نگه دارید یا حذف کنید.
+وقتی اعلان نسخهٔ جدید را دیدید:
 
-افزونه را **Remove** نکنید و مسیر پوشهٔ اصلی را تغییر ندهید؛ این کار برای حفظ همان نصب و تنظیمات محلی است. اگر Chrome برای نسخهٔ تازه مجوز جدیدی خواست، فقط زمانی آن را تأیید کنید که دلیل درخواست روشن و با قابلیت افزوده‌شده مرتبط باشد؛ درخواست نامفهوم یا نامرتبط را رد کنید. اگر نسخهٔ تازه درست اجرا نشد، Chrome را ببندید، محتویات نسخهٔ خراب را از پوشهٔ اصلی پاک کنید، محتویات نسخهٔ پشتیبان را به همان مسیر برگردانید و دوباره Chrome را باز کرده و Reload بزنید.
+1. روی **مشاهدهٔ نسخه** بزنید تا صفحهٔ رسمی نسخهٔ منتشرشده باز شود.
+2. ZIP همان نسخه را دریافت و در یک پوشهٔ موقت استخراج کنید.
+3. Chrome را کاملاً ببندید و از پوشهٔ فعلی نصب تازینو نسخهٔ پشتیبان بسازید.
+4. محتویات پوشهٔ نسخهٔ جدید را در همان پوشهٔ اصلی نصب جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و `manifest.json` باید مستقیماً در ریشهٔ آن باشد.
+5. Chrome را باز کنید، به `chrome://extensions` بروید و روی **Reload** کارت تازینو بزنید.
+6. نسخهٔ نمایش‌داده‌شده را بررسی کنید.
+
+نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. می‌توانید نسخه‌های منتشرشده را از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) نیز ببینید.
 
 ## استفادهٔ روزمره
 
@@ -213,29 +214,38 @@ Users can download Tazino from the public GitHub repository and load it locally 
 
 ## Set up Ollama and the model
 
-1. Install [Ollama](https://ollama.com/download) and open it yourself. Tazino does not install, start, or shut down Ollama.
-2. Run the model setup script included in the Tazino ZIP:
-   - **Windows:** open PowerShell at the extracted Tazino folder and run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`.
-   - **macOS/Linux:** open Terminal at the extracted Tazino folder and run `bash ./scripts/setup-model.sh`.
-3. The script downloads Tencent's official Hy-MT3-1.8B Q8_0 GGUF (about 1.91 GB), verifies its size and SHA-256 checksum, and imports it into Ollama as `Hy-MT3-1.8B-Q8_0`. It skips the download when that model is already installed. It does not install or configure Ollama.
-4. Open **Setup** in Tazino to allow the exact extension origin in `OLLAMA_ORIGINS`. On Windows, use the generated helper and then fully quit and reopen Ollama. On macOS/Linux, follow the OS-specific instructions shown on the Setup page and restart Ollama after changing its environment.
-5. Keep Ollama running, confirm that the model appears in Tazino Settings, read the privacy notice, and press the setup confirmation button before your first translation.
+Install and open Ollama yourself. If it is already installed, do not install it again. Tazino's scripts first check the local Ollama connection and its registered model list. If the default model is already present, they stop without downloading or importing it again.
 
-The extension still has to be loaded manually through `chrome://extensions` using **Developer mode → Load unpacked**. Chrome does not install or update ordinary unpacked extensions automatically.
+**Method 1 — download and choose the storage location:**
+
+- **Windows:** run in PowerShell from the Tazino folder root: `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`
+- **macOS/Linux:** run in Terminal: `bash ./scripts/setup-model.sh`
+
+The script asks for permission before downloading, asks where to save the file, and asks before creating a new folder. It downloads under a temporary name and verifies the size and SHA-256 before importing. After a successful import, it asks whether to keep or delete the original 1.91 GB download; the default is to delete it. An existing file with the same name is never overwritten.
+
+**Method 2 — import an existing file:**
+
+- **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1`
+- **macOS/Linux:** `bash ./scripts/import-model.sh`
+
+The import script uses an operating-system file picker when available, or accepts a manually entered path. It verifies the file size and SHA-256 and asks before registering the model. Your original file is never moved, copied, or deleted. If the model is already registered in Ollama, the script detects it and does nothing.
+
+Both scripts use Ollama's supported `ollama create` command. They do not modify Ollama's internal model folders or install, start, stop, or configure Ollama. The GGUF download location is separate from Ollama's internal model storage.
 
 ## Update Tazino from GitHub
 
-Tazino is installed locally as an unpacked extension, so Chrome does not update it from GitHub automatically. When a new version is available:
+When the popup is opened, Tazino checks a small GitHub update-metadata file at most once every seven days. It only announces versions published through the manual release command; ordinary commits to `main` do not trigger notices. The check reads version information only and does not send translation text or history.
 
-1. Check the current version in `manifest.json` and compare it with the version shown on the extension card in Chrome.
-2. Select **Code → Download ZIP** to download the latest version from the `main` branch, then extract it to a temporary folder.
-3. Fully close Chrome, including all its windows.
-4. Find the original folder you selected with **Load unpacked**. Make a backup copy of the entire folder in another location.
-5. Inside the original installation folder, delete the files and folders from the previous version, but do not delete or move the original folder itself. Copy all contents of the new version folder (the folder that directly contains `manifest.json`) into that same original path. Do not put the files inside an extra nested folder.
-6. Reopen Chrome, open `chrome://extensions`, and click **Reload** on the Tazino card.
-7. Compare the version shown on the extension card with the `version` field in the new `manifest.json`. Once the new version works, you may keep or delete the backup.
+When a new-version notice appears:
 
-Do not **Remove** the extension or change the original folder path; keeping the same installation helps preserve its local settings. If Chrome asks for a new permission, approve it only when its purpose is clear and relevant to the added functionality. Reject unfamiliar or unrelated requests. If the new version does not work, close Chrome, clear the contents of the original folder, restore the backup contents to that same path, reopen Chrome, and click Reload again.
+1. Select **View update** to open the official published version page.
+2. Download that version's ZIP and extract it to a temporary folder.
+3. Fully close Chrome and make a backup copy of the current Tazino installation folder.
+4. Replace the contents inside the original installation folder with the new version's contents. Do not move or delete the original folder; `manifest.json` must remain directly inside it.
+5. Reopen Chrome, open `chrome://extensions`, and click **Reload** on the Tazino card.
+6. Check the displayed version.
+
+Installation is not automatic. If the internet is unavailable or the GitHub check fails, translation and other local features continue to work. You can also visit the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) to view published versions.
 
 ## Local connection architecture
 
