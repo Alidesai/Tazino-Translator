@@ -121,3 +121,23 @@ test('Hy-MT3 is kept in its documented non-thinking mode', async () => {
   assert.match(background, /top_p: 0\.6, top_k: 20, repeat_penalty: 1\.05/);
   assert.match(background, /HY_MT3_MAX_OUTPUT_TOKENS = 4096/);
 });
+
+test('Windows Ollama helper emits valid nested PowerShell conditionals', async () => {
+  const pageSource = await read('pages.js');
+  const start = pageSource.indexOf('function buildWindowsOllamaHelper(extensionId) {');
+  const end = pageSource.indexOf('\n  global.TazinoPages', start);
+  assert.ok(start >= 0 && end > start, 'The helper builder must remain available for testing.');
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(
+    pageSource.slice(start, end) + '\nglobalThis.__buildHelper = buildWindowsOllamaHelper;',
+    context,
+    { filename: 'pages-helper-test.js' }
+  );
+  const helper = context.__buildHelper('abcdefghijklmnopabcdefghijklmnop');
+  assert.match(helper, /chrome-extension:\/\/abcdefghijklmnopabcdefghijklmnop/);
+  assert.doesNotMatch(helper, /;\s*elseif\b/i);
+  assert.match(helper, /GetEnvironmentVariable\(\$name,'Machine'\)/);
+  assert.match(helper, /SetEnvironmentVariable\(\$name,[\s\S]*?'User'\)/);
+  assert.match(helper, /chrome-extension:\/\/\*.*already allows every extension/);
+});

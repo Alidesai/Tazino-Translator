@@ -240,9 +240,7 @@
       "$machineItems=@()",
       "if($machineCurrent){$machineItems=@($machineCurrent -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})}",
       "$effective=@($machineItems + $userItems)",
-      "if($effective -contains 'chrome-extension://*'){Write-Host 'A wildcard origin already allows every extension; no setting was changed.' -ForegroundColor Yellow}",
-      "elseif($effective -contains $origin){Write-Host 'This extension origin is already allowed; no setting was changed.' -ForegroundColor Green}",
-      "else{$userItems += $origin; $userItems=@($userItems | Select-Object -Unique); [Environment]::SetEnvironmentVariable($name,($userItems -join ','),'User'); Write-Host 'Added the exact extension origin to the user environment.' -ForegroundColor Green}",
+      "if($effective -contains 'chrome-extension://*'){Write-Host 'A wildcard origin already allows every extension; no setting was changed.' -ForegroundColor Yellow}else{if($effective -contains $origin){Write-Host 'This extension origin is already allowed; no setting was changed.' -ForegroundColor Green}else{$userItems += $origin; $userItems=@($userItems | Select-Object -Unique); [Environment]::SetEnvironmentVariable($name,($userItems -join ','),'User'); Write-Host 'Added the exact extension origin to the user environment.' -ForegroundColor Green}}",
       "Write-Host ('Effective OLLAMA_ORIGINS=' + (@($machineItems + $userItems | Select-Object -Unique) -join ','))"
     ].join('; ');
     return [
