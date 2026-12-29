@@ -468,7 +468,8 @@ test('setup documentation matches the shipped GUI and its exact official-model i
 
   for (const file of ['README.md', 'guide.html', 'setup.html', 'strings.js']) {
     const source = await read(file);
-    assert.doesNotMatch(source, /(?:scripts[\\/]|پوشهٔ <code>scripts<\\/code>)/i, file + ' must not refer to removed setup scripts');
+    assert.equal(source.includes('scripts/'), false, file + ' must not refer to removed setup scripts');
+    assert.equal(source.includes('پوشهٔ <code>scripts</code>'), false, file + ' must not refer to removed setup scripts');
     assert.doesNotMatch(source, /existing GGUF file|select an existing GGUF file|فایل GGUF موجود|یک فایل GGUF موجود/i,
       file + ' must not imply arbitrary GGUF files can be imported');
   }
