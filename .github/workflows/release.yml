@@ -37,6 +37,12 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          PUBLISHED_VERSION="$(node -p "require('./update.json').version || ''")"
+          PUBLISHED_SHA="$(node -p "require('./update.json').sha256 || ''")"
+          if [[ "$PUBLISHED_VERSION" == "$VERSION" && "$PUBLISHED_SHA" =~ ^[a-fA-F0-9]{64}$ ]]; then
+            echo "This version has already been announced. Bump manifest.json before publishing another update." >&2
+            exit 1
+          fi
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build curated user ZIP and checksum
         env:
@@ -94,7 +100,7 @@ jobs:
           ZIP_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Tazino-Translator-$VERSION.zip"
           SHA256="$(awk '{print $1}' "dist/Tazino-Translator-$VERSION.zip.sha256")"
           RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\\n')"
+          VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\n')"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add update.json
