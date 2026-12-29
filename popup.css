@@ -796,6 +796,7 @@ textarea::-webkit-scrollbar-thumb:hover { background: rgba(126, 170, 214, .42); 
 
 
 /* Optional GitHub update notice */
+.update-notice[hidden] { display: none; }
 .update-notice {
   display: grid;
   gap: 9px;
