@@ -75,27 +75,35 @@
     <section class="card" data-lang="fa">
       <p class="card-kicker">گام ۲</p>
       <h2>دریافت و ثبت مدل پیش‌فرض</h2>
-      <p>مدل پیش‌فرض <code>Hy-MT3-1.8B-Q8_0</code> است. برای نصب راحت‌تر، اسکریپت همراه تازینو فایل رسمی <a href="https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true" target="_blank" rel="noopener noreferrer">Hy-MT3-1.8B-Q8_0.gguf</a> را از Tencent دانلود و در Ollama ثبت می‌کند (حدود ۱٫۹۱ گیگابایت).</p>
-      <p><strong>Windows:</strong> از ریشهٔ پوشهٔ استخراج‌شدهٔ تازینو در PowerShell اجرا کنید:</p>
+      <p>مدل پیش‌فرض <code>Hy-MT3-1.8B-Q8_0</code> است و فایل رسمی آن حدود ۱٫۹۱ گیگابایت حجم دارد. اگر Ollama را قبلاً نصب کرده‌اید، نیازی به نصب دوباره نیست؛ اسکریپت‌ها وجود Ollama و پاسخ‌گویی آن را بررسی می‌کنند. اگر مدل از قبل در Ollama ثبت شده باشد، آن را تشخیص می‌دهند و بدون دانلود یا واردکردن مجدد متوقف می‌شوند.</p>
+      <h3>روش اول: دانلود با انتخاب محل ذخیره</h3>
+      <p>اسکریپت دانلود را اجرا کنید. ابتدا از شما می‌پرسد آیا می‌خواهید مدل را دریافت کند؛ سپس محل ذخیره را می‌پرسد و پیش از ساخت پوشهٔ جدید نیز تأیید می‌گیرد. فایل ابتدا با نام موقت دانلود و اندازه و SHA-256 آن بررسی می‌شود؛ بعد از تأیید، به Ollama معرفی می‌شود. در پایان، اگر فایل را خود اسکریپت دانلود کرده باشد، می‌پرسد آن را نگه دارید یا حذف کند؛ پاسخ پیش‌فرض حذف است تا فضای اضافی اشغال نشود.</p>
+      <p><strong>Windows:</strong> در PowerShell و از ریشهٔ پوشهٔ تازینو اجرا کنید:</p>
       <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1</code></pre>
-      <p><strong>macOS و Linux:</strong> از ریشهٔ همان پوشه در Terminal اجرا کنید:</p>
+      <p><strong>macOS و Linux:</strong> در Terminal و از ریشهٔ پوشهٔ تازینو اجرا کنید:</p>
       <pre><code>bash ./scripts/setup-model.sh</code></pre>
-      <p>اسکریپت وجود Ollama و پاسخ‌گویی سرور محلی را بررسی می‌کند، اندازه و هش SHA-256 فایل دانلودشده را برای اطمینان از کامل‌بودن و اصالت آن می‌سنجد و سپس مدل را با نام <code>Hy-MT3-1.8B-Q8_0</code> وارد Ollama می‌کند. اگر مدل از قبل نصب باشد، آن را دوباره دانلود نمی‌کند. اگر دانلود یا ثبت ناموفق شود، متوقف می‌شود و فایل‌های موقت را برای عیب‌یابی نگه می‌دارد.</p>
-      <p class="note">این اسکریپت Ollama را نصب، اجرا یا پیکربندی نمی‌کند. دریافت مستقیم اسکریپت‌ها: <a href="https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/scripts/setup-model.ps1" target="_blank" rel="noopener noreferrer">Windows</a> · <a href="https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/scripts/setup-model.sh" target="_blank" rel="noopener noreferrer">macOS / Linux</a>.</p>
-      <p>روش دستی نیز ممکن است: فایل GGUF را دانلود کنید، کنار آن یک فایل <code>Modelfile</code> با محتوای <code>FROM ./Hy-MT3-1.8B-Q8_0.gguf</code> بسازید و دستور <code>ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile</code> را اجرا کنید.</p>
+      <h3>روش دوم: واردکردن فایل GGUF موجود</h3>
+      <p>اگر فایل رسمی را قبلاً دانلود کرده‌اید، اسکریپت واردکردن را اجرا کنید. در Windows پنجرهٔ انتخاب فایل باز می‌شود؛ در macOS و Linux، اگر <code>zenity</code> یا <code>kdialog</code> موجود باشد انتخاب‌گر گرافیکی باز می‌شود و در غیر این صورت می‌توانید مسیر کامل فایل را وارد کنید. اسکریپت اندازه و SHA-256 فایل را بررسی می‌کند، برای ثبت مدل در Ollama تأیید می‌گیرد و فایل اصلی شما را جابه‌جا، کپی یا حذف نمی‌کند.</p>
+      <p><strong>Windows:</strong> <code>powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1</code></p>
+      <p><strong>macOS و Linux:</strong> <code>bash ./scripts/import-model.sh</code></p>
+      <p class="note">این اسکریپت‌ها Ollama را نصب، اجرا، خاموش یا پیکربندی نمی‌کنند. محل دانلود فایل GGUF با محل داخلی نگهداری مدل‌های Ollama متفاوت است؛ تازینو فایل را با روش رسمی <code>ollama create</code> به Ollama معرفی می‌کند و به پوشهٔ داخلی آن دست نمی‌زند.</p>
       <p>Hy-MT3 مدل پیش‌فرض است، نه تنها گزینه. در <a href="options.html">تنظیمات</a> می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را انتخاب کنید. کیفیت، پشتیبانی زبان‌ها، سرعت و مصرف منابع به مدل انتخاب‌شده بستگی دارد؛ مدل‌های ابری ممکن است متن را به سرویس‌دهندهٔ راه‌دور بفرستند.</p>
     </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">Step 2</p>
       <h2>Download and register the default model</h2>
-      <p>Tazino's default is <code>Hy-MT3-1.8B-Q8_0</code>. For an easier setup, use the script included with Tazino. It downloads Tencent's official <a href="https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true" target="_blank" rel="noopener noreferrer">Hy-MT3-1.8B-Q8_0.gguf</a> file (about 1.91 GB) and imports it into Ollama.</p>
-      <p><strong>Windows:</strong> from the extracted Tazino folder root, run in PowerShell:</p>
+      <p>Tazino's default is <code>Hy-MT3-1.8B-Q8_0</code>, and the official file is about 1.91 GB. If Ollama is already installed, do not install it again. The scripts check that Ollama is responding and stop without downloading or importing again when the model is already registered.</p>
+      <h3>Method 1: download and choose the storage location</h3>
+      <p>Run the download script. It asks whether you want the model downloaded, asks where to save it, and asks before creating a new folder. The file is downloaded under a temporary name and checked by size and SHA-256 before being imported into Ollama. After a successful import, if the script downloaded the file, it asks whether to keep or delete that original GGUF file; the default is to delete it to avoid using extra disk space.</p>
+      <p><strong>Windows:</strong> run from the Tazino folder root in PowerShell:</p>
       <pre><code>powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1</code></pre>
-      <p><strong>macOS and Linux:</strong> from the same folder root, run in Terminal:</p>
+      <p><strong>macOS and Linux:</strong> run from the Tazino folder root in Terminal:</p>
       <pre><code>bash ./scripts/setup-model.sh</code></pre>
-      <p>The script checks that Ollama is installed and responding locally, verifies the downloaded file's size and SHA-256 checksum, and imports the model as <code>Hy-MT3-1.8B-Q8_0</code>. It skips the download if the model is already installed. If download or import fails, it stops and keeps temporary files for troubleshooting.</p>
-      <p class="note">The script does not install, launch, or configure Ollama. Direct script downloads: <a href="https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/scripts/setup-model.ps1" target="_blank" rel="noopener noreferrer">Windows</a> · <a href="https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/scripts/setup-model.sh" target="_blank" rel="noopener noreferrer">macOS / Linux</a>.</p>
-      <p>Manual alternative: download the GGUF file, create a <code>Modelfile</code> beside it with <code>FROM ./Hy-MT3-1.8B-Q8_0.gguf</code>, then run <code>ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile</code>.</p>
+      <h3>Method 2: import an existing GGUF file</h3>
+      <p>If you already downloaded the official file, run the import script. Windows opens a file picker. On macOS and Linux, a graphical picker is used when <code>zenity</code> or <code>kdialog</code> is available; otherwise, enter the full file path. The script verifies the file size and SHA-256, asks for confirmation before registering it in Ollama, and never moves, copies, or deletes your original file.</p>
+      <p><strong>Windows:</strong> <code>powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1</code></p>
+      <p><strong>macOS and Linux:</strong> <code>bash ./scripts/import-model.sh</code></p>
+      <p class="note">These scripts do not install, start, stop, or configure Ollama. The GGUF download location is separate from Ollama's internal model storage. Tazino uses the supported <code>ollama create</code> command and does not modify Ollama's internal folders.</p>
       <p>Hy-MT3 is the default, not the only option. In <a href="options.html">Settings</a>, choose any installed model compatible with Ollama's chat API. Quality, language coverage, speed, and resource use depend on the selected model; cloud models may send text to a remote provider.</p>
     </section>
 
