@@ -226,6 +226,12 @@ function capabilityKey(endpoint, model) {
 
 async function fetchModelCapabilities(endpoint, model) {
   const key = capabilityKey(endpoint, model);
+  // Tencent documents Hy-MT3 inference in non-thinking mode; keep the UI and requests aligned.
+  if (isHyMtModel(model)) {
+    const capabilities = [];
+    capabilitiesCache.set(key, { capabilities, at: Date.now() });
+    return capabilities;
+  }
   try {
     const response = await fetchWithTimeout(`${endpoint}/api/show`, {
       method: 'POST',

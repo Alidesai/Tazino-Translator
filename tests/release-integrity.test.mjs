@@ -113,3 +113,11 @@ test('the floating panel uses the Tazino namespace, not the legacy prefix', asyn
   assert.match(panelSource, /\\.tz-panel/);
   assert.doesNotMatch(panelSource, /tj-/);
 });
+
+test('Hy-MT3 is kept in its documented non-thinking mode', async () => {
+  const background = await read('background.js');
+  assert.match(background, /if \(isHyMtModel\(model\)\) \{[\s\S]*?const capabilities = \[\];/);
+  assert.match(background, /temperature: hyMt \? 0\.7/);
+  assert.match(background, /top_p: 0\.6, top_k: 20, repeat_penalty: 1\.05/);
+  assert.match(background, /HY_MT3_MAX_OUTPUT_TOKENS = 4096/);
+});
