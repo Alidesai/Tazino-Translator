@@ -673,11 +673,12 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     if (!isCurrent()) return;
     const setupStatus = await chrome.storage.local.get('tazinoSetupAccepted');
     const setupAccepted = setupStatus?.tazinoSetupAccepted === true;
-    const endpoint = setupAccepted ? cleanEndpoint(settings.endpoint) : null;
+    const overLimit = cleanSource.length > MAX_INPUT_CHARS;
+    const endpoint = setupAccepted && !overLimit ? cleanEndpoint(settings.endpoint) : null;
     const requested = normalizeTarget(targetLanguage || settings.targetLanguage);
     const target = resolveTargetLanguage(cleanSource, requested, auto !== false);
-    const parts = cleanSource.length > MAX_INPUT_CHARS ? 1 : countParts(cleanSource, target);
-    const thinking = setupAccepted
+    const parts = overLimit ? 1 : countParts(cleanSource, target);
+    const thinking = setupAccepted && !overLimit
       ? await getThinkingState(endpoint, settings.model, settings.think)
       : { supported: false, enabled: false };
     if (!isCurrent()) return;
@@ -800,10 +801,12 @@ function createContextMenu() {
 function clearPersistedHistory() {
   return queueHistoryOp(async () => {
     await storageMigrationReady;
-    await Promise.allSettled([
-      getHistoryStore()?.remove?.(HISTORY_KEY),
-      chrome.storage?.local?.remove?.(HISTORY_KEY)
-    ]);
+    const operations = [];
+    const sessionStore = getHistoryStore();
+    if (sessionStore?.remove) operations.push(sessionStore.remove(HISTORY_KEY));
+    if (chrome.storage?.local?.remove) operations.push(chrome.storage.local.remove(HISTORY_KEY));
+    if (!operations.length) throw new Error('History storage is unavailable.');
+    await Promise.all(operations);
   });
 }
 
@@ -1086,17 +1089,16 @@ function addToHistory(text, target, translation) {
 
 function removeHistoryItem(id) {
   return queueHistoryOp(async () => {
+    await storageMigrationReady;
     const store = getHistoryStore();
-    if (!store) return [];
-    try {
-      const history = await readHistoryRaw();
-      if (!id) return history;
-      const next = history.filter(item => item.id !== id);
-      if (next.length !== history.length) await store.set({ [HISTORY_KEY]: next });
-      return next;
-    } catch {
-      return [];
-    }
+    if (!store?.get || !store?.set) throw new Error('History storage is unavailable.');
+    const data = await store.get(HISTORY_KEY);
+    const raw = Array.isArray(data?.[HISTORY_KEY]) ? data[HISTORY_KEY] : [];
+    const history = raw.map(normalizeHistoryEntry).filter(Boolean).slice(0, HISTORY_LIMIT);
+    if (!id) return history;
+    const next = history.filter(item => item.id !== id);
+    if (next.length !== history.length) await store.set({ [HISTORY_KEY]: next });
+    return next;
   });
 }
 

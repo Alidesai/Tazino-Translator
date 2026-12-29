@@ -355,8 +355,14 @@ function toggleHistoryPanel() {
 }
 
 async function clearHistory() {
-  try { await sendRuntimeMessage({ type: 'TAZINO_CLEAR_HISTORY' }); } catch { /* ignore */ }
-  renderHistory([]);
+  try {
+    const result = await sendRuntimeMessage({ type: 'TAZINO_CLEAR_HISTORY' });
+    if (result?.ok) {
+      renderHistory([]);
+      return;
+    }
+  } catch { /* restore the visible list below */ }
+  renderHistory(await fetchHistory());
 }
 
 async function deleteHistoryItem(id, buttonEl) {
