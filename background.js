@@ -931,6 +931,8 @@ chrome.runtime.onConnect.addListener(port => {
       });
       if (controller === thisController) {
         if (isCompleteTranslationResult(result)) await addToHistory(source, target, result.text);
+        // A newer message can replace this request while history storage is pending.
+        if (controller !== thisController || disconnected) return;
         safePost({
           type: 'done',
           requestNumber: currentRequest,
