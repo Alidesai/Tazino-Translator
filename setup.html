@@ -146,70 +146,29 @@
 
     <section class="card" data-lang="fa">
       <p class="card-kicker">به‌روزرسانی از GitHub</p>
-      <h2>نسخهٔ جدید را دستی بارگذاری کنید</h2>
+      <h2>اعلان نسخه و نصب دستی</h2>
+      <p>تازینو هنگام بازکردن Popup، حداکثر هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. هیچ فایل یا نسخه‌ای خودکار دانلود یا جایگزین نمی‌شود.</p>
       <ol>
-        <li>شمارهٔ نسخهٔ فعلی را در <code>manifest.json</code> بررسی و با نسخهٔ نمایش‌داده‌شده در کارت افزونهٔ Chrome مقایسه کنید.</li>
-        <li>از <strong>Code → Download ZIP</strong> آخرین نسخهٔ شاخهٔ <code>main</code> را دریافت و در پوشه‌ای موقت استخراج کنید.</li>
-        <li>Chrome را کاملاً ببندید و از پوشهٔ نصب فعلی تازینو یک کپی پشتیبان در محل دیگری بسازید.</li>
-        <li>فایل‌ها و پوشه‌های نسخهٔ قدیمی را از داخل پوشهٔ اصلی نصب پاک کنید؛ خود پوشهٔ اصلی را حذف یا جابه‌جا نکنید. محتویات پوشهٔ نسخهٔ تازه را که <code>manifest.json</code> مستقیماً داخل آن است، در همان مسیر کپی کنید.</li>
-        <li>Chrome را باز کنید، در <code>chrome://extensions</code> روی <strong>Reload</strong> بزنید و شمارهٔ نسخهٔ کارت تازینو را با نسخهٔ داخل <code>manifest.json</code> تطبیق دهید.</li>
+        <li>در اعلان، روی <strong>مشاهدهٔ نسخه</strong> بزنید و ZIP نسخهٔ منتشرشده را دریافت کنید.</li>
+        <li>ZIP را در پوشه‌ای موقت استخراج کنید.</li>
+        <li>Chrome را کاملاً ببندید و از پوشهٔ نصب فعلی تازینو نسخهٔ پشتیبان بسازید.</li>
+        <li>محتویات نسخهٔ تازه را داخل همان پوشهٔ اصلی جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و <code>manifest.json</code> باید مستقیماً در ریشه باشد.</li>
+        <li>Chrome را باز کنید، به <code>chrome://extensions</code> بروید و روی <strong>Reload</strong> کارت تازینو بزنید.</li>
       </ol>
-      <p>افزونه را Remove نکنید و مسیر نصب اولیه را عوض نکنید. اگر Chrome مجوز تازه‌ای خواست، فقط زمانی آن را تأیید کنید که دلیل درخواست روشن و با قابلیت افزوده‌شده مرتبط باشد؛ درخواست نامفهوم یا نامرتبط را رد کنید. اگر نسخهٔ جدید درست کار نکرد، Chrome را ببندید، محتویات نسخهٔ خراب را پاک کنید، فایل‌های نسخهٔ پشتیبان را به همان پوشهٔ اصلی برگردانید و دوباره Chrome را باز کرده و Reload بزنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را حذف کنید.</p>
+      <p>می‌توانید نسخه‌های منتشرشده را در <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">صفحهٔ Releases</a> نیز ببینید. اگر بررسی GitHub شکست بخورد، قابلیت‌های محلی تازینو متوقف نمی‌شوند.</p>
     </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">GitHub updates</p>
-      <h2>Load new versions manually</h2>
+      <h2>Update notice and manual installation</h2>
+      <p>When the popup opens, Tazino checks GitHub version metadata at most once every seven days. It only announces versions explicitly published through the manual release command; ordinary commits do not trigger notices. No version is downloaded or replaced automatically.</p>
       <ol>
-        <li>Check the current version in <code>manifest.json</code> and compare it with the version shown on the Chrome extension card.</li>
-        <li>Download the latest <code>main</code> branch with <strong>Code → Download ZIP</strong> and extract it to a temporary folder.</li>
-        <li>Fully close Chrome and make a backup copy of the current Tazino installation folder in another location.</li>
-        <li>Delete the old version's files and folders inside the original installation folder, but do not delete or move that folder itself. Copy the contents of the new version folder (the folder directly containing <code>manifest.json</code>) into the same path.</li>
-        <li>Reopen Chrome, click <strong>Reload</strong> at <code>chrome://extensions</code>, and compare the version on Tazino's card with the new <code>manifest.json</code>.</li>
+        <li>In the notice, select <strong>View update</strong> and download the published version's ZIP.</li>
+        <li>Extract the ZIP to a temporary folder.</li>
+        <li>Fully close Chrome and make a backup of the current Tazino installation folder.</li>
+        <li>Replace the contents inside the original folder with the new version's contents. Do not move or delete the original folder; <code>manifest.json</code> must remain directly inside it.</li>
+        <li>Reopen Chrome, open <code>chrome://extensions</code>, and click <strong>Reload</strong> on the Tazino card.</li>
       </ol>
-      <p>Do not remove the extension or change the original folder path. If Chrome asks for a new permission, approve it only when its purpose is clear and relevant to the added functionality; reject unfamiliar or unrelated requests. If the new version does not work, close Chrome, clear the failed files, restore the backup contents to the same original folder, reopen Chrome, and click Reload. After confirming that the new version works, you can delete the backup.</p>
-    </section>
-    <section class="card" data-lang="fa">
-      <p class="card-kicker">گام ۴</p>
-      <h2>بررسی نهایی</h2>
-      <ol>
-        <li>ابتدا Ollama را خودتان باز کنید.</li>
-        <li>روی آیکن تازینو کلیک کنید و وضعیت اتصال را به‌روزرسانی کنید.</li>
-        <li>در تنظیمات مطمئن شوید مدل <code>Hy-MT3-1.8B-Q8_0</code> انتخاب شده است.</li>
-        <li>در انتهای همین صفحه، توضیح حریم خصوصی را بخوانید و دکمهٔ تأیید را بزنید.</li>
-        <li>پس از تأیید، یک جملهٔ کوتاه را برای آزمایش ترجمه کنید.</li>
-      </ol>
-      <p class="note">اگر مدل پیدا نشد، دستور <code>ollama list</code> را اجرا کنید و نام دقیق مدل را در تنظیمات انتخاب کنید.</p>
-      <p class="note"><a href="guide.html">راهنمای استفاده</a> · <a href="options.html">تنظیمات</a> · <a href="privacy.html">حریم خصوصی</a></p>
-    </section>
-    <section class="card" data-lang="en">
-      <p class="card-kicker">Step 4</p>
-      <h2>Final check</h2>
-      <ol>
-        <li>Open Ollama yourself.</li>
-        <li>Click the Tazino icon and refresh the connection status.</li>
-        <li>In Settings, make sure <code>Hy-MT3-1.8B-Q8_0</code> is selected.</li>
-        <li>At the bottom of this page, read the privacy notice and press the confirmation button.</li>
-        <li>After confirming, try translating a short sentence.</li>
-      </ol>
-      <p class="note">If the model is missing, run <code>ollama list</code> and select the exact installed name in Settings.</p>
-      <p class="note"><a href="guide.html">User guide</a> · <a href="options.html">Settings</a> · <a href="privacy.html">Privacy</a></p>
-    </section>
-    <section class="card setup-consent-card" aria-labelledby="setupConfirmTitle">
-      <h2 id="setupConfirmTitle" data-i18n="setupConfirmTitle">یک نکتهٔ مهم دربارهٔ متن‌های شما</h2>
-      <div data-lang="fa">
-        <p class="card-kicker">پیش از اولین ترجمه</p>
-        <p>با مدل پیش‌فرض Hy-MT3، متنی که برای ترجمه وارد می‌کنید یا از صفحه انتخاب می‌کنید به Ollama روی همین دستگاه فرستاده می‌شود و همان‌جا پردازش می‌شود. تازینو متن شما را به سرور خودش یا یک سرویس ترجمهٔ ابری ارسال نمی‌کند.</p>
-        <p>اگر بعداً خودتان در Ollama یک مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، ممکن است متن برای پردازش به آن سرویس فرستاده شود و سیاست حریم خصوصی همان سرویس اعمال شود. جزئیات ذخیره‌سازی اطلاعات را در <a href="privacy.html">سیاست حریم خصوصی</a> بخوانید.</p>
-        <p>لطفاً مطمئن شوید مراحل نصب Ollama، واردکردن مدل و اتصال افزونه را خوانده‌اید. با زدن دکمهٔ زیر تأیید می‌کنید که این توضیحات را خوانده‌اید و می‌خواهید از تازینو استفاده کنید.</p>
-      </div>
-      <div data-lang="en">
-        <p class="card-kicker">Before your first translation</p>
-        <p>With the default Hy-MT3 model, text you type or select for translation is sent to Ollama on this device and processed here. Tazino does not send your text to its own server or a cloud translation service.</p>
-        <p>If you later choose a cloud-backed model or a model connected to a remote provider in Ollama, your text may be sent to that provider for processing, and that provider's privacy policy will apply. Read the <a href="privacy.html">Privacy Policy</a> for details about stored data.</p>
-        <p>Please make sure you have read the steps for installing Ollama, importing the model, and connecting the extension. By pressing the button below, you confirm that you have read this information and wish to continue using Tazino.</p>
-      </div>
-      <button id="setupConfirm" class="setup-consent-button" type="button" data-i18n="setupConfirmButton">راهنما را خواندم و ادامه می‌دهم</button>
-      <p id="setupConfirmStatus" class="setup-consent-status" role="status" aria-live="polite"></p>
+      <p>You can also view published versions on the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a>. If the GitHub check fails, Tazino's local features continue to work.</p>
     </section>
   </main>
   <script src="pages.js"></script>
