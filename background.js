@@ -673,6 +673,7 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     if (!isCurrent()) return;
 
     if (isCompleteTranslationResult(result)) await addToHistory(cleanSource, target, result.text);
+    if (!isCurrent()) return;
 
     await sendToFrame(tabId, displayFrameId, {
       type: 'TAZINO_TRANSLATE_DONE',

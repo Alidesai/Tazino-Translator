@@ -146,7 +146,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
   };
   vm.createContext(context);
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -399,5 +399,94 @@ test('a replaced request cannot send a stale completion while history storage is
     releaseHistoryWrite();
     releaseSecondSettingsRead();
     port.disconnect();
+  }
+});
+
+
+test('a replaced page-selection request cannot publish a stale completion while history storage is pending', async () => {
+  const env = await makeEnvironment();
+
+  const messages = [];
+  let visibleRequestId = null;
+  env.chrome.tabs.sendMessage = async (_tabId, message) => {
+    messages.push(message);
+    if (message.type === 'TAZINO_TRANSLATE_START') visibleRequestId = message.requestId;
+    return {};
+  };
+
+  let releaseHistoryWrite;
+  let enteredHistoryWriteResolve;
+  let finishedHistoryWriteResolve;
+  const historyWriteEntered = new Promise(resolve => { enteredHistoryWriteResolve = resolve; });
+  const historyWriteFinished = new Promise(resolve => { finishedHistoryWriteResolve = resolve; });
+  const historyWriteGate = new Promise(resolve => { releaseHistoryWrite = resolve; });
+  const originalSessionSet = env.session.set.bind(env.session);
+  let holdFirstHistoryWrite = true;
+  env.session.set = async items => {
+    if (holdFirstHistoryWrite && Object.hasOwn(items, 'tazinoHistory')) {
+      holdFirstHistoryWrite = false;
+      enteredHistoryWriteResolve();
+      await historyWriteGate;
+      const result = await originalSessionSet(items);
+      finishedHistoryWriteResolve();
+      return result;
+    }
+    return originalSessionSet(items);
+  };
+
+  let releaseSecondSettingsRead;
+  let secondSettingsReadResolve;
+  const secondSettingsReadStarted = new Promise(resolve => { secondSettingsReadResolve = resolve; });
+  const secondSettingsReadGate = new Promise(resolve => { releaseSecondSettingsRead = resolve; });
+  const originalLocalGet = env.local.get.bind(env.local);
+  let blockNextSettingsRead = false;
+  env.local.get = async keys => {
+    if (blockNextSettingsRead) {
+      blockNextSettingsRead = false;
+      secondSettingsReadResolve();
+      await secondSettingsReadGate;
+    }
+    return originalLocalGet(keys);
+  };
+
+  const waitFor = async (predicate, description) => {
+    const deadline = Date.now() + 2000;
+    while (Date.now() < deadline) {
+      if (predicate()) return;
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    throw new Error('Timed out waiting for ' + description);
+  };
+
+  try {
+    const firstRequest = env.context.__tazinoTest.runFrameTranslation(44, 'First page selection', 'fa', false);
+    await waitFor(() => messages.some(message => message.type === 'TAZINO_TRANSLATE_START'), 'first page request start');
+    await historyWriteEntered;
+
+    // The second request owns the tab now, but its settings lookup is held
+    // before it can send a new start message to the content panel.
+    blockNextSettingsRead = true;
+    const secondRequest = env.context.__tazinoTest.runFrameTranslation(44, 'Second page selection', 'fa', false);
+    await secondSettingsReadStarted;
+
+    releaseHistoryWrite();
+    await historyWriteFinished;
+    await firstRequest;
+
+    assert.equal(
+      messages.some(message => message.type === 'TAZINO_TRANSLATE_DONE' && message.requestId === visibleRequestId),
+      false,
+      'the replaced page request must not publish a completion for the still-visible old request'
+    );
+
+    releaseSecondSettingsRead();
+    await secondRequest;
+
+    const doneMessages = messages.filter(message => message.type === 'TAZINO_TRANSLATE_DONE');
+    assert.equal(doneMessages.length, 1, 'only the active page request should publish a completion');
+    assert.equal(doneMessages[0].requestId, visibleRequestId);
+  } finally {
+    releaseHistoryWrite();
+    releaseSecondSettingsRead();
   }
 });
