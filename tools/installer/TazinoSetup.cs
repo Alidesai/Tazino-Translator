@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -19,6 +20,8 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        // Ensure HTTPS downloads work on .NET Framework installations whose legacy defaults omit TLS 1.2.
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new SetupForm());
