@@ -8,6 +8,7 @@
 
 ## چرا تازینو؟ نقاط قوت برای استفادهٔ روزمره
 
+- **آزادی انتخاب مدل:** Hy-MT3-1.8B مدل پیش‌فرض و پیشنهادی است، اما استفاده از آن اجباری نیست. تازینو مدل‌های در دسترس Ollama را شناسایی می‌کند و اجازه می‌دهد مدل سازگار دیگری را از تنظیمات انتخاب کنید. مدل جایگزین باید در Ollama نصب شده و با API گفت‌وگوی آن سازگار باشد؛ کیفیت، سرعت، پشتیبانی زبان‌ها و مصرف منابع به مدل انتخاب‌شده بستگی دارد.
 - **سبک‌تر از مدل‌های بزرگ:** مدل پیش‌فرض فقط ۱٫۸ میلیارد پارامتر دارد و نسخهٔ GGUF با کوانت‌سازی Q8_0 حدود ۱٫۹۱ گیگابایت است. این انتخاب برای اجرای محلی روی رایانه‌های معمولی و سیستم‌هایی با منابع محدودتر، در مقایسه با مدل‌های چندده‌میلیاردپارامتری، دسترس‌پذیرتر است. مصرف RAM و سرعت واقعی به سخت‌افزار، اندازهٔ متن و تنظیمات Ollama بستگی دارد؛ فایل مدل به‌تنهایی نشان‌دهندهٔ کل حافظهٔ موردنیاز هنگام اجرا نیست.
 - **مدل ترجمه‌محور با کیفیت قابل‌توجه:** مدل پیشنهادی Tencent Hy-MT3-1.8B از فارسی و انگلیسی پشتیبانی می‌کند. طبق ارزیابی منتشرشده توسط Tencent، نسخهٔ سبک ۱٫۸B در ترجمهٔ عمومی از چند سرویس تجاری از جمله Microsoft Translator بهتر عمل کرده است؛ این نتیجه گزارش سازندهٔ مدل است و کیفیت هر متن یا سبک نوشتاری را تضمین نمی‌کند. [معرفی و ارزیابی رسمی مدل](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
 - **مناسب متن‌های بلند و مطالعهٔ روزمره:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ ترتیب پاراگراف‌ها حفظ می‌شود. سقف هر بخش برای انگلیسی به فارسی ۱۰ هزار و برای فارسی به انگلیسی ۶ هزار نویسه است.
@@ -129,7 +130,9 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ## دربارهٔ سازنده
 
-تازینو نخستین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام. ایده، هدف، نیازهای محصول و مسیر کلی را خودم تعیین کردم؛ از ابزارهای هوش مصنوعی برای کمک در پیاده‌سازی استفاده کردم و بازبینی، آزمایش، اصلاح و تصمیم‌های نهایی را خودم انجام دادم. تازینو نقطهٔ شروع مسیر من برای ساخت نرم‌افزارهای کاربردی است.
+تازینو را با یک نیاز شخصی شروع کردم. موقع خواندن متن‌های انگلیسی، مخصوصاً رمان، داستان و گفت‌وگوهای طولانی، مدام باید بین صفحه و یک مترجم جداگانه جابه‌جا می‌شدم و نتیجه هم همیشه روان و به‌دردبخور نبود. چند افزونهٔ دیگر را هم امتحان کردم؛ بعضی پولی بودند و بعضی آن‌طور که می‌خواستم با فارسی کنار نمی‌آمدند. برای همین تصمیم گرفتم چیزی بسازم که خودم واقعاً دلم می‌خواست هر روز از آن استفاده کنم.
+
+دنبال ابزاری بودم که فقط چند خط را ترجمه نکند؛ می‌خواستم راحت‌تر داستان بخوانم، با چت‌بات‌هایی که فارسی را خوب پشتیبانی نمی‌کنند گفتگو کنم و در همین مسیر انگلیسی‌ام را هم بهتر کنم. به همین دلیل ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی و استفاده از مدل‌های محلی را در مرکز تازینو گذاشتم. این اولین پروژهٔ نرم‌افزاری من است و برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم؛ اما ایده، مسیر محصول، آزمایش، اصلاح و تصمیم‌های نهایی با خودم بوده. هنوز در حال یادگرفتنم و تازینو شروع این مسیر است.
 
 **سازندهٔ اصلی و تنها سازندهٔ پروژه: Ali.des.ai · ۲۸ دسامبر ۲۰۲۶**
 
@@ -137,7 +140,7 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 کد و فایل‌های متعلق به پروژهٔ تازینو تحت [مجوز PolyForm Noncommercial 1.0.0](LICENSE) ارائه می‌شوند. استفاده، تغییر و بازنشر برای اهداف غیرتجاری، با رعایت متن مجوز، مجاز است؛ استفادهٔ تجاری از اجزای متعلق به پروژه مجاز نیست. اجزای شخص ثالث مجوزهای جداگانهٔ خود را دارند؛ از جمله فونت Vazirmatn با مجوز OFL در `assets/fonts/OFL.txt`.
 
-## Model attribution
+## انتساب مدل پیش‌فرض
 
 مدل پیش‌فرض Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) است. وزن‌های مدل همراه تازینو ارائه نمی‌شوند و کاربر آن‌ها را جداگانه دریافت و در Ollama ثبت می‌کند. مجوز و شرایط مدل متعلق به ناشر آن است و با مجوز کد تازینو یکی نیست.
 
@@ -161,6 +164,7 @@ With the default local model, translation runs on your own computer. After Ollam
 
 ## Why Tazino? Practical strengths for everyday use
 
+- **Freedom to choose your model:** Hy-MT3-1.8B is the recommended default, not a mandatory lock-in. Tazino detects models available in Ollama and lets you select another compatible installed model in Settings. Alternative models must be installed in Ollama and support its chat API; translation quality, language coverage, speed, and resource use depend on the selected model.
 - **A smaller local model:** the default model has 1.8 billion parameters, and the Q8_0 GGUF file is about 1.91 GB. Compared with models containing tens of billions of parameters, this makes local use more approachable on ordinary computers and more modest hardware. Actual RAM use and speed depend on the machine, text length, and Ollama settings; the model file size is not the full runtime memory requirement.
 - **A translation-focused model:** Tencent's Hy-MT3-1.8B supports both Persian and English. In Tencent's published general-translation evaluation, the lightweight 1.8B model is reported to outperform several commercial services, including Microsoft Translator. This is the model publisher's evaluation, not a guarantee for every text, domain, or writing style. [Official model card and evaluation](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
 - **Made for long reading:** accepts up to 60,000 input characters and splits text into smaller requests while preserving paragraph order. Each part is limited to 10,000 characters for English-to-Persian and 6,000 for Persian-to-English.
@@ -182,7 +186,7 @@ The model is downloaded separately; it is not bundled with the extension. Intern
 
 ## Install Tazino from GitHub
 
-Once the repository is public, users can download Tazino from GitHub and load it locally as an unpacked extension in Chrome or a compatible browser. There is no separate installer package or automatic extension updater.
+Users can download Tazino from the public GitHub repository and load it locally as an unpacked extension in Chrome or a compatible browser. There is no separate installer package or automatic extension updater.
 
 1. Open the Tazino repository on GitHub.
 2. From **Code**, select **Download ZIP**.
@@ -252,6 +256,8 @@ This channel is open to everyone. To share Tazino, use the official repository l
 
 ## About the creator
 
-Tazino is my first software project developed with the assistance of AI tools. I defined the idea, goals, product requirements, and overall direction. AI tools assisted with implementation, while I took responsibility for reviewing, testing, refining, and making the final decisions. Tazino marks the beginning of my journey into building practical software.
+I started Tazino because I wanted a more comfortable way to read English, especially novels, stories, and long conversations. I was tired of switching between a webpage and a separate translator, and the results did not always sound natural. I tried other extensions, but some were paid and others did not handle Persian the way I needed. So I decided to build something I would actually want to use every day.
+
+I wanted more than a tool for translating a few lines. I wanted to read stories more easily, talk to bots that do not support Persian well, and improve my English along the way. That is why I built Tazino around two-way English–Persian translation and local models. This is my first software project, and I used AI tools to help with implementation; the idea, product direction, testing, revisions, and final decisions were mine. I am still learning as I build it, and Tazino is where that process started.
 
 **Original and sole creator: Ali.des.ai · December 28, 2026**

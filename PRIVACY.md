@@ -23,7 +23,7 @@
 این داده‌ها در فضای ذخیره‌سازی مرورگر روی دستگاه شما قرار دارند و به سازندهٔ تازینو ارسال نمی‌شوند.
 
 ### پاک کردن اطلاعات
-متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید. تاریخچه دکمهٔ پاک کردن جداگانه دارد و داده‌های نشست با پایان نشست Chrome پاک می‌شوند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
+متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. داده‌های نشست ممکن است با پایان نشست Chrome یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شوند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
 
 ## English
 
@@ -46,4 +46,4 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 This information stays in the browser's storage on your device and is not sent to the Tazino developer.
 
 ### Deleting information
-Use the Clear button to remove the current text and result. The history has its own clear action, and session data is cleared when the Chrome session ends. You can remove saved settings by clearing the extension's data in your browser.
+Use the Clear button to remove the current text and result; history has its own clear action. Session data may be cleared when the Chrome session ends or the extension is restarted or updated. You can remove saved settings by clearing the extension's data in your browser.

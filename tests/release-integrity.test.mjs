@@ -186,6 +186,12 @@ test('public documentation has consistent project URLs, creator disclosure, and 
   assert.doesNotMatch(readme, /Tazino_Translator/);
   assert.doesNotMatch(about, /Tazino_Translator/);
   assert.doesNotMatch(readme, /after the repository becomes public|پس از عمومی‌شدن مخزن/i);
+  assert.match(readme, /Freedom to choose your model/);
+  assert.match(readme, /آزادی انتخاب مدل/);
+  assert.match(about, /Freedom to choose your model/);
+  assert.match(about, /آزادی انتخاب مدل/);
+  assert.match(readme, /I started Tazino because I wanted a more comfortable way to read English/);
+  assert.match(readme, /تازینو را با یک نیاز شخصی شروع کردم/);
 });
 
 test('models without Think support never receive a think request field', async () => {

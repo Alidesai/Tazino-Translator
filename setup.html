@@ -38,7 +38,7 @@
         <li><strong>Ollama:</strong> برنامه‌ای که مدل را روی سیستم شما اجرا می‌کند.</li>
         <li><strong>مدل ترجمه:</strong> مدل پیش‌فرض تازینو <code>Hy-MT3-1.8B-Q8_0</code> است.</li>
       </ul>
-      <p class="note">برای دانلود اولیهٔ Ollama و فایل مدل به اینترنت نیاز دارید. پس از نصب Ollama و مدل محلی، ترجمه با مدل پیش‌فرض بدون اینترنت انجام می‌شود؛ دریافت نسخه‌های تازهٔ افزونه از GitHub به اینترنت نیاز دارد و دستی انجام می‌شود.</p>
+      <p class="note">فایل مدل پیش‌فرض حدود ۱٫۹۱ گیگابایت است؛ این اندازه، مقدار RAM لازم هنگام اجرا را نشان نمی‌دهد. مصرف حافظه و سرعت به سخت‌افزار، تنظیمات Ollama و مدل انتخاب‌شده بستگی دارد و حداقل یکسانی برای همهٔ سیستم‌ها نمی‌توان تضمین کرد. برای دانلود اولیهٔ Ollama و مدل به اینترنت نیاز دارید؛ پس از نصب مدل محلی، ترجمه با آن بدون اینترنت انجام می‌شود.</p>
     </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">Requirements</p>
@@ -48,7 +48,7 @@
         <li><strong>Ollama:</strong> the app that runs the model on your computer.</li>
         <li><strong>Translation model:</strong> Tazino's default is <code>Hy-MT3-1.8B-Q8_0</code>.</li>
       </ul>
-      <p class="note">You need internet access for the initial Ollama and model downloads. Once Ollama and the local model are installed, translations with the default model work offline; new extension versions must be downloaded from GitHub and loaded manually.</p>
+      <p class="note">The default model file is about 1.91 GB; this file size is not the amount of RAM required at runtime. Memory use and speed depend on your hardware, Ollama settings, and selected model, so a single minimum requirement cannot be guaranteed for every system. Internet is needed for the initial Ollama and model downloads; once the local model is installed, translation with it works offline.</p>
     </section>
 
     <section class="card" data-lang="fa">
@@ -85,6 +85,7 @@ ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile</code></pre>
       <p>برای اطمینان، اجرا کنید:</p>
       <pre><code>ollama list</code></pre>
       <p class="note">نکتهٔ مهم: دانلود فایل GGUF به‌تنهایی مدل را به Ollama اضافه نمی‌کند. دستور <code>ollama create</code> آن فایل را با نام مشخص داخل Ollama ثبت می‌کند. در خروجی <code>ollama list</code> باید نام <code>Hy-MT3-1.8B-Q8_0</code> را ببینید؛ ممکن است Ollama آن را با پسوند <code>:latest</code> نشان دهد که همان مدل پیش‌فرض است و تازینو این دو نام را یکسان تشخیص می‌دهد. بعد از ثبت موفق، می‌توانید فایل GGUF و Modelfile موقت را حذف کنید؛ Ollama نسخهٔ واردشده را در محل ذخیرهٔ مدل‌های خودش نگه می‌دارد.</p>
+      <p>Hy-MT3 مدل پیش‌فرض است، نه تنها مدلی که می‌توانید استفاده کنید. در صفحهٔ <a href="options.html">تنظیمات</a> می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را انتخاب کنید. کیفیت ترجمه، پشتیبانی زبان‌ها، سرعت و مصرف منابع با مدل تغییر می‌کند؛ برای مدل‌های ابری یا متصل به سرویس‌دهندهٔ راه‌دور، متن ممکن است از دستگاه خارج شود.</p>
     </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">Step 2</p>
@@ -99,6 +100,7 @@ ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile</code></pre>
       <p>Check that the model was created:</p>
       <pre><code>ollama list</code></pre>
       <p class="note">Important: downloading the GGUF file does not add the model to Ollama by itself. The <code>ollama create</code> command imports that file into Ollama under the chosen name. You should see <code>Hy-MT3-1.8B-Q8_0</code> in <code>ollama list</code>; Ollama may display it with the <code>:latest</code> tag. Tazino treats both forms as the same default model. After the import succeeds, you can delete the downloaded GGUF and temporary Modelfile; Ollama keeps its own model copy.</p>
+      <p>Hy-MT3 is the default, not the only model you can use. In <a href="options.html">Settings</a>, you can choose any installed model compatible with Ollama's chat API. Translation quality, language coverage, speed, and resource use vary by model; cloud-connected or remote-provider models may send text off your device.</p>
     </section>
 
     <section class="card" data-lang="fa">
