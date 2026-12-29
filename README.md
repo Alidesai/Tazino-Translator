@@ -84,7 +84,7 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 تازینو به‌صورت افزونهٔ محلی نصب می‌شود؛ بنابراین Chrome آن را از GitHub خودکار به‌روزرسانی نمی‌کند. هر زمان نسخهٔ تازه‌ای منتشر شد، این مراحل را انجام دهید:
 
-1. در مخزن GitHub ابتدا فایل **CHANGELOG** و شمارهٔ نسخهٔ جدید را بررسی کنید.
+1. در مخزن GitHub شمارهٔ نسخهٔ فعلی را در فایل `manifest.json` بررسی کنید و آن را با نسخهٔ نمایش‌داده‌شده در کارت افزونهٔ Chrome مقایسه کنید.
 2. از منوی **Code → Download ZIP** آخرین نسخهٔ شاخهٔ `main` را دانلود و در یک پوشهٔ موقت استخراج کنید.
 3. Chrome را کاملاً ببندید؛ مطمئن شوید همهٔ پنجره‌های آن بسته شده‌اند.
 4. پوشه‌ای را پیدا کنید که هنگام نصب اولیه با **Load unpacked** انتخاب کرده بودید. از کل آن یک کپی پشتیبان در محل دیگری بسازید.
@@ -92,7 +92,7 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 6. Chrome را دوباره باز کنید، به `chrome://extensions` بروید و روی **Reload** کارت تازینو بزنید.
 7. شمارهٔ نسخهٔ نمایش‌داده‌شده در کارت افزونه را با مقدار `version` در فایل `manifest.json` نسخهٔ جدید مقایسه کنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را نگه دارید یا حذف کنید.
 
-افزونه را **Remove** نکنید و مسیر پوشهٔ اصلی را تغییر ندهید؛ این کار برای حفظ همان نصب و تنظیمات محلی است. اگر Chrome برای نسخهٔ تازه مجوز جدیدی خواست، قبل از تأیید آن را با تغییرات اعلام‌شده در CHANGELOG تطبیق دهید. اگر دسترسی درخواستی نامرتبط یا نامفهوم بود، آن را تأیید نکنید. اگر نسخهٔ تازه درست اجرا نشد، Chrome را ببندید، محتویات نسخهٔ خراب را از پوشهٔ اصلی پاک کنید، محتویات نسخهٔ پشتیبان را به همان مسیر برگردانید و دوباره Chrome را باز کرده و Reload بزنید.
+افزونه را **Remove** نکنید و مسیر پوشهٔ اصلی را تغییر ندهید؛ این کار برای حفظ همان نصب و تنظیمات محلی است. اگر Chrome برای نسخهٔ تازه مجوز جدیدی خواست، فقط زمانی آن را تأیید کنید که دلیل درخواست روشن و با قابلیت افزوده‌شده مرتبط باشد؛ درخواست نامفهوم یا نامرتبط را رد کنید. اگر نسخهٔ تازه درست اجرا نشد، Chrome را ببندید، محتویات نسخهٔ خراب را از پوشهٔ اصلی پاک کنید، محتویات نسخهٔ پشتیبان را به همان مسیر برگردانید و دوباره Chrome را باز کرده و Reload بزنید.
 
 ## استفادهٔ روزمره
 
@@ -202,7 +202,7 @@ ollama list
 
 Tazino is installed locally as an unpacked extension, so Chrome does not update it from GitHub automatically. When a new version is available:
 
-1. Check the repository's **CHANGELOG** and the new version number.
+1. Check the current version in `manifest.json` and compare it with the version shown on the extension card in Chrome.
 2. Select **Code → Download ZIP** to download the latest version from the `main` branch, then extract it to a temporary folder.
 3. Fully close Chrome, including all its windows.
 4. Find the original folder you selected with **Load unpacked**. Make a backup copy of the entire folder in another location.
@@ -210,7 +210,7 @@ Tazino is installed locally as an unpacked extension, so Chrome does not update 
 6. Reopen Chrome, open `chrome://extensions`, and click **Reload** on the Tazino card.
 7. Compare the version shown on the extension card with the `version` field in the new `manifest.json`. Once the new version works, you may keep or delete the backup.
 
-Do not **Remove** the extension or change the original folder path; keeping the same installation helps preserve its local settings. If Chrome asks for a new permission, compare it with the CHANGELOG before approving. Do not approve an unfamiliar or unrelated permission request. If the new version does not work, close Chrome, clear the contents of the original folder, restore the backup contents to that same path, reopen Chrome, and click Reload again.
+Do not **Remove** the extension or change the original folder path; keeping the same installation helps preserve its local settings. If Chrome asks for a new permission, approve it only when its purpose is clear and relevant to the added functionality. Reject unfamiliar or unrelated requests. If the new version does not work, close Chrome, clear the contents of the original folder, restore the backup contents to that same path, reopen Chrome, and click Reload again.
 
 ## Local connection architecture
 
