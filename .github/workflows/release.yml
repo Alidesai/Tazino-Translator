@@ -136,7 +136,7 @@ jobs:
           (cd "$STAGE" && zip -qr "$ZIP" "Tazino-Translator-$VERSION")
           unzip -t "$ZIP"
 
-          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\\.md$|(^|/)update\\.json$'; then
+          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)update\.json$'; then
             echo "Development or repository-only files entered the release ZIP." >&2
             exit 1
           fi
