@@ -241,26 +241,22 @@ test('Hy-MT3 is kept in its documented non-thinking mode', async () => {
   assert.match(background, /HY_MT3_MAX_OUTPUT_TOKENS = 4096/);
 });
 
-test('Windows Ollama helper emits valid nested PowerShell conditionals', async () => {
-  const pageSource = await read('pages.js');
-  const start = pageSource.indexOf('function buildWindowsOllamaHelper(extensionId) {');
-  const end = pageSource.indexOf('\n  global.TazinoPages', start);
-  assert.ok(start >= 0 && end > start, 'The helper builder must remain available for testing.');
-  const context = {};
-  vm.createContext(context);
-  vm.runInContext(
-    pageSource.slice(start, end) + '\nglobalThis.__buildHelper = buildWindowsOllamaHelper;',
-    context,
-    { filename: 'pages-helper-test.js' }
-  );
-  const helper = context.__buildHelper('abcdefghijklmnopabcdefghijklmnop');
-  assert.match(helper, /chrome-extension:\/\/abcdefghijklmnopabcdefghijklmnop/);
-  assert.doesNotMatch(helper, /;\s*elseif\b/i);
-  assert.match(helper, /GetEnvironmentVariable\(\$name,'Machine'\)/);
-  assert.match(helper, /\$effectiveCurrent=if\(\$null -ne \$userCurrent\)\{\$userCurrent\}else\{\$machineCurrent\}/);
-  assert.doesNotMatch(helper, /\$machineItems\s*\+\s*\$userItems/);
-  assert.match(helper, /SetEnvironmentVariable\(\$name,[\s\S]*?'User'\)/);
-  assert.match(helper, /chrome-extension:\/\/\*.*already allows every extension/);
+test('Windows setup uses a native double-click GUI, not generated shell scripts', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  const setup = await read('setup.html');
+  const pages = await read('pages.js');
+  assert.match(gui, /class SetupForm : Form/);
+  assert.match(gui, /FolderBrowserDialog/);
+  assert.match(gui, /OpenFileDialog/);
+  assert.match(gui, /HttpCompletionOption\.ResponseHeadersRead/);
+  assert.match(gui, /SHA256\.Create\(\)/);
+  assert.match(gui, /OLLAMA_ORIGINS/);
+  assert.match(gui, /EnvironmentVariableTarget\.User/);
+  assert.match(gui, /chrome-extension:\/\/dldampaeegconaepckacncgffjngkpmp/);
+  assert.match(gui, /CreateNoWindow = true/);
+  assert.match(gui, /ollama create/);
+  assert.match(setup, /Tazino Setup\.exe/);
+  assert.doesNotMatch(setup + pages, /Tazino_Ollama_Access\.bat|buildWindowsOllamaHelper|powershell -ExecutionPolicy|bash \.\/scripts/i);
 });
 
 test('incomplete length-limited translations are not saved as completed history', async () => {
@@ -315,25 +311,18 @@ test('models without Think support never receive a think request field', async (
   assert.equal(background.split('effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported').length - 1, 2);
 });
 
-test('model setup helpers and benchmark assets are present', async () => {
-  assert.equal(await exists('scripts/setup-model.ps1'), true);
-  assert.equal(await exists('scripts/setup-model.sh'), true);
-  assert.equal(await exists('scripts/import-model.ps1'), true);
-  assert.equal(await exists('scripts/import-model.sh'), true);
-  const importPowerShell = await read('scripts/import-model.ps1');
-  const importShell = await read('scripts/import-model.sh');
-  for (const source of [importPowerShell, importShell]) {
-    assert.match(source, /ollama list/);
-    assert.match(source, /ollama show/);
-    assert.match(source, /ollama create/);
-    assert.match(source, /03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8/);
-  }
-  assert.match(importPowerShell, /OpenFileDialog/);
-  assert.match(importShell, /zenity|kdialog/);
-  assert.match(importPowerShell, /GetUnresolvedProviderPathFromPSPath/);
-  assert.match(importShell, /model_path=.*sed/);
-  const setupShellForPath = await read('scripts/setup-model.sh');
-  assert.match(setupShellForPath, /folder_input=.*sed/);
+test('graphical setup source and benchmark assets are present', async () => {
+  assert.equal(await exists('tools/installer/TazinoSetup.cs'), true);
+  assert.equal(await exists('scripts/setup-model.ps1'), false);
+  assert.equal(await exists('scripts/setup-model.sh'), false);
+  assert.equal(await exists('scripts/import-model.ps1'), false);
+  assert.equal(await exists('scripts/import-model.sh'), false);
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  assert.match(gui, /Hy-MT3-1\.8B-Q8_0/);
+  assert.match(gui, /03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8/);
+  assert.match(gui, /OLLAMA_ORIGINS/);
+  assert.equal(await exists('benchmarks/SCORING.md'), true);
+  assert.equal(await exists('benchmarks/corpus.json'), true);
   assert.equal(await exists('update.json'), true);
   const update = JSON.parse(await read('update.json'));
   const manifestForUpdate = JSON.parse(await read('manifest.json'));
