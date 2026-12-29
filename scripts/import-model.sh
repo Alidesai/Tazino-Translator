@@ -34,8 +34,8 @@ elif command -v kdialog >/dev/null 2>&1; then
 fi
 if [[ -z "$model_path" ]]; then read -r -p 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel): ' model_path; fi
 [[ -n "$model_path" ]] || { printf 'Cancelled. No files were changed.\n'; exit 0; }
+if [[ "$model_path" == '~/'* ]]; then model_path="$HOME/$(printf '%s' "$model_path" | cut -c3-)"; fi
 verify_file "$model_path"
-if [[ "$model_path" == '~/'* ]]; then model_path="$HOME/${model_path:2}"; fi
 model_path="$(cd "$(dirname "$model_path")" && pwd)/$(basename "$model_path")"
 [[ "$model_path" != *'"'* && "$model_path" != *$'\n'* && "$model_path" != *$'\r'* ]] || fail 'The selected path contains unsupported quote or line-break characters.'
 read -r -p "Import the verified file '$model_path' into Ollama as '$MODEL_NAME'? [y/N] " answer
