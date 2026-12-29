@@ -606,6 +606,15 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   }
 }
 
+function isCompleteTranslationResult(result) {
+  return Boolean(
+    result &&
+    typeof result.text === 'string' &&
+    result.text.trim() &&
+    result.doneReason !== 'length'
+  );
+}
+
 async function streamTranslation(text, settings, targetLanguage, externalSignal, onChunk, events = {}) {
   const target = normalizeTarget(targetLanguage);
   const source = normalizeSourceText(text).trim();
@@ -748,7 +757,7 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     });
     if (!isCurrent()) return;
 
-    if (result.text) await addToHistory(cleanSource, target, result.text);
+    if (isCompleteTranslationResult(result)) await addToHistory(cleanSource, target, result.text);
 
     await sendToFrame(tabId, displayFrameId, {
       type: 'TAZINO_TRANSLATE_DONE',
@@ -1006,7 +1015,7 @@ chrome.runtime.onConnect.addListener(port => {
         }
       });
       if (controller === thisController) {
-        if (result.text) await addToHistory(source, target, result.text);
+        if (isCompleteTranslationResult(result)) await addToHistory(source, target, result.text);
         safePost({
           type: 'done',
           requestNumber: currentRequest,

@@ -143,3 +143,22 @@ test('Windows Ollama helper emits valid nested PowerShell conditionals', async (
   assert.match(helper, /SetEnvironmentVariable\(\$name,[\s\S]*?'User'\)/);
   assert.match(helper, /chrome-extension:\/\/\*.*already allows every extension/);
 });
+
+test('incomplete length-limited translations are not saved as completed history', async () => {
+  const background = await read('background.js');
+  const start = background.indexOf('function isCompleteTranslationResult(result) {');
+  const end = background.indexOf('\nasync function streamTranslation', start);
+  assert.ok(start >= 0 && end > start, 'The history completion guard must exist.');
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(
+    background.slice(start, end) + '\nglobalThis.__isComplete = isCompleteTranslationResult;',
+    context,
+    { filename: 'history-completion-test.js' }
+  );
+  assert.equal(context.__isComplete({ text: 'Complete translation', doneReason: 'stop' }), true);
+  assert.equal(context.__isComplete({ text: 'Partial translation', doneReason: 'length' }), false);
+  assert.equal(context.__isComplete({ text: '', doneReason: 'stop' }), false);
+  assert.equal(context.__isComplete(null), false);
+  assert.equal((background.match(/if \\(isCompleteTranslationResult\\(result\\)\\) await addToHistory/g) || []).length, 2);
+});
