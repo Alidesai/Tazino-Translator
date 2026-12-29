@@ -100,6 +100,8 @@ let latestRequestNumber = null;
 let fullResult = '';
 let isTranslating = false;
 let lastHealth = null;
+let healthCheckPromise = null;
+let waitingForInitialHealth = false;
 let resultFrame = 0;
 let readingScale = 1;
 let savedModel = '';
@@ -640,21 +642,32 @@ function applyHealth(health) {
 }
 
 async function checkConnection() {
+  if (healthCheckPromise) return healthCheckPromise;
   const reqId = ++healthRequestId;
   $('refreshConnection').disabled = true;
   setConnection('', t('checkingOllama'), t('keepOllamaRunning'));
+
+  const request = (async () => {
+    try {
+      const health = await sendRuntimeMessage({ type: 'TAZINO_GET_HEALTH' });
+      if (reqId !== healthRequestId) return;
+      applyHealth(health);
+    } catch (error) {
+      if (reqId !== healthRequestId) return;
+      lastHealth = { ok: false, state: 'offline', message: error?.message || '' };
+      $('loadModel').disabled = true;
+      renderSetupHelp(lastHealth);
+      setConnection('bad', t('connectionFailed'), error?.message || t('keepOllamaRunning'));
+    } finally {
+      if (reqId === healthRequestId) $('refreshConnection').disabled = false;
+    }
+  })();
+
+  healthCheckPromise = request;
   try {
-    const health = await sendRuntimeMessage({ type: 'TAZINO_GET_HEALTH' });
-    if (reqId !== healthRequestId) return;
-    applyHealth(health);
-  } catch (error) {
-    if (reqId !== healthRequestId) return;
-    lastHealth = { ok: false, state: 'offline', message: error?.message || '' };
-    $('loadModel').disabled = true;
-    renderSetupHelp(lastHealth);
-    setConnection('bad', t('connectionFailed'), error?.message || t('keepOllamaRunning'));
+    await request;
   } finally {
-    if (reqId === healthRequestId) $('refreshConnection').disabled = false;
+    if (healthCheckPromise === request) healthCheckPromise = null;
   }
 }
 
@@ -728,18 +741,24 @@ function hideRetry() { $('retry').hidden = true; }
 function showRetry() { $('retry').hidden = false; }
 
 async function beginTranslation() {
-  if (isTranslating) return;
-  if (!lastHealth) {
+  if (isTranslating || waitingForInitialHealth) return;
+
+  if (!lastHealth?.ok || lastHealth.state !== 'ready') {
+    waitingForInitialHealth = true;
+    $('translate').disabled = true;
     renderSetupHelp({ ok: false, state: 'checking' });
-    $('result').textContent = t('setupBlockedResult');
-    $('result').className = 'result-content error';
-    $('copy').disabled = true;
     setResultStatus(t('checkingOllama'), 'warn');
-    void checkConnection();
-    return;
+    try {
+      // Reuse the popup's startup check; the first click waits for readiness instead of asking the user to click twice.
+      await checkConnection();
+    } finally {
+      waitingForInitialHealth = false;
+      $('translate').disabled = false;
+    }
   }
-  if (!lastHealth.ok || lastHealth.state !== 'ready') {
-    renderSetupHelp(lastHealth);
+
+  if (!lastHealth?.ok || lastHealth.state !== 'ready') {
+    renderSetupHelp(lastHealth || { ok: false, state: 'offline' });
     $('result').textContent = t('setupBlockedResult');
     $('result').className = 'result-content error';
     $('copy').disabled = true;
