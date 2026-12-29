@@ -110,7 +110,7 @@ test('README creator attribution is present in Persian and English', async () =>
 
 test('the floating panel uses the Tazino namespace, not the legacy prefix', async () => {
   const panelSource = await read('content.js');
-  assert.match(panelSource, /\\.tz-panel/);
+  assert.ok(panelSource.includes('.tz-panel'), 'The shadow panel must use the Tazino CSS namespace.');
   assert.doesNotMatch(panelSource, /tj-/);
 });
 
