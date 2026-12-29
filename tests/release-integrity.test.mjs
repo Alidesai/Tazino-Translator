@@ -92,6 +92,18 @@ test('HTML pages contain no duplicate IDs', async () => {
   }
 });
 
+test('setup page shows only the current operating system instructions', async () => {
+  const setup = await read('setup.html');
+  const pages = await read('pages.js');
+  assert.match(setup, /class="card ollama-origin-instructions" data-lang="fa"/);
+  assert.match(setup, /data-os="windows"/);
+  assert.match(setup, /data-os="mac"/);
+  assert.match(setup, /data-os="linux"/);
+  assert.match(pages, /note\.hidden = note\.dataset\.os !== platform/);
+  assert.match(pages, /card\.hidden = platform === 'windows' \|\| platform === 'other'/);
+  assert.match(pages, /downloadHelperButton\.hidden = platform !== 'windows'/);
+});
+
 test('popup and settings scripts reference only existing static element IDs', async () => {
   for (const [htmlFile, scriptFile] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
     const html = await read(htmlFile);

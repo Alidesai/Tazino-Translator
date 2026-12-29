@@ -170,9 +170,27 @@
       const helperStatus = document.getElementById('setupHelperStatus');
       const extensionId = global.chrome?.runtime?.id || '';
       const origin = /^[a-p]{32}$/.test(extensionId) ? 'chrome-extension://' + extensionId : '';
+      const platformInfo = [
+        global.navigator?.userAgentData?.platform,
+        global.navigator?.platform,
+        global.navigator?.userAgent
+      ].filter(Boolean).join(' ');
+      const platform = /Windows/i.test(platformInfo) ? 'windows'
+        : /Mac/i.test(platformInfo) ? 'mac'
+        : /Linux|CrOS/i.test(platformInfo) ? 'linux'
+        : 'other';
+      for (const note of document.querySelectorAll('[data-os]')) {
+        note.hidden = note.dataset.os !== platform;
+      }
+      for (const card of document.querySelectorAll('.ollama-origin-instructions')) {
+        card.hidden = platform === 'windows' || platform === 'other';
+      }
       if (originNode) originNode.textContent = origin || 'Unavailable';
       if (copyOriginButton) copyOriginButton.disabled = !origin;
-      if (downloadHelperButton) downloadHelperButton.disabled = !origin;
+      if (downloadHelperButton) {
+        downloadHelperButton.hidden = platform !== 'windows';
+        downloadHelperButton.disabled = !origin || platform !== 'windows';
+      }
 
       const setHelperStatus = key => {
         if (!helperStatus) return;

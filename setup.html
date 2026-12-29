@@ -107,19 +107,21 @@
       <p>Hy-MT3 is the default, not the only option. In <a href="options.html">Settings</a>, choose any installed model compatible with Ollama's chat API. Quality, language coverage, speed, and resource use depend on the selected model; cloud models may send text to a remote provider.</p>
     </section>
 
-    <section class="card" data-lang="fa">
+    <section class="card ollama-origin-instructions" data-lang="fa">
       <p class="card-kicker">گام ۳ · تنظیم Ollama در macOS و Linux</p>
       <h2>تنظیم OLLAMA_ORIGINS در macOS و Linux</h2>
       <p>Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند. کارت بعدی مبدأ دقیق همین نصب افزونه را نمایش می‌دهد.</p>
-      <p class="note">در Windows از ابزار ساخته‌شده در کارت بعد استفاده کنید. در macOS، مبدأ را کپی کنید و در Terminal دستور <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی جایگزین‌شده اجرا کنید؛ سپس Ollama را کاملاً ببندید و باز کنید. اگر از قبل مبدأهای دیگری دارید، آن‌ها را با ویرگول حفظ و مبدأ تازینو را به همان فهرست اضافه کنید.</p>
-      <p class="note">در Linux با سرویس systemd، دستور <code>sudo systemctl edit ollama.service</code> را اجرا کنید و زیر بخش <code>[Service]</code> خط <code>Environment="OLLAMA_ORIGINS=chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی بنویسید؛ سپس <code>sudo systemctl daemon-reload</code> و <code>sudo systemctl restart ollama</code> را اجرا کنید. اگر قبلاً این متغیر را دارید، مقدارهای قبلی را در همان فهرست نگه دارید.</p>
+      <p class="note" data-os="windows">در Windows از ابزار ساخته‌شده در کارت بعد استفاده کنید.</p>
+      <p class="note" data-os="mac">در macOS، مبدأ را کپی کنید و در Terminal دستور <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی جایگزین‌شده اجرا کنید؛ سپس Ollama را کاملاً ببندید و باز کنید. اگر از قبل مبدأهای دیگری دارید، آن‌ها را با ویرگول حفظ و مبدأ تازینو را به همان فهرست اضافه کنید.</p>
+      <p class="note" data-os="linux">در Linux با سرویس systemd، دستور <code>sudo systemctl edit ollama.service</code> را اجرا کنید و زیر بخش <code>[Service]</code> خط <code>Environment="OLLAMA_ORIGINS=chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی بنویسید؛ سپس <code>sudo systemctl daemon-reload</code> و <code>sudo systemctl restart ollama</code> را اجرا کنید. اگر قبلاً این متغیر را دارید، مقدارهای قبلی را در همان فهرست نگه دارید.</p>
     </section>
-    <section class="card" data-lang="en">
+    <section class="card ollama-origin-instructions" data-lang="en">
       <p class="card-kicker">Step 3 · Configure Ollama on macOS and Linux</p>
       <h2>Configure OLLAMA_ORIGINS on macOS and Linux</h2>
       <p>Ollama must allow the extension’s exact origin in <code>OLLAMA_ORIGINS</code>. The next card displays the exact origin of this extension installation.</p>
-      <p class="note">On Windows, use the generated helper below. On macOS, copy the exact origin and run <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://EXACT-ID"</code> in Terminal, replacing the placeholder with the origin shown here, then fully quit and reopen Ollama. Preserve any origins already in that comma-separated value.</p>
-      <p class="note">On Linux with systemd, run <code>sudo systemctl edit ollama.service</code>, add <code>[Service]</code> and <code>Environment="OLLAMA_ORIGINS=chrome-extension://EXACT-ID"</code> with the real origin, then run <code>sudo systemctl daemon-reload</code> and <code>sudo systemctl restart ollama</code>. Preserve any origins already configured.</p>
+      <p class="note" data-os="windows">On Windows, use the generated helper in the next card.</p>
+      <p class="note" data-os="mac">On macOS, copy the exact origin and run <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://EXACT-ID"</code> in Terminal, replacing the placeholder with the origin shown here, then fully quit and reopen Ollama. Preserve any origins already in that comma-separated value.</p>
+      <p class="note" data-os="linux">On Linux with systemd, run <code>sudo systemctl edit ollama.service</code>, add <code>[Service]</code> and <code>Environment="OLLAMA_ORIGINS=chrome-extension://EXACT-ID"</code> with the real origin, then run <code>sudo systemctl daemon-reload</code> and <code>sudo systemctl restart ollama</code>. Preserve any origins already configured.</p>
     </section>
     <section class="card" id="ollamaOriginCard">
       <p class="card-kicker" data-i18n="setupOriginKicker">اتصال افزونه به Ollama</p>
