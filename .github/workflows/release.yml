@@ -24,12 +24,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe'
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler was not found.' }
           New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
-          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll '/out:dist\\Tazino Setup.exe' 'tools\\installer\\TazinoSetup.cs'
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll '/out:dist\Tazino Setup.exe' 'tools\installer\TazinoSetup.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Compilation of Tazino Setup.exe failed.' }
-          if (-not (Test-Path -LiteralPath 'dist\\Tazino Setup.exe')) { throw 'Tazino Setup.exe was not produced.' }
+          if (-not (Test-Path -LiteralPath 'dist\Tazino Setup.exe')) { throw 'Tazino Setup.exe was not produced.' }
       - name: Upload the graphical setup assistant
         uses: actions/upload-artifact@v4
         with:
@@ -107,7 +107,7 @@ jobs:
           test -f "$PACKAGE/manifest.json" && test -f "$PACKAGE/Tazino Setup.exe"
           node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
           test ! -d "$PACKAGE/tests" && test ! -d "$PACKAGE/benchmarks" && test ! -d "$PACKAGE/.github" && test ! -d "$PACKAGE/scripts" && test ! -d "$PACKAGE/tools"
-          if find "$PACKAGE" -type f | grep -E '/(README|PRIVACY)\\.md$|/update\\.json
+          if find "$PACKAGE" -type f | grep -E '/(README|PRIVACY)\.md$|/update\.json
           mkdir -p dist
           (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip" "Tazino-Translator-$VERSION")
           cd dist
