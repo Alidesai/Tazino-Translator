@@ -286,7 +286,11 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /SHA256\.Create\(\)/);
   assert.match(gui, /OLLAMA_ORIGINS/);
   assert.match(gui, /EnvironmentVariableTarget\.User/);
-  assert.match(gui, /effectiveValue = String\.IsNullOrWhiteSpace\(userValue\) \? machineValue : userValue/);
+  assert.match(gui, /effectiveValue = userValue == null \? machineValue : userValue/);
+  assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
+  assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
+  assert.match(gui, /API محلی Ollama در دسترس است/);
+  assert.match(gui, /مبدأ دقیق افزونه در OLLAMA_ORIGINS ثبت نشده است/);
   assert.match(gui, /BroadcastEnvironmentChange\(\)/);
   assert.match(gui, /Arguments = "create "/);
   assert.doesNotMatch(gui, /Replace\("\\\\", "\\\\\\\\"\)/);
