@@ -740,8 +740,16 @@ test('page-panel stream messages are delivered in order when chunk delivery is d
   };
 
   await env.context.__tazinoTest.runFrameTranslation(44, 'Hello world.', 'fa', false);
-  assert.deepEqual(
-    delivered,
-    ['TAZINO_TRANSLATE_START', 'TAZINO_TRANSLATE_CHUNK', 'TAZINO_TRANSLATE_ERROR']
-  );
+  const startIndex = delivered.indexOf('TAZINO_TRANSLATE_START');
+  const progressIndex = delivered.indexOf('TAZINO_TRANSLATE_PROGRESS');
+  const errorIndex = delivered.indexOf('TAZINO_TRANSLATE_ERROR');
+  const chunkIndices = delivered
+    .map((type, index) => type === 'TAZINO_TRANSLATE_CHUNK' ? index : -1)
+    .filter(index => index >= 0);
+  assert.equal(startIndex, 0);
+  assert.ok(progressIndex > startIndex, 'progress must follow the start event');
+  assert.ok(chunkIndices.length > 0, 'the partial translation chunks must be delivered');
+  assert.ok(chunkIndices.every(index => index > progressIndex && index < errorIndex),
+    'every partial chunk must arrive before the error');
+  assert.equal(errorIndex, delivered.length - 1, 'the error must be the final event');
 });
