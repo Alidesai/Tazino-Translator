@@ -50,14 +50,16 @@
       <h2>نحوهٔ کار تازینو</h2>
       <p>افزونه مدل هوش مصنوعی را در خود ندارد؛ متن را فقط پس از اقدام شما به API محلی Ollama در <code>http://127.0.0.1:11434</code> می‌فرستد و نتیجه را در پنجره یا پنل شناور نشان می‌دهد.</p>
       <p>اتصال محلی با HTTP انجام می‌شود، نه HTTPS. برای دسترسی مرورگر، مبدأ دقیق افزونه باید در <code>OLLAMA_ORIGINS</code> مجاز شود؛ این تنظیم فقط فهرست مبدأهای مرورگر (CORS) است و احراز هویت یا رمزنگاری اضافه ایجاد نمی‌کند.</p>
-      <p>صفحه‌ها در پس‌زمینه اسکن نمی‌شوند. مدل پیش‌فرض محلی است، اما اگر در Ollama مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، آن ارائه‌دهنده ممکن است متن را دریافت کند. جزئیات در <a href="privacy.html">سیاست حریم خصوصی</a> آمده است.</p>
+      <p>صفحه‌ها در پس‌زمینه اسکن نمی‌شوند. خروجی به‌صورت تدریجی نمایش داده می‌شود و اگر جریان با خطا قطع شود، بخش دریافت‌شده حفظ می‌شود تا بتوانید آن را کپی یا از متن اصلی دوباره ترجمه کنید. فقط ترجمه‌های کامل در تاریخچه قرار می‌گیرند.</p>
+      <p>مدل پیش‌فرض محلی است، اما اگر در Ollama مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، آن ارائه‌دهنده ممکن است متن را دریافت کند. جزئیات در <a href="privacy.html">سیاست حریم خصوصی</a> آمده است.</p>
     </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">How it works</p>
       <h2>How Tazino works</h2>
       <p>The extension does not contain the AI model. Only after you request a translation, it sends the text to the local Ollama API at <code>http://127.0.0.1:11434</code> and displays the result in the popup or floating panel.</p>
       <p>The local connection uses HTTP, not HTTPS. For browser access, Ollama must allow the extension's exact origin in <code>OLLAMA_ORIGINS</code>; this is a browser-origin (CORS) allowlist, not additional authentication or encryption.</p>
-      <p>Webpages are not scanned in the background. The default model runs locally, but a cloud-connected or remote-provider model selected in Ollama may send text to that provider. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
+      <p>Webpages are not scanned in the background. Output streams as it is generated; if an error interrupts the stream, the received portion is preserved so you can copy it or retry from the original source. Only completed translations enter history.</p>
+      <p>The default model runs locally, but a cloud-connected or remote-provider model selected in Ollama may send text to that provider. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
     </section>
     <section class="card" data-lang="fa">
       <p class="card-kicker">دسترسی سریع</p>

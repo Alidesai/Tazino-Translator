@@ -16,7 +16,7 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های مربوط به نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه را می‌توان از داخل افزونه نیز پاک کرد.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره، وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه را می‌توان از داخل افزونه نیز پاک کرد.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### بررسی نسخهٔ جدید
@@ -41,7 +41,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft and up to 15 recent translations are stored in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; you can also clear the history inside the extension.
+- **Draft and history:** the popup draft, the completeness status of its current result, and up to 15 recent translations are stored in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; you can also clear the history inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Update checks

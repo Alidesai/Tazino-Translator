@@ -75,6 +75,7 @@
         <li><strong>سنجاق:</strong> پنل را هنگام کلیک بیرون باز نگه می‌دارد.</li>
         <li><strong>بازکردن عریض:</strong> عرض پنل را بیشتر می‌کند؛ دوباره بزنید تا به اندازهٔ قبلی برگردد.</li>
         <li><strong>کپی و بستن:</strong> ترجمه را کپی می‌کند یا پنل را می‌بندد. کلید <kbd>Esc</kbd> هم پنل را می‌بندد.</li>
+        <li><strong>تلاش دوباره:</strong> اگر ترجمه با خطا قطع شود، دکمهٔ تلاش دوباره ظاهر می‌شود و درخواست را از متن اصلی شروع می‌کند؛ ترجمه از نقطهٔ قطع‌شده ادامه پیدا نمی‌کند.</li>
       </ul>
       <p class="note">برای متن‌های داخل بعضی صفحات محافظت‌شده، PDFها یا قاب‌های محدودشده ممکن است مرورگر اجازهٔ دسترسی ندهد.</p>
     </section>
@@ -92,6 +93,7 @@
         <li><strong>Pin:</strong> keeps the panel open when you click outside it.</li>
         <li><strong>Expand:</strong> makes the panel wider; click again to restore it.</li>
         <li><strong>Copy and close:</strong> copy the result or close the panel. You can also press <kbd>Esc</kbd>.</li>
+        <li><strong>Retry:</strong> when an error interrupts translation, Retry appears and starts a fresh request from the original source; it does not resume at the interruption point.</li>
       </ul>
       <p class="note">Some protected pages, PDF viewers, and restricted frames do not allow extensions to read selected text.</p>
     </section>
@@ -110,6 +112,7 @@
         <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
         <li><strong>تاریخچه:</strong> حداکثر ۱۵ ترجمهٔ کامل اخیر را در فضای نشست Chrome نگه می‌دارد؛ ممکن است با پایان نشست یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شود. می‌توانید آن را از داخل تازینو هم پاک کنید.</li>
         <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
+        <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
       </ul>
     </section>
     <section class="card" data-lang="en">
@@ -126,6 +129,7 @@
         <li><strong>Copy:</strong> copies the result to your clipboard.</li>
         <li><strong>History:</strong> keeps up to 15 completed translations in Chrome session storage; it may be cleared when the session ends or the extension is restarted or updated. You can also clear it inside Tazino.</li>
         <li><strong>Clear:</strong> removes the current text and result.</li>
+        <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. Retry starts again from the original source. Only completed translations are saved in history.</li>
       </ul>
     </section>
 
@@ -146,7 +150,8 @@
       <p class="card-kicker">متن بلند و تنظیمات</p>
       <h2>نکته‌های کاربردی</h2>
       <ul>
-        <li><strong>متن بلند:</strong> سقف هر درخواست ۶۰ هزار نویسه است. متن به بخش‌های کوچک‌تر تقسیم و به‌ترتیب ترجمه می‌شود؛ نوار پیشرفت تعداد بخش‌ها را نشان می‌دهد.</li>
+        <li><strong>متن بلند:</strong> هر ورودی حداکثر ۶۰ هزار نویسه است؛ هر بخش ارسالی به مدل حداکثر ۱۰ هزار نویسه در ترجمهٔ انگلیسی به فارسی و ۶ هزار نویسه در ترجمهٔ فارسی به انگلیسی دارد. تازینو تا حد امکان مرز پاراگراف، جمله و واژه را حفظ می‌کند و بخش‌ها را به‌ترتیب می‌فرستد؛ نوار پیشرفت بخش جاری را نشان می‌دهد.</li>
+        <li><strong>سقف خروجی مدل:</strong> اگر مدل به سقف تولید پاسخ برسد، نتیجه ناقص علامت می‌خورد و قابل کپی است. متن را کوتاه‌تر کنید یا مدل سازگار دیگری را انتخاب کنید؛ این وضعیت با خطای قطع اتصال فرق دارد.</li>
         <li><strong>انتخاب مدل:</strong> Hy-MT3 مدل پیش‌فرض است، اما می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را از <a href="options.html">تنظیمات</a> انتخاب کنید. انتخاب مدل ذخیره می‌شود؛ کیفیت، سرعت و پشتیبانی زبان‌ها به مدل بستگی دارد. برای دریافت و ثبت مدل پیش‌فرض، دستیار گرافیکی <code>Tazino Setup.exe</code> را از پوشهٔ بستهٔ استخراج‌شده اجرا کنید.</li>
         <li><strong>Think:</strong> فقط برای مدل‌هایی که این قابلیت را پشتیبانی می‌کنند فعال می‌شود. مدل پیش‌فرض Hy-MT3 به Think نیاز ندارد.</li>
         <li><strong>بارگذاری مدل:</strong> اگر Ollama تازه باز شده است، می‌توانید مدل را از تنظیمات از قبل بارگذاری کنید تا ترجمهٔ اول سریع‌تر شروع شود.</li>
@@ -156,7 +161,8 @@
       <p class="card-kicker">Long text and settings</p>
       <h2>Useful notes</h2>
       <ul>
-        <li><strong>Long text:</strong> each request accepts up to 60,000 characters. Text is split into smaller parts and translated in order; the progress bar shows the current part.</li>
+        <li><strong>Long text:</strong> the full input can contain up to 60,000 characters. Each model request is limited to 10,000 characters for English-to-Persian and 6,000 for Persian-to-English. Tazino tries to keep paragraph, sentence, and word boundaries intact, then sends the parts in order; the progress bar shows the current part.</li>
+        <li><strong>Model output limit:</strong> if the model reaches its generation limit, the result is marked partial and remains copyable. Shorten the source or choose another compatible model; this differs from a connection interruption.</li>
         <li><strong>Choose a model:</strong> Hy-MT3 is the default, but you can select any installed model compatible with Ollama's chat API in <a href="options.html">Settings</a>. The selection is saved; quality, speed, and language coverage depend on the selected model. Run <code>Tazino Setup.exe</code> from the extracted package folder to download and register the default model.</li>
         <li><strong>Think:</strong> available only when the selected model supports it. The default Hy-MT3 model does not need Think.</li>
         <li><strong>Load model:</strong> after opening Ollama, you can preload the model from Settings to make the first translation start faster.</li>
