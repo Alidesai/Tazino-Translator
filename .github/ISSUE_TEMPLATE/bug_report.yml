@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible problem with Tazino.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include private translation text, passwords, access tokens, or personal information. Remove sensitive details from screenshots and logs.
+  - type: input
+    id: tazino_version
+    attributes:
+      label: Tazino version
+      placeholder: 1.0.1
+    validations:
+      required: true
+  - type: input
+    id: chrome_version
+    attributes:
+      label: Chrome or Chromium version
+    validations:
+      required: true
+  - type: input
+    id: operating_system
+    attributes:
+      label: Operating system
+      placeholder: Windows 11, macOS, Linux
+    validations:
+      required: true
+  - type: input
+    id: ollama_version
+    attributes:
+      label: Ollama version and selected model
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact actions that trigger the problem.
+      placeholder: |
+        1. Open...
+        2. Select...
+        3. Click...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour and error message
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional screenshot or sanitized diagnostic details
+      description: Remove private text and account/device identifiers before attaching evidence.
+    validations:
+      required: false
