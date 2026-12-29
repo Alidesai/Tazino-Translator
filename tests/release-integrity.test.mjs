@@ -200,18 +200,34 @@ test('all JavaScript source files parse as classic extension scripts', async () 
   }
 });
 
-test('all translated internal pages have matching page dictionary keys', async () => {
-  const pages = await read('pages.js');
-  const htmlFiles = ['about.html', 'guide.html', 'privacy.html', 'setup.html'];
-  for (const htmlFile of htmlFiles) {
+test('all translated internal pages have matching page dictionary keys in both languages', async () => {
+  const pageSource = await read('pages.js');
+  const dictionaryStart = pageSource.indexOf('const PAGE_I18N = {');
+  const dictionaryEnd = pageSource.indexOf('\n\n  function getCachedLang', dictionaryStart);
+  assert.ok(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart, 'Page dictionaries must remain available.');
+  const context = {};
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(
+    pageSource.slice(dictionaryStart, dictionaryEnd) + '\nglobalThis.__PAGE_I18N = PAGE_I18N;',
+    context,
+    { filename: 'page-i18n-test.js' }
+  );
+  const dictionaries = context.__PAGE_I18N;
+  for (const htmlFile of ['about.html', 'guide.html', 'privacy.html', 'setup.html']) {
     const source = await read(htmlFile);
+    const page = source.match(/<body[^>]*data-page=["']([^"']+)["']/i)?.[1];
+    assert.ok(page && dictionaries[page], htmlFile + ' must map to a page dictionary.');
     const keys = [...source.matchAll(/\bdata-i18n(?:-title|-aria)?=["']([^"']+)["']/gi)].map(match => match[1]);
-    for (const key of keys) {
-      assert.ok(pages.includes(key + ':'), htmlFile + ' references a missing page translation: ' + key);
+    for (const lang of ['fa', 'en']) {
+      for (const key of keys) {
+        assert.ok(Object.prototype.hasOwnProperty.call(dictionaries[page][lang], key),
+          htmlFile + ' references a missing ' + lang + ' translation: ' + key);
+      }
     }
   }
-  assert.doesNotMatch(pages, /setupHelperUnavailable/);
-  assert.match(pages, /setupOriginUnavailable/);
+  assert.doesNotMatch(pageSource, /setupHelperUnavailable/);
+  assert.match(pageSource, /setupOriginUnavailable/);
 });
 
 test('popup and settings localization keys exist in both languages', async () => {
