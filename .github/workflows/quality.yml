@@ -122,7 +122,7 @@ jobs:
       - name: Upload the clean test package
         uses: actions/upload-artifact@v4
         with:
-          name: Tazino-Translator-\${{ github.sha }}-test-package
+          name: Tazino-Translator-test-package
           path: |
             dist/Tazino-Translator-*-test.zip
             dist/Tazino-Translator-*-test.zip.sha256
