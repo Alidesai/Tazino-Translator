@@ -41,3 +41,21 @@ test('both interfaces distinguish output-limited or interrupted text from a full
   assert.match(panel, /resultNode\.dataset\.state = limited \? 'partial' : 'ready'/);
   assert.match(panel, /!\['ready', 'partial'\]\.includes\(resultNode\.dataset\.state\)/);
 });
+
+
+test('floating panel ignores delayed progress, thinking, chunks, and terminal events after a request ends', () => {
+  const handlers = [
+    ['updateProgress', /!isTranslating/],
+    ['appendThinking', /!isTranslating/],
+    ['appendChunk', /!isTranslating/],
+    ['finishTranslation', /!isTranslating/],
+    ['showError', /!isTranslating/]
+  ];
+  for (const [name, guard] of handlers) {
+    const start = panel.indexOf('function ' + name + '(');
+    assert.ok(start >= 0, name + ' handler must exist');
+    const next = panel.indexOf('\n  function ', start + 1);
+    const block = panel.slice(start, next < 0 ? panel.length : next);
+    assert.match(block, guard, name + ' must ignore events after completion or failure');
+  }
+});

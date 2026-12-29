@@ -726,7 +726,7 @@
   }
 
   function updateProgress(requestId, part, total) {
-    if (!panel || requestId !== currentRequestId) return;
+    if (!panel || requestId !== currentRequestId || !isTranslating) return;
     const totalParts = Math.max(1, Number(total) || 1);
     const currentPart = Math.min(totalParts, Math.max(1, Number(part) || 1));
     currentParts = totalParts;
@@ -737,7 +737,7 @@
   }
 
   function appendThinking(requestId, chunk) {
-    if (!panel || requestId !== currentRequestId || !panel.classList.contains('visible')) return;
+    if (!panel || requestId !== currentRequestId || !panel.classList.contains('visible') || !isTranslating) return;
     if (!thinkBox || !thinkingNode) return;
     if (thinkBox.hidden) {
       thinkBox.hidden = false;
@@ -748,14 +748,14 @@
   }
 
   function appendChunk(requestId, chunk) {
-    if (!panel || requestId !== currentRequestId || !panel.classList.contains('visible')) return;
+    if (!panel || requestId !== currentRequestId || !panel.classList.contains('visible') || !isTranslating) return;
     if (thinkBox && !thinkBox.hidden && thinkBox.open) thinkBox.open = false;
     pendingChunk += chunk;
     scheduleFlush();
   }
 
   function finishTranslation(requestId, translation, doneReason, parts) {
-    if (!panel || requestId !== currentRequestId) return;
+    if (!panel || requestId !== currentRequestId || !isTranslating) return;
     flushNow();
     if (thinkBox) thinkBox.open = false;
     if (Number(parts) > 0) currentParts = Number(parts);
@@ -777,7 +777,7 @@
   }
 
   function showError(requestId, message) {
-    if (!panel || requestId !== currentRequestId) return;
+    if (!panel || requestId !== currentRequestId || !isTranslating) return;
     flushNow();
     if (thinkBox) thinkBox.open = false;
     setProgress(false, 0);
