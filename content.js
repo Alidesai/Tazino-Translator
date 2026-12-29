@@ -22,7 +22,8 @@
       preparing: 'Preparing translation…', translating: 'Translating',
       translatingPart: 'Translating part {0} of {1}', outputLimit: 'Output limit reached',
       complete: 'Translation complete', completeParts: 'Translation complete · {0} parts',
-      translationFailed: 'Translation failed', unknownError: 'Unknown translation error.',
+      translationFailed: 'Translation failed', interruptedPartial: 'Translation interrupted — partial result',
+      retry: 'Retry', retryFailed: 'Could not retry translation', unknownError: 'Unknown translation error.',
       modelChangeFailed: 'Could not change the model', thinkChangeFailed: 'Could not change the Think option',
       directionChangeFailed: 'Could not switch direction'
     },
@@ -48,7 +49,8 @@
       preparing: 'در حال آماده‌سازی ترجمه…', translating: 'در حال ترجمه…',
       translatingPart: 'در حال ترجمهٔ بخش {0} از {1}', outputLimit: 'به سقف خروجی رسید',
       complete: 'ترجمه انجام شد', completeParts: 'ترجمه انجام شد · {0} بخش',
-      translationFailed: 'ترجمه انجام نشد', unknownError: 'خطای نامشخص در ترجمه.',
+      translationFailed: 'ترجمه انجام نشد', interruptedPartial: 'ترجمه متوقف شد · نتیجهٔ ناقص',
+      retry: 'تلاش دوباره', retryFailed: 'تلاش دوباره انجام نشد', unknownError: 'خطای نامشخص در ترجمه.',
       modelChangeFailed: 'تغییر مدل انجام نشد', thinkChangeFailed: 'تغییر گزینهٔ تفکر انجام نشد',
       directionChangeFailed: 'تغییر جهت انجام نشد'
     }
@@ -121,6 +123,7 @@
   let errorHelpNode;
   let errorHelpTextNode;
   let errorHelpLinkNode;
+  let retryButton;
   let statusNode;
   let sourceLangNode;
   let outputTitleNode;
@@ -256,6 +259,12 @@
     .tz-error-help p { margin: 0 0 8px; color: #c5d0df; font-size: 11.5px; line-height: 1.7; }
     .tz-error-help a { display: inline-flex; align-items: center; min-height: 28px; padding: 5px 10px; border: 1px solid rgba(107, 151, 255, .28); border-radius: 8px; color: #e6efff; background: rgba(107, 151, 255, .17); font-size: 11px; font-weight: 650; text-decoration: none; }
     .tz-error-help a:hover { background: rgba(107, 151, 255, .28); }
+    .tz-error-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tz-retry { min-height: 28px; padding: 5px 10px; border: 1px solid rgba(255, 190, 113, .28); border-radius: 8px; color: #ffe0ad; background: rgba(255, 190, 113, .09); font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; }
+    .tz-retry:hover:not(:disabled) { background: rgba(255, 190, 113, .16); }
+    .tz-retry:disabled { opacity: .5; cursor: default; }
+    .tz-retry[hidden] { display: none; }
+    .tz-error-help a[hidden] { display: none; }
     .tz-result::selection { background: rgba(91, 156, 255, .3); }
     .tz-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 8px 14px;
       border-top: 1px solid var(--tz-line); background: rgba(255, 255, 255, .02); }
@@ -338,7 +347,10 @@
           <div class="tz-result placeholder" dir="rtl" aria-live="polite">${panelText('placeholder')}</div>
           <div class="tz-error-help" hidden>
             <p class="tz-error-help-text"></p>
-            <a class="tz-error-help-link" href="${chrome.runtime.getURL('setup.html')}" target="_blank" rel="noopener noreferrer">${panelText('openSetup')}</a>
+            <div class="tz-error-actions">
+              <a class="tz-error-help-link" href="${chrome.runtime.getURL('setup.html')}" target="_blank" rel="noopener noreferrer">${panelText('openSetup')}</a>
+              <button class="tz-retry" type="button" hidden>${panelText('retry')}</button>
+            </div>
           </div>
         </div>
         <footer class="tz-footer">
@@ -358,6 +370,7 @@
     errorHelpNode = shadow.querySelector('.tz-error-help');
     errorHelpTextNode = shadow.querySelector('.tz-error-help-text');
     errorHelpLinkNode = shadow.querySelector('.tz-error-help-link');
+    retryButton = shadow.querySelector('.tz-retry');
     statusNode = shadow.querySelector('.tz-status');
     sourceLangNode = shadow.querySelector('.tz-source-lang');
     outputTitleNode = shadow.querySelector('.tz-output-title');
@@ -376,6 +389,7 @@
     largerButton = shadow.querySelector('.tz-larger');
 
     shadow.querySelector('.tz-close').addEventListener('click', hidePanel);
+    retryButton.addEventListener('click', retryTranslation);
     sourceNode.addEventListener('click', toggleSourceExpanded);
     copyButton.addEventListener('click', copyTranslation);
     pinButton.addEventListener('click', togglePin);
@@ -425,13 +439,18 @@
     setButton('.tz-expand', panelText(isExpanded ? 'restore' : 'expand'));
     setButton('.tz-copy', panelText(copyButton?.dataset.copyState === 'copied' ? 'copied' : copyButton?.dataset.copyState === 'failed' ? 'copyFailed' : 'copy'));
     setButton('.tz-close', panelText('closeEsc'), panelText('close'));
+    setText('.tz-retry', panelText('retry'));
     setButton('.tz-text-size.tz-smaller', panelText('smaller'));
     setButton('.tz-text-size.tz-larger', panelText('larger'));
     const thinkButton = shadow.querySelector('.tz-think-toggle');
     if (thinkButton) thinkButton.textContent = panelText('think');
     if (modelSelect) { modelSelect.setAttribute('aria-label', panelText('model')); const label = shadow.querySelector('.tz-model-wrap'); if (label) label.title = panelText('model'); }
     if (sourceNode) sourceNode.title = panelText(sourceExpanded ? 'collapseSource' : 'viewSource');
-    if (errorHelpNode && !errorHelpNode.hidden) { if (errorHelpTextNode) errorHelpTextNode.textContent = panelText('setupHint'); if (errorHelpLinkNode) errorHelpLinkNode.textContent = panelText('openSetup'); }
+    if (errorHelpNode && !errorHelpNode.hidden) {
+      if (errorHelpTextNode?.dataset.setupHint === 'true') errorHelpTextNode.textContent = panelText('setupHint');
+      if (errorHelpLinkNode) errorHelpLinkNode.textContent = panelText('openSetup');
+      if (retryButton) retryButton.textContent = panelText('retry');
+    }
     if (resultNode?.classList.contains('placeholder') && resultNode.dataset.state !== 'loading') resultNode.textContent = panelText('placeholder');
     if (statusNode?.dataset.i18nKey) { let args = []; try { args = JSON.parse(statusNode.dataset.i18nArgs || '[]'); } catch { /* ignore */ } statusNode.textContent = panelText(statusNode.dataset.i18nKey, ...args); }
     else if (statusNode && !statusNode.dataset.state) statusNode.textContent = panelText('ready');
@@ -689,6 +708,7 @@
 
     applyDirectionUi();
     errorHelpNode.hidden = true;
+    if (retryButton) { retryButton.hidden = true; retryButton.disabled = false; }
     resultNode.textContent = panelText('preparing');
     resultNode.className = 'tz-result placeholder';
     resultNode.dataset.state = 'loading';
@@ -743,8 +763,9 @@
     if (finalText) resultNode.textContent = finalText;
     resultNode.classList.remove('placeholder', 'error');
     errorHelpNode.hidden = true;
-    resultNode.dataset.state = 'ready';
     const limited = doneReason === 'length';
+    if (retryButton) { retryButton.hidden = true; retryButton.disabled = false; }
+    resultNode.dataset.state = limited ? 'partial' : 'ready';
     if (currentParts > 1) setProgress(true, 1);
     if (limited) setStatusI18n('outputLimit', 'warn');
     else if (currentParts > 1) setStatusI18n('completeParts', 'ready', currentParts);
@@ -760,18 +781,40 @@
     flushNow();
     if (thinkBox) thinkBox.open = false;
     setProgress(false, 0);
-    resultNode.textContent = message || panelText('unknownError');
-    resultNode.className = 'tz-result error';
-    resultNode.dataset.state = 'error';
-    const suggestsSetup = /ollama|model .*not found|model not found|connection|failed to fetch/i.test(String(message || ''));
-    errorHelpNode.hidden = !suggestsSetup;
-    if (suggestsSetup) {
-      if (errorHelpTextNode) errorHelpTextNode.textContent = panelText('setupHint');
-      if (errorHelpLinkNode) errorHelpLinkNode.textContent = panelText('openSetup');
+    const errorMessage = message || panelText('unknownError');
+    const hasPartial = resultNode.dataset.state === 'loading' &&
+      !resultNode.classList.contains('placeholder') &&
+      Boolean(resultNode.textContent.trim());
+
+    if (hasPartial) {
+      resultNode.classList.remove('placeholder', 'error');
+      resultNode.dataset.state = 'partial';
+    } else {
+      resultNode.textContent = errorMessage;
+      resultNode.className = 'tz-result error';
+      resultNode.dataset.state = 'error';
     }
-    copyButton.disabled = true;
+
+    const suggestsSetup = /ollama|model .*not found|model not found|connection|failed to fetch/i.test(String(errorMessage));
+    errorHelpNode.hidden = false;
+    if (errorHelpTextNode) {
+      errorHelpTextNode.hidden = !hasPartial && !suggestsSetup;
+      errorHelpTextNode.textContent = suggestsSetup ? panelText('setupHint') : errorMessage;
+      errorHelpTextNode.dataset.setupHint = String(suggestsSetup);
+    }
+    if (errorHelpLinkNode) {
+      errorHelpLinkNode.hidden = !suggestsSetup;
+      errorHelpLinkNode.textContent = panelText('openSetup');
+    }
+    if (retryButton) {
+      retryButton.hidden = !currentSource;
+      retryButton.disabled = false;
+      retryButton.textContent = panelText('retry');
+    }
+
+    copyButton.disabled = !hasPartial;
     swapButton.disabled = !currentSource;
-    setStatusI18n('translationFailed', 'error');
+    setStatusI18n(hasPartial ? 'interruptedPartial' : 'translationFailed', hasPartial ? 'warn' : 'error');
     isTranslating = false;
     if (modelSelect) modelSelect.disabled = false;
   }
@@ -787,6 +830,21 @@
     setProgress(false, 0);
     if (requestId) {
       void sendRuntimeMessage({ type: 'TAZINO_CANCEL_TAB', requestId });
+    }
+  }
+
+  async function retryTranslation() {
+    if (!currentSource || isTranslating || !retryButton) return;
+    retryButton.disabled = true;
+    const response = await sendRuntimeMessage({
+      type: 'TAZINO_RETRANSLATE',
+      text: currentSource,
+      target: currentTarget,
+      auto: false
+    });
+    if (!response || response.ok === false) {
+      retryButton.disabled = false;
+      setStatusI18n('retryFailed', 'error');
     }
   }
 
@@ -824,7 +882,7 @@
   }
 
   async function copyTranslation() {
-    if (!resultNode?.textContent?.trim() || resultNode.dataset.state !== 'ready') return;
+    if (!resultNode?.textContent?.trim() || !['ready', 'partial'].includes(resultNode.dataset.state)) return;
     const text = resultNode.textContent;
     let copied = false;
     try {
