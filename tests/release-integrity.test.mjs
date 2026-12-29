@@ -20,7 +20,7 @@ test('Manifest V3 metadata is valid and matches the README release version', asy
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(readme, new RegExp('Tazino Translator ' + manifest.version.replace(/\./g, '\\.')));
   assert.ok(manifest.key, 'The fixed extension key must remain present to preserve the extension ID.');
-  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*']);
+  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*', 'https://raw.githubusercontent.com/*']);
   assert.ok(manifest.permissions.includes('activeTab'));
   assert.ok(!manifest.permissions.includes('tabs'));
   assert.ok(!manifest.permissions.includes('unlimitedStorage'));
@@ -206,6 +206,25 @@ test('models without Think support never receive a think request field', async (
 test('model setup helpers and benchmark assets are present', async () => {
   assert.equal(await exists('scripts/setup-model.ps1'), true);
   assert.equal(await exists('scripts/setup-model.sh'), true);
+  assert.equal(await exists('scripts/import-model.ps1'), true);
+  assert.equal(await exists('scripts/import-model.sh'), true);
+  const importPowerShell = await read('scripts/import-model.ps1');
+  const importShell = await read('scripts/import-model.sh');
+  for (const source of [importPowerShell, importShell]) {
+    assert.match(source, /ollama list/);
+    assert.match(source, /ollama show/);
+    assert.match(source, /ollama create/);
+    assert.match(source, /03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8/);
+  }
+  assert.match(importPowerShell, /OpenFileDialog/);
+  assert.match(importShell, /zenity|kdialog/);
+  assert.equal(await exists('update.json'), true);
+  const update = JSON.parse(await read('update.json'));
+  const manifestForUpdate = JSON.parse(await read('manifest.json'));
+  assert.equal(update.version, manifestForUpdate.version);
+  assert.equal(typeof update.download_url, 'string');
+  assert.match(await read('.github/workflows/release.yml'), /workflow_dispatch/);
+  assert.doesNotMatch(await read('.github/workflows/release.yml'), /generate-notes|git archive/);
   assert.equal(await exists('benchmarks/corpus.json'), true);
   assert.equal(await exists('benchmarks/run.mjs'), true);
   assert.equal(await exists('benchmarks/SCORING.md'), true);
