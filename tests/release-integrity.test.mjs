@@ -222,6 +222,7 @@ test('model setup helpers and benchmark assets are present', async () => {
   const update = JSON.parse(await read('update.json'));
   const manifestForUpdate = JSON.parse(await read('manifest.json'));
   assert.equal(update.version, manifestForUpdate.version);
+  assert.equal(typeof update.release_url, 'string');
   assert.equal(typeof update.download_url, 'string');
   assert.match(await read('.github/workflows/release.yml'), /workflow_dispatch/);
   assert.doesNotMatch(await read('.github/workflows/release.yml'), /generate-notes|git archive/);
