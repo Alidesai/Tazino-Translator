@@ -1102,7 +1102,12 @@ function bindEvents() {
   $('directionHintAction').addEventListener('click', swapDirection);
   $('fontSmaller').addEventListener('click', () => changeReadingScale(-0.1));
   $('fontLarger').addEventListener('click', () => changeReadingScale(0.1));
-  $('retry').addEventListener('click', () => { hideRetry(); beginTranslation(); });
+  $('retry').addEventListener('click', () => {
+    hideRetry();
+    // A previous connection-ready result may be stale after a streaming failure.
+    lastHealth = null;
+    void beginTranslation();
+  });
   const openPage = name => { chrome.tabs.create({ url: chrome.runtime.getURL(name) }).catch(() => {}); };
   const openSetupPage = () => openPage('setup.html');
   $('openGuide').addEventListener('click', () => openPage('guide.html'));

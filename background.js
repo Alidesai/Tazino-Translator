@@ -640,6 +640,8 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   activeTabRequests.set(key, requestRecord);
   const isCurrent = () => activeTabRequests.get(key) === requestRecord;
   let settings = DEFAULT_SETTINGS;
+  let frameSendQueue = Promise.resolve();
+  let sendFrame = null;
 
   try {
     settings = await getSettings();
@@ -677,11 +679,15 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     }
     if (!isCurrent()) return;
 
-    const sendFrame = message => {
-      if (isCurrent()) sendToFrame(tabId, displayFrameId, message).catch(() => {});
+    sendFrame = message => {
+      const queued = frameSendQueue.then(async () => {
+        if (isCurrent()) await sendToFrame(tabId, displayFrameId, message);
+      });
+      frameSendQueue = queued.catch(() => {});
+      return frameSendQueue;
     };
     if (cleanSource.length > MAX_INPUT_CHARS) {
-      sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource).message });
+      await sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource).message });
       return;
     }
     const result = await streamTranslation(cleanSource, effectiveSettings, target, controller.signal, chunk => {
@@ -694,12 +700,13 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
         sendFrame({ type: 'TAZINO_TRANSLATE_THINKING', requestId, chunk });
       }
     });
+    await frameSendQueue;
     if (!isCurrent()) return;
 
     if (isCompleteTranslationResult(result)) await addToHistory(cleanSource, target, result.text);
     if (!isCurrent()) return;
 
-    await sendToFrame(tabId, displayFrameId, {
+    await sendFrame({
       type: 'TAZINO_TRANSLATE_DONE',
       requestId,
       translation: result.text,
@@ -710,11 +717,13 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   } catch (error) {
     if (error?.name !== 'AbortError' && isCurrent()) {
       const message = error?.userFacing ? error.message : friendlyMessage(error, settings);
-      await sendToFrame(tabId, displayFrameId, {
+      const errorMessage = {
         type: 'TAZINO_TRANSLATE_ERROR',
         requestId,
         error: message || 'Unknown error'
-      }).catch(() => {});
+      };
+      if (sendFrame) await sendFrame(errorMessage);
+      else await sendToFrame(tabId, displayFrameId, errorMessage).catch(() => {});
     }
   } finally {
     if (isCurrent()) activeTabRequests.delete(key);

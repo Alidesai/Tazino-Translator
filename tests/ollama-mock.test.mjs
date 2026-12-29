@@ -715,3 +715,33 @@ test('error flushing does not expose an incomplete think tag or hidden reasoning
   hiddenFilter.flushVisible();
   assert.equal(hiddenOutput.join(''), 'visible text');
 });
+
+
+test('page-panel stream messages are delivered in order when chunk delivery is delayed', async () => {
+  const env = await makeEnvironment();
+  const originalFetch = env.context.fetch;
+  env.context.fetch = async (url, options = {}) => {
+    if (String(url).endsWith('/api/chat')) {
+      return makeFragmentedNdjsonResponse([
+        JSON.stringify({ message: { content: 'visible partial text' }, done: false }),
+        JSON.stringify({ error: 'Ollama is shutting down' })
+      ]);
+    }
+    return originalFetch(url, options);
+  };
+
+  const delivered = [];
+  env.chrome.tabs.sendMessage = async (_tabId, message) => {
+    if (message.type === 'TAZINO_TRANSLATE_CHUNK') {
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    delivered.push(message.type);
+    return {};
+  };
+
+  await env.context.__tazinoTest.runFrameTranslation(44, 'Hello world.', 'fa', false);
+  assert.deepEqual(
+    delivered,
+    ['TAZINO_TRANSLATE_START', 'TAZINO_TRANSLATE_CHUNK', 'TAZINO_TRANSLATE_ERROR']
+  );
+});
