@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "title": "Tazino English-Persian Translation Evaluation Set",
+  "corpus_version": "1.0.0",
+  "description": "Ten paired source cases across five domains. Each case is evaluated in both directions. The reference is guidance, not the only acceptable wording.",
+  "language_directions": [
+    "en-to-fa",
+    "fa-to-en"
+  ],
+  "categories": [
+    "everyday-conversation",
+    "fiction-and-dialogue",
+    "idioms-and-irony",
+    "technical-and-formal",
+    "long-form-multiparagraph"
+  ],
+  "cases": [
+    {
+      "id": "chat-01",
+      "category": "everyday-conversation",
+      "difficulty": "medium",
+      "tone": "casual and slightly defensive",
+      "en": "I wasn't ignoring your messages. I read them, started typing a reply, got distracted, and somehow convinced myself I'd already sent it. That's on me. Sorry for leaving you hanging.",
+      "fa": "پیام‌هات رو نادیده نگرفتم. خوندمشون و حتی شروع کردم جواب نوشتن، بعد حواسم پرت شد و یه‌جوری با خودم کنار اومدم که انگار فرستادمشون. تقصیر خودمه؛ ببخش که منتظرت گذاشتم.",
+      "refFa": "پیام‌هات رو نادیده نگرفتم. خوندمشون، شروع کردم جواب بدم، اما حواسم پرت شد و به شکلی خودم رو قانع کردم که انگار جواب رو فرستاده‌ام. تقصیر خودمه؛ ببخش که منتظرت گذاشتم.",
+      "refEn": "I wasn't ignoring your messages. I read them, started writing a reply, got distracted, and somehow convinced myself that I'd already sent it. That's my fault. Sorry for keeping you waiting.",
+      "checks": [
+        "The messages were read.",
+        "The reply was started but not sent.",
+        "The speaker was distracted.",
+        "The speaker takes responsibility and apologizes."
+      ]
+    },
+    {
+      "id": "chat-02",
+      "category": "everyday-conversation",
+      "difficulty": "medium",
+      "tone": "warm, honest, conversational",
+      "en": "It's not that I don't want to help. I just don't want to promise something now and let you down later. Let me check what I can realistically manage, and I'll give you a straight answer tonight.",
+      "fa": "این‌طور نیست که نخوام کمکت کنم. فقط نمی‌خوام الان قولی بدم و بعداً ناامیدت کنم. بذار ببینم واقعاً از دستم چی برمیاد؛ امشب رک و راست جوابت رو می‌دم.",
+      "refFa": "مسئله این نیست که نمی‌خوام کمک کنم. فقط نمی‌خوام الان قول بدم و بعداً ناامیدت کنم. بذار ببینم واقع‌بینانه چه کاری از دستم برمیاد؛ امشب صادقانه جوابت رو می‌دم.",
+      "refEn": "It's not that I don't want to help you. I just don't want to make a promise now and disappoint you later. Let me see what I can realistically manage, and I'll give you an honest answer tonight.",
+      "checks": [
+        "The speaker is open to helping.",
+        "The speaker avoids making a premature promise.",
+        "The speaker will assess what is realistic.",
+        "An honest answer is promised tonight."
+      ]
+    },
+    {
+      "id": "fiction-01",
+      "category": "fiction-and-dialogue",
+      "difficulty": "hard",
+      "tone": "restrained literary dialogue with emotional subtext",
+      "en": "The station was nearly empty when Mara reached the platform. Rain tapped against the glass roof, and the last train waited with its doors open.\n\n“You said you were leaving,” Daniel said without looking at her.\n\n“I was.”\n\n“Then why are you still here?”\n\nMara folded the ticket once, carefully, as if it might tear. “Because you never asked me to stay.”",
+      "fa": "وقتی مارا به سکو رسید، ایستگاه تقریباً خالی شده بود. باران به سقف شیشه‌ای ضربه می‌زد و آخرین قطار با درهای باز منتظر بود.\n\nدنیل بدون اینکه نگاهش کند، گفت: «گفته بودی می‌ری.»\n\n«قرار بود برم.»\n\n«پس هنوز اینجا چی کار می‌کنی؟»\n\nمارا بلیت را بااحتیاط تا کرد، انگار ممکن بود پاره شود. «چون تو هیچ‌وقت ازم نخواستی بمونم.»",
+      "refFa": "وقتی مارا به سکو رسید، ایستگاه تقریباً خالی شده بود. باران به سقف شیشه‌ای ضربه می‌زد و آخرین قطار با درهای باز منتظر بود.\n\nدنیل بدون اینکه به او نگاه کند، گفت: «گفته بودی داری می‌ری.»\n\n«قرار بود برم.»\n\n«پس هنوز اینجا چی کار می‌کنی؟»\n\nمارا بلیت را بااحتیاط یک بار تا کرد، انگار ممکن بود پاره شود. «چون تو هیچ‌وقت ازم نخواستی بمونم.»",
+      "refEn": "By the time Mara reached the platform, the station was almost empty. Rain was tapping against the glass roof, and the last train was waiting with its doors open.\n\nWithout looking at her, Daniel said, “You said you were leaving.”\n\n“I was going to.”\n\n“Then what are you still doing here?”\n\nMara folded the ticket once, carefully, as though it might tear. “Because you never asked me to stay.”",
+      "checks": [
+        "The station is almost empty.",
+        "Rain taps on the glass roof.",
+        "The last train doors are open.",
+        "Daniel does not look at Mara.",
+        "Mara says he never asked her to stay."
+      ]
+    },
+    {
+      "id": "fiction-02",
+      "category": "fiction-and-dialogue",
+      "difficulty": "hard",
+      "tone": "quiet dramatic dialogue and subtext",
+      "en": "“You kept the letter,” Nina said.\n\n“I keep everything,” Arman replied, too quickly.\n\n“That isn't an answer.”\n\nHe turned the envelope over in his hands. The crease had softened with age, but the ink was still dark. “I know.”\n\nFor a moment, neither of them moved. Then Nina stepped back and left the door open.",
+      "fa": "نینا گفت: «نامه رو نگه داشتی.»\n\nآرمان زیادی زود جواب داد: «من همه‌چی رو نگه می‌دارم.»\n\n«این جواب سؤال من نبود.»\n\nپاکت را بین دست‌هایش برگرداند. خطِ تا با گذشت زمان نرم شده بود، اما جوهر هنوز تیره بود. «می‌دونم.»\n\nبرای لحظه‌ای هیچ‌کدام تکان نخوردند. بعد نینا یک قدم عقب رفت و در را باز گذاشت.",
+      "refFa": "نینا گفت: «نامه رو نگه داشتی.»\n\nآرمان کمی بیش از حد سریع جواب داد: «من همه‌چیز رو نگه می‌دارم.»\n\n«این جواب سؤال من نبود.»\n\nپاکت را بین دست‌هایش چرخاند. خطِ تا با گذشت زمان نرم شده بود، اما جوهر هنوز تیره بود. «می‌دونم.»\n\nبرای لحظه‌ای هیچ‌کدام حرکتی نکردند. بعد نینا یک قدم عقب رفت و در را باز گذاشت.",
+      "refEn": "Nina said, “You kept the letter.”\n\nArman replied a little too quickly, “I keep everything.”\n\n“That doesn't answer my question.”\n\nHe turned the envelope over in his hands. The crease had softened with age, but the ink was still dark. “I know.”\n\nFor a moment, neither of them moved. Then Nina stepped back and left the door open.",
+      "checks": [
+        "Nina notices the letter was kept.",
+        "Arman answers unusually quickly.",
+        "The crease softened with age.",
+        "The ink remains dark.",
+        "Nina leaves the door open."
+      ]
+    },
+    {
+      "id": "idiom-01",
+      "category": "idioms-and-irony",
+      "difficulty": "hard",
+      "tone": "dry sarcasm and irony",
+      "en": "Well, that went brilliantly. He spent twenty minutes explaining why deadlines matter, then missed his own by two days. I'd call it hypocrisy, but apparently he prefers the phrase “an unexpected scheduling issue.”",
+      "fa": "خب، واقعاً عالی پیش رفت! بیست دقیقه دربارهٔ اهمیت ضرب‌الاجل‌ها سخنرانی کرد، بعد خودش دو روز از موعدش گذشت. من اسمش رو دورویی می‌ذارم، ولی ظاهراً خودش ترجیح می‌ده بگه «یک مشکل پیش‌بینی‌نشده در برنامه‌ریزی».",
+      "refFa": "خب، واقعاً عالی پیش رفت! بیست دقیقه دربارهٔ اهمیت ضرب‌الاجل‌ها حرف زد، بعد خودش دو روز از موعد مقرر عقب افتاد. من اسمش رو دورویی می‌ذارم، اما ظاهراً خودش ترجیح می‌ده بهش بگه «یک مشکل پیش‌بینی‌نشده در برنامه‌ریزی».",
+      "refEn": "Well, that went wonderfully. He spent twenty minutes lecturing everyone about how important deadlines are, then missed his own deadline by two days. I'd call it hypocrisy, but apparently he prefers the phrase “an unexpected scheduling issue.”",
+      "checks": [
+        "The opening is sarcastic, not praise.",
+        "He lectured others about deadlines.",
+        "He missed his own deadline by two days.",
+        "The euphemism remains in quotation marks."
+      ]
+    },
+    {
+      "id": "idiom-02",
+      "category": "idioms-and-irony",
+      "difficulty": "hard",
+      "tone": "playful sarcasm in informal dialogue",
+      "en": "“What a masterpiece you've made!” Leila said, staring at the broken vase. “That was the only one that was still intact.”\n\n“Well, now that the damage is done, let's at least pick up the pieces.” Reza picked up the largest shard, then paused. “Wait; did this one belong to the neighbor too?”",
+      "fa": "«عجب شاهکاری کردی!» لیلا به گلدان شکسته خیره شد. «فقط همین یکی سالم مونده بود.»\n\nرضا بزرگ‌ترین تکه را برداشت و گفت: «خب، حالا که دیگه کار از کار گذشته، حداقل بیا تکه‌هاشو جمع کنیم.» بعد مکث کرد. «صبر کن؛ این یکی هم مال همسایه بود؟»",
+      "refFa": "«عجب شاهکاری کردی!» لیلا به گلدان شکسته خیره شد. «فقط همین یکی سالم مونده بود.»\n\nرضا بزرگ‌ترین تکه را برداشت و گفت: «خب، حالا که دیگه کار از کار گذشته، حداقل بیا تکه‌هاشو جمع کنیم.» بعد مکث کرد. «صبر کن؛ این یکی هم مال همسایه بود؟»",
+      "refEn": "“What a masterpiece you've made!” Leila said, staring at the broken vase. “That was the only one that was still intact.”\n\n“Well, now that the damage is done, let's at least pick up the pieces.” Reza picked up the largest shard, then paused. “Wait; did this one belong to the neighbor too?”",
+      "checks": [
+        "The praise is sarcastic.",
+        "The vase is broken.",
+        "It was the only intact one.",
+        "The idiom means the damage is already done.",
+        "The final question reveals another problem."
+      ]
+    },
+    {
+      "id": "technical-01",
+      "category": "technical-and-formal",
+      "difficulty": "hard",
+      "tone": "precise technical instruction",
+      "en": "If the service returns HTTP 429, do not retry immediately. Wait for the duration specified in the Retry-After header; if that header is missing, use exponential backoff with jitter. After three failed attempts, stop the job and record the request ID, status code, and timestamp. Never log the user's access token or the request body.",
+      "fa": "اگر سرویس پاسخ HTTP 429 برگرداند، بلافاصله درخواست را دوباره ارسال نکنید. به‌اندازهٔ زمانی که در سرآیند Retry-After مشخص شده منتظر بمانید؛ اگر این سرآیند وجود نداشت، از وقفهٔ تصاعدی همراه با تأخیر تصادفی استفاده کنید. پس از سه تلاش ناموفق، کار را متوقف کنید و شناسهٔ درخواست، کد وضعیت و زمان را ثبت کنید. هرگز نشانهٔ دسترسی کاربر یا بدنهٔ درخواست را در گزارش‌ها ذخیره نکنید.",
+      "refFa": "اگر سرویس کد HTTP 429 را برگرداند، درخواست را فوراً دوباره ارسال نکنید. به مدت تعیین‌شده در سرآیند Retry-After صبر کنید؛ اگر این سرآیند وجود نداشت، از روش عقب‌نشینی تصاعدی همراه با تأخیر تصادفی استفاده کنید. پس از سه تلاش ناموفق، فرایند را متوقف و شناسهٔ درخواست، کد وضعیت و زمان را ثبت کنید. هرگز توکن دسترسی کاربر یا بدنهٔ درخواست را در گزارش‌ها ثبت نکنید.",
+      "refEn": "If the service returns HTTP 429, do not resend the request immediately. Wait for the period specified in the Retry-After header; if that header is absent, use exponential backoff with jitter. After three unsuccessful attempts, stop the process and record the request ID, status code, and time. Never include the user's access token or request body in logs.",
+      "checks": [
+        "Preserve HTTP 429.",
+        "Preserve Retry-After.",
+        "Do not retry immediately.",
+        "Use exponential backoff with jitter.",
+        "Stop after three attempts.",
+        "Never log the token or request body."
+      ]
+    },
+    {
+      "id": "technical-02",
+      "category": "technical-and-formal",
+      "difficulty": "hard",
+      "tone": "formal, cautious, procedural",
+      "en": "This report is intended for an initial review of the error and does not, by itself, prove that a security breach occurred. Before reaching a conclusion, compare the event time with the server logs, record the application version and environment settings, and check whether the issue also existed in the previous release. Remove information that could identify users before sharing the report.",
+      "fa": "این گزارش برای بررسی اولیهٔ خطا تهیه شده است و به‌تنهایی اثبات‌کنندهٔ نقض امنیتی نیست. پیش از هر نتیجه‌گیری، زمان رخداد را با گزارش‌های سرور تطبیق دهید، نسخهٔ برنامه و تنظیمات محیط را ثبت کنید و مشخص کنید آیا مشکل در نسخهٔ قبلی نیز وجود داشته است. اطلاعات شناسایی‌کنندهٔ کاربران باید پیش از اشتراک‌گذاری گزارش حذف شود.",
+      "refFa": "این گزارش با هدف بررسی اولیهٔ خطا تهیه شده و به‌تنهایی وقوع یک رخداد امنیتی را ثابت نمی‌کند. پیش از نتیجه‌گیری، زمان رخداد را با گزارش‌های سرور تطبیق دهید، نسخهٔ برنامه و تنظیمات محیط را ثبت کنید و بررسی کنید آیا مشکل در نسخهٔ قبلی نیز وجود داشته است. پیش از به‌اشتراک‌گذاشتن گزارش، اطلاعاتی را که کاربران را شناسایی می‌کند حذف کنید.",
+      "refEn": "This report was prepared for an initial investigation of the error and does not, by itself, prove that a security breach occurred. Before reaching any conclusion, compare the incident time with the server logs, record the application version and environment settings, and determine whether the issue also existed in the previous release. Remove user-identifying information before sharing the report.",
+      "checks": [
+        "The report is preliminary.",
+        "It does not prove a security breach.",
+        "Compare event time with server logs.",
+        "Record app version and environment settings.",
+        "Check the previous release.",
+        "Remove identifying information."
+      ]
+    },
+    {
+      "id": "long-01",
+      "category": "long-form-multiparagraph",
+      "difficulty": "hard",
+      "tone": "reflective narrative, careful factual continuity",
+      "en": "When the town library closed for repairs, most people assumed the old reading room would be emptied and forgotten. The roof had leaked for years, several shelves were warped, and the handwritten catalogue smelled of damp paper. Yet the volunteers who arrived on the first Saturday did not begin by moving books. They began by making a list: which boxes were dry, which pages had stuck together, and which labels could still be read.\n\nMina, who had worked in the library since she was a student, insisted that the catalogue should be photographed before anyone tried to separate its pages. “A damaged record is still a record,” she told the caretaker. Some entries were incomplete, and a few dates contradicted one another. The team marked those details as uncertain instead of quietly correcting them. They also kept a note of every book moved to temporary storage, including its shelf number and the condition in which it was found.\n\nThe repairs took three months. When the reading room reopened, the shelves were not arranged exactly as before: the most fragile books had been moved away from the windows, and a small table had been added for visitors who wanted to help with transcription. The catalogue was still imperfect. Mina considered that a strength rather than a failure. Anyone using it could now see what was known, what had been damaged, and what remained unanswered.",
+      "fa": "وقتی کتابخانهٔ شهر برای تعمیرات تعطیل شد، بیشتر مردم فکر کردند سالن مطالعهٔ قدیمی را خالی می‌کنند و به حال خودش رها می‌شود. سقف سال‌ها نشتی داشت، چند قفسه تاب برداشته بود و بوی کاغذ نم‌کشیده از فهرست دست‌نویس کتاب‌ها بلند می‌شد. بااین‌حال، داوطلبانی که اولین شنبه آمدند، کار را با جابه‌جایی کتاب‌ها شروع نکردند. اول فهرستی تهیه کردند: کدام جعبه‌ها خشک مانده‌اند، کدام صفحه‌ها به هم چسبیده‌اند و برچسب کدام قفسه‌ها هنوز خواناست.\n\nمینا که از زمان دانشجویی در کتابخانه کار می‌کرد، اصرار داشت پیش از جداکردن صفحه‌های فهرست از هم، از آن‌ها عکس بگیرند. به مسئول نگهداری گفت: «یک سند آسیب‌دیده هم هنوز سند است.» بعضی مدخل‌ها ناقص بودند و چند تاریخ با هم تناقض داشتند. گروه به‌جای اینکه بی‌سروصدا آن‌ها را اصلاح کند، موارد نامطمئن را علامت زد. همچنین یادداشت کردند هر کتاب را به کدام انبار موقت برده‌اند، شمارهٔ قفسه‌اش چه بوده و هنگام پیدا شدن چه وضعی داشته است.\n\nتعمیرات سه ماه طول کشید. وقتی سالن مطالعه دوباره باز شد، قفسه‌ها دقیقاً مثل قبل چیده نشده بودند: کتاب‌های آسیب‌پذیر را از پنجره‌ها دور کرده بودند و میز کوچکی برای مراجعه‌کنندگانی گذاشته بودند که می‌خواستند در بازنویسی فهرست کمک کنند. فهرست هنوز بی‌نقص نبود. مینا این را نشانهٔ شکست نمی‌دانست، بلکه آن را نقطهٔ قوتش می‌دید. حالا هر کسی که از فهرست استفاده می‌کرد می‌توانست تشخیص بدهد چه چیزهایی معلوم است، چه چیزهایی آسیب دیده و کدام پرسش‌ها هنوز بی‌پاسخ مانده‌اند.",
+      "refFa": "وقتی کتابخانهٔ شهر برای تعمیر تعطیل شد، بیشتر مردم تصور کردند سالن مطالعهٔ قدیمی را خالی می‌کنند و به فراموشی می‌سپارند. سقف سال‌ها نشتی داشت، چند قفسه تاب برداشته بودند و فهرست دست‌نویس بوی کاغذ نم‌کشیده می‌داد. بااین‌حال، داوطلبانی که نخستین شنبه به کتابخانه آمدند، کارشان را با جابه‌جایی کتاب‌ها آغاز نکردند. آن‌ها ابتدا فهرستی تهیه کردند: کدام جعبه‌ها خشک مانده‌اند، کدام صفحه‌ها به هم چسبیده‌اند و برچسب کدام قفسه‌ها هنوز خوانده می‌شود.\n\nمینا که از دوران دانشجویی در کتابخانه کار می‌کرد، اصرار داشت پیش از جداکردن صفحه‌های فهرست از هم، از آن‌ها عکس گرفته شود. او به مسئول نگهداری گفت: «یک سند آسیب‌دیده هم هنوز سند است.» برخی مدخل‌ها ناقص بودند و چند تاریخ با یکدیگر تناقض داشتند. گروه به‌جای اصلاح بی‌سروصدای آن‌ها، موارد نامطمئن را علامت‌گذاری کرد. آن‌ها همچنین محل نگهداری موقت هر کتاب، شمارهٔ قفسه و وضعیت کتاب هنگام پیدا شدن را ثبت کردند.\n\nتعمیرات سه ماه طول کشید. پس از بازگشایی سالن مطالعه، قفسه‌ها دقیقاً به چیدمان پیشین بازنگشتند: کتاب‌های شکننده‌تر را از پنجره‌ها دور کرده بودند و میز کوچکی برای مراجعه‌کنندگانی گذاشته بودند که می‌خواستند در پیاده‌سازی فهرست مشارکت کنند. فهرست هنوز بی‌نقص نبود. مینا این را ضعف نمی‌دانست، بلکه آن را نقطهٔ قوت فهرست می‌دید. حالا هر خواننده می‌توانست بفهمد چه چیزهایی مشخص است، چه چیزهایی آسیب دیده و چه پرسش‌هایی هنوز بی‌پاسخ مانده‌اند.",
+      "refEn": "When the town library closed for repairs, most people thought the old reading room would be emptied and left to be forgotten. The roof had been leaking for years, several shelves were warped, and the handwritten catalogue smelled of damp paper. Even so, the volunteers who came on the first Saturday did not start by moving the books. They first made a list: which boxes were still dry, which pages had stuck together, and which shelf labels could still be read.\n\nMina, who had worked at the library since her student days, insisted that the catalogue pages be photographed before anyone separated them. She told the caretaker, “A damaged document is still a document.” Some entries were incomplete, and several dates contradicted one another. Instead of quietly correcting them, the team marked the uncertain details. They also recorded where each book had been placed in temporary storage, its shelf number, and the condition it was in when found.\n\nThe repairs took three months. When the reading room reopened, the shelves had not been returned to exactly the same arrangement: the more fragile books had been moved away from the windows, and a small table had been added for visitors who wanted to help transcribe the catalogue. The catalogue was still imperfect. Mina did not see that as a weakness; she considered it one of its strengths. Anyone using it could now tell what was known, what had been damaged, and which questions remained unanswered.",
+      "checks": [
+        "Repairs took three months.",
+        "Volunteers first inventory conditions.",
+        "Mina wants photos before pages are separated.",
+        "Uncertain entries are marked, not silently corrected.",
+        "Moved books are tracked by shelf and condition.",
+        "The room reopens with a changed layout.",
+        "The imperfect catalogue is transparent."
+      ]
+    },
+    {
+      "id": "long-02",
+      "category": "long-form-multiparagraph",
+      "difficulty": "hard",
+      "tone": "informative, measured, formal but accessible",
+      "en": "A group of neighborhood residents decided to set up a simple weather station on the school's rooftop. Their goal was not to forecast the weather accurately; they wanted to record changes in temperature, humidity, and rainfall in that area and share the data with students and neighbors. Before buying equipment, they spoke with the school principal about the installation site, safe access, and maintenance responsibilities.\n\nDuring the first week, the temperature sensor recorded unusual readings several times. At first, they thought the device was faulty, but then they realized that part of its housing was exposed to direct sunlight in the afternoons. They moved the sensor into the shade and wrote down the date and reason for every change in its location. The rain gauge also had to be placed away from the wall and roof edge so that runoff from nearby surfaces would not enter it. The group decided not to delete any data simply because it looked unexpected; suspicious readings would be flagged separately.\n\nAfter two months, the information had become useful for identifying local patterns, but it was still insufficient for long-term conclusions. At a school meeting, a student asked whether the data could prove that the neighborhood was warmer than nearby areas. The project coordinator explained that such a claim would require comparison stations, a longer observation period, and a consistent measurement method. Rather than announcing a sweeping conclusion, they decided to publish the data together with its limitations and continue collecting measurements the following year.",
+      "fa": "گروهی از ساکنان محله تصمیم گرفتند در پشت‌بام مدرسه یک ایستگاه سادهٔ هواشناسی راه‌اندازی کنند. هدفشان پیش‌بینی دقیق آب‌وهوا نبود؛ می‌خواستند تغییرات دما، رطوبت و بارندگی را در همان محدوده ثبت کنند و داده‌ها را در اختیار دانش‌آموزان و همسایه‌ها بگذارند. پیش از خرید تجهیزات، با مدیر مدرسه دربارهٔ محل نصب، دسترسی ایمن و مسئولیت نگهداری صحبت کردند.\n\nدر هفتهٔ اول، حسگر دما چند بار عددهای غیرعادی ثبت کرد. ابتدا تصور کردند دستگاه خراب است، اما بعد فهمیدند بخشی از بدنه در ساعت‌های بعدازظهر زیر تابش مستقیم آفتاب قرار می‌گیرد. حسگر را به سایه منتقل کردند و کنار هر تغییر در محل نصب، تاریخ و دلیل آن را نوشتند. باران‌سنج نیز باید از دیوار و لبهٔ سقف فاصله می‌گرفت تا آب جاری‌شده از سطوح اطراف وارد آن نشود. گروه تصمیم گرفت هیچ داده‌ای را صرفاً به‌دلیل غیرمنتظره‌بودن حذف نکند؛ موارد مشکوک را جداگانه علامت می‌زد.\n\nپس از دو ماه، اطلاعات برای نشان‌دادن الگوهای محلی مفید شده بود، اما هنوز برای نتیجه‌گیری بلندمدت کافی نبود. در جلسهٔ مدرسه، یکی از دانش‌آموزان پرسید آیا می‌توان از این داده‌ها ثابت کرد که محله گرم‌تر از مناطق اطراف است. مسئول پروژه توضیح داد که برای چنین ادعایی باید ایستگاه‌های مقایسه‌ای، دورهٔ زمانی طولانی‌تر و روش اندازه‌گیری یکسان داشت. آن‌ها به‌جای اعلام یک نتیجهٔ بزرگ، تصمیم گرفتند داده‌ها را همراه با محدودیت‌ها منتشر کنند و جمع‌آوری را در سال بعد ادامه دهند.",
+      "refFa": "گروهی از ساکنان محله تصمیم گرفتند یک ایستگاه سادهٔ هواشناسی روی پشت‌بام مدرسه نصب کنند. هدف آن‌ها پیش‌بینی دقیق آب‌وهوا نبود؛ می‌خواستند تغییرات دما، رطوبت و بارندگی را در همان منطقه ثبت و داده‌ها را با دانش‌آموزان و همسایه‌ها به اشتراک بگذارند. پیش از خرید تجهیزات، دربارهٔ محل نصب، دسترسی ایمن و مسئولیت نگهداری با مدیر مدرسه گفت‌وگو کردند.\n\nدر هفتهٔ نخست، حسگر دما چند بار عددهای غیرعادی نشان داد. ابتدا گمان کردند دستگاه خراب شده است، اما بعد متوجه شدند بخشی از بدنه در ساعات بعدازظهر زیر نور مستقیم خورشید قرار می‌گیرد. حسگر را به سایه منتقل کردند و تاریخ و دلیل هر تغییر در محل نصب را ثبت کردند. باران‌سنج نیز باید از دیوار و لبهٔ سقف فاصله می‌داشت تا آب جاری‌شده از سطوح اطراف وارد آن نشود. گروه تصمیم گرفت هیچ داده‌ای را فقط به این دلیل که غیرمنتظره است حذف نکند؛ داده‌های مشکوک جداگانه علامت‌گذاری می‌شدند.\n\nپس از دو ماه، داده‌ها برای شناسایی الگوهای محلی مفید شده بودند، اما هنوز برای نتیجه‌گیری بلندمدت کافی نبودند. در جلسهٔ مدرسه، یکی از دانش‌آموزان پرسید آیا می‌توان با این داده‌ها ثابت کرد که محله از مناطق اطراف گرم‌تر است. مسئول پروژه توضیح داد که برای چنین ادعایی به ایستگاه‌های مقایسه‌ای، بازهٔ زمانی طولانی‌تر و روش اندازه‌گیری یکسان نیاز است. آن‌ها به‌جای اعلام نتیجه‌ای بزرگ، تصمیم گرفتند داده‌ها را همراه با محدودیت‌هایشان منتشر کنند و اندازه‌گیری را در سال بعد ادامه دهند.",
+      "refEn": "A group of neighborhood residents decided to set up a simple weather station on the school's rooftop. Their goal was not to forecast the weather accurately; they wanted to record changes in temperature, humidity, and rainfall in that area and share the data with students and neighbors. Before buying equipment, they spoke with the school principal about the installation site, safe access, and maintenance responsibilities.\n\nDuring the first week, the temperature sensor recorded unusual readings several times. At first, they thought the device was faulty, but then they realized that part of its housing was exposed to direct sunlight in the afternoons. They moved the sensor into the shade and wrote down the date and reason for every change in its location. The rain gauge also had to be placed away from the wall and roof edge so that runoff from nearby surfaces would not enter it. The group decided not to delete any data simply because it looked unexpected; suspicious readings would be flagged separately.\n\nAfter two months, the information had become useful for identifying local patterns, but it was still insufficient for long-term conclusions. At a school meeting, a student asked whether the data could prove that the neighborhood was warmer than nearby areas. The project coordinator explained that such a claim would require comparison stations, a longer observation period, and a consistent measurement method. Rather than announcing a sweeping conclusion, they decided to publish the data together with its limitations and continue collecting measurements the following year.",
+      "checks": [
+        "Goal is local monitoring, not forecasting.",
+        "Principal consulted before purchase.",
+        "Direct sun caused unusual readings.",
+        "Sensor moved to shade and changes logged.",
+        "Rain gauge avoids runoff.",
+        "Unexpected data is flagged, not deleted.",
+        "Two months insufficient for long-term claims.",
+        "Comparison stations and consistent method are needed."
+      ]
+    }
+  ]
+}

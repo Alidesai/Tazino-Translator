@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+const corpus=JSON.parse(await readFile(new URL('./corpus.json',import.meta.url),'utf8'));
+const promptSource=await readFile(new URL('../translation-prompts.js',import.meta.url),'utf8');
+const context={};
+vm.createContext(context);
+vm.runInContext(promptSource,context);
+const prompts=context.TAZINO_PROMPTS;
+
+test('benchmark corpus covers five translation domains in both directions',()=>{
+  assert.equal(corpus.cases.length,10);
+  assert.deepEqual([...new Set(corpus.cases.map(x=>x.category))].sort(),[...corpus.categories].sort());
+  for(const item of corpus.cases){
+    assert.ok(item.id && item.english_source && item.persian_source && item.reference_fa && item.reference_en);
+    assert.ok(Array.isArray(item.checks) && item.checks.length>=3);
+  }
+  assert.ok(corpus.cases.some(x=>x.english_source.includes('\n\n')));
+  assert.ok(corpus.cases.some(x=>x.persian_source.includes('\n\n')));
+});
+
+test('benchmark reuses Tazino production prompt selection',()=>{
+  assert.match(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500),/Examples:/);
+  assert.match(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601),/^Translate the following text into Persian/);
+  assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
+});
+
+test('benchmark is local-only and never pulls models',async()=>{
+  const runner=await readFile(new URL('./run.mjs',import.meta.url),'utf8');
+  assert.match(runner,/127\.0\.0\.1/);
+  assert.match(runner,/localhost/);
+  assert.doesNotMatch(runner,/\/api\/pull/);
+  assert.match(runner,/never pulls models/i);
+});
