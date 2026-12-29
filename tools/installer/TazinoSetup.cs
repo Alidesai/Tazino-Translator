@@ -403,9 +403,9 @@ internal sealed class SetupForm : Form
     {
         try
         {
-            string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User) ?? "";
+            string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User);
             string machineValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.Machine) ?? "";
-            // On Windows, the user-level variable takes precedence over the machine-level one.
+            // On Windows, the user-level variable takes precedence when it exists.
             string effectiveValue = userValue == null ? machineValue : userValue;
             List<string> origins = new List<string>();
 
