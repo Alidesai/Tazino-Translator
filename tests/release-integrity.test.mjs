@@ -479,3 +479,17 @@ test('setup documentation matches the shipped GUI and its exact official-model i
   const guide = await read('guide.html');
   assert.match(guide, /Tazino Setup\.exe/);
 });
+
+
+test('Windows setup can cancel model work without deleting the original GGUF file', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  assert.match(gui, /cancelOperationButton\.Click \+= delegate \{ CancelCurrentOperation\(\); \}/);
+  assert.match(gui, /CancellationTokenSource\.CreateLinkedTokenSource\(timeout\.Token, operationToken\)/);
+  assert.match(gui, /input\.ReadAsync\(buffer, 0, buffer\.Length, downloadCancellation\.Token\)/);
+  assert.match(gui, /catch \(OperationCanceledException\)/);
+  assert.match(gui, /private async Task VerifyModelFileAsync\(string path, CancellationToken cancellationToken\)/);
+  assert.match(gui, /cancellationToken\.Register\(delegate/);
+  assert.match(gui, /process\.Kill\(\)/);
+  assert.match(gui, /فایل موقت حذف می‌شود و فایل اصلی دست‌نخورده می‌ماند/);
+  assert.match(gui, /ثبت مدل لغو شد؛ فایل اصلی شما حفظ شده است/);
+});

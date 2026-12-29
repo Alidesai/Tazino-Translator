@@ -51,6 +51,8 @@ internal sealed class SetupForm : Form
     private readonly Button downloadButton = new Button();
     private readonly Button importButton = new Button();
     private readonly Button copyOriginButton = new Button();
+    private readonly Button cancelOperationButton = new Button();
+    private CancellationTokenSource operationCancellation;
     private Button refreshModelButton;
     private bool busy;
     private bool connectionCheckInProgress;
@@ -80,7 +82,15 @@ internal sealed class SetupForm : Form
             if (busy || connectionCheckInProgress)
             {
                 e.Cancel = true;
-                SetStatus("برای جلوگیری از ناقص‌شدن دریافت یا ثبت مدل، پس از پایان عملیات این پنجره را ببندید.");
+                if (busy)
+                {
+                    CancelCurrentOperation();
+                    SetStatus("درخواست بستن ثبت شد؛ عملیات در حال توقف است. پس از پایان، دوباره پنجره را ببندید.");
+                }
+                else
+                {
+                    SetStatus("بررسی اتصال هنوز در حال انجام است؛ پس از پایان دوباره پنجره را ببندید.");
+                }
                 return;
             }
             http.Dispose();
@@ -228,8 +238,15 @@ internal sealed class SetupForm : Form
         statusValue.Text = "برای شروع، وضعیت اتصال را بررسی می‌کنیم.";
         statusValue.ForeColor = Color.FromArgb(173, 190, 213);
         statusValue.TextAlign = ContentAlignment.MiddleRight;
-        statusValue.SetBounds(20, 10, 724, 32);
+        statusValue.SetBounds(20, 10, 530, 32);
         footer.Controls.Add(statusValue);
+
+        cancelOperationButton.Text = "لغو عملیات";
+        StyleButton(cancelOperationButton, false);
+        cancelOperationButton.SetBounds(566, 8, 174, 36);
+        cancelOperationButton.Visible = false;
+        cancelOperationButton.Click += delegate { CancelCurrentOperation(); };
+        footer.Controls.Add(cancelOperationButton);
 
         UpdateControls();
     }
@@ -277,10 +294,29 @@ internal sealed class SetupForm : Form
 
     private void SetBusy(bool value, string message)
     {
+        if (value && !busy)
+            operationCancellation = new CancellationTokenSource();
+        else if (!value)
+        {
+            if (operationCancellation != null)
+            {
+                operationCancellation.Dispose();
+                operationCancellation = null;
+            }
+        }
+
         busy = value;
         progress.Style = value ? ProgressBarStyle.Marquee : ProgressBarStyle.Continuous;
         if (!value) progress.Value = 0;
         SetStatus(message);
+        UpdateControls();
+    }
+
+    private void CancelCurrentOperation()
+    {
+        if (!busy || operationCancellation == null || operationCancellation.IsCancellationRequested) return;
+        operationCancellation.Cancel();
+        SetStatus("درخواست لغو ثبت شد؛ در حال توقف امن عملیات و پاک‌کردن فایل موقت…");
         UpdateControls();
     }
 
@@ -293,6 +329,8 @@ internal sealed class SetupForm : Form
         copyOriginButton.Enabled = !operationActive;
         downloadButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
         importButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
+        cancelOperationButton.Visible = busy;
+        cancelOperationButton.Enabled = busy && operationCancellation != null && !operationCancellation.IsCancellationRequested;
     }
 
     private async Task RefreshConnectionAsync()
@@ -348,21 +386,23 @@ internal sealed class SetupForm : Form
         }
     }
 
-    private async Task<string> GetApiTextAsync(string path, int timeoutMilliseconds)
+    private async Task<string> GetApiTextAsync(string path, int timeoutMilliseconds, CancellationToken operationToken = default(CancellationToken))
     {
-        using (CancellationTokenSource cancellation = new CancellationTokenSource(timeoutMilliseconds))
+        using (CancellationTokenSource timeout = new CancellationTokenSource(timeoutMilliseconds))
+        using (CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, operationToken))
         using (HttpResponseMessage response = await http.GetAsync(OllamaEndpoint + path, cancellation.Token))
         {
             string body = await response.Content.ReadAsStringAsync();
+            cancellation.Token.ThrowIfCancellationRequested();
             if (!response.IsSuccessStatusCode)
                 throw new InvalidOperationException("Ollama پاسخ " + (int)response.StatusCode + " برگرداند.");
             return body;
         }
     }
 
-    private async Task<List<string>> GetModelsAsync()
+    private async Task<List<string>> GetModelsAsync(CancellationToken cancellationToken = default(CancellationToken))
     {
-        string payload = await GetApiTextAsync("/api/tags", 10000);
+        string payload = await GetApiTextAsync("/api/tags", 10000, cancellationToken);
         Dictionary<string, object> root = json.Deserialize<Dictionary<string, object>>(payload);
         List<string> names = new List<string>();
         object raw;
@@ -493,9 +533,14 @@ internal sealed class SetupForm : Form
             try
             {
                 SetBusy(true, "در حال بررسی فایل موجود…");
-                await VerifyModelFileAsync(modelPath);
+                CancellationToken operationToken = operationCancellation.Token;
+                await VerifyModelFileAsync(modelPath, operationToken);
                 SetBusy(false, "فایل موجود معتبر است.");
                 await ImportVerifiedFileAsync(modelPath, false);
+            }
+            catch (OperationCanceledException)
+            {
+                SetBusy(false, "بررسی فایل لغو شد؛ فایل اصلی بدون تغییر باقی ماند.");
             }
             catch (Exception ex)
             {
@@ -512,8 +557,10 @@ internal sealed class SetupForm : Form
         try
         {
             SetBusy(true, "در حال دریافت فایل رسمی مدل؛ این فایل حدود ۱٫۹۱ گیگابایت است.");
-            using (CancellationTokenSource cancellation = new CancellationTokenSource(TimeSpan.FromHours(4)))
-            using (HttpResponseMessage response = await http.GetAsync(ModelUrl, HttpCompletionOption.ResponseHeadersRead, cancellation.Token))
+            CancellationToken operationToken = operationCancellation.Token;
+            using (CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromHours(4)))
+            using (CancellationTokenSource downloadCancellation = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, operationToken))
+            using (HttpResponseMessage response = await http.GetAsync(ModelUrl, HttpCompletionOption.ResponseHeadersRead, downloadCancellation.Token))
             {
                 if (!response.IsSuccessStatusCode)
                     throw new InvalidOperationException("دریافت مدل با پاسخ HTTP " + (int)response.StatusCode + " متوقف شد.");
@@ -525,9 +572,9 @@ internal sealed class SetupForm : Form
                     byte[] buffer = new byte[1024 * 1024];
                     long received = 0;
                     int count;
-                    while ((count = await input.ReadAsync(buffer, 0, buffer.Length, cancellation.Token)) > 0)
+                    while ((count = await input.ReadAsync(buffer, 0, buffer.Length, downloadCancellation.Token)) > 0)
                     {
-                        await output.WriteAsync(buffer, 0, count, cancellation.Token);
+                        await output.WriteAsync(buffer, 0, count, downloadCancellation.Token);
                         received += count;
                         if (total > 0)
                         {
@@ -546,13 +593,17 @@ internal sealed class SetupForm : Form
             }
 
             SetStatus("در حال بررسی اندازه و امضای SHA-256 فایل…");
-            await VerifyModelFileAsync(partialPath);
+            await VerifyModelFileAsync(partialPath, operationToken);
             if (File.Exists(modelPath))
                 throw new IOException("فایل مقصد هنگام دریافت ایجاد شد؛ فایل موجود دست‌نخورده باقی ماند.");
 
             File.Move(partialPath, modelPath);
             SetBusy(false, "فایل دریافت و تأیید شد؛ اکنون آن را در Ollama ثبت می‌کنیم.");
             await ImportVerifiedFileAsync(modelPath, true);
+        }
+        catch (OperationCanceledException)
+        {
+            SetBusy(false, "دانلود یا بررسی فایل لغو شد؛ فایل موقت حذف می‌شود و فایل اصلی دست‌نخورده می‌ماند.");
         }
         catch (Exception ex)
         {
@@ -587,9 +638,10 @@ internal sealed class SetupForm : Form
         try
         {
             SetBusy(true, "در حال بررسی اندازه و SHA-256 فایل مدل…");
-            await VerifyModelFileAsync(modelPath);
+            CancellationToken operationToken = operationCancellation.Token;
+            await VerifyModelFileAsync(modelPath, operationToken);
             SetBusy(true, "فایل معتبر است؛ در حال ثبت مدل در Ollama. ممکن است چند دقیقه زمان ببرد.");
-            await RegisterModelWithOllamaAsync(modelPath);
+            await RegisterModelWithOllamaAsync(modelPath, operationToken);
             SetBusy(false, "مدل با موفقیت در Ollama ثبت شد.");
             if (downloadedByAssistant && File.Exists(modelPath))
             {
@@ -614,6 +666,10 @@ internal sealed class SetupForm : Form
                 }
             }
         }
+        catch (OperationCanceledException)
+        {
+            SetBusy(false, "ثبت مدل لغو شد؛ فایل اصلی شما حفظ شده است.");
+        }
         catch (Exception ex)
         {
             SetBusy(false, "واردکردن مدل انجام نشد: " + ex.Message);
@@ -628,30 +684,40 @@ internal sealed class SetupForm : Form
         await RefreshConnectionAsync();
     }
 
-    private async Task VerifyModelFileAsync(string path)
+    private async Task VerifyModelFileAsync(string path, CancellationToken cancellationToken)
     {
         FileInfo info = new FileInfo(path);
         if (!info.Exists) throw new FileNotFoundException("فایل مدل پیدا نشد.", path);
         if (info.Length < MinimumBytes)
             throw new InvalidDataException("اندازهٔ فایل کمتر از مقدار مورد انتظار است؛ احتمالاً دانلود ناقص است.");
 
+        cancellationToken.ThrowIfCancellationRequested();
         string actual = await Task.Run(delegate
         {
             using (SHA256 sha = SHA256.Create())
             using (FileStream file = File.OpenRead(path))
             {
-                byte[] hash = sha.ComputeHash(file);
+                byte[] buffer = new byte[1024 * 1024];
+                byte[] outputBuffer = new byte[buffer.Length];
+                int count;
+                while ((count = file.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    sha.TransformBlock(buffer, 0, count, outputBuffer, 0);
+                }
+                sha.TransformFinalBlock(new byte[0], 0, 0);
+                byte[] hash = sha.Hash;
                 StringBuilder result = new StringBuilder(hash.Length * 2);
                 foreach (byte value in hash) result.Append(value.ToString("x2"));
                 return result.ToString();
             }
-        });
+        }, cancellationToken);
 
         if (!String.Equals(actual, ExpectedSha256, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("SHA-256 فایل با مدل رسمی تطبیق ندارد. فایل تغییر داده نشده است.");
     }
 
-    private async Task RegisterModelWithOllamaAsync(string modelPath)
+    private async Task RegisterModelWithOllamaAsync(string modelPath, CancellationToken cancellationToken)
     {
         string executable = FindOllamaExecutable();
         if (String.IsNullOrEmpty(executable))
@@ -681,13 +747,21 @@ internal sealed class SetupForm : Form
             using (Process process = new Process())
             {
                 process.StartInfo = start;
+                cancellationToken.ThrowIfCancellationRequested();
                 if (!process.Start()) throw new InvalidOperationException("فرایند ثبت مدل شروع نشد.");
                 Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
                 Task<string> errorTask = process.StandardError.ReadToEndAsync();
-                await Task.Run(delegate { process.WaitForExit(); });
+                using (CancellationTokenRegistration cancellationRegistration = cancellationToken.Register(delegate
+                {
+                    try { if (!process.HasExited) process.Kill(); } catch { }
+                }))
+                {
+                    await Task.Run(delegate { process.WaitForExit(); });
+                }
 
                 string output = await outputTask;
                 string error = await errorTask;
+                cancellationToken.ThrowIfCancellationRequested();
                 if (process.ExitCode != 0)
                 {
                     string detail = (error + "\r\n" + output).Trim();
@@ -696,7 +770,7 @@ internal sealed class SetupForm : Form
                 }
             }
 
-            List<string> models = await GetModelsAsync();
+            List<string> models = await GetModelsAsync(cancellationToken);
             if (!models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName)))
                 throw new InvalidOperationException("فرایند ثبت پایان یافت، اما مدل در فهرست Ollama دیده نمی‌شود.");
         }
