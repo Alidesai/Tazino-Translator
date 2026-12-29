@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const corpus=JSON.parse(await readFile(new URL('./corpus.json',import.meta.url),'utf8'));
+const corpus=JSON.parse(await readFile(new URL('../benchmarks/corpus.json',import.meta.url),'utf8'));
 const promptSource=await readFile(new URL('../translation-prompts.js',import.meta.url),'utf8');
 const context={};
 vm.createContext(context);
@@ -28,7 +28,7 @@ test('benchmark reuses Tazino production prompt selection',()=>{
 });
 
 test('benchmark is local-only and never pulls models',async()=>{
-  const runner=await readFile(new URL('./run.mjs',import.meta.url),'utf8');
+  const runner=await readFile(new URL('../benchmarks/run.mjs',import.meta.url),'utf8');
   assert.match(runner,/127\.0\.0\.1/);
   assert.match(runner,/localhost/);
   assert.doesNotMatch(runner,/\/api\/pull/);
