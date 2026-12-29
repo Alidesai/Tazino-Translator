@@ -122,7 +122,7 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ## تماس و پشتیبانی
 
-برای گفت‌وگوی عمومی، سؤال، نظر و ایده از [Discussions مخزن تازینو](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش یک باگ مشخص یا ثبت درخواست قابلیتی که می‌خواهید پیگیری شود، از [Issues](https://github.com/lm9198810-design/Tazino-Translator/issues) استفاده کنید. در گزارش باگ، نسخهٔ تازینو، Chrome، سیستم‌عامل، Ollama و مراحل بازتولید مشکل را بنویسید. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گفتگوها یا گزارش‌های عمومی قرار ندهید.
+برای سؤال و گفت‌وگوی عمومی از [Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش مشکل، [فرم گزارش باگ](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) را تکمیل کنید؛ برای پیشنهاد قابلیت یا درخواست تغییر و به‌روزرسانی، [فرم درخواست قابلیت و به‌روزرسانی](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) را بفرستید. فرم‌ها اطلاعات لازم برای بررسی را می‌گیرند. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گزارش عمومی قرار ندهید.
 
 ## دربارهٔ سازنده
 
@@ -235,7 +235,7 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 
 ## Contact and support
 
-For general questions, feedback, ideas, and open-ended conversations, use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions). For a specific bug report or a feature request you want tracked, open an [Issue](https://github.com/lm9198810-design/Tazino-Translator/issues). Bug reports should include the Tazino version, Chrome version, operating system, Ollama version, model name, and clear reproduction steps. Do not post private source text, personal information, passwords, access tokens, or sensitive logs in public discussions or issues.
+Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature and update request](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
 
 
 ## About the creator
