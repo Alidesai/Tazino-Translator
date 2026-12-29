@@ -163,11 +163,28 @@ test('incomplete length-limited translations are not saved as completed history'
   assert.equal(background.split('if (isCompleteTranslationResult(result)) await addToHistory').length - 1, 2);
 });
 
-test('the project has no root-level reuse license but retains the third-party font license', async () => {
-  for (const rootLicense of ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'LICENCE', 'LICENCE.txt']) {
-    assert.equal(await exists(rootLicense), false, rootLicense + ' must not grant a project-wide license.');
-  }
+test('the project uses the noncommercial license and retains the third-party font license', async () => {
+  assert.equal(await exists('LICENSE'), true, 'The project license must be present at the repository root.');
+  const license = await read('LICENSE');
+  assert.match(license, /PolyForm Noncommercial License 1\.0\.0/);
+  assert.match(license, /Required Notice: Copyright \(c\) 2026 Ali\.des\.ai/);
+  assert.match(license, /Any noncommercial purpose is a permitted purpose/);
+  assert.match(license, /No Other Rights/);
   assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
+});
+
+test('public documentation has consistent project URLs, creator disclosure, and noncommercial terms', async () => {
+  const readme = await read('README.md');
+  const about = await read('about.html');
+  assert.ok(readme.includes('Tazino is my first software project developed with the assistance of AI tools.'));
+  assert.ok(readme.includes('تازینو نخستین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام.'));
+  assert.ok(about.includes('my first software project developed with the assistance of AI tools'));
+  assert.ok(about.includes('اولین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام'));
+  assert.ok(readme.includes('PolyForm Noncommercial License 1.0.0'));
+  assert.ok(about.includes('PolyForm Noncommercial License 1.0.0'));
+  assert.doesNotMatch(readme, /Tazino_Translator/);
+  assert.doesNotMatch(about, /Tazino_Translator/);
+  assert.doesNotMatch(readme, /after the repository becomes public|پس از عمومی‌شدن مخزن/i);
 });
 
 test('models without Think support never receive a think request field', async () => {

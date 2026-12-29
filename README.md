@@ -6,17 +6,18 @@
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
-## چرا تازینو؟
+## چرا تازینو؟ نقاط قوت برای استفادهٔ روزمره
 
-- **دوطرفه:** ترجمهٔ انگلیسی به فارسی و فارسی به انگلیسی.
-- **مناسب برای خواندن متن‌های بلند:** ورودی تا ۶۰ هزار نویسه، با تقسیم متن به بخش‌های کوچک‌تر و حفظ ترتیب پاراگراف‌ها.
-- **ترجمه در همان صفحه:** متن را انتخاب کنید و با راست‌کلیک یا میانبر `Alt + T` پنل شناور ترجمه را باز کنید.
-- **پنجرهٔ مستقل:** متن را تایپ یا Paste کنید، جهت ترجمه را عوض کنید و نتیجه را کپی کنید.
-- **نمایش تدریجی و کنترل بیشتر:** نتیجه هنگام تولید نمایش داده می‌شود؛ می‌توانید ترجمه را متوقف یا دوباره اجرا کنید.
-- **مدل‌های Ollama:** مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0` است و می‌توانید مدل نصب‌شدهٔ دیگری را هم انتخاب کنید.
-- **رایگان و بدون مزاحمت:** بدون تبلیغ، اشتراک، قابلیت پولی، حساب کاربری یا لینک حمایت مالی.
+- **سبک‌تر از مدل‌های بزرگ:** مدل پیش‌فرض فقط ۱٫۸ میلیارد پارامتر دارد و نسخهٔ GGUF با کوانت‌سازی Q8_0 حدود ۱٫۹۱ گیگابایت است. این انتخاب برای اجرای محلی روی رایانه‌های معمولی و سیستم‌هایی با منابع محدودتر، در مقایسه با مدل‌های چندده‌میلیاردپارامتری، دسترس‌پذیرتر است. مصرف RAM و سرعت واقعی به سخت‌افزار، اندازهٔ متن و تنظیمات Ollama بستگی دارد؛ فایل مدل به‌تنهایی نشان‌دهندهٔ کل حافظهٔ موردنیاز هنگام اجرا نیست.
+- **مدل ترجمه‌محور با کیفیت قابل‌توجه:** مدل پیشنهادی Tencent Hy-MT3-1.8B از فارسی و انگلیسی پشتیبانی می‌کند. طبق ارزیابی منتشرشده توسط Tencent، نسخهٔ سبک ۱٫۸B در ترجمهٔ عمومی از چند سرویس تجاری از جمله Microsoft Translator بهتر عمل کرده است؛ این نتیجه گزارش سازندهٔ مدل است و کیفیت هر متن یا سبک نوشتاری را تضمین نمی‌کند. [معرفی و ارزیابی رسمی مدل](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
+- **مناسب متن‌های بلند و مطالعهٔ روزمره:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ ترتیب پاراگراف‌ها حفظ می‌شود. سقف هر بخش برای انگلیسی به فارسی ۱۰ هزار و برای فارسی به انگلیسی ۶ هزار نویسه است.
+- **دو مسیر راحت برای ترجمه:** متن را در پنجرهٔ افزونه وارد کنید یا از داخل صفحه انتخاب کنید و با راست‌کلیک یا میانبر `Alt + T` پنل شناور را باز کنید.
+- **رابط دو‌زبانه و کنترل روشن:** رابط فارسی و انگلیسی، پنجرهٔ مستقل و پنل شناور، نمایش تدریجی نتیجه، توقف و تلاش دوباره، و کپی خروجی در دسترس‌اند.
+- **برای رفت‌وبرگشت‌های مکرر:** تا ۱۵ ترجمهٔ کامل اخیر در نشست فعلی Chrome نگهداری می‌شود تا لازم نباشد نتیجه‌های قبلی را فوراً از دست بدهید.
+- **محلی و بدون سرویس ترجمهٔ واسطه:** با مدل محلی پیش‌فرض، متن در Ollama روی دستگاه خودتان پردازش می‌شود. پس از نصب مدل، خودِ ترجمه به اینترنت یا حساب کاربری نیاز ندارد.
+- **رایگان و بی‌تبلیغ:** بدون اشتراک، قابلیت پولی، حساب کاربری، تحلیل‌گر یا ردیاب. در صورت انتخاب مدل ابری در Ollama، ارائه‌دهندهٔ آن مدل ممکن است متن را دریافت کند.
 
-> ترجمهٔ ماشینی همیشه به مدل و متن ورودی وابسته است. تازینو برای کمک به خواندن و فهم متن طراحی شده؛ خروجی را در متن‌های مهم خودتان بازبینی کنید.
+> مدل‌های کوچک هم محدودیت دارند. سرعت و کیفیت به سیستم و متن وابسته است و ترجمه‌های مهم باید بازبینی شوند. در متن‌های بسیار بلند، اگر مدل به سقف خروجی برسد ممکن است نتیجه ناقص بماند.
 
 ## چه چیزهایی لازم دارید؟
 
@@ -28,7 +29,7 @@
 
 ## دریافت، نصب و راه‌اندازی
 
-پس از عمومی‌شدن مخزن، کاربران می‌توانند فایل‌های تازینو را از GitHub دریافت کنند و آن را به‌صورت افزونهٔ محلی (Unpacked) در Chrome یا مرورگر سازگار نصب کنند. بستهٔ نصب جداگانه و به‌روزرسانی خودکار وجود ندارد.
+کاربران می‌توانند فایل‌های تازینو را از مخزن عمومی GitHub دریافت کنند و آن را به‌صورت افزونهٔ محلی (Unpacked) در Chrome یا مرورگر سازگار نصب کنند. بستهٔ نصب جداگانه و به‌روزرسانی خودکار وجود ندارد.
 
 ### ۱. دریافت و بارگذاری افزونه از GitHub
 
@@ -122,17 +123,31 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ## تماس و پشتیبانی
 
-برای گفت‌وگوی عمومی، سؤال، نظر و ایده از [Discussions مخزن تازینو](https://github.com/lm9198810-design/Tazino_Translator/discussions) استفاده کنید. برای گزارش یک باگ مشخص یا ثبت درخواست قابلیتی که می‌خواهید پیگیری شود، از [Issues](https://github.com/lm9198810-design/Tazino_Translator/issues) استفاده کنید. در گزارش باگ، نسخهٔ تازینو، Chrome، سیستم‌عامل، Ollama و مراحل بازتولید مشکل را بنویسید. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گفتگوها یا گزارش‌های عمومی قرار ندهید.
+برای گفت‌وگوی عمومی، سؤال، نظر و ایده از [Discussions مخزن تازینو](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش یک باگ مشخص یا ثبت درخواست قابلیتی که می‌خواهید پیگیری شود، از [Issues](https://github.com/lm9198810-design/Tazino-Translator/issues) استفاده کنید. در گزارش باگ، نسخهٔ تازینو، Chrome، سیستم‌عامل، Ollama و مراحل بازتولید مشکل را بنویسید. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گفتگوها یا گزارش‌های عمومی قرار ندهید.
 
-تا وقتی مخزن عمومی نشده است، این مسیر برای کاربران عادی در دسترس نیست؛ پس از عمومی‌شدن مخزن می‌توانید از همین صفحه مشکل را گزارش کنید. برای اشتراک‌گذاری پروژه، لینک مخزن رسمی را بفرستید.
+این مسیر برای همهٔ کاربران در دسترس است. برای اشتراک‌گذاری پروژه، لینک مخزن رسمی تازینو را بفرستید.
 
 ## دربارهٔ سازنده
 
+تازینو نخستین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام. ایده، هدف، نیازهای محصول و مسیر کلی را خودم تعیین کردم؛ از ابزارهای هوش مصنوعی برای کمک در پیاده‌سازی استفاده کردم و بازبینی، آزمایش، اصلاح و تصمیم‌های نهایی را خودم انجام دادم. تازینو نقطهٔ شروع مسیر من برای ساخت نرم‌افزارهای کاربردی است.
+
 **سازندهٔ اصلی و تنها سازندهٔ پروژه: Ali.des.ai · ۲۸ دسامبر ۲۰۲۶**
+
+## مجوز پروژه و اجزای شخص ثالث
+
+کد و فایل‌های متعلق به پروژهٔ تازینو تحت [مجوز PolyForm Noncommercial 1.0.0](LICENSE) ارائه می‌شوند. استفاده، تغییر و بازنشر برای اهداف غیرتجاری، با رعایت متن مجوز، مجاز است؛ استفادهٔ تجاری از اجزای متعلق به پروژه مجاز نیست. اجزای شخص ثالث مجوزهای جداگانهٔ خود را دارند؛ از جمله فونت Vazirmatn با مجوز OFL در `assets/fonts/OFL.txt`.
 
 ## Model attribution
 
-The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately.
+مدل پیش‌فرض Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) است. وزن‌های مدل همراه تازینو ارائه نمی‌شوند و کاربر آن‌ها را جداگانه دریافت و در Ollama ثبت می‌کند. مجوز و شرایط مدل متعلق به ناشر آن است و با مجوز کد تازینو یکی نیست.
+
+---
+
+## Project license and third-party components
+
+Tazino's original project code and materials are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE). Noncommercial use, modification, and redistribution are permitted under its terms. Commercial use of the project's own materials is not permitted. Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
+
+The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately. The model's license and conditions are set by its publisher and are separate from Tazino's project license.
 
 ---
 
@@ -144,17 +159,18 @@ Tazino is a Chrome extension for reading English and Persian more comfortably. T
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
 
-## What makes Tazino useful?
+## Why Tazino? Practical strengths for everyday use
 
-- **Two-way translation:** English → Persian and Persian → English.
-- **Built for longer reading:** input up to 60,000 characters, split into smaller parts while keeping paragraph order.
-- **Translate without leaving the page:** select text and use the context menu or `Alt + T` to open the floating panel.
-- **A dedicated popup:** type or paste text, switch direction, and copy the result.
-- **Streaming and control:** watch the result appear as it is generated, stop a request, or retry.
-- **Ollama model choice:** the default is `Hy-MT3-1.8B-Q8_0`; other installed models can be selected.
-- **Free by design:** no ads, subscriptions, paid features, user account, or donation link.
+- **A smaller local model:** the default model has 1.8 billion parameters, and the Q8_0 GGUF file is about 1.91 GB. Compared with models containing tens of billions of parameters, this makes local use more approachable on ordinary computers and more modest hardware. Actual RAM use and speed depend on the machine, text length, and Ollama settings; the model file size is not the full runtime memory requirement.
+- **A translation-focused model:** Tencent's Hy-MT3-1.8B supports both Persian and English. In Tencent's published general-translation evaluation, the lightweight 1.8B model is reported to outperform several commercial services, including Microsoft Translator. This is the model publisher's evaluation, not a guarantee for every text, domain, or writing style. [Official model card and evaluation](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
+- **Made for long reading:** accepts up to 60,000 input characters and splits text into smaller requests while preserving paragraph order. Each part is limited to 10,000 characters for English-to-Persian and 6,000 for Persian-to-English.
+- **Two convenient translation paths:** type or paste into the popup, or select webpage text and open the floating panel from the context menu or `Alt + T`.
+- **A bilingual, focused interface:** Persian and English UI, popup and floating panel, streaming output, stop and retry controls, and one-click copy.
+- **Useful across repeated reading sessions:** keeps up to 15 completed translations in the current Chrome session, so recent results remain easy to revisit.
+- **Local-first and private by default:** with the default local model, text is processed by Ollama on your own device. Once the model is installed, translation itself needs no internet connection or user account.
+- **Free and ad-free:** no subscriptions, paid features, accounts, analytics, or trackers. A cloud-connected Ollama model may send text to its provider.
 
-Translation quality depends on the selected model and source text. Review important translations, and note that an output limit can make a long result incomplete.
+> Small models still have limits. Speed and quality depend on your hardware and source text, and important translations should be reviewed. Very long outputs can be incomplete if the model reaches its generation limit.
 
 ## Requirements
 
@@ -230,8 +246,12 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 
 ## Contact and support
 
-For general questions, feedback, ideas, and open-ended conversations, use [GitHub Discussions](https://github.com/lm9198810-design/Tazino_Translator/discussions). For a specific bug report or a feature request you want tracked, open an [Issue](https://github.com/lm9198810-design/Tazino_Translator/issues). Bug reports should include the Tazino version, Chrome version, operating system, Ollama version, model name, and clear reproduction steps. Do not post private source text, personal information, passwords, access tokens, or sensitive logs in public discussions or issues.
+For general questions, feedback, ideas, and open-ended conversations, use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions). For a specific bug report or a feature request you want tracked, open an [Issue](https://github.com/lm9198810-design/Tazino-Translator/issues). Bug reports should include the Tazino version, Chrome version, operating system, Ollama version, model name, and clear reproduction steps. Do not post private source text, personal information, passwords, access tokens, or sensitive logs in public discussions or issues.
 
-This channel will be available to everyone after the repository becomes public. To share Tazino, share the official repository link.
+This channel is open to everyone. To share Tazino, use the official repository link.
+
+## About the creator
+
+Tazino is my first software project developed with the assistance of AI tools. I defined the idea, goals, product requirements, and overall direction. AI tools assisted with implementation, while I took responsibility for reviewing, testing, refining, and making the final decisions. Tazino marks the beginning of my journey into building practical software.
 
 **Original and sole creator: Ali.des.ai · December 28, 2026**
