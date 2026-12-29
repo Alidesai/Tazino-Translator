@@ -24,6 +24,18 @@ test('update notices are weekly, manually published, and never auto-install', as
   assert.doesNotMatch(workflow, /on:\s*\n\s*push:/);
 });
 
+test('update checks retry failed requests safely and have a finite timeout', async () => {
+  const popup = await read('popup.js');
+  assert.match(popup, /UPDATE_SUCCESS_KEY/);
+  assert.match(popup, /UPDATE_ATTEMPT_KEY/);
+  assert.match(popup, /UPDATE_RETRY_INTERVAL = 6 \* 60 \* 60 \* 1000/);
+  assert.match(popup, /UPDATE_REQUEST_TIMEOUT = 8000/);
+  assert.match(popup, /new AbortController\(\)/);
+  assert.match(popup, /signal: controller\.signal/);
+  assert.match(popup, /clearTimeout\(timeout\)/);
+  assert.match(popup, /await chrome\.storage\.local\.set\(\{ \[UPDATE_SUCCESS_KEY\]: now \}\)/);
+});
+
 test('Manifest V3 metadata is valid and matches the README release version', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
@@ -80,6 +92,17 @@ test('HTML pages contain no duplicate IDs', async () => {
   }
 });
 
+test('popup and settings scripts reference only existing static element IDs', async () => {
+  for (const [htmlFile, scriptFile] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
+    const html = await read(htmlFile);
+    const script = await read(scriptFile);
+    const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]));
+    const references = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(match => match[1]);
+    const missing = [...new Set(references.filter(id => !ids.has(id)))];
+    assert.deepEqual(missing, [], scriptFile + ' references missing HTML IDs');
+  }
+});
+
 test('all JavaScript source files parse as classic extension scripts', async () => {
   const files = (await readdir(root)).filter(name => name.endsWith('.js'));
   for (const file of files) {
@@ -106,6 +129,14 @@ test('popup and settings localization keys exist in both languages', async () =>
   }
 });
 
+test('release workflow refuses to reuse a version tag for different source code', async () => {
+  const workflow = await read('.github/workflows/release.yml');
+  assert.match(workflow, /git ls-remote --exit-code origin "refs\/tags\/\$TAG"/);
+  assert.match(workflow, /git rev-list -n 1 "\$TAG"/);
+  assert.match(workflow, /EXISTING_TAG_COMMIT.*GITHUB_SHA/);
+  assert.match(workflow, /Bump manifest\.json and publish a new version/);
+});
+
 test('documentation does not refer to the deliberately removed CHANGELOG', async () => {
   assert.equal(await exists('CHANGELOG.md'), false);
   for (const file of ['README.md', 'guide.html', 'setup.html']) {
@@ -113,11 +144,17 @@ test('documentation does not refer to the deliberately removed CHANGELOG', async
   }
 });
 
-test('README creator attribution is present in Persian and English', async () => {
+test('creator attribution is concise and consistent in Persian and English', async () => {
   const readme = await read('README.md');
+  const about = await read('about.html');
+  for (const source of [readme, about]) {
+    assert.match(source, /Ali\.des\.ai/);
+    assert.doesNotMatch(source, /Google Translate|Microsoft Translator|I used AI tools|first software project|still learning|ابزارهای هوش مصنوعی|اولین پروژهٔ نرم‌افزاری|در حال یادگرفتنم/i);
+  }
   assert.match(readme, /سازندهٔ اصلی و تنها سازندهٔ پروژه:\s*Ali\.des\.ai/);
   assert.match(readme, /Original and sole creator:\s*Ali\.des\.ai/);
-  assert.match(readme, /December 28, 2026/);
+  assert.match(about, /سازندهٔ اصلی و تنها سازندهٔ پروژه:\s*Ali\.des\.ai/);
+  assert.match(about, /Original and sole creator:\s*Ali\.des\.ai/);
 });
 
 test('the floating panel uses the Tazino namespace, not the legacy prefix', async () => {
@@ -186,25 +223,18 @@ test('the project uses the noncommercial license and retains the third-party fon
   assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
 });
 
-test('public documentation has consistent project URLs, creator disclosure, and noncommercial terms', async () => {
+test('public documentation stays factual, concise, and license-consistent', async () => {
   const readme = await read('README.md');
   const about = await read('about.html');
-  assert.ok(readme.includes('I wanted more than a tool for translating a few lines.'));
-  assert.ok(readme.includes('دنبال ابزاری بودم که فقط چند خط را ترجمه نکند؛'));
-  assert.ok(readme.includes('I used AI tools to help with implementation'));
-  assert.ok(readme.includes('برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم'));
-  assert.ok(about.includes('This is my first software project, and I used AI tools to help with implementation.'));
-  assert.ok(about.includes('این اولین پروژهٔ نرم‌افزاری من است و برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم'));
   assert.ok(readme.includes('PolyForm Noncommercial License 1.0.0'));
   assert.ok(about.includes('PolyForm Noncommercial License 1.0.0'));
   assert.doesNotMatch(readme, /Tazino_Translator/);
   assert.doesNotMatch(about, /Tazino_Translator/);
   assert.doesNotMatch(readme, /after the repository becomes public|پس از عمومی‌شدن مخزن/i);
-  assert.match(readme, /Freedom to choose your model/);
-  assert.match(readme, /آزادی انتخاب مدل/);
-  assert.match(about, /Freedom to choose your model/);
-  assert.match(about, /آزادی انتخاب مدل/);
-
+  assert.match(readme, /## Features/);
+  assert.match(readme, /## امکانات اصلی/);
+  assert.doesNotMatch(readme + about, /Microsoft Translator|better than several commercial services|از چند سرویس تجاری.*بهتر/i);
+  assert.doesNotMatch(readme, /This channel is open to everyone/);
 });
 
 test('models without Think support never receive a think request field', async () => {
@@ -230,6 +260,9 @@ test('model setup helpers and benchmark assets are present', async () => {
   }
   assert.match(importPowerShell, /OpenFileDialog/);
   assert.match(importShell, /zenity|kdialog/);
+  assert.match(importPowerShell, /GetUnresolvedProviderPathFromPSPath/);
+  assert.match(importShell, /model_path=.*sed/);
+  assert.match(shell, /folder_input=.*sed/);
   assert.equal(await exists('update.json'), true);
   const update = JSON.parse(await read('update.json'));
   const manifestForUpdate = JSON.parse(await read('manifest.json'));

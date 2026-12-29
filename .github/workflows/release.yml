@@ -42,6 +42,15 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          TAG="v$VERSION"
+          if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+            EXISTING_TAG_COMMIT="$(git rev-list -n 1 "$TAG")"
+            if [[ "$EXISTING_TAG_COMMIT" != "$GITHUB_SHA" ]]; then
+              echo "Tag $TAG already points to a different commit. Bump manifest.json and publish a new version instead of replacing that tag." >&2
+              exit 1
+            fi
+          fi
           PUBLISHED_VERSION="$(node -p "require('./update.json').version || ''")"
           PUBLISHED_SHA="$(node -p "require('./update.json').sha256 || ''")"
           if [[ "$PUBLISHED_VERSION" == "$VERSION" && "$PUBLISHED_SHA" =~ ^[a-fA-F0-9]{64}$ ]]; then

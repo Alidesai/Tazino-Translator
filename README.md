@@ -2,34 +2,21 @@
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
-تازینو یک افزونهٔ رایگان Chrome است برای وقتی که می‌خواهید متن‌های انگلیسی و فارسی را راحت‌تر بخوانید، داستان و رمان دنبال کنید یا با چت‌بات‌هایی گفتگو کنید که فارسی را خوب پشتیبانی نمی‌کنند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
+تازینو یک افزونهٔ Chrome است برای وقتی که می‌خواهید متن‌های انگلیسی و فارسی را راحت‌تر بخوانید، داستان و رمان دنبال کنید یا با چت‌بات‌هایی گفتگو کنید که فارسی را خوب پشتیبانی نمی‌کنند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
-## مسیر راه‌اندازی در یک نگاه
 
-```mermaid
-flowchart TD
-  A[Install and open Ollama] --> B[Run the included model setup script]
-  B --> C[Load Tazino in Chrome]
-  C --> D[Allow this extension's exact origin]
-  D --> E[Confirm the privacy notice]
-  E --> F[Translate locally]
-```
 
-## چرا تازینو؟ نقاط قوت برای استفادهٔ روزمره
+## امکانات اصلی
 
-- **آزادی انتخاب مدل:** Hy-MT3-1.8B مدل پیش‌فرض و پیشنهادی است، اما استفاده از آن اجباری نیست. تازینو مدل‌های در دسترس Ollama را شناسایی می‌کند و اجازه می‌دهد مدل سازگار دیگری را از تنظیمات انتخاب کنید. مدل جایگزین باید در Ollama نصب شده و با API گفت‌وگوی آن سازگار باشد؛ کیفیت، سرعت، پشتیبانی زبان‌ها و مصرف منابع به مدل انتخاب‌شده بستگی دارد.
-- **سبک‌تر از مدل‌های بزرگ:** مدل پیش‌فرض فقط ۱٫۸ میلیارد پارامتر دارد و نسخهٔ GGUF با کوانت‌سازی Q8_0 حدود ۱٫۹۱ گیگابایت است. این انتخاب برای اجرای محلی روی رایانه‌های معمولی و سیستم‌هایی با منابع محدودتر، در مقایسه با مدل‌های چندده‌میلیاردپارامتری، دسترس‌پذیرتر است. مصرف RAM و سرعت واقعی به سخت‌افزار، اندازهٔ متن و تنظیمات Ollama بستگی دارد؛ فایل مدل به‌تنهایی نشان‌دهندهٔ کل حافظهٔ موردنیاز هنگام اجرا نیست.
-- **مدل ترجمه‌محور با کیفیت قابل‌توجه:** مدل پیشنهادی Tencent Hy-MT3-1.8B از فارسی و انگلیسی پشتیبانی می‌کند. طبق ارزیابی منتشرشده توسط Tencent، نسخهٔ سبک ۱٫۸B در ترجمهٔ عمومی از چند سرویس تجاری از جمله Microsoft Translator بهتر عمل کرده است؛ این نتیجه گزارش سازندهٔ مدل است و کیفیت هر متن یا سبک نوشتاری را تضمین نمی‌کند. [معرفی و ارزیابی رسمی مدل](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
-- **مناسب متن‌های بلند و مطالعهٔ روزمره:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ ترتیب پاراگراف‌ها حفظ می‌شود. سقف هر بخش برای انگلیسی به فارسی ۱۰ هزار و برای فارسی به انگلیسی ۶ هزار نویسه است.
-- **دو مسیر راحت برای ترجمه:** متن را در پنجرهٔ افزونه وارد کنید یا از داخل صفحه انتخاب کنید و با راست‌کلیک یا میانبر `Alt + T` پنل شناور را باز کنید.
-- **رابط دو‌زبانه و کنترل روشن:** رابط فارسی و انگلیسی، پنجرهٔ مستقل و پنل شناور، نمایش تدریجی نتیجه، توقف و تلاش دوباره، و کپی خروجی در دسترس‌اند.
-- **برای رفت‌وبرگشت‌های مکرر:** تا ۱۵ ترجمهٔ کامل اخیر در نشست فعلی Chrome نگهداری می‌شود تا لازم نباشد نتیجه‌های قبلی را فوراً از دست بدهید.
-- **محلی و بدون سرویس ترجمهٔ واسطه:** با مدل محلی پیش‌فرض، متن در Ollama روی دستگاه خودتان پردازش می‌شود. پس از نصب مدل، خودِ ترجمه به اینترنت یا حساب کاربری نیاز ندارد.
-- **رایگان و بی‌تبلیغ:** بدون اشتراک، قابلیت پولی، حساب کاربری، تحلیل‌گر یا ردیاب. در صورت انتخاب مدل ابری در Ollama، ارائه‌دهندهٔ آن مدل ممکن است متن را دریافت کند.
+- **ترجمهٔ رفت‌وبرگشت:** متن را در پنجرهٔ افزونه وارد کنید یا از صفحه انتخاب کنید و با راست‌کلیک یا `Alt + T` ترجمه بگیرید.
+- **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
+- **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است.
+- **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
+- **تاریخچهٔ محدود:** تا ۱۵ ترجمهٔ کامل اخیر در نشست فعلی Chrome نگهداری می‌شود.
 
-> مدل‌های کوچک هم محدودیت دارند. سرعت و کیفیت به سیستم و متن وابسته است و ترجمه‌های مهم باید بازبینی شوند. در متن‌های بسیار بلند، اگر مدل به سقف خروجی برسد ممکن است نتیجه ناقص بماند.
+> سرعت و کیفیت به مدل، سخت‌افزار و متن وابسته است. خروجی مدل‌های کوچک، به‌ویژه در متن‌های بلند، ممکن است ناقص باشد و باید بازبینی شود.
 
 ## چه چیزهایی لازم دارید؟
 
@@ -94,7 +81,7 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ## به‌روزرسانی تازینو از GitHub
 
-تازینو هنگام بازکردن Popup، حداکثر هر هفت روز یک بار فایل کوچک اعلام نسخه را از GitHub بررسی می‌کند. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی شاخهٔ `main` هیچ اعلانی ایجاد نمی‌کنند. این بررسی فقط اطلاعات نسخه را می‌خواند و متن ترجمه یا تاریخچه را ارسال نمی‌کند.
+تازینو هنگام بازکردن Popup، اطلاعات نسخه را معمولاً هر هفت روز یک بار از GitHub بررسی می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی شاخهٔ `main` هیچ اعلانی ایجاد نمی‌کنند. این بررسی فقط اطلاعات نسخه را می‌خواند و متن ترجمه یا تاریخچه را ارسال نمی‌کند.
 
 وقتی اعلان نسخهٔ جدید را دیدید:
 
@@ -137,15 +124,9 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 برای گفت‌وگوی عمومی، سؤال، نظر و ایده از [Discussions مخزن تازینو](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش یک باگ مشخص یا ثبت درخواست قابلیتی که می‌خواهید پیگیری شود، از [Issues](https://github.com/lm9198810-design/Tazino-Translator/issues) استفاده کنید. در گزارش باگ، نسخهٔ تازینو، Chrome، سیستم‌عامل، Ollama و مراحل بازتولید مشکل را بنویسید. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گفتگوها یا گزارش‌های عمومی قرار ندهید.
 
-این مسیر برای همهٔ کاربران در دسترس است. برای اشتراک‌گذاری پروژه، لینک مخزن رسمی تازینو را بفرستید.
-
 ## دربارهٔ سازنده
 
-تازینو را با یک نیاز شخصی شروع کردم. موقع خواندن متن‌های انگلیسی، مخصوصاً رمان، داستان و گفت‌وگوهای طولانی، مدام باید بین صفحه و یک مترجم جداگانه جابه‌جا می‌شدم و نتیجه هم همیشه روان و به‌دردبخور نبود. چند افزونهٔ دیگر را هم امتحان کردم؛ بعضی پولی بودند و بعضی آن‌طور که می‌خواستم با فارسی کنار نمی‌آمدند. برای همین تصمیم گرفتم چیزی بسازم که خودم واقعاً دلم می‌خواست هر روز از آن استفاده کنم.
-
-دنبال ابزاری بودم که فقط چند خط را ترجمه نکند؛ می‌خواستم راحت‌تر داستان بخوانم، با چت‌بات‌هایی که فارسی را خوب پشتیبانی نمی‌کنند گفتگو کنم و در همین مسیر انگلیسی‌ام را هم بهتر کنم. به همین دلیل ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی و استفاده از مدل‌های محلی را در مرکز تازینو گذاشتم. این اولین پروژهٔ نرم‌افزاری من است و برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم؛ اما ایده، مسیر محصول، آزمایش، اصلاح و تصمیم‌های نهایی با خودم بوده. هنوز در حال یادگرفتنم و تازینو شروع این مسیر است.
-
-**سازندهٔ اصلی و تنها سازندهٔ پروژه: Ali.des.ai · ۲۸ دسامبر ۲۰۲۶**
+**سازندهٔ اصلی و تنها سازندهٔ پروژه: Ali.des.ai**
 
 ## مجوز پروژه و اجزای شخص ثالث
 
@@ -161,36 +142,23 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 # English
 
-**Free, two-way English–Persian translation powered by your local Ollama model.**
+**Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
 Tazino is a Chrome extension for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
 
-## Setup at a glance
 
-```mermaid
-flowchart TD
-  A[Install and open Ollama] --> B[Run the included model setup script]
-  B --> C[Load Tazino in Chrome]
-  C --> D[Allow this extension's exact origin]
-  D --> E[Confirm the privacy notice]
-  E --> F[Translate locally]
-```
 
-## Why Tazino? Practical strengths for everyday use
+## Features
 
-- **Freedom to choose your model:** Hy-MT3-1.8B is the recommended default, not a mandatory lock-in. Tazino detects models available in Ollama and lets you select another compatible installed model in Settings. Alternative models must be installed in Ollama and support its chat API; translation quality, language coverage, speed, and resource use depend on the selected model.
-- **A smaller local model:** the default model has 1.8 billion parameters, and the Q8_0 GGUF file is about 1.91 GB. Compared with models containing tens of billions of parameters, this makes local use more approachable on ordinary computers and more modest hardware. Actual RAM use and speed depend on the machine, text length, and Ollama settings; the model file size is not the full runtime memory requirement.
-- **A translation-focused model:** Tencent's Hy-MT3-1.8B supports both Persian and English. In Tencent's published general-translation evaluation, the lightweight 1.8B model is reported to outperform several commercial services, including Microsoft Translator. This is the model publisher's evaluation, not a guarantee for every text, domain, or writing style. [Official model card and evaluation](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF).
-- **Made for long reading:** accepts up to 60,000 input characters and splits text into smaller requests while preserving paragraph order. Each part is limited to 10,000 characters for English-to-Persian and 6,000 for Persian-to-English.
-- **Two convenient translation paths:** type or paste into the popup, or select webpage text and open the floating panel from the context menu or `Alt + T`.
-- **A bilingual, focused interface:** Persian and English UI, popup and floating panel, streaming output, stop and retry controls, and one-click copy.
-- **Useful across repeated reading sessions:** keeps up to 15 completed translations in the current Chrome session, so recent results remain easy to revisit.
-- **Local-first and private by default:** with the default local model, text is processed by Ollama on your own device. Once the model is installed, translation itself needs no internet connection or user account.
-- **Free and ad-free:** no subscriptions, paid features, accounts, analytics, or trackers. A cloud-connected Ollama model may send text to its provider.
+- **Two-way translation:** type or paste text into the popup, or select webpage text and use the context menu or `Alt + T`.
+- **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
+- **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English.
+- **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
+- **Limited history:** up to 15 completed translations are kept in the current Chrome session.
 
-> Small models still have limits. Speed and quality depend on your hardware and source text, and important translations should be reviewed. Very long outputs can be incomplete if the model reaches its generation limit.
+> Speed and quality depend on the selected model, hardware, and source text. Small models can produce incomplete results on long passages; review important translations.
 
 ## Requirements
 
@@ -236,7 +204,7 @@ Both scripts use Ollama's supported `ollama create` command. They do not modify 
 
 ## Update Tazino from GitHub
 
-When the popup is opened, Tazino checks a small GitHub update-metadata file at most once every seven days. It only announces versions published through the manual release command; ordinary commits to `main` do not trigger notices. The check reads version information only and does not send translation text or history.
+When the popup opens, Tazino normally checks GitHub update metadata once every seven days. If a check fails, it will not retry sooner than six hours later. It only announces versions published through the manual release command; ordinary commits to `main` do not trigger notices. The check reads version information only and does not send translation text or history.
 
 When a new-version notice appears:
 
@@ -273,11 +241,7 @@ This channel is open to everyone. To share Tazino, use the official repository l
 
 ## About the creator
 
-I started Tazino because I wanted a more comfortable way to read English, especially novels, stories, and long conversations. I was tired of switching between a webpage and a separate translator, and the results did not always sound natural. I tried other extensions, but some were paid and others did not handle Persian the way I needed. So I decided to build something I would actually want to use every day.
-
-I wanted more than a tool for translating a few lines. I wanted to read stories more easily, talk to bots that do not support Persian well, and improve my English along the way. That is why I built Tazino around two-way English–Persian translation and local models. This is my first software project, and I used AI tools to help with implementation; the idea, product direction, testing, revisions, and final decisions were mine. I am still learning as I build it, and Tazino is where that process started.
-
-**Original and sole creator: Ali.des.ai · December 28, 2026**
+**Original and sole creator: Ali.des.ai**
 
 ## Project license and third-party components
 

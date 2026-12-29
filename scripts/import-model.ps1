@@ -27,6 +27,12 @@ try {
 if ([string]::IsNullOrWhiteSpace($modelPath)) { $modelPath = Read-Host 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel)' }
 if ([string]::IsNullOrWhiteSpace($modelPath)) { Write-Host 'Cancelled. No files were changed.'; exit 0 }
 $modelPath = [Environment]::ExpandEnvironmentVariables($modelPath.Trim().Trim('"'))
+try {
+  $modelPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($modelPath)
+}
+catch {
+  Stop-Import "Could not resolve the selected file path. No files were changed. Details: $($_.Exception.Message)"
+}
 if (-not (Test-Path -LiteralPath $modelPath -PathType Leaf)) { Stop-Import 'The selected file does not exist. No files were changed.' }
 $item = Get-Item -LiteralPath $modelPath
 if ($item.Length -lt $MinimumBytes) { Stop-Import "The selected file is too small ($($item.Length) bytes) and may be incomplete." }

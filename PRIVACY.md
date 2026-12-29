@@ -21,7 +21,7 @@
 - **تأیید راه‌اندازی:** فقط یک نشان ذخیره می‌شود که نشان می‌دهد اطلاعیه را تأیید کرده‌اید؛ متن ترجمه در این نشان قرار نمی‌گیرد.
 
 ### بررسی نسخهٔ جدید
-تازینو هنگام بازکردن پنجرهٔ Popup، حداکثر هر هفت روز یک بار فایل عمومی اطلاعات نسخه را از GitHub دریافت می‌کند. این درخواست فقط برای خواندن شمارهٔ نسخه، نشانی دانلود و هش فایل منتشرشده است؛ متن ترجمه، تاریخچه، تنظیمات Ollama یا محتوای صفحات در آن قرار نمی‌گیرد. زمان آخرین بررسی و نسخه‌ای که اعلانش را بسته‌اید، به‌صورت محلی در فضای ذخیره‌سازی افزونه ثبت می‌شوند. مانند هر درخواست وب، GitHub ممکن است نشانی IP و اطلاعات معمول اتصال را دریافت کند. اگر شبکه در دسترس نباشد، این بررسی ناموفق می‌شود و قابلیت‌های محلی تازینو را متوقف نمی‌کند.
+تازینو هنگام بازکردن پنجرهٔ Popup، معمولاً هر هفت روز یک بار؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود فایل عمومی اطلاعات نسخه را از GitHub دریافت می‌کند. این درخواست فقط برای خواندن شمارهٔ نسخه، نشانی دانلود و هش فایل منتشرشده است؛ متن ترجمه، تاریخچه، تنظیمات Ollama یا محتوای صفحات در آن قرار نمی‌گیرد. زمان آخرین بررسی و نسخه‌ای که اعلانش را بسته‌اید، به‌صورت محلی در فضای ذخیره‌سازی افزونه ثبت می‌شوند. مانند هر درخواست وب، GitHub ممکن است نشانی IP و اطلاعات معمول اتصال را دریافت کند. اگر شبکه در دسترس نباشد، این بررسی ناموفق می‌شود و قابلیت‌های محلی تازینو را متوقف نمی‌کند.
 
 این داده‌ها در فضای ذخیره‌سازی مرورگر روی دستگاه شما قرار دارند و به سازندهٔ تازینو ارسال نمی‌شوند.
 
@@ -47,7 +47,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 - **Setup acknowledgement:** only a flag showing that you acknowledged the notice is stored; the translation text is not included in that flag.
 
 ### Update checks
-When the popup opens, Tazino checks a public GitHub update-metadata file at most once every seven days. The request only reads the published version number, download URL, and package checksum; it does not include translation text, history, Ollama settings, or webpage content. The last-check time and the version of a notice you dismiss are stored locally in the extension. As with any web request, GitHub may receive your IP address and ordinary connection metadata. If the network is unavailable, the check simply fails and does not interrupt Tazino's local features.
+When the popup opens, Tazino checks a public GitHub update-metadata file normally once every seven days; failed checks are retried no sooner than six hours later. The request only reads the published version number, download URL, and package checksum; it does not include translation text, history, Ollama settings, or webpage content. The last-check time and the version of a notice you dismiss are stored locally in the extension. As with any web request, GitHub may receive your IP address and ordinary connection metadata. If the network is unavailable, the check simply fails and does not interrupt Tazino's local features.
 
 This information stays in the browser's storage on your device and is not sent to the Tazino developer.
 

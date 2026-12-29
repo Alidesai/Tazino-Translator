@@ -64,6 +64,9 @@ read -r -p 'Do you want Tazino to download this model? [y/N] ' answer
 
 default_folder="$HOME/Downloads/Tazino"
 read -r -p "Choose a download folder (Enter for $default_folder): " folder_input
+folder_input="$(printf '%s' "$folder_input" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+if [[ "$folder_input" == \"*\" ]]; then folder_input="${folder_input:1:${#folder_input}-2}"; fi
+if [[ "$folder_input" == \'*\' ]]; then folder_input="${folder_input:1:${#folder_input}-2}"; fi
 if [[ -z "$folder_input" ]]; then download_folder="$default_folder"; else download_folder="$folder_input"; fi
 if [[ "$download_folder" == "~/"* ]]; then download_folder="$HOME/$(printf '%s' "$download_folder" | cut -c3-)"; fi
 [[ ! -e "$download_folder" || -d "$download_folder" ]] || fail 'The selected download location is a file, not a folder.'

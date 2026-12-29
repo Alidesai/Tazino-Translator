@@ -108,22 +108,22 @@
     </section>
 
     <section class="card" data-lang="fa">
-      <p class="card-kicker">گام ۳ · تنظیم دسترسی Ollama</p>
-      <h2>اجازهٔ اتصال فقط به همین افزونه</h2>
+      <p class="card-kicker">گام ۳ · تنظیم Ollama در macOS و Linux</p>
+      <h2>تنظیم OLLAMA_ORIGINS در macOS و Linux</h2>
       <p>Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند. کارت بعدی مبدأ دقیق همین نصب افزونه را نمایش می‌دهد.</p>
       <p class="note">در Windows از ابزار ساخته‌شده در کارت بعد استفاده کنید. در macOS، مبدأ را کپی کنید و در Terminal دستور <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی جایگزین‌شده اجرا کنید؛ سپس Ollama را کاملاً ببندید و باز کنید. اگر از قبل مبدأهای دیگری دارید، آن‌ها را با ویرگول حفظ و مبدأ تازینو را به همان فهرست اضافه کنید.</p>
       <p class="note">در Linux با سرویس systemd، دستور <code>sudo systemctl edit ollama.service</code> را اجرا کنید و زیر بخش <code>[Service]</code> خط <code>Environment="OLLAMA_ORIGINS=chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی بنویسید؛ سپس <code>sudo systemctl daemon-reload</code> و <code>sudo systemctl restart ollama</code> را اجرا کنید. اگر قبلاً این متغیر را دارید، مقدارهای قبلی را در همان فهرست نگه دارید.</p>
     </section>
     <section class="card" data-lang="en">
-      <p class="card-kicker">Step 3 · Ollama access</p>
-      <h2>Allow this extension only</h2>
+      <p class="card-kicker">Step 3 · Configure Ollama on macOS and Linux</p>
+      <h2>Configure OLLAMA_ORIGINS on macOS and Linux</h2>
       <p>Ollama must allow the extension’s exact origin in <code>OLLAMA_ORIGINS</code>. The next card displays the exact origin of this extension installation.</p>
       <p class="note">On Windows, use the generated helper below. On macOS, copy the exact origin and run <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://EXACT-ID"</code> in Terminal, replacing the placeholder with the origin shown here, then fully quit and reopen Ollama. Preserve any origins already in that comma-separated value.</p>
       <p class="note">On Linux with systemd, run <code>sudo systemctl edit ollama.service</code>, add <code>[Service]</code> and <code>Environment="OLLAMA_ORIGINS=chrome-extension://EXACT-ID"</code> with the real origin, then run <code>sudo systemctl daemon-reload</code> and <code>sudo systemctl restart ollama</code>. Preserve any origins already configured.</p>
     </section>
     <section class="card" id="ollamaOriginCard">
       <p class="card-kicker" data-i18n="setupOriginKicker">اتصال افزونه به Ollama</p>
-      <h2 data-i18n="setupOriginTitle">اجازهٔ اتصال فقط به همین نصب</h2>
+      <h2 data-i18n="setupOriginTitle">مبدأ دقیق این نصب</h2>
       <div data-lang="fa">
         <p data-i18n="setupOriginBody">Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند.</p>
         <p data-i18n="setupWindowsHelper">در ویندوز، دکمهٔ زیر یک ابزار مخصوص همین نصب می‌سازد.</p>
@@ -147,7 +147,7 @@
     <section class="card" data-lang="fa">
       <p class="card-kicker">به‌روزرسانی از GitHub</p>
       <h2>اعلان نسخه و نصب دستی</h2>
-      <p>تازینو هنگام بازکردن Popup، حداکثر هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. هیچ فایل یا نسخه‌ای خودکار دانلود یا جایگزین نمی‌شود.</p>
+      <p>تازینو هنگام بازکردن Popup، معمولاً هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. هیچ فایل یا نسخه‌ای خودکار دانلود یا جایگزین نمی‌شود.</p>
       <ol>
         <li>در اعلان، روی <strong>مشاهدهٔ نسخه</strong> بزنید و ZIP نسخهٔ منتشرشده را دریافت کنید.</li>
         <li>ZIP را در پوشه‌ای موقت استخراج کنید.</li>
@@ -160,7 +160,7 @@
     <section class="card" data-lang="en">
       <p class="card-kicker">GitHub updates</p>
       <h2>Update notice and manual installation</h2>
-      <p>When the popup opens, Tazino checks GitHub version metadata at most once every seven days. It only announces versions explicitly published through the manual release command; ordinary commits do not trigger notices. No version is downloaded or replaced automatically.</p>
+      <p>When the popup opens, Tazino checks GitHub version metadata normally once every seven days. If a check fails, it will not retry sooner than six hours later. It only announces versions explicitly published through the manual release command; ordinary commits do not trigger notices. No version is downloaded or replaced automatically.</p>
       <ol>
         <li>In the notice, select <strong>View update</strong> and download the published version's ZIP.</li>
         <li>Extract the ZIP to a temporary folder.</li>

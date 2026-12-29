@@ -37,7 +37,12 @@ elif command -v kdialog >/dev/null 2>&1; then
   model_path="$(kdialog --getopenfilename "$HOME" '*.gguf|GGUF model files' 2>/dev/null || true)"
 fi
 if [[ "$picker_available" -eq 1 && -z "$model_path" ]]; then printf 'Cancelled. No files were changed.\n'; exit 0; fi
-if [[ "$picker_available" -eq 0 ]]; then read -r -p 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel): ' model_path; fi
+if [[ "$picker_available" -eq 0 ]]; then
+  read -r -p 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel): ' model_path
+  model_path="$(printf '%s' "$model_path" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+  if [[ "$model_path" == \"*\" ]]; then model_path="${model_path:1:${#model_path}-2}"; fi
+  if [[ "$model_path" == \'*\' ]]; then model_path="${model_path:1:${#model_path}-2}"; fi
+fi
 [[ -n "$model_path" ]] || { printf 'Cancelled. No files were changed.\n'; exit 0; }
 if [[ "$model_path" == '~/'* ]]; then model_path="$HOME/$(printf '%s' "$model_path" | cut -c3-)"; fi
 verify_file "$model_path"

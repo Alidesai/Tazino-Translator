@@ -5,8 +5,12 @@ const $ = id => document.getElementById(id);
 const MAX_INPUT_CHARS = 60000;
 const UPDATE_METADATA_URL = 'https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/update.json';
 const UPDATE_CHECK_KEY = 'tazinoUpdateLastCheck';
+const UPDATE_SUCCESS_KEY = 'tazinoUpdateLastSuccessfulCheck';
+const UPDATE_ATTEMPT_KEY = 'tazinoUpdateLastAttempt';
 const UPDATE_DISMISSED_KEY = 'tazinoDismissedUpdate';
 const UPDATE_CHECK_INTERVAL = 7 * 24 * 60 * 60 * 1000;
+const UPDATE_RETRY_INTERVAL = 6 * 60 * 60 * 1000;
+const UPDATE_REQUEST_TIMEOUT = 8000;
 let availableUpdateUrl = '';
 let availableUpdateVersion = '';
 
@@ -22,12 +26,29 @@ function compareVersions(left, right) {
 async function checkForUpdate() {
   const now = Date.now();
   try {
-    const stored = await chrome.storage.local.get([UPDATE_CHECK_KEY, UPDATE_DISMISSED_KEY]);
-    if (now - Number(stored[UPDATE_CHECK_KEY] || 0) < UPDATE_CHECK_INTERVAL) return;
-    await chrome.storage.local.set({ [UPDATE_CHECK_KEY]: now });
-    const response = await fetch(UPDATE_METADATA_URL + '?check=' + now, { cache: 'no-store' });
+    const stored = await chrome.storage.local.get([
+      UPDATE_CHECK_KEY, UPDATE_SUCCESS_KEY, UPDATE_ATTEMPT_KEY, UPDATE_DISMISSED_KEY
+    ]);
+    const lastSuccess = Number(stored[UPDATE_SUCCESS_KEY] || 0);
+    const lastAttempt = Number(stored[UPDATE_ATTEMPT_KEY] || stored[UPDATE_CHECK_KEY] || 0);
+    if (lastSuccess && now >= lastSuccess && now - lastSuccess < UPDATE_CHECK_INTERVAL) return;
+    if (lastAttempt && (now < lastAttempt || now - lastAttempt < UPDATE_RETRY_INTERVAL)) return;
+    await chrome.storage.local.set({ [UPDATE_ATTEMPT_KEY]: now });
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), UPDATE_REQUEST_TIMEOUT);
+    let response;
+    try {
+      response = await fetch(UPDATE_METADATA_URL + '?check=' + now, {
+        cache: 'no-store',
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
     if (!response.ok) return;
     const metadata = await response.json();
+    await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
     const version = String(metadata?.version || '');
     const current = chrome.runtime.getManifest().version;
     if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version) || compareVersions(version, current) <= 0) return;
