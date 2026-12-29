@@ -100,7 +100,7 @@
     copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
-    mark: '<defs><linearGradient id="tj-logo-g" gradientUnits="userSpaceOnUse" x1="5" y1="4" x2="27" y2="28"><stop offset="0" stop-color="#36d1c4"/><stop offset=".55" stop-color="#4f8cff"/><stop offset="1" stop-color="#8b6dff"/></linearGradient></defs><rect x="4" y="4" width="24" height="24" rx="8.5" fill="url(#tj-logo-g)"/><rect x="9.5" y="10.2" width="13" height="2.8" rx="1.4" fill="#fff" fill-opacity=".96"/><rect x="14.6" y="10.2" width="2.8" height="11.8" rx="1.4" fill="#fff" fill-opacity=".96"/>'
+    mark: '<defs><linearGradient id="tz-logo-g" gradientUnits="userSpaceOnUse" x1="5" y1="4" x2="27" y2="28"><stop offset="0" stop-color="#36d1c4"/><stop offset=".55" stop-color="#4f8cff"/><stop offset="1" stop-color="#8b6dff"/></linearGradient></defs><rect x="4" y="4" width="24" height="24" rx="8.5" fill="url(#tz-logo-g)"/><rect x="9.5" y="10.2" width="13" height="2.8" rx="1.4" fill="#fff" fill-opacity=".96"/><rect x="14.6" y="10.2" width="2.8" height="11.8" rx="1.4" fill="#fff" fill-opacity=".96"/>'
   });
 
   function iconSvg(name, className = '') {
@@ -166,9 +166,9 @@
     ${FONT_FACE}
     :host { all: initial; position: fixed; top: 18px; right: 18px; z-index: 2147483647; display: block; color-scheme: dark; }
     * { box-sizing: border-box; }
-    .tj-panel {
-      --tj-scale: 1;
-      --tj-line: rgba(148, 178, 214, .14);
+    .tz-panel {
+      --tz-scale: 1;
+      --tz-line: rgba(148, 178, 214, .14);
       width: min(420px, calc(100vw - 24px)); min-width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 16px);
       max-height: min(82vh, 780px); min-height: 280px;
       display: none; flex-direction: column; overflow: hidden; resize: both;
@@ -180,120 +180,120 @@
        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 24px 64px rgba(2, 6, 15, .55), 0 0 0 1px rgba(91, 156, 255, .08);
       font: 13px/1.55 "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
       -webkit-font-smoothing: antialiased; backdrop-filter: blur(18px);
-      animation: tj-enter .2s cubic-bezier(.2, .7, .3, 1); transform-origin: top right;
+      animation: tz-enter .2s cubic-bezier(.2, .7, .3, 1); transform-origin: top right;
     }
-    .tj-panel.visible { display: flex; }
-    .tj-panel.wide { width: min(620px, calc(100vw - 24px)); max-height: min(90vh, 960px); }
-    @keyframes tj-enter { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
-    .tj-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px 12px 14px;
-      border-bottom: 1px solid var(--tj-line); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0)); cursor: grab; user-select: none; }
-    .tj-header:active { cursor: grabbing; }
-    .tj-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .tj-logo { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; pointer-events: none; }
-    .tj-logo svg { display: block; filter: drop-shadow(0 4px 10px rgba(91, 156, 255, .32)); }
-    .tj-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-    .tj-title strong { color: #f2f7ff; font-size: 14px; font-weight: 650; letter-spacing: .1px; line-height: 1.3; white-space: nowrap; }
-    .tj-title small { color: #8ba2be; font-size: 11px; line-height: 1.3; white-space: nowrap; }
-    .tj-actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    .tz-panel.visible { display: flex; }
+    .tz-panel.wide { width: min(620px, calc(100vw - 24px)); max-height: min(90vh, 960px); }
+    @keyframes tz-enter { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
+    .tz-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px 12px 14px;
+      border-bottom: 1px solid var(--tz-line); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0)); cursor: grab; user-select: none; }
+    .tz-header:active { cursor: grabbing; }
+    .tz-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tz-logo { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; pointer-events: none; }
+    .tz-logo svg { display: block; filter: drop-shadow(0 4px 10px rgba(91, 156, 255, .32)); }
+    .tz-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .tz-title strong { color: #f2f7ff; font-size: 14px; font-weight: 650; letter-spacing: .1px; line-height: 1.3; white-space: nowrap; }
+    .tz-title small { color: #8ba2be; font-size: 11px; line-height: 1.3; white-space: nowrap; }
+    .tz-actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
     button { font: inherit; cursor: pointer; }
-    .tj-icon { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #9fb6d3;
+    .tz-icon { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: #9fb6d3;
       transition: background .12s, color .12s, transform .08s; }
-    .tj-icon svg { display: block; }
-    .tj-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: #fff; }
-    .tj-icon:active:not(:disabled) { transform: scale(.94); }
-    .tj-icon:focus-visible, .tj-text-size:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
-    .tj-icon:disabled { opacity: .32; cursor: default; }
-    .tj-icon.active { background: rgba(91, 156, 255, .14); color: #7fb3ff; }
-    .tj-close:hover:not(:disabled) { background: rgba(255, 120, 140, .16); color: #ffb9c6; }
-    .tj-expand .tj-icon-restore, .tj-expand.active .tj-icon-expand { display: none; }
-    .tj-expand.active .tj-icon-restore { display: block; }
-    .tj-copy .tj-icon-check { display: none; }
-    .tj-copy.copied { color: #83f0d0; }
-    .tj-copy.copied .tj-icon-copy { display: none; }
-    .tj-copy.copied .tj-icon-check { display: block; }
-    .tj-progress { height: 2px; flex: 0 0 2px; overflow: hidden; background: rgba(148, 178, 214, .09); }
-    .tj-progress[hidden] { display: none; }
-    .tj-progress span { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #5b9cff, #a493ff);
-      background-size: 200% 100%; transition: width .3s ease; animation: tj-shimmer 1.4s linear infinite; }
-    @keyframes tj-shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
-    .tj-source-wrap { flex: 0 0 auto; padding: 10px 16px 11px; border-bottom: 1px solid var(--tj-line); }
-    .tj-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; color: #8ba4c4; font-size: 11px; font-weight: 600; letter-spacing: .2px; }
-    .tj-label .tj-hint { color: #7289a7; font-weight: 500; }
-    .tj-source { color: #a9bbd3; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: start; cursor: pointer; }
-    .tj-source.expanded { display: block; max-height: 150px; overflow: auto; }
-    .tj-source::-webkit-scrollbar { width: 6px; }
-    .tj-source::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
-    .tj-source[dir="rtl"] { font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.85; }
-    .tj-output-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px 16px; }
-    .tj-think-box { margin-bottom: 10px; border: 1px solid rgba(164, 147, 255, .2); border-radius: 11px; background: rgba(164, 147, 255, .06); }
-    .tj-think-box[hidden] { display: none; }
-    .tj-think-box summary { display: flex; align-items: center; gap: 7px; padding: 7px 10px; color: #b9b0ff; font-size: 11px; font-weight: 600; letter-spacing: .2px; cursor: pointer; list-style: none; user-select: none; }
-    .tj-think-box summary::-webkit-details-marker { display: none; }
-    .tj-think-box summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
-    .tj-think-box[open] summary::before { transform: rotate(45deg) translateY(-1px); }
-    .tj-thinking { max-height: 118px; overflow: auto; padding: 0 10px 9px; color: #939fbe; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; user-select: text; }
-    .tj-thinking::-webkit-scrollbar { width: 6px; }
-    .tj-thinking::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
-    .tj-output-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .tj-output-title { color: #7fb3ff; font-size: 12px; font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
-    .tj-status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8198b6; font-size: 11px; font-weight: 500; white-space: nowrap; }
-    .tj-status::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #7188a6; }
-    .tj-status.loading::before { background: #5b9cff; box-shadow: 0 0 8px rgba(91, 156, 255, .7); animation: tj-pulse 1s infinite alternate; }
-    .tj-status.ready::before { background: #70e7c1; box-shadow: 0 0 8px rgba(112, 231, 193, .6); }
-    .tj-status.warn::before { background: #ffd17d; box-shadow: 0 0 8px rgba(255, 209, 125, .55); }
-    .tj-status.error::before { background: #ff9eae; box-shadow: 0 0 8px rgba(255, 158, 174, .55); }
-    @keyframes tj-pulse { to { opacity: .35; } }
-    .tj-result { color: #eef4fd; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
-    .tj-result[dir="rtl"] { direction: rtl; text-align: right; font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
-      font-size: calc(15.5px * var(--tj-scale, 1)); line-height: 2.05; }
-    .tj-result[dir="ltr"] { direction: ltr; text-align: left; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
-      font-size: calc(14px * var(--tj-scale, 1)); line-height: 1.8; }
-    .tj-result.placeholder, .tj-result.error { direction: ltr; text-align: left; font-family: inherit; font-size: 13px; line-height: 1.7; }
-    .tj-result.placeholder { color: #8aa1bf; }
-    .tj-result.error { color: #ffb3c1; background: rgba(255, 120, 140, .08); }
-    .tj-error-help { margin-top: 11px; padding: 11px 12px; border: 1px solid rgba(255, 190, 113, .22); border-radius: 11px; background: linear-gradient(145deg, rgba(73, 49, 31, .45), rgba(255, 255, 255, .025)); }
-    .tj-error-help[hidden] { display: none; }
-    .tj-error-help p { margin: 0 0 8px; color: #c5d0df; font-size: 11.5px; line-height: 1.7; }
-    .tj-error-help a { display: inline-flex; align-items: center; min-height: 28px; padding: 5px 10px; border: 1px solid rgba(107, 151, 255, .28); border-radius: 8px; color: #e6efff; background: rgba(107, 151, 255, .17); font-size: 11px; font-weight: 650; text-decoration: none; }
-    .tj-error-help a:hover { background: rgba(107, 151, 255, .28); }
-    .tj-result::selection { background: rgba(91, 156, 255, .3); }
-    .tj-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 8px 14px;
-      border-top: 1px solid var(--tj-line); background: rgba(255, 255, 255, .02); }
-    .tj-model-wrap { display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0; color: #829ab8; font-size: 11px; }
-    .tj-dot { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #70e7c1; transition: background .2s; }
-    .tj-dot.warn { background: #ffd17d; }
-    .tj-dot.bad { background: #ff9eae; }
-    .tj-model { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; padding: 3px 16px 3px 0; border: 0; border-radius: 6px; outline: none; appearance: none;
+    .tz-icon svg { display: block; }
+    .tz-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .07); color: #fff; }
+    .tz-icon:active:not(:disabled) { transform: scale(.94); }
+    .tz-icon:focus-visible, .tz-text-size:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
+    .tz-icon:disabled { opacity: .32; cursor: default; }
+    .tz-icon.active { background: rgba(91, 156, 255, .14); color: #7fb3ff; }
+    .tz-close:hover:not(:disabled) { background: rgba(255, 120, 140, .16); color: #ffb9c6; }
+    .tz-expand .tz-icon-restore, .tz-expand.active .tz-icon-expand { display: none; }
+    .tz-expand.active .tz-icon-restore { display: block; }
+    .tz-copy .tz-icon-check { display: none; }
+    .tz-copy.copied { color: #83f0d0; }
+    .tz-copy.copied .tz-icon-copy { display: none; }
+    .tz-copy.copied .tz-icon-check { display: block; }
+    .tz-progress { height: 2px; flex: 0 0 2px; overflow: hidden; background: rgba(148, 178, 214, .09); }
+    .tz-progress[hidden] { display: none; }
+    .tz-progress span { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #5b9cff, #a493ff);
+      background-size: 200% 100%; transition: width .3s ease; animation: tz-shimmer 1.4s linear infinite; }
+    @keyframes tz-shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+    .tz-source-wrap { flex: 0 0 auto; padding: 10px 16px 11px; border-bottom: 1px solid var(--tz-line); }
+    .tz-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; color: #8ba4c4; font-size: 11px; font-weight: 600; letter-spacing: .2px; }
+    .tz-label .tz-hint { color: #7289a7; font-weight: 500; }
+    .tz-source { color: #a9bbd3; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: start; cursor: pointer; }
+    .tz-source.expanded { display: block; max-height: 150px; overflow: auto; }
+    .tz-source::-webkit-scrollbar { width: 6px; }
+    .tz-source::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
+    .tz-source[dir="rtl"] { font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.85; }
+    .tz-output-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px 16px; }
+    .tz-think-box { margin-bottom: 10px; border: 1px solid rgba(164, 147, 255, .2); border-radius: 11px; background: rgba(164, 147, 255, .06); }
+    .tz-think-box[hidden] { display: none; }
+    .tz-think-box summary { display: flex; align-items: center; gap: 7px; padding: 7px 10px; color: #b9b0ff; font-size: 11px; font-weight: 600; letter-spacing: .2px; cursor: pointer; list-style: none; user-select: none; }
+    .tz-think-box summary::-webkit-details-marker { display: none; }
+    .tz-think-box summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+    .tz-think-box[open] summary::before { transform: rotate(45deg) translateY(-1px); }
+    .tz-thinking { max-height: 118px; overflow: auto; padding: 0 10px 9px; color: #939fbe; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; user-select: text; }
+    .tz-thinking::-webkit-scrollbar { width: 6px; }
+    .tz-thinking::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
+    .tz-output-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .tz-output-title { color: #7fb3ff; font-size: 12px; font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
+    .tz-status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #8198b6; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    .tz-status::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #7188a6; }
+    .tz-status.loading::before { background: #5b9cff; box-shadow: 0 0 8px rgba(91, 156, 255, .7); animation: tz-pulse 1s infinite alternate; }
+    .tz-status.ready::before { background: #70e7c1; box-shadow: 0 0 8px rgba(112, 231, 193, .6); }
+    .tz-status.warn::before { background: #ffd17d; box-shadow: 0 0 8px rgba(255, 209, 125, .55); }
+    .tz-status.error::before { background: #ff9eae; box-shadow: 0 0 8px rgba(255, 158, 174, .55); }
+    @keyframes tz-pulse { to { opacity: .35; } }
+    .tz-result { color: #eef4fd; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+    .tz-result[dir="rtl"] { direction: rtl; text-align: right; font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+      font-size: calc(15.5px * var(--tz-scale, 1)); line-height: 2.05; }
+    .tz-result[dir="ltr"] { direction: ltr; text-align: left; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
+      font-size: calc(14px * var(--tz-scale, 1)); line-height: 1.8; }
+    .tz-result.placeholder, .tz-result.error { direction: ltr; text-align: left; font-family: inherit; font-size: 13px; line-height: 1.7; }
+    .tz-result.placeholder { color: #8aa1bf; }
+    .tz-result.error { color: #ffb3c1; background: rgba(255, 120, 140, .08); }
+    .tz-error-help { margin-top: 11px; padding: 11px 12px; border: 1px solid rgba(255, 190, 113, .22); border-radius: 11px; background: linear-gradient(145deg, rgba(73, 49, 31, .45), rgba(255, 255, 255, .025)); }
+    .tz-error-help[hidden] { display: none; }
+    .tz-error-help p { margin: 0 0 8px; color: #c5d0df; font-size: 11.5px; line-height: 1.7; }
+    .tz-error-help a { display: inline-flex; align-items: center; min-height: 28px; padding: 5px 10px; border: 1px solid rgba(107, 151, 255, .28); border-radius: 8px; color: #e6efff; background: rgba(107, 151, 255, .17); font-size: 11px; font-weight: 650; text-decoration: none; }
+    .tz-error-help a:hover { background: rgba(107, 151, 255, .28); }
+    .tz-result::selection { background: rgba(91, 156, 255, .3); }
+    .tz-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 8px 14px;
+      border-top: 1px solid var(--tz-line); background: rgba(255, 255, 255, .02); }
+    .tz-model-wrap { display: flex; align-items: center; gap: 7px; flex: 1 1 auto; min-width: 0; color: #829ab8; font-size: 11px; }
+    .tz-dot { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #70e7c1; transition: background .2s; }
+    .tz-dot.warn { background: #ffd17d; }
+    .tz-dot.bad { background: #ff9eae; }
+    .tz-model { flex: 1 1 auto; width: 100%; min-width: 0; margin: 0; padding: 3px 16px 3px 0; border: 0; border-radius: 6px; outline: none; appearance: none;
       background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23829ab8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 2px center / 9px 6px;
       color: #9db4d2; font: inherit; font-size: 11px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-    .tj-model:hover:not(:disabled) { color: #d9ecff; }
-    .tj-model:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
-    .tj-model:disabled { opacity: .5; cursor: default; }
-    .tj-model option { color: #e8f1ff; background: #101a2d; }
-    .tj-footer-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-    .tj-think-toggle { height: 24px; padding: 0 9px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, .05); color: #8fa4c2; font-size: 10.5px; font-weight: 600; letter-spacing: .2px; line-height: 1; transition: background .12s, color .12s, border-color .12s, transform .08s; }
-    .tj-think-toggle:hover:not(:disabled) { background: rgba(164, 147, 255, .16); color: #d9d2ff; }
-    .tj-think-toggle:active:not(:disabled) { transform: scale(.94); }
-    .tj-think-toggle:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
-    .tj-think-toggle[aria-pressed="true"] { background: rgba(164, 147, 255, .2); border-color: rgba(164, 147, 255, .4); color: #cdc5ff; }
-    .tj-think-toggle:disabled { opacity: .36; cursor: not-allowed; }
-    .tj-text-size { min-width: 28px; height: 24px; padding: 0 6px; display: grid; place-items: center; border: 0; border-radius: 7px;
+    .tz-model:hover:not(:disabled) { color: #d9ecff; }
+    .tz-model:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
+    .tz-model:disabled { opacity: .5; cursor: default; }
+    .tz-model option { color: #e8f1ff; background: #101a2d; }
+    .tz-footer-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .tz-think-toggle { height: 24px; padding: 0 9px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 7px; background: rgba(255, 255, 255, .05); color: #8fa4c2; font-size: 10.5px; font-weight: 600; letter-spacing: .2px; line-height: 1; transition: background .12s, color .12s, border-color .12s, transform .08s; }
+    .tz-think-toggle:hover:not(:disabled) { background: rgba(164, 147, 255, .16); color: #d9d2ff; }
+    .tz-think-toggle:active:not(:disabled) { transform: scale(.94); }
+    .tz-think-toggle:focus-visible { outline: 2px solid rgba(91, 156, 255, .55); outline-offset: 1px; }
+    .tz-think-toggle[aria-pressed="true"] { background: rgba(164, 147, 255, .2); border-color: rgba(164, 147, 255, .4); color: #cdc5ff; }
+    .tz-think-toggle:disabled { opacity: .36; cursor: not-allowed; }
+    .tz-text-size { min-width: 28px; height: 24px; padding: 0 6px; display: grid; place-items: center; border: 0; border-radius: 7px;
       background: rgba(255, 255, 255, .05); color: #b5c9e2; font-size: 11px; font-weight: 600; line-height: 1;
       transition: background .12s, color .12s, transform .08s; }
-    .tj-text-size:hover:not(:disabled) { background: rgba(91, 156, 255, .15); color: #fff; }
-    .tj-text-size:active:not(:disabled) { transform: scale(.94); }
-    .tj-text-size:disabled { opacity: .35; cursor: default; }
-    .tj-output-wrap::-webkit-scrollbar { width: 7px; }
-    .tj-output-wrap::-webkit-scrollbar-track { background: transparent; }
-    .tj-output-wrap::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
-    .tj-output-wrap::-webkit-scrollbar-thumb:hover { background: rgba(126, 170, 214, .48); }
+    .tz-text-size:hover:not(:disabled) { background: rgba(91, 156, 255, .15); color: #fff; }
+    .tz-text-size:active:not(:disabled) { transform: scale(.94); }
+    .tz-text-size:disabled { opacity: .35; cursor: default; }
+    .tz-output-wrap::-webkit-scrollbar { width: 7px; }
+    .tz-output-wrap::-webkit-scrollbar-track { background: transparent; }
+    .tz-output-wrap::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
+    .tz-output-wrap::-webkit-scrollbar-thumb:hover { background: rgba(126, 170, 214, .48); }
     @media (max-width: 480px) {
       :host { top: 10px; right: 10px; }
-      .tj-panel, .tj-panel.wide { width: calc(100vw - 20px); max-height: 86vh; }
-      .tj-title small { display: none; }
+      .tz-panel, .tz-panel.wide { width: calc(100vw - 20px); max-height: 86vh; }
+      .tz-title small { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .tj-panel, .tj-progress span { animation: none !important; transition: none !important; }
+      .tz-panel, .tz-progress span { animation: none !important; transition: none !important; }
     }
   `;
 
@@ -304,78 +304,78 @@
     shadow = host.attachShadow({ mode: 'closed' });
     shadow.innerHTML = `
       <style>${CSS}</style>
-      <section class="tj-panel" role="dialog" aria-label="${panelText('panelTitle')}">
-        <header class="tj-header">
-          <div class="tj-brand">
-            <span class="tj-logo">${markSvg()}</span>
-            <div class="tj-title">
+      <section class="tz-panel" role="dialog" aria-label="${panelText('panelTitle')}">
+        <header class="tz-header">
+          <div class="tz-brand">
+            <span class="tz-logo">${markSvg()}</span>
+            <div class="tz-title">
               <strong>Tazino Translator</strong>
-              <small class="tj-subtitle">${panelText('subtitle')}</small>
+              <small class="tz-subtitle">${panelText('subtitle')}</small>
             </div>
           </div>
-          <div class="tj-actions">
-            <button class="tj-icon tj-swap" type="button" title="${panelText('swapToPersian')}" aria-label="${panelText('swapAria')}">${iconSvg('swap')}</button>
-            <button class="tj-icon tj-pin" type="button" title="${panelText('keepPanelOpen')}" aria-label="${panelText('pin')}">${iconSvg('pin')}</button>
-            <button class="tj-icon tj-expand" type="button" title="${panelText('expand')}" aria-label="${panelText('expand')}">${iconSvg('expand', 'tj-icon-expand')}${iconSvg('restore', 'tj-icon-restore')}</button>
-            <button class="tj-icon tj-copy" type="button" title="${panelText('copy')}" aria-label="${panelText('copy')}" disabled>${iconSvg('copy', 'tj-icon-copy')}${iconSvg('check', 'tj-icon-check')}</button>
-            <button class="tj-icon tj-close" type="button" title="${panelText('closeEsc')}" aria-label="${panelText('close')}">${iconSvg('close')}</button>
+          <div class="tz-actions">
+            <button class="tz-icon tz-swap" type="button" title="${panelText('swapToPersian')}" aria-label="${panelText('swapAria')}">${iconSvg('swap')}</button>
+            <button class="tz-icon tz-pin" type="button" title="${panelText('keepPanelOpen')}" aria-label="${panelText('pin')}">${iconSvg('pin')}</button>
+            <button class="tz-icon tz-expand" type="button" title="${panelText('expand')}" aria-label="${panelText('expand')}">${iconSvg('expand', 'tz-icon-expand')}${iconSvg('restore', 'tz-icon-restore')}</button>
+            <button class="tz-icon tz-copy" type="button" title="${panelText('copy')}" aria-label="${panelText('copy')}" disabled>${iconSvg('copy', 'tz-icon-copy')}${iconSvg('check', 'tz-icon-check')}</button>
+            <button class="tz-icon tz-close" type="button" title="${panelText('closeEsc')}" aria-label="${panelText('close')}">${iconSvg('close')}</button>
           </div>
         </header>
-        <div class="tj-progress" hidden><span></span></div>
-        <div class="tj-source-wrap">
-          <div class="tj-label"><span class="tj-source-label">${panelText('source')}</span><span class="tj-hint tj-source-lang">${panelText('english')}</span></div>
-          <div class="tj-source"></div>
+        <div class="tz-progress" hidden><span></span></div>
+        <div class="tz-source-wrap">
+          <div class="tz-label"><span class="tz-source-label">${panelText('source')}</span><span class="tz-hint tz-source-lang">${panelText('english')}</span></div>
+          <div class="tz-source"></div>
         </div>
-        <div class="tj-output-wrap">
-          <details class="tj-think-box" hidden>
-            <summary class="tj-think-summary">${panelText('thinking')}</summary>
-            <div class="tj-thinking"></div>
+        <div class="tz-output-wrap">
+          <details class="tz-think-box" hidden>
+            <summary class="tz-think-summary">${panelText('thinking')}</summary>
+            <div class="tz-thinking"></div>
           </details>
-          <div class="tj-output-head">
-            <span class="tj-output-title">${panelText('persianTranslation')}</span>
-            <span class="tj-status" role="status">${panelText('ready')}</span>
+          <div class="tz-output-head">
+            <span class="tz-output-title">${panelText('persianTranslation')}</span>
+            <span class="tz-status" role="status">${panelText('ready')}</span>
           </div>
-          <div class="tj-result placeholder" dir="rtl" aria-live="polite">${panelText('placeholder')}</div>
-          <div class="tj-error-help" hidden>
-            <p class="tj-error-help-text"></p>
-            <a class="tj-error-help-link" href="${chrome.runtime.getURL('setup.html')}" target="_blank" rel="noopener noreferrer">${panelText('openSetup')}</a>
+          <div class="tz-result placeholder" dir="rtl" aria-live="polite">${panelText('placeholder')}</div>
+          <div class="tz-error-help" hidden>
+            <p class="tz-error-help-text"></p>
+            <a class="tz-error-help-link" href="${chrome.runtime.getURL('setup.html')}" target="_blank" rel="noopener noreferrer">${panelText('openSetup')}</a>
           </div>
         </div>
-        <footer class="tj-footer">
-          <label class="tj-model-wrap" title="${panelText('model')}"><span class="tj-dot"></span><select class="tj-model" aria-label="${panelText('model')}"></select></label>
-          <span class="tj-footer-right">
-            <button class="tj-think-toggle" type="button" title="${panelText('thinkTitle')}" aria-label="${panelText('thinking')}" aria-pressed="false">${panelText('think')}</button>
-            <button class="tj-text-size tj-smaller" type="button" title="${panelText('smaller')}" aria-label="${panelText('smaller')}">A−</button>
-            <button class="tj-text-size tj-larger" type="button" title="${panelText('larger')}" aria-label="${panelText('larger')}">A+</button>
+        <footer class="tz-footer">
+          <label class="tz-model-wrap" title="${panelText('model')}"><span class="tz-dot"></span><select class="tz-model" aria-label="${panelText('model')}"></select></label>
+          <span class="tz-footer-right">
+            <button class="tz-think-toggle" type="button" title="${panelText('thinkTitle')}" aria-label="${panelText('thinking')}" aria-pressed="false">${panelText('think')}</button>
+            <button class="tz-text-size tz-smaller" type="button" title="${panelText('smaller')}" aria-label="${panelText('smaller')}">A−</button>
+            <button class="tz-text-size tz-larger" type="button" title="${panelText('larger')}" aria-label="${panelText('larger')}">A+</button>
           </span>
         </footer>
       </section>`;
     (document.documentElement || document.body).appendChild(host);
 
-    panel = shadow.querySelector('.tj-panel');
-    sourceNode = shadow.querySelector('.tj-source');
-    resultNode = shadow.querySelector('.tj-result');
-    errorHelpNode = shadow.querySelector('.tj-error-help');
-    errorHelpTextNode = shadow.querySelector('.tj-error-help-text');
-    errorHelpLinkNode = shadow.querySelector('.tj-error-help-link');
-    statusNode = shadow.querySelector('.tj-status');
-    sourceLangNode = shadow.querySelector('.tj-source-lang');
-    outputTitleNode = shadow.querySelector('.tj-output-title');
-    modelSelect = shadow.querySelector('.tj-model');
-    dotNode = shadow.querySelector('.tj-dot');
-    thinkBox = shadow.querySelector('.tj-think-box');
-    thinkingNode = shadow.querySelector('.tj-thinking');
-    thinkToggleButton = shadow.querySelector('.tj-think-toggle');
-    progressNode = shadow.querySelector('.tj-progress');
-    progressBar = shadow.querySelector('.tj-progress span');
-    copyButton = shadow.querySelector('.tj-copy');
-    pinButton = shadow.querySelector('.tj-pin');
-    expandButton = shadow.querySelector('.tj-expand');
-    swapButton = shadow.querySelector('.tj-swap');
-    smallerButton = shadow.querySelector('.tj-smaller');
-    largerButton = shadow.querySelector('.tj-larger');
+    panel = shadow.querySelector('.tz-panel');
+    sourceNode = shadow.querySelector('.tz-source');
+    resultNode = shadow.querySelector('.tz-result');
+    errorHelpNode = shadow.querySelector('.tz-error-help');
+    errorHelpTextNode = shadow.querySelector('.tz-error-help-text');
+    errorHelpLinkNode = shadow.querySelector('.tz-error-help-link');
+    statusNode = shadow.querySelector('.tz-status');
+    sourceLangNode = shadow.querySelector('.tz-source-lang');
+    outputTitleNode = shadow.querySelector('.tz-output-title');
+    modelSelect = shadow.querySelector('.tz-model');
+    dotNode = shadow.querySelector('.tz-dot');
+    thinkBox = shadow.querySelector('.tz-think-box');
+    thinkingNode = shadow.querySelector('.tz-thinking');
+    thinkToggleButton = shadow.querySelector('.tz-think-toggle');
+    progressNode = shadow.querySelector('.tz-progress');
+    progressBar = shadow.querySelector('.tz-progress span');
+    copyButton = shadow.querySelector('.tz-copy');
+    pinButton = shadow.querySelector('.tz-pin');
+    expandButton = shadow.querySelector('.tz-expand');
+    swapButton = shadow.querySelector('.tz-swap');
+    smallerButton = shadow.querySelector('.tz-smaller');
+    largerButton = shadow.querySelector('.tz-larger');
 
-    shadow.querySelector('.tj-close').addEventListener('click', hidePanel);
+    shadow.querySelector('.tz-close').addEventListener('click', hidePanel);
     sourceNode.addEventListener('click', toggleSourceExpanded);
     copyButton.addEventListener('click', copyTranslation);
     pinButton.addEventListener('click', togglePin);
@@ -385,14 +385,14 @@
     thinkToggleButton.addEventListener('click', toggleThink);
     smallerButton.addEventListener('click', () => changeReadingScale(-0.1));
     largerButton.addEventListener('click', () => changeReadingScale(0.1));
-    setupDragging(shadow.querySelector('.tj-header'));
+    setupDragging(shadow.querySelector('.tz-header'));
     applyPanelLanguage();
     applyReadingScale();
     loadPanelReadingScale();
   }
 
   function getOutputWrap() {
-    return shadow?.querySelector('.tj-output-wrap');
+    return shadow?.querySelector('.tz-output-wrap');
   }
 
   function setStatus(text, state = '') {
@@ -400,7 +400,7 @@
     delete statusNode.dataset.i18nKey;
     delete statusNode.dataset.i18nArgs;
     statusNode.textContent = text;
-    statusNode.className = `tj-status ${state}`.trim();
+    statusNode.className = `tz-status ${state}`.trim();
     statusNode.dataset.state = state;
   }
 
@@ -418,18 +418,18 @@
     const setText = (selector, value) => { const node = shadow.querySelector(selector); if (node) node.textContent = value; };
     const setButton = (selector, title, ariaLabel = title) => { const node = shadow.querySelector(selector); if (!node) return; node.title = title; node.setAttribute('aria-label', ariaLabel); };
     panel.setAttribute('aria-label', panelText('panelTitle'));
-    setText('.tj-subtitle', panelText('subtitle'));
-    setText('.tj-source-label', panelText('source'));
-    setText('.tj-think-summary', panelText('thinking'));
-    setButton('.tj-pin', panelText(isPinned ? 'keepPinned' : 'keepPanelOpen'), panelText(isPinned ? 'unpin' : 'pin'));
-    setButton('.tj-expand', panelText(isExpanded ? 'restore' : 'expand'));
-    setButton('.tj-copy', panelText(copyButton?.dataset.copyState === 'copied' ? 'copied' : copyButton?.dataset.copyState === 'failed' ? 'copyFailed' : 'copy'));
-    setButton('.tj-close', panelText('closeEsc'), panelText('close'));
-    setButton('.tj-text-size.tj-smaller', panelText('smaller'));
-    setButton('.tj-text-size.tj-larger', panelText('larger'));
-    const thinkButton = shadow.querySelector('.tj-think-toggle');
+    setText('.tz-subtitle', panelText('subtitle'));
+    setText('.tz-source-label', panelText('source'));
+    setText('.tz-think-summary', panelText('thinking'));
+    setButton('.tz-pin', panelText(isPinned ? 'keepPinned' : 'keepPanelOpen'), panelText(isPinned ? 'unpin' : 'pin'));
+    setButton('.tz-expand', panelText(isExpanded ? 'restore' : 'expand'));
+    setButton('.tz-copy', panelText(copyButton?.dataset.copyState === 'copied' ? 'copied' : copyButton?.dataset.copyState === 'failed' ? 'copyFailed' : 'copy'));
+    setButton('.tz-close', panelText('closeEsc'), panelText('close'));
+    setButton('.tz-text-size.tz-smaller', panelText('smaller'));
+    setButton('.tz-text-size.tz-larger', panelText('larger'));
+    const thinkButton = shadow.querySelector('.tz-think-toggle');
     if (thinkButton) thinkButton.textContent = panelText('think');
-    if (modelSelect) { modelSelect.setAttribute('aria-label', panelText('model')); const label = shadow.querySelector('.tj-model-wrap'); if (label) label.title = panelText('model'); }
+    if (modelSelect) { modelSelect.setAttribute('aria-label', panelText('model')); const label = shadow.querySelector('.tz-model-wrap'); if (label) label.title = panelText('model'); }
     if (sourceNode) sourceNode.title = panelText(sourceExpanded ? 'collapseSource' : 'viewSource');
     if (errorHelpNode && !errorHelpNode.hidden) { if (errorHelpTextNode) errorHelpTextNode.textContent = panelText('setupHint'); if (errorHelpLinkNode) errorHelpLinkNode.textContent = panelText('openSetup'); }
     if (resultNode?.classList.contains('placeholder') && resultNode.dataset.state !== 'loading') resultNode.textContent = panelText('placeholder');
@@ -441,7 +441,7 @@
 
   function applyReadingScale() {
     if (!panel) return;
-    panel.style.setProperty('--tj-scale', readingScale.toFixed(2));
+    panel.style.setProperty('--tz-scale', readingScale.toFixed(2));
     if (smallerButton) smallerButton.disabled = readingScale <= 0.9;
     if (largerButton) largerButton.disabled = readingScale >= 1.5;
   }
@@ -597,9 +597,9 @@
 
   function applyHealthDot(health) {
     if (!dotNode) return;
-    if (!health?.ok) dotNode.className = 'tj-dot bad';
-    else if (health.state !== 'ready') dotNode.className = 'tj-dot warn';
-    else dotNode.className = 'tj-dot';
+    if (!health?.ok) dotNode.className = 'tz-dot bad';
+    else if (health.state !== 'ready') dotNode.className = 'tz-dot warn';
+    else dotNode.className = 'tz-dot';
   }
 
   function applyThinkSupport(health) {
@@ -690,7 +690,7 @@
     applyDirectionUi();
     errorHelpNode.hidden = true;
     resultNode.textContent = panelText('preparing');
-    resultNode.className = 'tj-result placeholder';
+    resultNode.className = 'tz-result placeholder';
     resultNode.dataset.state = 'loading';
     copyButton.disabled = true;
     copyButton.classList.remove('copied');
@@ -761,7 +761,7 @@
     if (thinkBox) thinkBox.open = false;
     setProgress(false, 0);
     resultNode.textContent = message || panelText('unknownError');
-    resultNode.className = 'tj-result error';
+    resultNode.className = 'tz-result error';
     resultNode.dataset.state = 'error';
     const suggestsSetup = /ollama|model .*not found|model not found|connection|failed to fetch/i.test(String(message || ''));
     errorHelpNode.hidden = !suggestsSetup;

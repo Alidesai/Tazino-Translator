@@ -107,3 +107,9 @@ test('README creator attribution is present in Persian and English', async () =>
   assert.match(readme, /Original and sole creator:\s*Ali\.des\.ai/);
   assert.match(readme, /December 28, 2026/);
 });
+
+test('the floating panel uses the Tazino namespace, not the legacy prefix', async () => {
+  const panelSource = await read('content.js');
+  assert.match(panelSource, /\\.tz-panel/);
+  assert.doesNotMatch(panelSource, /tj-/);
+});
