@@ -41,7 +41,12 @@ import_model() {
 }
 printf '\nTazino Translator - model download and setup\nOllama is checked but never installed, started, stopped, or reconfigured.\n'
 OLLAMA_MODELS="$(check_ollama)"
-if model_installed "$OLLAMA_MODELS"; then printf "'%s' is already installed and visible to Ollama. No download or import is needed.\n" "$MODEL_NAME"; exit 0; fi
+printf 'Ollama is already installed and responding.\n'
+if model_installed "$OLLAMA_MODELS"; then
+  ollama show "$MODEL_NAME" >/dev/null || fail "Ollama listed '$MODEL_NAME' but could not inspect it. Check the model before continuing."
+  printf "'%s' is already installed and verified. No download is needed.\n" "$MODEL_NAME"
+  exit 0
+fi
 printf '\nModel: %s\nDownload size: about 1.91 GB. Additional disk space is needed temporarily.\n' "$MODEL_FILE"
 read -r -p 'Do you want Tazino to download this model? [y/N] ' answer
 [[ "$answer" =~ ^([yY]|[yY][eE][sS])$ ]] || { printf 'No files were downloaded. If you already have the GGUF file, run scripts/import-model.sh instead.\n'; exit 0; }
@@ -57,7 +62,11 @@ if [[ ! -d "$download_folder" ]]; then
 fi
 model_path="$download_folder/$MODEL_FILE"
 downloaded_by_script=0
-if [[ -e "$model_path" ]]; then verify_file "$model_path"; printf 'A verified model file already exists at the selected location.\n'
+if [[ -e "$model_path" ]]; then
+  verify_file "$model_path"
+  printf 'A verified model file already exists at the selected location.\n'
+  read -r -p 'Use this file and import it into Ollama? [y/N] ' use_existing
+  [[ "$use_existing" =~ ^([yY]|[yY][eE][sS])$ ]] || { printf 'Cancelled. The existing file was not changed.\n'; exit 0; }
 else
   command -v curl >/dev/null 2>&1 || fail 'curl was not found. Install curl and try again.'
   partial_path="$download_folder/.$MODEL_FILE.$$.part"
