@@ -22,7 +22,7 @@
       preparing: 'Preparing translation…', translating: 'Translating',
       translatingPart: 'Translating part {0} of {1}', outputLimit: 'Output limit reached',
       complete: 'Translation complete', completeParts: 'Translation complete · {0} parts',
-      translationFailed: 'Translation failed', interruptedPartial: 'Translation interrupted — partial result',
+      translationFailed: 'Translation failed', interruptedPartial: 'Partial result preserved',
       retry: 'Retry', retryFailed: 'Could not retry translation', unknownError: 'Unknown translation error.',
       modelChangeFailed: 'Could not change the model', thinkChangeFailed: 'Could not change the Think option',
       directionChangeFailed: 'Could not switch direction'
@@ -49,7 +49,7 @@
       preparing: 'در حال آماده‌سازی ترجمه…', translating: 'در حال ترجمه…',
       translatingPart: 'در حال ترجمهٔ بخش {0} از {1}', outputLimit: 'به سقف خروجی رسید',
       complete: 'ترجمه انجام شد', completeParts: 'ترجمه انجام شد · {0} بخش',
-      translationFailed: 'ترجمه انجام نشد', interruptedPartial: 'ترجمه متوقف شد · نتیجهٔ ناقص',
+      translationFailed: 'ترجمه انجام نشد', interruptedPartial: 'نتیجهٔ ناقص حفظ شد',
       retry: 'تلاش دوباره', retryFailed: 'تلاش دوباره انجام نشد', unknownError: 'خطای نامشخص در ترجمه.',
       modelChangeFailed: 'تغییر مدل انجام نشد', thinkChangeFailed: 'تغییر گزینهٔ تفکر انجام نشد',
       directionChangeFailed: 'تغییر جهت انجام نشد'

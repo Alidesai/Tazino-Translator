@@ -99,6 +99,7 @@ let activePort = null;
 let latestRequestNumber = null;
 let fullResult = '';
 let resultIsPartial = false;
+let resultPartialReason = '';
 let isTranslating = false;
 let lastHealth = null;
 let healthCheckPromise = null;
@@ -301,6 +302,7 @@ async function writeDraft() {
         text: $('source').value,
         translation: fullResult,
         resultIncomplete: resultIsPartial,
+        resultPartialReason,
         resultTarget: actualTarget,
         targetLanguage
       }
@@ -392,6 +394,7 @@ function restoreHistoryEntry(entry) {
   actualTarget = targetLanguage;
   fullResult = typeof entry.translation === 'string' ? entry.translation : '';
   resultIsPartial = false;
+  resultPartialReason = '';
   $('source').value = typeof entry.text === 'string' ? entry.text : '';
   sourceTouched = true;
   applyDirection(false);
@@ -521,6 +524,7 @@ function updateClearButton() {
 function resetResultView() {
   fullResult = '';
   resultIsPartial = false;
+  resultPartialReason = '';
   clearPendingRender();
   resetThinkingView();
   setProgress(false, 0);
@@ -538,9 +542,12 @@ function resetResultView() {
   updateClearButton();
 }
 
-function showStoredResult(translation, target, incomplete = false) {
+function showStoredResult(translation, target, incomplete = false, partialReason = '') {
   fullResult = translation;
   resultIsPartial = incomplete === true;
+  resultPartialReason = resultIsPartial && ['output-limit', 'interrupted', 'cancelled'].includes(partialReason)
+    ? partialReason
+    : (resultIsPartial ? 'interrupted' : '');
   actualTarget = target;
   clearPendingRender();
   resetThinkingView();
@@ -552,9 +559,12 @@ function showStoredResult(translation, target, incomplete = false) {
   $('copy').disabled = false;
   $('copy').classList.remove('copied');
   $('copyLabel').textContent = t('copy');
-  if (resultIsPartial) showRetry();
+  if (resultPartialReason === 'interrupted') showRetry();
   else hideRetry();
-  setResultStatus(resultIsPartial ? t('interruptedPartial') : t('lastTranslation'), resultIsPartial ? 'warn' : 'ok');
+  const statusKey = resultPartialReason === 'output-limit'
+    ? 'outputLimit'
+    : resultIsPartial ? 'interruptedPartial' : 'lastTranslation';
+  setResultStatus(t(statusKey), resultIsPartial ? 'warn' : 'ok');
   $('resultMeta').textContent = '';
   updateClearButton();
 }
@@ -731,6 +741,7 @@ function cancelTranslation() {
   collapseThinking();
   setProgress(false, 0);
   resultIsPartial = Boolean(fullResult.trim());
+  resultPartialReason = resultIsPartial ? 'cancelled' : '';
   if (resultIsPartial) {
     $('result').textContent = fullResult;
     $('result').className = 'result-content partial';
@@ -805,6 +816,7 @@ async function beginTranslation() {
   clearPendingRender();
   fullResult = '';
   resultIsPartial = false;
+  resultPartialReason = '';
   latestRequestNumber = null;
   actualTarget = targetLanguage;
   resetThinkingView();
@@ -831,6 +843,7 @@ async function beginTranslation() {
         actualTarget = normalizeTarget(message.target);
         fullResult = '';
         resultIsPartial = false;
+        resultPartialReason = '';
         box.textContent = '';
         box.className = 'result-content loading';
         setResultLanguage(actualTarget);
@@ -858,7 +871,8 @@ async function beginTranslation() {
           actualTarget = normalizeTarget(message.target);
           setResultLanguage(actualTarget);
         }
-        resultIsPartial = message.doneReason === 'length';
+        resultPartialReason = message.doneReason === 'length' ? 'output-limit' : '';
+        resultIsPartial = Boolean(resultPartialReason);
         box.textContent = fullResult;
         box.className = resultIsPartial ? 'result-content partial' : 'result-content';
         if (parts > 1) setProgress(true, 1); else setProgress(false, 0);
@@ -877,6 +891,7 @@ async function beginTranslation() {
         clearPendingRender();
         collapseThinking();
         resultIsPartial = Boolean(fullResult.trim());
+        resultPartialReason = resultIsPartial ? 'interrupted' : '';
         setProgress(false, 0);
         setResultLanguage(actualTarget);
         if (resultIsPartial) {
@@ -908,6 +923,7 @@ async function beginTranslation() {
         collapseThinking();
         if (fullResult.trim()) {
           resultIsPartial = true;
+          resultPartialReason = 'interrupted';
           flushResultRender();
           $('copy').disabled = false;
           setResultStatus(t('interruptedPartial'), 'warn');
@@ -915,6 +931,7 @@ async function beginTranslation() {
           updateClearButton();
         } else {
           resultIsPartial = false;
+          resultPartialReason = '';
           box.textContent = t('connectionLost');
           box.className = 'result-content error';
           $('copy').disabled = true;
@@ -931,6 +948,7 @@ async function beginTranslation() {
     setTranslating(false);
     setProgress(false, 0);
     resultIsPartial = Boolean(fullResult.trim());
+    resultPartialReason = resultIsPartial ? 'interrupted' : '';
     if (resultIsPartial) {
       box.textContent = fullResult;
       box.className = 'result-content partial';
@@ -1015,9 +1033,12 @@ async function restoreDraft() {
   const text = typeof draft?.text === 'string' ? draft.text : '';
   const translation = typeof draft?.translation === 'string' ? draft.translation : '';
   const incomplete = draft?.resultIncomplete === true;
+  const partialReason = typeof draft?.resultPartialReason === 'string'
+    ? draft.resultPartialReason
+    : (incomplete ? 'interrupted' : '');
   if (!sourceTouched && text) $('source').value = text;
   if (!isTranslating) {
-    if (translation) showStoredResult(translation, normalizeTarget(draft.resultTarget), incomplete);
+    if (translation) showStoredResult(translation, normalizeTarget(draft.resultTarget), incomplete, partialReason);
     else resetResultView();
   }
   updateCharCount();

@@ -69,3 +69,12 @@ test('a restored incomplete popup draft keeps the retry action available', () =>
   assert.match(handler, /if \(resultIsPartial\) showRetry\(\)/);
   assert.match(handler, /else hideRetry\(\)/);
 });
+
+
+test('popup persists the reason for an incomplete result and restores retry only for interrupted requests', () => {
+  assert.match(popup, /resultPartialReason,\s*resultTarget/);
+  assert.match(popup, /resultPartialReason === 'interrupted' showRetry\(\)/);
+  assert.match(popup, /resultPartialReason === 'output-limit'[\s\S]*?'outputLimit'/);
+  assert.match(popup, /resultPartialReason = resultIsPartial \? 'cancelled' : ''/);
+  assert.match(popup, /resultPartialReason = resultIsPartial \? 'interrupted' : ''/);
+});
