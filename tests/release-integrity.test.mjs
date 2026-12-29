@@ -175,5 +175,5 @@ test('models without Think support never receive a think request field', async (
   assert.match(background, /const mayUseThinkField = settings\.thinkSupported !== false && !hyMt;/);
   assert.match(background, /const thinkAttempts = mayUseThinkField \? \[true, false\] : \[false\];/);
   assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = thinkEnabled;/);
-  assert.equal((background.match(/effectiveSettings = \.\.\.settings, think: thinking\.enabled, thinkSupported: thinking\.supported/g) || []).length, 2);
+  assert.equal(background.split('effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported').length - 1, 2);
 });
