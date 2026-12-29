@@ -166,39 +166,6 @@ html[dir="rtl"] .lang-picker select { background-position: left 14px center; pad
 ::-webkit-scrollbar-thumb:hover { background: rgba(126,170,214,.42); }
 
 
-/* Explicit first-use acknowledgement */
-.setup-consent-card {
-  border-color: rgba(107, 151, 255, .24);
-  background:
-    radial-gradient(120% 130% at 100% 0%, rgba(107, 151, 255, .11), transparent 58%),
-    linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.018));
-}
-.setup-consent-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  margin-top: 10px;
-  padding: 10px 18px;
-  border: 1px solid rgba(126, 167, 243, .42);
-  border-radius: 12px;
-  color: #f5f8ff;
-  background: linear-gradient(180deg, rgba(108, 151, 244, .34), rgba(74, 113, 197, .25));
-  box-shadow: 0 8px 22px rgba(20, 42, 84, .2), inset 0 1px 0 rgba(255,255,255,.06);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background .15s, border-color .15s, transform .08s, opacity .15s;
-}
-.setup-consent-button:hover:not(:disabled) {
-  border-color: rgba(151, 187, 255, .65);
-  background: linear-gradient(180deg, rgba(120, 163, 255, .42), rgba(82, 124, 213, .32));
-}
-.setup-consent-button:active:not(:disabled) { transform: translateY(1px); }
-.setup-consent-button:focus-visible { outline: 2px solid rgba(126, 167, 243, .8); outline-offset: 3px; }
-.setup-consent-button:disabled { opacity: .7; cursor: default; }
-.setup-consent-status { min-height: 1.5em; margin: 8px 0 0 !important; color: #9cc7ff !important; font-size: 13px; }
 .setup-origin-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px !important; }
 .setup-origin-line code { overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
 .setup-helper-button {
