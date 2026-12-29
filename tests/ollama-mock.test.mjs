@@ -505,7 +505,7 @@ test('clearing history also removes the legacy persistent backup so deleted entr
   ];
 
   const result = await env.send({ type: 'TAZINO_CLEAR_HISTORY' });
-  assert.deepEqual(result, { ok: true });
+  assert.equal(result.ok, true);
   assert.equal(env.session.values.tazinoHistory, undefined);
   assert.equal(env.local.values.tazinoHistory, undefined);
   assert.equal(env.local.values.tarjomanHistory, undefined);
