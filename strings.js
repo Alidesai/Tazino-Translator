@@ -124,7 +124,7 @@
       updateAvailableTitle: 'نسخهٔ تازهٔ تازینو آماده است',
       updateAvailableBody: 'نسخهٔ {0} منتشر شده است. برای دریافت آن به صفحهٔ رسمی دانلود بروید.',
       updateOpen: 'مشاهدهٔ نسخه',
-      updateLater: 'بعداً
+      updateLater: 'بعداً'
     },
     en: {
       appTitle: 'Tazino',
