@@ -45,12 +45,13 @@ flowchart TD
 
 ### ۱. دریافت و بارگذاری افزونه از GitHub
 
-1. وارد صفحهٔ مخزن تازینو در GitHub شوید.
-2. از منوی **Code** گزینهٔ **Download ZIP** را انتخاب کنید.
-3. فایل ZIP را از حالت فشرده خارج کنید. پوشه‌ای را پیدا کنید که فایل `manifest.json` مستقیماً داخل آن قرار دارد.
-4. در Chrome آدرس `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید.
-5. روی **Load unpacked** بزنید و همان پوشهٔ دارای `manifest.json` را انتخاب کنید.
-6. برای دسترسی سریع، آیکن تازینو را در نوار ابزار سنجاق کنید.
+1. برای نسخهٔ منتشرشده، صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) را باز و ZIP نسخهٔ موردنظر را دریافت کنید.
+2. ZIP را استخراج کنید. پوشه‌ای را پیدا کنید که فایل `manifest.json` مستقیماً داخل آن قرار دارد.
+3. در Chrome آدرس `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید.
+4. روی **Load unpacked** بزنید و همان پوشهٔ دارای `manifest.json` را انتخاب کنید.
+5. برای دسترسی سریع، آیکن تازینو را در نوار ابزار سنجاق کنید.
+
+برای آزمایش شخصی نسخهٔ فعلی مخزن، می‌توانید از **Code → Download ZIP** استفاده کنید؛ این آرشیو بستهٔ انتشار نهایی نیست و فایل‌های توسعه را نیز دارد.
 
 **نکته‌های مهم:** پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً در آن است، نه پوشهٔ والد یا خود فایل ZIP. پوشهٔ استخراج‌شده را در محل دائمی و قابل‌دسترسی (مثلاً پوشه‌ای با نام `Tazino` در Documents) نگه دارید؛ آن را بعداً جابه‌جا یا حذف نکنید، چون Chrome افزونه را از همان مسیر اجرا می‌کند. چون این نصب از فروشگاه رسمی نیست، ممکن است Chrome هشدار Developer mode یا افزونهٔ بارگذاری‌شده به‌صورت دستی نشان دهد؛ این هشدار برای روش Unpacked طبیعی است. فقط فایل‌های دریافت‌شده از مخزن رسمی تازینو را نصب کنید. Chrome نسخه‌های GitHub را خودکار دریافت نمی‌کند.
 
@@ -203,12 +204,13 @@ The model is downloaded separately; it is not bundled with the extension. Intern
 
 Users can download Tazino from the public GitHub repository and load it locally as an unpacked extension in Chrome or a compatible browser. There is no separate installer package or automatic extension updater.
 
-1. Open the Tazino repository on GitHub.
-2. From **Code**, select **Download ZIP**.
-3. Extract the archive and locate the folder that contains `manifest.json` directly.
-4. In Chrome, open `chrome://extensions` and turn on **Developer mode**.
-5. Select **Load unpacked** and choose the folder containing `manifest.json`.
-6. Pin the Tazino icon to the toolbar for quick access.
+1. For a published version, open the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and download that version's ZIP.
+2. Extract the ZIP and locate the folder that directly contains `manifest.json`.
+3. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+4. Select **Load unpacked** and choose the folder containing `manifest.json`.
+5. Pin Tazino to the toolbar for quick access.
+
+For personal testing of the current repository state, you can use **Code → Download ZIP**; that source archive is not the final release package and includes development files.
 
 **Important:** select the folder that directly contains `manifest.json`, not its parent folder or the ZIP file. Keep the extracted folder in a permanent location (for example, a `Tazino` folder in Documents). Do not move or delete it later; Chrome loads the extension from that exact path. Because this is not a store installation, Chrome may show a Developer mode or manually-loaded-extension warning; that is expected for an unpacked extension. Only load files downloaded from the official Tazino repository. Chrome will not fetch new GitHub versions automatically.
 
