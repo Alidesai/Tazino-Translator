@@ -2,12 +2,16 @@
 
 (function (global) {
   const INPUT_LIMITS = Object.freeze({ fa: 10000, en: 6000 });
-  const SPLIT_LEVELS = Object.freeze([
-    /\n\s*\n+/,
-    /\n+/,
-    /(?<=[.!?؟…۔])\s+/,
-    /(?<=[,;،؛:])\s+/,
-    /\s+/
+  const SPLIT_LEVELS = Object.freeze(['paragraphs', 'lines', 'sentences', 'clauses', 'words']);
+  const SENTENCE_TERMINATORS = new Set(['.', '!', '?', '؟', '…', '۔']);
+  const CLOSING_PUNCTUATION = new Set([
+    '"', "'", '”', '’', '»', '›', ')', ']', '}', '）', '］', '｝',
+    '〉', '》', '」', '』', '】', '〕', '〗', '〙', '〛'
+  ]);
+  const COMMON_ABBREVIATIONS = new Set([
+    'mr', 'mrs', 'ms', 'dr', 'prof', 'sr', 'jr', 'st', 'mt',
+    'vs', 'inc', 'ltd', 'co', 'corp', 'dept', 'approx', 'fig',
+    'vol', 'pp', 'e.g', 'i.e', 'a.m', 'p.m', 'ph.d'
   ]);
 
   function normalizeTarget(value) {
@@ -37,118 +41,185 @@
     return detected && detected === target ? (target === 'fa' ? 'en' : 'fa') : target;
   }
 
-  function toUnits(text, maxChars, level = 0) {
-    if (text.length <= maxChars) return [text];
-    if (level >= SPLIT_LEVELS.length) {
-      const hard = [];
-      for (let start = 0; start < text.length;) {
-        let end = Math.min(start + maxChars, text.length);
-        if (end < text.length) {
-          const last = text.charCodeAt(end - 1);
-          const next = text.charCodeAt(end);
-          if (last >= 0xD800 && last <= 0xDBFF && next >= 0xDC00 && next <= 0xDFFF) end--;
-        }
-        hard.push(text.slice(start, end));
-        start = end;
-      }
-      return hard;
-    }
-
-    const regex = new RegExp(SPLIT_LEVELS[level].source, 'g');
-    const pieces = [];
-    let last = 0;
+  function findRegexRanges(text, regex) {
+    const ranges = [];
     let match;
     while ((match = regex.exec(text)) !== null) {
       if (!match[0]) {
         regex.lastIndex += 1;
         continue;
       }
-      const end = match.index + match[0].length;
-      pieces.push(text.slice(last, end));
-      last = end;
+      ranges.push({ start: match.index, end: match.index + match[0].length });
     }
-    if (last < text.length) pieces.push(text.slice(last));
-    if (pieces.length <= 1) return toUnits(text, maxChars, level + 1);
+    return ranges;
+  }
+
+  function isAbbreviationPeriod(text, index) {
+    let start = index - 1;
+    while (start >= 0 && /[A-Za-z.]/.test(text[start])) start--;
+    const token = text.slice(start + 1, index + 1).toLowerCase().replace(/\.$/, '');
+    if (COMMON_ABBREVIATIONS.has(token)) return true;
+
+    const dottedInitialism = text.slice(start + 1, index + 1);
+    if (/^(?:[A-Za-z]\.){2,}$/.test(dottedInitialism)) return true;
+
+    if (/^[A-Za-z]$/.test(token)) {
+      const following = text.slice(index + 1).match(/^[ \t]+([A-Z])/);
+      if (following) return true;
+    }
+
+    if (token === 'no') {
+      const following = text.slice(index + 1).match(/^[ \t]+[0-9]/);
+      if (following) return true;
+    }
+    return false;
+  }
+
+  function findSentenceRanges(text) {
+    const ranges = [];
+    for (let index = 0; index < text.length; index++) {
+      const punctuation = text[index];
+      if (!SENTENCE_TERMINATORS.has(punctuation)) continue;
+      if (punctuation === '.' && isAbbreviationPeriod(text, index)) continue;
+
+      let end = index + 1;
+      while (end < text.length && CLOSING_PUNCTUATION.has(text[end])) end++;
+      if (end >= text.length || !/[ \t\u00a0]/.test(text[end])) continue;
+
+      const separatorStart = end;
+      while (end < text.length && /[ \t\u00a0]/.test(text[end])) end++;
+      if (end < text.length) ranges.push({ start: separatorStart, end });
+      index = end - 1;
+    }
+    return ranges;
+  }
+
+  function findClauseRanges(text) {
+    const ranges = [];
+    for (let index = 0; index < text.length; index++) {
+      if (!/[;,،؛:]/.test(text[index])) continue;
+      let end = index + 1;
+      if (!/[ \t\u00a0]/.test(text[end] || '')) continue;
+      while (end < text.length && /[ \t\u00a0]/.test(text[end])) end++;
+      if (end < text.length) ranges.push({ start: index + 1, end });
+      index = end - 1;
+    }
+    return ranges;
+  }
+
+  function findSplitRanges(text, level) {
+    switch (SPLIT_LEVELS[level]) {
+      case 'paragraphs':
+        return findRegexRanges(text, /\n[ \t]*\n+/g);
+      case 'lines':
+        return findRegexRanges(text, /\n+/g);
+      case 'sentences':
+        return findSentenceRanges(text);
+      case 'clauses':
+        return findClauseRanges(text);
+      case 'words':
+        return findRegexRanges(text, /\s+/g);
+      default:
+        return [];
+    }
+  }
+
+  function splitByRanges(text, ranges) {
+    const units = [];
+    let cursor = 0;
+    let pendingSeparator = '';
+
+    for (const range of ranges) {
+      const value = text.slice(cursor, range.start);
+      if (value) {
+        units.push({ text: value, joiner: pendingSeparator });
+        pendingSeparator = '';
+      }
+      pendingSeparator += text.slice(range.start, range.end);
+      cursor = range.end;
+    }
+
+    const tail = text.slice(cursor);
+    if (tail) units.push({ text: tail, joiner: pendingSeparator });
+    return units;
+  }
+
+  function splitGraphemes(text, maxChars) {
+    let graphemes;
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      graphemes = Array.from(segmenter.segment(text), item => item.segment);
+    } else {
+      graphemes = Array.from(text);
+    }
+
+    const chunks = [];
+    let current = '';
+    for (const grapheme of graphemes) {
+      if (current && current.length + grapheme.length > maxChars) {
+        chunks.push(current);
+        current = '';
+      }
+      current += grapheme;
+    }
+    if (current) chunks.push(current);
+    return chunks.map(value => ({ text: value, joiner: '' }));
+  }
+
+  function toUnits(text, maxChars, level = 0) {
+    if (text.length <= maxChars) return [{ text, joiner: '' }];
+    if (level >= SPLIT_LEVELS.length) return splitGraphemes(text, maxChars);
+
+    const ranges = findSplitRanges(text, level);
+    if (!ranges.length) return toUnits(text, maxChars, level + 1);
+
+    const segments = splitByRanges(text, ranges);
+    if (segments.length <= 1) return toUnits(text, maxChars, level + 1);
 
     const units = [];
-    for (const piece of pieces) units.push(...toUnits(piece, maxChars, level + 1));
+    for (const segment of segments) {
+      const children = segment.text.length > maxChars
+        ? toUnits(segment.text, maxChars, level + 1)
+        : [{ text: segment.text, joiner: '' }];
+      if (!children.length) continue;
+      children[0].joiner = segment.joiner + children[0].joiner;
+      units.push(...children);
+    }
     return units;
+  }
+
+  function packUnits(units, maxChars) {
+    const parts = [];
+    let current = null;
+
+    for (const unit of units) {
+      if (!current) {
+        current = { text: unit.text, joiner: unit.joiner };
+        continue;
+      }
+
+      const combinedLength = current.text.length + unit.joiner.length + unit.text.length;
+      if (combinedLength <= maxChars) {
+        current.text += unit.joiner + unit.text;
+      } else {
+        parts.push(current);
+        current = { text: unit.text, joiner: unit.joiner };
+      }
+    }
+
+    if (current) parts.push(current);
+    return parts;
   }
 
   function splitTextParts(text, maxChars) {
     const normalized = normalizeSourceText(text).trim();
     if (!normalized) return [];
     const limit = Math.max(200, Number(maxChars) || 8000);
-    const units = toUnits(normalized, limit, 0);
-    const rawParts = [];
-    let current = '';
-
-    for (const unit of units) {
-      if (!current) current = unit;
-      else if ((current + unit).length <= limit) current += unit;
-      else {
-        if (current.trim()) rawParts.push(current);
-        current = unit;
-      }
-    }
-    if (current.trim()) rawParts.push(current);
-
-    const parts = [];
-    let carry = '';
-    for (const raw of rawParts) {
-      const trimmed = raw.trim();
-      if (!trimmed) {
-        carry += raw;
-        continue;
-      }
-      const lead = raw.slice(0, raw.length - raw.trimStart().length);
-      const trail = raw.slice(raw.trimEnd().length);
-      parts.push({ text: trimmed, joiner: parts.length ? (carry + lead) : '' });
-      carry = trail;
-    }
-    return parts;
+    return packUnits(toUnits(normalized, limit), limit);
   }
 
   function buildTranslationParts(text, maxChars) {
-    const normalized = normalizeSourceText(text).trim();
-    if (!normalized) return [];
-    const limit = Math.max(200, Number(maxChars) || 8000);
-    const segments = normalized.split(/(\n[ \t]*\n[ \t\n]*)/);
-    const units = [];
-
-    for (let index = 0; index < segments.length; index += 2) {
-      const paragraph = segments[index];
-      if (!paragraph.trim()) continue;
-      const separator = index > 0 ? segments[index - 1] : '';
-      const leadingIndent = paragraph.match(/^[ \t]+/)?.[0] || '';
-      const prefix = (index > 0 ? separator : '') + leadingIndent;
-      const trimmed = paragraph.trim();
-      if (trimmed.length <= limit) {
-        units.push({ text: trimmed, joiner: prefix });
-      } else {
-        splitTextParts(paragraph, limit).forEach((part, partIndex) => {
-          units.push({ text: part.text, joiner: partIndex === 0 ? prefix : part.joiner });
-        });
-      }
-    }
-    if (!units.length) return [];
-
-    const parts = [];
-    let current = null;
-    for (const unit of units) {
-      if (!current) {
-        current = { text: unit.text, joiner: unit.joiner };
-        continue;
-      }
-      const combined = current.text + unit.joiner + unit.text;
-      if (combined.length <= limit) current.text = combined;
-      else {
-        parts.push(current);
-        current = { text: unit.text, joiner: unit.joiner };
-      }
-    }
-    if (current) parts.push(current);
-    return parts;
+    return splitTextParts(text, maxChars);
   }
 
   function getInputLimit(targetLanguage) {

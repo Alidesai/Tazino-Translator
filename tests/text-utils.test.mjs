@@ -4,13 +4,17 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../text-utils.js', import.meta.url), 'utf8');
-const context = { console };
+const context = { console, Intl };
 context.globalThis = context;
 vm.runInNewContext(source, context, { filename: 'text-utils.js' });
 const text = context.TAZINO_TEXT;
 
 function reassemble(parts) {
   return parts.map((part, index) => (index ? part.joiner : '') + part.text).join('');
+}
+
+function graphemes(value) {
+  return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value), item => item.segment);
 }
 
 function hasUnpairedSurrogate(value) {
@@ -60,7 +64,7 @@ test('hard-splits long unbroken strings without inserting whitespace', () => {
   assert.ok(parts.every(part => part.text.length <= 200));
 });
 
-test('never splits UTF-16 surrogate pairs', () => {
+test('keeps UTF-16 surrogate pairs intact', () => {
   const sourceText = 'a'.repeat(199) + '😀' + 'b'.repeat(500);
   const parts = Array.from(text.splitTextParts(sourceText, 200));
   assert.ok(parts.length > 1);
@@ -69,6 +73,22 @@ test('never splits UTF-16 surrogate pairs', () => {
     assert.equal(hasUnpairedSurrogate(part.text), false);
     assert.equal(hasUnpairedSurrogate(part.joiner), false);
   }
+});
+
+test('hard-splitting respects complete grapheme clusters, including joined emoji and combining marks', () => {
+  const family = '👨‍👩‍👧‍👦';
+  const accented = 'e\u0301';
+  const sourceText = ('x'.repeat(197) + family + accented + 'ب\u0651 ').repeat(5);
+  const parts = Array.from(text.splitTextParts(sourceText, 200));
+  assert.ok(parts.length > 1);
+  assert.equal(reassemble(parts), sourceText.trim());
+  const outputGraphemes = [];
+  for (const part of parts) {
+    outputGraphemes.push(...graphemes(part.joiner), ...graphemes(part.text));
+    assert.equal(hasUnpairedSurrogate(part.text), false);
+    assert.equal(hasUnpairedSurrogate(part.joiner), false);
+  }
+  assert.deepEqual(outputGraphemes, graphemes(sourceText.trim()));
 });
 
 test('keeps Persian text and punctuation intact across splits', () => {
@@ -83,6 +103,48 @@ test('combines short paragraphs when they fit while preserving separators', () =
   const parts = Array.from(text.buildTranslationParts(sourceText, 200));
   assert.equal(parts.length, 1);
   assert.equal(parts[0].text, sourceText);
+});
+
+test('does not split after common abbreviations, dotted initialisms, or decimal points', () => {
+  const sentence = 'Dr. Smith compared the U.S. standard, e.g. its 3.14 cm spacing, with the local rule. ';
+  const sourceText = sentence.repeat(9);
+  const parts = Array.from(text.splitTextParts(sourceText, 200));
+  assert.ok(parts.length > 1);
+  assert.equal(reassemble(parts), sourceText.trim());
+  for (let index = 1; index < parts.length; index++) {
+    const previous = parts[index - 1].text;
+    assert.doesNotMatch(previous, /(?:^|\s)(?:Dr|Mr|Mrs|Ms|Prof|U\.S|e\.g|i\.e|a\.m|p\.m)\.$/i);
+    assert.doesNotMatch(previous, /\b\d+\.$/);
+  }
+});
+
+test('recognizes sentence endings before closing quotation marks and brackets', () => {
+  const sentence = 'She asked, “Are we ready?!” Then he answered, “Yes.” ';
+  const sourceText = sentence.repeat(9);
+  const parts = Array.from(text.splitTextParts(sourceText, 200));
+  assert.ok(parts.length > 1);
+  assert.equal(reassemble(parts), sourceText.trim());
+  for (let index = 1; index < parts.length; index++) {
+    const previous = parts[index - 1].text;
+    assert.ok(!/[!?\.]$/.test(previous), 'A sentence boundary must not detach closing quotation marks.');
+    assert.ok(!/[!?\.][“‘([{]$/.test(previous), 'A sentence boundary must keep its closing punctuation attached.');
+  }
+});
+
+test('falls back to word boundaries before emergency grapheme splitting', () => {
+  const sourceText = ('a very long phrase with many words ').repeat(15);
+  const parts = Array.from(text.splitTextParts(sourceText, 200));
+  assert.ok(parts.length > 1);
+  assert.ok(parts.every(part => part.text.length <= 200));
+  assert.equal(reassemble(parts), sourceText.trim());
+});
+
+test('does not split a grapheme cluster even when a single cluster exceeds the preferred chunk length', () => {
+  const unusual = 'a' + '\u0301'.repeat(220);
+  const sourceText = unusual + ' next';
+  const parts = Array.from(text.splitTextParts(sourceText, 200));
+  assert.equal(reassemble(parts), sourceText);
+  assert.ok(parts.some(part => part.text === unusual));
 });
 
 test('uses direction-specific input limits', () => {
@@ -108,4 +170,23 @@ test('automatic direction changes only when source already matches target', () =
 test('counts the same parts that the translator will send', () => {
   const sourceText = 'English paragraph.\n\n'.repeat(100);
   assert.equal(text.countParts(sourceText, 'fa'), text.buildTranslationParts(sourceText, 10000).length);
+});
+
+test('reassembles varied deterministic inputs without loss, duplication, or empty chunks', () => {
+  const fragments = [
+    'Short sentence.',
+    'A longer line with commas, clauses; and punctuation: still readable.',
+    'Dr. Adams visited the U.S. office at 3.14 pm.',
+    'گفت: «این یک متن فارسی است؟» سپس رفت.',
+    'Line one\nLine two\n\nNew paragraph.',
+    'URL https://example.test/path?q=one.two and code a.b() remain intact.',
+    '👩‍💻 works with e\u0301 and نیم‌فاصله.'
+  ];
+  for (let count = 1; count <= 12; count++) {
+    const sourceText = Array.from({ length: count }, (_, index) => fragments[index % fragments.length]).join('\n\n');
+    const parts = Array.from(text.buildTranslationParts(sourceText, 200));
+    assert.ok(parts.length > 0);
+    assert.ok(parts.every(part => part.text.length > 0 && part.text.length <= 200));
+    assert.equal(reassemble(parts), sourceText.trim());
+  }
 });
