@@ -165,35 +165,30 @@
 
     <section class="card" data-lang="fa">
       <p class="card-kicker">به‌روزرسانی از GitHub</p>
-      <h2>نسخهٔ جدید را دستی بارگذاری کنید</h2>
+      <h2>نسخهٔ جدید را دستی نصب کنید</h2>
+      <p>تازینو هنگام بازکردن Popup، حداکثر هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی اعلام شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. نصب خودکار انجام نمی‌شود.</p>
       <ol>
-        <li>شمارهٔ نسخهٔ فعلی را در <code>manifest.json</code> بررسی و با نسخهٔ نمایش‌داده‌شده در کارت افزونهٔ Chrome مقایسه کنید.</li>
-        <li>از منوی <strong>Code → Download ZIP</strong> آخرین نسخهٔ شاخهٔ <code>main</code> را دانلود و در یک پوشهٔ موقت استخراج کنید.</li>
-        <li>Chrome را کاملاً ببندید. پوشه‌ای را پیدا کنید که هنگام نصب اولیه با <strong>Load unpacked</strong> انتخاب کرده بودید و از کل آن یک کپی پشتیبان در محل دیگری بسازید.</li>
-        <li>داخل پوشهٔ اصلی نصب، فایل‌ها و پوشه‌های نسخهٔ قبلی را پاک کنید، اما خود پوشهٔ اصلی را حذف یا جابه‌جا نکنید. سپس تمام محتویات پوشهٔ نسخهٔ تازه را که <code>manifest.json</code> مستقیماً داخل آن است، در همان مسیر کپی کنید. زیرپوشهٔ اضافی نسازید.</li>
+        <li>در اعلان، روی <strong>مشاهدهٔ نسخه</strong> بزنید تا صفحهٔ رسمی نسخهٔ منتشرشده باز شود.</li>
+        <li>ZIP همان نسخه را دریافت و در یک پوشهٔ موقت استخراج کنید.</li>
+        <li>Chrome را کاملاً ببندید و از پوشهٔ نصب فعلی تازینو نسخهٔ پشتیبان بسازید.</li>
+        <li>محتویات نسخهٔ تازه را داخل همان پوشهٔ اصلی جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و <code>manifest.json</code> باید مستقیماً در ریشه باشد.</li>
         <li>Chrome را باز کنید، به <code>chrome://extensions</code> بروید و روی <strong>Reload</strong> کارت تازینو بزنید.</li>
-        <li>شمارهٔ نسخهٔ نمایش‌داده‌شده را با مقدار <code>version</code> در <code>manifest.json</code> جدید مقایسه کنید.</li>
       </ol>
-      <p>افزونه را <strong>Remove</strong> نکنید و مسیر پوشهٔ اصلی را تغییر ندهید. اگر Chrome برای نسخهٔ تازه مجوز جدیدی خواست، فقط زمانی آن را تأیید کنید که دلیل درخواست روشن و با قابلیت افزوده‌شده مرتبط باشد؛ درخواست نامفهوم یا نامرتبط را رد کنید. اگر نسخهٔ جدید درست کار نکرد، Chrome را ببندید، محتویات نسخهٔ خراب را پاک کنید، فایل‌های نسخهٔ پشتیبان را در همان مسیر اصلی برگردانید و دوباره Chrome را باز کرده و Reload بزنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را نگه دارید یا حذف کنید.</p>
+      <p>اگر بررسی اینترنتی ناموفق باشد، ترجمه و قابلیت‌های محلی همچنان کار می‌کنند. نسخه‌های منتشرشده در <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">صفحهٔ Releases</a> نیز در دسترس‌اند.</p>
       <h2>اتصال محلی به Ollama</h2>
-      <p>تازینو به Ollama روی همین رایانه وصل می‌شود؛ نشانی پیش‌فرض <code>http://127.0.0.1:11434</code> است. افزونه API را فقط به <code>127.0.0.1</code> یا <code>localhost</code> محدود می‌کند. برای اجازهٔ اتصال، Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند؛ راهنمای <a href="setup.html">راه‌اندازی</a> این کار را توضیح می‌دهد.</p>
-    </section>
     <section class="card" data-lang="en">
       <p class="card-kicker">GitHub updates</p>
-      <h2>Load new versions manually</h2>
+      <h2>Install a new version manually</h2>
+      <p>When the popup opens, Tazino checks GitHub version metadata at most once every seven days. It only announces versions explicitly published through the manual release command; ordinary commits do not trigger notices. Installation is never automatic.</p>
       <ol>
-        <li>Check the current version in <code>manifest.json</code> and compare it with the version shown on the Chrome extension card.</li>
-        <li>Select <strong>Code → Download ZIP</strong> to download the latest version from the <code>main</code> branch, then extract it to a temporary folder.</li>
-        <li>Fully close Chrome. Find the original folder you selected with <strong>Load unpacked</strong> and make a backup copy of the entire folder in another location.</li>
-        <li>Delete the old version's files and folders inside the original installation folder, but do not delete or move the original folder itself. Copy all contents of the new version folder (the folder that directly contains <code>manifest.json</code>) into that same path. Do not create an extra nested folder.</li>
+        <li>In the notice, select <strong>View update</strong> to open the official published version page.</li>
+        <li>Download that version's ZIP and extract it to a temporary folder.</li>
+        <li>Fully close Chrome and make a backup of the current Tazino installation folder.</li>
+        <li>Replace the contents inside the original folder with the new version's contents. Do not move or delete the original folder; <code>manifest.json</code> must remain directly inside it.</li>
         <li>Reopen Chrome, open <code>chrome://extensions</code>, and click <strong>Reload</strong> on the Tazino card.</li>
-        <li>Compare the displayed version with the <code>version</code> field in the new <code>manifest.json</code>.</li>
       </ol>
-      <p>Do not <strong>Remove</strong> the extension or change the original folder path. If Chrome asks for a new permission, approve it only when its purpose is clear and relevant to the added functionality; reject unfamiliar or unrelated requests. If the new version does not work, close Chrome, clear the failed files, restore the backup contents to the same original folder, reopen Chrome, and click Reload. Once the new version works, you may keep or delete the backup.</p>
-      <h2>Local Ollama connection</h2>
-      <p>Tazino connects to Ollama on the same computer. The default address is <code>http://127.0.0.1:11434</code>, and the extension only accepts <code>127.0.0.1</code> or <code>localhost</code>. Ollama must allow the extension's exact origin in <code>OLLAMA_ORIGINS</code>; see the <a href="setup.html">Setup guide</a>.</p>
-    </section>
-    <section class="card" data-lang="fa">
+      <p>If the online check fails, translation and other local features continue to work. Published versions are also listed on the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a>.</p>
+      <h2>Local Ollama connection</h2>    <section class="card" data-lang="fa">
       <p class="card-kicker">عیب‌یابی</p>
       <h2>اگر ترجمه انجام نشد</h2>
       <ul>
