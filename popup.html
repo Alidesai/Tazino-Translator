@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tazino</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon32.png">
+  <script src="migration.js"></script>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34" focusable="false">
+          <defs>
+            <linearGradient id="brand-gradient" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#36d1c4"/>
+              <stop offset=".55" stop-color="#4f8cff"/>
+              <stop offset="1" stop-color="#8b6dff"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="24" height="24" rx="8.5" fill="url(#brand-gradient)"/>
+          <rect x="9.5" y="10.2" width="13" height="2.8" rx="1.4" fill="#fff" fill-opacity=".96"/>
+          <rect x="14.6" y="10.2" width="2.8" height="11.8" rx="1.4" fill="#fff" fill-opacity=".96"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <h1 id="brandTitle" data-i18n="appTitle">تازینو</h1>
+        <p id="brandTagline" data-i18n="appTagline">ترجمهٔ محلی انگلیسی و فارسی</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="openSettings" class="icon-ghost" type="button" data-i18n-title="settingsTitle" data-i18n-aria="settingsTitle" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 1-1.97-.07l-.16-.09a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.2a2 2 0 0 1-1 1.72l-.15.1a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.16-.1a2 2 0 0 1 1.97-.06l.15.08a2 2 0 0 1 1 1.74V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 1 1.97.07l.16.09a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.2a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.16.08a2 2 0 0 1-1.97.07l-.15-.08a2 2 0 0 1-1-1.74V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="status-row" aria-live="polite">
+      <button id="connectionPill" class="status-pill" type="button" data-i18n-title="connectionRefresh" data-i18n-aria="connectionRefresh" title="Check connection">
+        <span id="connectionDot" class="status-dot"></span>
+        <span id="connectionTitle" class="status-text">در حال بررسی اتصال…</span>
+      </button>
+      <div class="status-meta">
+        <button id="loadModel" class="ghost-action" type="button" data-i18n="loadModel">بارگذاری مدل</button>
+        <button id="refreshConnection" class="icon-ghost subtle" type="button" data-i18n-title="connectionRefresh" data-i18n-aria="connectionRefresh" title="Refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </section>
+    <p id="connectionDetail" class="status-detail">Ollama به‌صورت محلی روی این سیستم اجرا می‌شود.</p>
+
+    <section id="setupIntro" class="setup-intro" hidden aria-labelledby="setupIntroTitle">
+      <div class="setup-intro-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/><path d="M8 7h8M8 10h6"/></svg>
+      </div>
+      <div class="setup-intro-copy">
+        <p class="setup-intro-eyebrow" data-i18n="setupIntroEyebrow">شروع با تازینو</p>
+        <h2 id="setupIntroTitle" data-i18n="setupIntroTitle">قبل از اولین ترجمه، راه‌اندازی را بخوانید</h2>
+        <p data-i18n="setupIntroBody">این راهنما نصب Ollama، دریافت مدل، وارد کردن فایل دانلودشده به Ollama و اتصال افزونه را قدم‌به‌قدم توضیح می‌دهد.</p>
+        <button id="openSetupFromIntro" class="setup-guide-button" type="button" data-i18n="setupIntroAction">خواندن راهنمای راه‌اندازی</button>
+      </div>
+    </section>
+
+    <section id="setupHelp" class="setup-help" data-state="offline" role="alert" aria-live="polite" hidden>
+      <div class="setup-help-head">
+        <span class="setup-help-icon" aria-hidden="true">!</span>
+        <div>
+          <p class="setup-intro-eyebrow" data-i18n="setupHelpEyebrow">برای ادامه، این مورد را بررسی کنید</p>
+          <h2 id="setupHelpTitle"></h2>
+        </div>
+      </div>
+      <p id="setupHelpBody" class="setup-help-body"></p>
+      <ol id="setupHelpSteps" class="setup-help-steps"></ol>
+      <div id="setupHelpCodeWrap" class="setup-help-code-wrap" hidden>
+        <p class="setup-help-code-label" data-i18n="setupHelpModelFileLabel">متن فایل Modelfile</p>
+        <pre class="setup-help-code" dir="ltr"><code>FROM ./Hy-MT3-1.8B-Q8_0.gguf</code></pre>
+        <p class="setup-help-code-label" data-i18n="setupHelpModelCommandLabel">دستورهای اجرا در PowerShell یا Terminal</p>
+        <pre class="setup-help-code" dir="ltr"><code>ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile
+ollama list</code></pre>
+      </div>
+      <div class="setup-help-actions">
+        <button id="openSetupFromHelp" class="setup-guide-button" type="button" data-i18n="setupHelpOpenGuide">باز کردن راهنمای کامل</button>
+        <button id="openSettingsFromHelp" class="setup-secondary-button" type="button" data-i18n="setupHelpOpenSettings">تنظیمات مدل</button>
+        <button id="refreshFromHelp" class="setup-secondary-button" type="button" data-i18n="setupHelpRefresh">بررسی دوباره</button>
+      </div>
+    </section>
+
+    <section class="composer">
+      <div class="composer-head">
+        <label id="sourceLabel" for="source" data-i18n="sourceLabel">متن ورودی</label>
+        <div class="composer-head-actions">
+          <span id="charCount" class="char-count">0 / 60,000</span>
+          <button id="clear" class="text-action" type="button" data-i18n="clearAll">پاک کردن</button>
+        </div>
+      </div>
+
+      <div class="input-shell">
+        <textarea id="source" maxlength="60000" placeholder="متن انگلیسی را اینجا بنویسید یا بچسبانید…" spellcheck="true" autofocus></textarea>
+      </div>
+
+      <div class="direction-bar" aria-label="Translation direction">
+        <div class="direction-info">
+          <span id="sourceLang" class="lang-chip">انگلیسی</span>
+          <svg class="direction-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <span id="targetLang" class="lang-chip target">فارسی</span>
+        </div>
+        <button id="swapDirection" class="swap-pill" type="button" title="Switch direction">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+          <span id="swapLabel" data-i18n="swap">تغییر جهت</span>
+        </button>
+      </div>
+
+      <div id="directionHint" class="notice" hidden>
+        <div class="notice-body">
+          <span id="directionHintText"></span>
+        </div>
+        <button id="directionHintAction" class="notice-action" type="button" data-i18n="switchTo">تغییر جهت</button>
+      </div>
+
+      <div class="action-row">
+        <button id="translate" class="primary-button" type="button">
+          <span class="button-icon" aria-hidden="true">
+            <svg class="icon-run" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m5 3 14 9-14 9V3z"/></svg>
+            <svg class="icon-stop" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+          </span>
+          <span id="translateLabel">ترجمه کن</span>
+          <span id="translateShortcut" class="shortcut">Ctrl + Enter</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="result-section">
+      <div class="result-heading">
+        <div class="result-titles">
+          <strong id="resultLabel">ترجمهٔ فارسی</strong>
+          <span id="resultStatus" role="status">آماده</span>
+        </div>
+        <div class="result-tools">
+          <button id="fontSmaller" class="mini-button" type="button" data-i18n-title="smaller" data-i18n-aria="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
+          <button id="fontLarger" class="mini-button" type="button" data-i18n-title="larger" data-i18n-aria="larger" title="Larger text" aria-label="Larger text">A+</button>
+          <button id="copy" class="copy-button" type="button" disabled>
+            <svg class="copy-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span id="copyLabel">کپی</span>
+          </button>
+        </div>
+      </div>
+      <div id="resultProgress" class="result-progress" hidden><span></span></div>
+      <details id="thinkingBox" class="thinking" hidden>
+        <summary id="thinkingSummary">فرایند تفکر مدل</summary>
+        <div id="thinking" class="thinking-text" dir="ltr"></div>
+      </details>
+      <div id="result" class="result-content muted" dir="rtl" lang="fa" aria-live="polite">ترجمه اینجا نمایش داده می‌شود.</div>
+      <div class="result-footer">
+        <button id="retry" class="retry-link" type="button" hidden>تلاش دوباره</button>
+        <span class="result-meta" id="resultMeta"></span>
+      </div>
+    </section>
+
+    <section class="history-shell">
+      <button id="historyToggle" class="history-toggle" type="button" aria-expanded="false">
+        <span class="history-toggle-left">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+          <span id="historyLabel">تاریخچه</span>
+        </span>
+        <span id="historyCount" class="history-count">0</span>
+      </button>
+      <div id="historyPanel" class="history-panel" hidden>
+        <div class="history-head">
+          <span id="historyTitle" data-i18n="historyTitle">ترجمه‌های اخیر</span>
+          <button id="clearHistory" class="text-action danger" type="button" data-i18n="clear">پاک کردن</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span id="footerLocal" data-i18n="ollamaLocal">Ollama محلی</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span id="footerPrivate" data-i18n="privateNote">خصوصی · بدون ارسال به بیرون</span>
+      <div class="footer-links">
+        <button id="openGuide" class="footer-link" type="button" data-i18n="guide">راهنما</button>
+        <button id="openPrivacy" class="footer-link" type="button" data-i18n="privacy">حریم خصوصی</button>
+        <button id="openAbout" class="footer-link" type="button" data-i18n="about">درباره</button>
+        <button id="openSetup" class="footer-link" type="button" data-i18n="setup">راه‌اندازی</button>
+      </div>
+    </footer>
+  </main>
+
+  <div id="langGate" class="lang-gate" hidden>
+    <div class="lang-gate-card" role="dialog" aria-modal="true" aria-labelledby="langGateTitle">
+      <div class="lang-gate-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="44" height="44" focusable="false">
+          <defs>
+            <linearGradient id="brand-gradient-2" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#36d1c4"/>
+              <stop offset=".55" stop-color="#4f8cff"/>
+              <stop offset="1" stop-color="#8b6dff"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="24" height="24" rx="8.5" fill="url(#brand-gradient-2)"/>
+          <rect x="9.5" y="10.2" width="13" height="2.8" rx="1.4" fill="#fff" fill-opacity=".96"/>
+          <rect x="14.6" y="10.2" width="2.8" height="11.8" rx="1.4" fill="#fff" fill-opacity=".96"/>
+        </svg>
+      </div>
+      <p class="lang-gate-eyebrow">Welcome to Tazino</p>
+      <h2 id="langGateTitle">Choose your language</h2>
+      <p class="lang-gate-sub">You can change this later in Settings.</p>
+      <div class="lang-gate-options">
+        <button class="lang-choice" type="button" data-lang-pick="en">
+          <span class="lang-choice-name">English</span>
+          <span class="lang-choice-desc">Use English for the extension interface</span>
+        </button>
+        <button class="lang-choice" type="button" data-lang-pick="fa">
+          <span class="lang-choice-name">فارسی</span>
+          <span class="lang-choice-desc">رابط افزونه را فارسی نمایش بده</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="strings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سیاست حریم خصوصی — تازینو</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon32.png">
+  <script src="migration.js"></script>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="privacy">
+  <header class="page-head">
+    <div class="brand-row">
+      <div class="brand-main">
+        <img class="brand-logo" src="assets/icons/icon128.png" alt="" width="44" height="44">
+        <div>
+          <p class="eyebrow">Tazino</p>
+          <h1 data-i18n="privacyTitle">سیاست حریم خصوصی</h1>
+          <p class="lead" data-i18n="privacyLead">اطلاعات ترجمه روی دستگاه خودتان پردازش می‌شود.</p>
+        </div>
+      </div>
+      <label class="lang-picker">
+        <span data-i18n="language">زبان صفحه</span>
+        <select id="langToggle" aria-label="Page language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">آخرین به‌روزرسانی: ۲۹ دسامبر ۲۰۲۶</p>
+      <h2>خلاصهٔ حریم خصوصی</h2>
+      <p><strong>تازینو متن‌های شما را برای سازنده جمع‌آوری یا ارسال نمی‌کند.</strong> تازینو حساب کاربری، سرور دریافت اطلاعات، تحلیل‌گر، تبلیغ یا ردیاب ندارد. با مدل پیش‌فرض محلی، پردازش در Ollama روی رایانهٔ خودتان انجام می‌شود.</p>
+      <h2>متن چگونه پردازش می‌شود؟</h2>
+      <p>فقط وقتی خودتان ترجمه را اجرا می‌کنید، متن تایپ‌شده یا متن انتخاب‌شده از صفحه به API محلی Ollama فرستاده می‌شود. نشانی پیش‌فرض <code>http://127.0.0.1:11434</code> است. افزونه فقط HTTP روی <code>127.0.0.1</code> یا <code>localhost</code> را می‌پذیرد و آدرس سرور راه‌دور را قبول نمی‌کند. صفحه‌ها در پس‌زمینه اسکن نمی‌شوند.</p>
+      <p>ارتباط محلی با HTTP انجام می‌شود، نه HTTPS. تنظیم <code>OLLAMA_ORIGINS</code> مبدأهای مجاز مرورگر (CORS) را مشخص می‌کند و رمز عبور یا احراز هویت اضافه ایجاد نمی‌کند.</p>
+      <h2>مدل‌های محلی و ابری</h2>
+      <p>مدل پیش‌فرض Hy-MT3 به‌صورت محلی اجرا می‌شود و متن به سازندهٔ تازینو نمی‌رسد. اگر خودتان در Ollama مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، Ollama یا ارائه‌دهندهٔ آن مدل ممکن است متن را به سرویس راه‌دور بفرستد؛ در آن حالت سیاست حریم خصوصی همان ارائه‌دهنده اعمال می‌شود.</p>
+    </section>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">ذخیره‌سازی روی دستگاه</p>
+      <h2>چه اطلاعاتی ذخیره می‌شود؟</h2>
+      <ul>
+        <li><strong>تنظیمات افزونه:</strong> آدرس Ollama، مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.</li>
+        <li><strong>زبان رابط:</strong> انتخاب زبان در فضای محلی افزونه و یک حافظهٔ کمکی محلی ذخیره می‌شود.</li>
+        <li><strong>پیش‌نویس و تاریخچه:</strong> متن پنجره و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد.</li>
+        <li><strong>کلیپ‌بورد:</strong> تازینو فقط با فشردن دکمهٔ Copy نتیجه را در کلیپ‌بورد می‌نویسد و محتوای کلیپ‌بورد را نمی‌خواند.</li>
+      </ul>
+      <p>این اطلاعات در مرورگر و روی دستگاه خودتان باقی می‌مانند و برای سازنده ارسال نمی‌شوند.</p>
+      <h2>پاک کردن اطلاعات</h2>
+      <p>متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.</p>
+      <p class="note"><a href="about.html">دربارهٔ تازینو</a> · <a href="guide.html">راهنمای استفاده</a> · <a href="setup.html">راه‌اندازی</a></p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Last updated: December 29, 2026</p>
+      <h2>Privacy summary</h2>
+      <p><strong>Tazino does not collect or send your text to its developer.</strong> There are no Tazino accounts, data-receiving servers, analytics, ads, or trackers. With the default local model, processing happens in Ollama on your own computer.</p>
+      <h2>How is text processed?</h2>
+      <p>Only when you invoke a translation, the text you type or select on a webpage is sent to the local Ollama API. The default address is <code>http://127.0.0.1:11434</code>. The extension accepts only HTTP on <code>127.0.0.1</code> or <code>localhost</code> and rejects remote server addresses. It does not scan webpages in the background.</p>
+      <p>The local connection uses HTTP, not HTTPS. <code>OLLAMA_ORIGINS</code> is a browser-origin (CORS) allowlist; it does not add a password or authentication.</p>
+      <h2>Local and cloud models</h2>
+      <p>The default Hy-MT3 model runs locally, and your text is not sent to the Tazino developer. If you choose a cloud-connected or remote-provider model in Ollama, Ollama or that model provider may send the text to a remote service; that provider's privacy policy applies.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">On-device storage</p>
+      <h2>What information is stored?</h2>
+      <ul>
+        <li><strong>Extension settings:</strong> the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are stored in the extension's local storage.</li>
+        <li><strong>Interface language:</strong> the selected UI language is stored in extension storage and in a small local cache.</li>
+        <li><strong>Draft and history:</strong> the popup draft and up to 15 recent translations are kept in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; history can also be cleared inside Tazino.</li>
+        <li><strong>Clipboard:</strong> Tazino writes a result to the clipboard only when you click Copy and does not read clipboard contents.</li>
+      </ul>
+      <p>This information remains in the browser on your device and is not sent to the developer.</p>
+      <h2>Deleting information</h2>
+      <p>Use Clear to remove the current text and result. You can remove saved settings by clearing the extension's data in your browser.</p>
+      <p class="note"><a href="about.html">About Tazino</a> · <a href="guide.html">User guide</a> · <a href="setup.html">Setup</a></p>
+    </section>
+  </main>
+  <script src="pages.js"></script>
+</body>
+</html>

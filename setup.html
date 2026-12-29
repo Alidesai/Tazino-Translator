@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راه‌اندازی — تازینو</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon32.png">
+  <script src="migration.js"></script>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="setup">
+  <header class="page-head">
+    <div class="brand-row">
+      <div class="brand-main">
+        <img class="brand-logo" src="assets/icons/icon128.png" alt="" width="44" height="44">
+        <div>
+          <p class="eyebrow">Tazino</p>
+          <h1 data-i18n="setupTitle">راه‌اندازی</h1>
+          <p class="lead" data-i18n="setupLead">نصب و آماده‌سازی تازینو، قدم‌به‌قدم.</p>
+        </div>
+      </div>
+      <label class="lang-picker">
+        <span data-i18n="language">زبان صفحه</span>
+        <select id="langToggle" aria-label="Page language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">پیش‌نیاز</p>
+      <h2>قبل از شروع</h2>
+      <ul>
+        <li><strong>مرورگر:</strong> Chrome 119 یا جدیدتر، یا مرورگر سازگار با افزونه‌های Manifest V3.</li>
+        <li><strong>Ollama:</strong> برنامه‌ای که مدل را روی سیستم شما اجرا می‌کند.</li>
+        <li><strong>مدل ترجمه:</strong> مدل پیش‌فرض تازینو <code>Hy-MT3-1.8B-Q8_0</code> است.</li>
+      </ul>
+      <p class="note">برای دانلود اولیهٔ Ollama و فایل مدل به اینترنت نیاز دارید. پس از نصب Ollama و مدل محلی، ترجمه با مدل پیش‌فرض بدون اینترنت انجام می‌شود؛ دریافت نسخه‌های تازهٔ افزونه از GitHub به اینترنت نیاز دارد و دستی انجام می‌شود.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Requirements</p>
+      <h2>Before you start</h2>
+      <ul>
+        <li><strong>Browser:</strong> Chrome 119+ or a browser compatible with Manifest V3 extensions.</li>
+        <li><strong>Ollama:</strong> the app that runs the model on your computer.</li>
+        <li><strong>Translation model:</strong> Tazino's default is <code>Hy-MT3-1.8B-Q8_0</code>.</li>
+      </ul>
+      <p class="note">You need internet access for the initial Ollama and model downloads. Once Ollama and the local model are installed, translations with the default model work offline; new extension versions must be downloaded from GitHub and loaded manually.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۱</p>
+      <h2>نصب و بازکردن Ollama</h2>
+      <ol>
+        <li>از <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">وب‌سایت Ollama</a> نسخهٔ مناسب سیستم‌عامل خود را دانلود و نصب کنید.</li>
+        <li>پس از نصب، برنامهٔ Ollama را خودتان باز کنید.</li>
+        <li>برای بررسی نصب، در PowerShell یا Terminal دستور <code>ollama --version</code> را اجرا کنید.</li>
+      </ol>
+      <p class="note">هر بار که می‌خواهید از تازینو استفاده کنید، Ollama باید باز و در حال اجرا باشد. تازینو آن را خودکار اجرا یا خاموش نمی‌کند.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 1</p>
+      <h2>Install and open Ollama</h2>
+      <ol>
+        <li>Download and install the version for your operating system from <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama's website</a>.</li>
+        <li>Open the Ollama app yourself after installation.</li>
+        <li>To verify the installation, run <code>ollama --version</code> in PowerShell or a terminal.</li>
+      </ol>
+      <p class="note">Ollama must be open whenever you use Tazino. The extension does not start or shut down the Ollama app.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۲</p>
+      <h2>دریافت و ثبت مدل پیش‌فرض</h2>
+      <p>فایل رسمی <a href="https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true" target="_blank" rel="noopener noreferrer">Hy-MT3-1.8B-Q8_0.gguf</a> را از Tencent دانلود کنید (حدود ۱٫۹۱ گیگابایت). فایل را داخل یک پوشهٔ جداگانه قرار دهید.</p>
+      <p>در ویندوز، همان پوشه را در File Explorer باز کنید، روی نوار آدرس کلیک کنید، <code>powershell</code> را بنویسید و Enter بزنید. سپس این دستورها را اجرا کنید:</p>
+      <pre><code>Set-Content -Path Modelfile -Encoding Ascii -Value 'FROM ./Hy-MT3-1.8B-Q8_0.gguf'
+ollama create Hy-MT3-1.8B-Q8_0 -f .\Modelfile</code></pre>
+      <p>در macOS و Linux، در ترمینال همان پوشه این دستورها را اجرا کنید:</p>
+      <pre><code>printf 'FROM ./Hy-MT3-1.8B-Q8_0.gguf\n' > Modelfile
+ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile</code></pre>
+      <p>برای اطمینان، اجرا کنید:</p>
+      <pre><code>ollama list</code></pre>
+      <p class="note">نکتهٔ مهم: دانلود فایل GGUF به‌تنهایی مدل را به Ollama اضافه نمی‌کند. دستور <code>ollama create</code> آن فایل را با نام مشخص داخل Ollama ثبت می‌کند. در خروجی <code>ollama list</code> باید نام <code>Hy-MT3-1.8B-Q8_0</code> را ببینید؛ ممکن است Ollama آن را با پسوند <code>:latest</code> نشان دهد که همان مدل پیش‌فرض است و تازینو این دو نام را یکسان تشخیص می‌دهد. بعد از ثبت موفق، می‌توانید فایل GGUF و Modelfile موقت را حذف کنید؛ Ollama نسخهٔ واردشده را در محل ذخیرهٔ مدل‌های خودش نگه می‌دارد.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 2</p>
+      <h2>Download and register the default model</h2>
+      <p>Download Tencent's official <a href="https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true" target="_blank" rel="noopener noreferrer">Hy-MT3-1.8B-Q8_0.gguf</a> file (about 1.91 GB) and save it in a separate folder.</p>
+      <p>On Windows, open the folder in File Explorer, click the address bar, type <code>powershell</code>, and press Enter. Then run:</p>
+      <pre><code>Set-Content -Path Modelfile -Encoding Ascii -Value 'FROM ./Hy-MT3-1.8B-Q8_0.gguf'
+ollama create Hy-MT3-1.8B-Q8_0 -f .\Modelfile</code></pre>
+      <p class="note">On macOS and Linux, open a terminal in the same folder and run:</p>
+      <pre><code>printf 'FROM ./Hy-MT3-1.8B-Q8_0.gguf\n' > Modelfile
+ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile</code></pre>
+      <p>Check that the model was created:</p>
+      <pre><code>ollama list</code></pre>
+      <p class="note">Important: downloading the GGUF file does not add the model to Ollama by itself. The <code>ollama create</code> command imports that file into Ollama under the chosen name. You should see <code>Hy-MT3-1.8B-Q8_0</code> in <code>ollama list</code>; Ollama may display it with the <code>:latest</code> tag. Tazino treats both forms as the same default model. After the import succeeds, you can delete the downloaded GGUF and temporary Modelfile; Ollama keeps its own model copy.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۳ · تنظیم دسترسی Ollama</p>
+      <h2>اجازهٔ اتصال فقط به همین افزونه</h2>
+      <p>Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند. کارت بعدی مبدأ دقیق همین نصب افزونه را نمایش می‌دهد.</p>
+      <p class="note">در ویندوز از ابزار دانلودی کارت بعد استفاده کنید. در macOS و Linux مبدأ را کپی کنید و طبق راهنمای رسمی Ollama به تنظیمات اضافه کنید.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 3 · Ollama access</p>
+      <h2>Allow this extension only</h2>
+      <p>Ollama must allow the extension’s exact origin in <code>OLLAMA_ORIGINS</code>. The next card displays the exact origin of this extension installation.</p>
+      <p class="note">On Windows, use the generated helper below. On macOS and Linux, copy the origin and add it using Ollama’s official guide.</p>
+    </section>
+    <section class="card" id="ollamaOriginCard">
+      <p class="card-kicker" data-i18n="setupOriginKicker">اتصال افزونه به Ollama</p>
+      <h2 data-i18n="setupOriginTitle">اجازهٔ اتصال فقط به همین نصب</h2>
+      <div data-lang="fa">
+        <p data-i18n="setupOriginBody">Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند.</p>
+        <p data-i18n="setupWindowsHelper">در ویندوز، دکمهٔ زیر یک ابزار مخصوص همین نصب می‌سازد.</p>
+        <p data-i18n="setupMacLinuxHelper">در macOS و Linux، مبدأ زیر را کپی کنید و طبق راهنمای رسمی Ollama عمل کنید.</p>
+      </div>
+      <div data-lang="en">
+        <p data-i18n="setupOriginBody">Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS.</p>
+        <p data-i18n="setupWindowsHelper">On Windows, the button below creates a helper for this exact installation.</p>
+        <p data-i18n="setupMacLinuxHelper">On macOS and Linux, copy the origin below and follow Ollama’s official guide.</p>
+      </div>
+      <p class="setup-origin-line">
+        <strong><span data-i18n="setupCurrentOriginLabel">مبدأ دقیق این نصب:</span></strong>
+        <code id="extensionOrigin" dir="ltr">Loading…</code>
+        <button id="copyExtensionOrigin" class="setup-helper-button" type="button" data-i18n="setupCopyOrigin">کپی مبدأ</button>
+      </p>
+      <button id="downloadOllamaHelper" class="setup-helper-button" type="button" data-i18n="setupDownloadHelper">دانلود ابزار راه‌اندازی ویندوز</button>
+      <p id="setupHelperStatus" class="setup-helper-status" role="status" aria-live="polite"></p>
+      <p class="note"><a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">Ollama: configuring additional web origins</a></p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">به‌روزرسانی از GitHub</p>
+      <h2>نسخهٔ جدید را دستی بارگذاری کنید</h2>
+      <ol>
+        <li>در مخزن GitHub، CHANGELOG و شمارهٔ نسخهٔ جدید را بررسی کنید.</li>
+        <li>از <strong>Code → Download ZIP</strong> آخرین نسخهٔ شاخهٔ <code>main</code> را دریافت و در پوشه‌ای موقت استخراج کنید.</li>
+        <li>Chrome را کاملاً ببندید و از پوشهٔ نصب فعلی تازینو یک کپی پشتیبان در محل دیگری بسازید.</li>
+        <li>فایل‌ها و پوشه‌های نسخهٔ قدیمی را از داخل پوشهٔ اصلی نصب پاک کنید؛ خود پوشهٔ اصلی را حذف یا جابه‌جا نکنید. محتویات پوشهٔ نسخهٔ تازه را که <code>manifest.json</code> مستقیماً داخل آن است، در همان مسیر کپی کنید.</li>
+        <li>Chrome را باز کنید، در <code>chrome://extensions</code> روی <strong>Reload</strong> بزنید و شمارهٔ نسخهٔ کارت تازینو را با نسخهٔ داخل <code>manifest.json</code> تطبیق دهید.</li>
+      </ol>
+      <p>افزونه را Remove نکنید و مسیر نصب اولیه را عوض نکنید. اگر Chrome مجوز تازه‌ای خواست، ابتدا آن را با CHANGELOG مقایسه کنید؛ دسترسی نامفهوم را تأیید نکنید. اگر نسخهٔ جدید درست کار نکرد، Chrome را ببندید، محتویات نسخهٔ خراب را پاک کنید، فایل‌های نسخهٔ پشتیبان را به همان پوشهٔ اصلی برگردانید و دوباره Chrome را باز کرده و Reload بزنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را حذف کنید.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">GitHub updates</p>
+      <h2>Load new versions manually</h2>
+      <ol>
+        <li>Check the repository's CHANGELOG and the new version number.</li>
+        <li>Download the latest <code>main</code> branch with <strong>Code → Download ZIP</strong> and extract it to a temporary folder.</li>
+        <li>Fully close Chrome and make a backup copy of the current Tazino installation folder in another location.</li>
+        <li>Delete the old version's files and folders inside the original installation folder, but do not delete or move that folder itself. Copy the contents of the new version folder (the folder directly containing <code>manifest.json</code>) into the same path.</li>
+        <li>Reopen Chrome, click <strong>Reload</strong> at <code>chrome://extensions</code>, and compare the version on Tazino's card with the new <code>manifest.json</code>.</li>
+      </ol>
+      <p>Do not remove the extension or change the original folder path. If Chrome asks for a new permission, compare it with the CHANGELOG before approving; do not approve an unfamiliar request. If the new version does not work, close Chrome, clear the failed files, restore the backup contents to the same original folder, reopen Chrome, and click Reload. After confirming that the new version works, you can delete the backup.</p>
+    </section>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۴</p>
+      <h2>بررسی نهایی</h2>
+      <ol>
+        <li>ابتدا Ollama را خودتان باز کنید.</li>
+        <li>روی آیکن تازینو کلیک کنید و وضعیت اتصال را به‌روزرسانی کنید.</li>
+        <li>در تنظیمات مطمئن شوید مدل <code>Hy-MT3-1.8B-Q8_0</code> انتخاب شده است.</li>
+        <li>در انتهای همین صفحه، توضیح حریم خصوصی را بخوانید و دکمهٔ تأیید را بزنید.</li>
+        <li>پس از تأیید، یک جملهٔ کوتاه را برای آزمایش ترجمه کنید.</li>
+      </ol>
+      <p class="note">اگر مدل پیدا نشد، دستور <code>ollama list</code> را اجرا کنید و نام دقیق مدل را در تنظیمات انتخاب کنید.</p>
+      <p class="note"><a href="guide.html">راهنمای استفاده</a> · <a href="options.html">تنظیمات</a> · <a href="privacy.html">حریم خصوصی</a></p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 4</p>
+      <h2>Final check</h2>
+      <ol>
+        <li>Open Ollama yourself.</li>
+        <li>Click the Tazino icon and refresh the connection status.</li>
+        <li>In Settings, make sure <code>Hy-MT3-1.8B-Q8_0</code> is selected.</li>
+        <li>At the bottom of this page, read the privacy notice and press the confirmation button.</li>
+        <li>After confirming, try translating a short sentence.</li>
+      </ol>
+      <p class="note">If the model is missing, run <code>ollama list</code> and select the exact installed name in Settings.</p>
+      <p class="note"><a href="guide.html">User guide</a> · <a href="options.html">Settings</a> · <a href="privacy.html">Privacy</a></p>
+    </section>
+    <section class="card setup-consent-card" aria-labelledby="setupConfirmTitle">
+      <h2 id="setupConfirmTitle" data-i18n="setupConfirmTitle">یک نکتهٔ مهم دربارهٔ متن‌های شما</h2>
+      <div data-lang="fa">
+        <p class="card-kicker">پیش از اولین ترجمه</p>
+        <p>با مدل پیش‌فرض Hy-MT3، متنی که برای ترجمه وارد می‌کنید یا از صفحه انتخاب می‌کنید به Ollama روی همین دستگاه فرستاده می‌شود و همان‌جا پردازش می‌شود. تازینو متن شما را به سرور خودش یا یک سرویس ترجمهٔ ابری ارسال نمی‌کند.</p>
+        <p>اگر بعداً خودتان در Ollama یک مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، ممکن است متن برای پردازش به آن سرویس فرستاده شود و سیاست حریم خصوصی همان سرویس اعمال شود. جزئیات ذخیره‌سازی اطلاعات را در <a href="privacy.html">سیاست حریم خصوصی</a> بخوانید.</p>
+        <p>لطفاً مطمئن شوید مراحل نصب Ollama، واردکردن مدل و اتصال افزونه را خوانده‌اید. با زدن دکمهٔ زیر تأیید می‌کنید که این توضیحات را خوانده‌اید و می‌خواهید از تازینو استفاده کنید.</p>
+      </div>
+      <div data-lang="en">
+        <p class="card-kicker">Before your first translation</p>
+        <p>With the default Hy-MT3 model, text you type or select for translation is sent to Ollama on this device and processed here. Tazino does not send your text to its own server or a cloud translation service.</p>
+        <p>If you later choose a cloud-backed model or a model connected to a remote provider in Ollama, your text may be sent to that provider for processing, and that provider's privacy policy will apply. Read the <a href="privacy.html">Privacy Policy</a> for details about stored data.</p>
+        <p>Please make sure you have read the steps for installing Ollama, importing the model, and connecting the extension. By pressing the button below, you confirm that you have read this information and wish to continue using Tazino.</p>
+      </div>
+      <button id="setupConfirm" class="setup-consent-button" type="button" data-i18n="setupConfirmButton">راهنما را خواندم و ادامه می‌دهم</button>
+      <p id="setupConfirmStatus" class="setup-consent-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="pages.js"></script>
+</body>
+</html>

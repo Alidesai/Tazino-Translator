@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Tazino Translator",
+  "version": "0.9.17",
+  "description": "Fast local English and Persian translation with Hy-MT3 and Ollama.",
+  "minimum_chrome_version": "119",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnqglQkkvuUpOQFRjY1D0JauYtR+8tipbbE0xWT3tD77/5tKTlwuEvSXPFHGQxB6Di4wSWyjFjPxMYeo9sAq0p9VOn7XWxxqucevwxhMJLTDeTMPAZLu2AteD5443Q5Unh8f16O4HcxKBGHZai2Qc7P3c+32aOF2SeSobw7OO1nuGSP5MfyzZxGyHczrIqyPZ3DxMLXaoQui9byzrRb755UbJRCSf8Y/sT86z/ARg05Wo//hMw0HQN9pHf7RxywmbtGMEBrov7NfzSlcOBqrn80nC5hGiI1zKGUyVOrwuG4bu/hfxeeYVpNJbiNkp73otD4kJz/oAHsOYajerJEUD0wIDAQAB",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/fonts/*.woff2"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Tazino Translator",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "translate-selection": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "Translate the selected text with Tazino"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "incognito": "not_allowed"
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>راهنمای استفاده — تازینو</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon32.png">
+  <script src="migration.js"></script>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="guide">
+  <header class="page-head">
+    <div class="brand-row">
+      <div class="brand-main">
+        <img class="brand-logo" src="assets/icons/icon128.png" alt="" width="44" height="44">
+        <div>
+          <p class="eyebrow">Tazino</p>
+          <h1 data-i18n="guideTitle">راهنمای استفاده</h1>
+          <p class="lead" data-i18n="guideLead">روش‌های ترجمه و نکته‌های مهم.</p>
+        </div>
+      </div>
+      <label class="lang-picker">
+        <span data-i18n="language">زبان صفحه</span>
+        <select id="langToggle" aria-label="Page language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">شروع سریع</p>
+      <h2>قبل از ترجمه</h2>
+      <p>ابتدا برنامهٔ Ollama را خودتان باز کنید و مطمئن شوید مدل ترجمه نصب شده است. تازینو Ollama را اجرا یا خاموش نمی‌کند؛ فقط به آن وصل می‌شود. اگر هنوز نصب نکرده‌اید، راهنمای <a href="setup.html">راه‌اندازی</a> را ببینید.</p>
+      <div class="two">
+        <div class="mini-card">
+          <strong>انتخاب متن در صفحه</strong>
+          <p>متن سایت را انتخاب کنید و با راست‌کلیک یا میانبر <kbd>Alt</kbd> + <kbd>T</kbd> ترجمه بگیرید.</p>
+        </div>
+        <div class="mini-card">
+          <strong>پنجرهٔ افزونه</strong>
+          <p>برای تایپ یا چسباندن متن، روی آیکن تازینو در نوار ابزار کلیک کنید.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Quick start</p>
+      <h2>Before you translate</h2>
+      <p>Open the Ollama app yourself and make sure a translation model is installed. Tazino only connects to Ollama; it does not launch or shut it down. See <a href="setup.html">Setup</a> if you have not installed it yet.</p>
+      <div class="two">
+        <div class="mini-card">
+          <strong>Select text on a page</strong>
+          <p>Select text and use the right-click menu or <kbd>Alt</kbd> + <kbd>T</kbd>.</p>
+        </div>
+        <div class="mini-card">
+          <strong>Extension popup</strong>
+          <p>Click the Tazino toolbar icon when you want to type or paste text.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">روش ۱</p>
+      <h2>ترجمهٔ متن داخل صفحه</h2>
+      <ol>
+        <li>متن موردنظر را در صفحه انتخاب کنید.</li>
+        <li>راست‌کلیک کنید و گزینهٔ ترجمه را بزنید، یا <kbd>Alt</kbd> + <kbd>T</kbd> را فشار دهید.</li>
+        <li>پنل ترجمه باز می‌شود و نتیجه را هم‌زمان با تولید مدل نشان می‌دهد.</li>
+      </ol>
+      <p><strong>کنترل‌های پنل:</strong></p>
+      <ul>
+        <li><strong>تغییر جهت:</strong> همان متن را در جهت برعکس ترجمه می‌کند.</li>
+        <li><strong>سنجاق:</strong> پنل را هنگام کلیک بیرون باز نگه می‌دارد.</li>
+        <li><strong>بازکردن عریض:</strong> عرض پنل را بیشتر می‌کند؛ دوباره بزنید تا به اندازهٔ قبلی برگردد.</li>
+        <li><strong>کپی و بستن:</strong> ترجمه را کپی می‌کند یا پنل را می‌بندد. کلید <kbd>Esc</kbd> هم پنل را می‌بندد.</li>
+      </ul>
+      <p class="note">برای متن‌های داخل بعضی صفحات محافظت‌شده، PDFها یا قاب‌های محدودشده ممکن است مرورگر اجازهٔ دسترسی ندهد.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Method 1</p>
+      <h2>Translate text on a webpage</h2>
+      <ol>
+        <li>Select the text you want to translate.</li>
+        <li>Right-click and choose the translation command, or press <kbd>Alt</kbd> + <kbd>T</kbd>.</li>
+        <li>The floating panel opens and shows the translation as it is generated.</li>
+      </ol>
+      <p><strong>Panel controls:</strong></p>
+      <ul>
+        <li><strong>Switch direction:</strong> translates the same source in the opposite direction.</li>
+        <li><strong>Pin:</strong> keeps the panel open when you click outside it.</li>
+        <li><strong>Expand:</strong> makes the panel wider; click again to restore it.</li>
+        <li><strong>Copy and close:</strong> copy the result or close the panel. You can also press <kbd>Esc</kbd>.</li>
+      </ul>
+      <p class="note">Some protected pages, PDF viewers, and restricted frames do not allow extensions to read selected text.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">روش ۲</p>
+      <h2>ترجمه در پنجرهٔ افزونه</h2>
+      <ol>
+        <li>روی آیکن تازینو در نوار ابزار Chrome کلیک کنید.</li>
+        <li>متن را بنویسید یا در کادر ورودی بچسبانید.</li>
+        <li>جهت را بررسی کنید: انگلیسی → فارسی یا فارسی → انگلیسی.</li>
+        <li>روی «ترجمه کن» کلیک کنید یا <kbd>Ctrl</kbd> + <kbd>Enter</kbd> را بزنید.</li>
+      </ol>
+      <ul>
+        <li><strong>توقف:</strong> هنگام ترجمه، همان دکمهٔ اصلی درخواست را لغو می‌کند.</li>
+        <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
+        <li><strong>تاریخچه:</strong> حداکثر ۱۵ ترجمهٔ اخیر را در نشست فعلی مرورگر نگه می‌دارد؛ با پایان نشست پاک می‌شود.</li>
+        <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
+      </ul>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Method 2</p>
+      <h2>Translate in the popup</h2>
+      <ol>
+        <li>Click the Tazino icon in the Chrome toolbar.</li>
+        <li>Type or paste text into the input box.</li>
+        <li>Choose the direction: English → Persian or Persian → English.</li>
+        <li>Click <strong>Translate</strong> or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</li>
+      </ol>
+      <ul>
+        <li><strong>Stop:</strong> the main button cancels the current request while it is running.</li>
+        <li><strong>Copy:</strong> copies the result to your clipboard.</li>
+        <li><strong>History:</strong> keeps up to 15 recent translations for the current browser session; it is cleared when the session ends.</li>
+        <li><strong>Clear:</strong> removes the current text and result.</li>
+      </ul>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">جهت ترجمه</p>
+      <h2>اگر زبان متن با جهت انتخابی یکی نبود</h2>
+      <p>در پنجرهٔ افزونه، اگر متن به‌وضوح به زبان مقصد باشد، ترجمه شروع نمی‌شود و پیام تغییر جهت نمایش داده می‌شود. جهت را عوض کنید و دوباره ترجمه کنید.</p>
+      <p>برای متن انتخاب‌شده از داخل صفحه، تازینو می‌تواند جهت را برای همان درخواست خودکار برعکس کند. متن‌های ترکیبی ممکن است به انتخاب دستی جهت نیاز داشته باشند.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Direction</p>
+      <h2>When the direction does not match</h2>
+      <p>In the popup, if the source clearly appears to be in the selected target language, translation is paused and a direction hint appears. Switch direction and try again.</p>
+      <p>For selected webpage text, Tazino can automatically reverse the direction for that request. Mixed-language text may still need a manual choice.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">متن بلند و تنظیمات</p>
+      <h2>نکته‌های کاربردی</h2>
+      <ul>
+        <li><strong>متن بلند:</strong> سقف هر درخواست ۶۰ هزار نویسه است. متن به بخش‌های کوچک‌تر تقسیم و به‌ترتیب ترجمه می‌شود؛ نوار پیشرفت تعداد بخش‌ها را نشان می‌دهد.</li>
+        <li><strong>انتخاب مدل:</strong> از صفحهٔ <a href="options.html">تنظیمات</a> یک مدل نصب‌شده را انتخاب کنید. تغییر بلافاصله ذخیره می‌شود.</li>
+        <li><strong>Think:</strong> فقط برای مدل‌هایی که این قابلیت را پشتیبانی می‌کنند فعال می‌شود. مدل پیش‌فرض Hy-MT3 به Think نیاز ندارد.</li>
+        <li><strong>بارگذاری مدل:</strong> اگر Ollama تازه باز شده است، می‌توانید مدل را از تنظیمات از قبل بارگذاری کنید تا ترجمهٔ اول سریع‌تر شروع شود.</li>
+      </ul>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Long text and settings</p>
+      <h2>Useful notes</h2>
+      <ul>
+        <li><strong>Long text:</strong> each request accepts up to 60,000 characters. Text is split into smaller parts and translated in order; the progress bar shows the current part.</li>
+        <li><strong>Choose a model:</strong> select an installed model in <a href="options.html">Settings</a>. Changes are saved immediately.</li>
+        <li><strong>Think:</strong> available only when the selected model supports it. The default Hy-MT3 model does not need Think.</li>
+        <li><strong>Load model:</strong> after opening Ollama, you can preload the model from Settings to make the first translation start faster.</li>
+      </ul>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">به‌روزرسانی از GitHub</p>
+      <h2>نسخهٔ جدید را دستی بارگذاری کنید</h2>
+      <ol>
+        <li>در مخزن GitHub، CHANGELOG و شمارهٔ نسخهٔ جدید را بررسی کنید.</li>
+        <li>از منوی <strong>Code → Download ZIP</strong> آخرین نسخهٔ شاخهٔ <code>main</code> را دانلود و در یک پوشهٔ موقت استخراج کنید.</li>
+        <li>Chrome را کاملاً ببندید. پوشه‌ای را پیدا کنید که هنگام نصب اولیه با <strong>Load unpacked</strong> انتخاب کرده بودید و از کل آن یک کپی پشتیبان در محل دیگری بسازید.</li>
+        <li>داخل پوشهٔ اصلی نصب، فایل‌ها و پوشه‌های نسخهٔ قبلی را پاک کنید، اما خود پوشهٔ اصلی را حذف یا جابه‌جا نکنید. سپس تمام محتویات پوشهٔ نسخهٔ تازه را که <code>manifest.json</code> مستقیماً داخل آن است، در همان مسیر کپی کنید. زیرپوشهٔ اضافی نسازید.</li>
+        <li>Chrome را باز کنید، به <code>chrome://extensions</code> بروید و روی <strong>Reload</strong> کارت تازینو بزنید.</li>
+        <li>شمارهٔ نسخهٔ نمایش‌داده‌شده را با مقدار <code>version</code> در <code>manifest.json</code> جدید مقایسه کنید.</li>
+      </ol>
+      <p>افزونه را <strong>Remove</strong> نکنید و مسیر پوشهٔ اصلی را تغییر ندهید. اگر Chrome برای نسخهٔ تازه مجوز جدیدی خواست، قبل از تأیید آن را با CHANGELOG تطبیق دهید؛ دسترسی نامفهوم یا نامرتبط را تأیید نکنید. اگر نسخهٔ جدید درست کار نکرد، Chrome را ببندید، محتویات نسخهٔ خراب را پاک کنید، فایل‌های نسخهٔ پشتیبان را در همان مسیر اصلی برگردانید و دوباره Chrome را باز کرده و Reload بزنید. پس از اطمینان از اجرای درست، می‌توانید نسخهٔ پشتیبان را نگه دارید یا حذف کنید.</p>
+      <h2>اتصال محلی به Ollama</h2>
+      <p>تازینو به Ollama روی همین رایانه وصل می‌شود؛ نشانی پیش‌فرض <code>http://127.0.0.1:11434</code> است. افزونه API را فقط به <code>127.0.0.1</code> یا <code>localhost</code> محدود می‌کند. برای اجازهٔ اتصال، Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند؛ راهنمای <a href="setup.html">راه‌اندازی</a> این کار را توضیح می‌دهد.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">GitHub updates</p>
+      <h2>Load new versions manually</h2>
+      <ol>
+        <li>Check the repository's CHANGELOG and the new version number.</li>
+        <li>Select <strong>Code → Download ZIP</strong> to download the latest version from the <code>main</code> branch, then extract it to a temporary folder.</li>
+        <li>Fully close Chrome. Find the original folder you selected with <strong>Load unpacked</strong> and make a backup copy of the entire folder in another location.</li>
+        <li>Delete the old version's files and folders inside the original installation folder, but do not delete or move the original folder itself. Copy all contents of the new version folder (the folder that directly contains <code>manifest.json</code>) into that same path. Do not create an extra nested folder.</li>
+        <li>Reopen Chrome, open <code>chrome://extensions</code>, and click <strong>Reload</strong> on the Tazino card.</li>
+        <li>Compare the displayed version with the <code>version</code> field in the new <code>manifest.json</code>.</li>
+      </ol>
+      <p>Do not <strong>Remove</strong> the extension or change the original folder path. If Chrome asks for a new permission, compare it with the CHANGELOG before approving; do not approve an unfamiliar or unrelated permission. If the new version does not work, close Chrome, clear the failed files, restore the backup contents to the same original folder, reopen Chrome, and click Reload. Once the new version works, you may keep or delete the backup.</p>
+      <h2>Local Ollama connection</h2>
+      <p>Tazino connects to Ollama on the same computer. The default address is <code>http://127.0.0.1:11434</code>, and the extension only accepts <code>127.0.0.1</code> or <code>localhost</code>. Ollama must allow the extension's exact origin in <code>OLLAMA_ORIGINS</code>; see the <a href="setup.html">Setup guide</a>.</p>
+    </section>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">عیب‌یابی</p>
+      <h2>اگر ترجمه انجام نشد</h2>
+      <ul>
+        <li><strong>اتصال برقرار نیست:</strong> خود برنامهٔ Ollama را باز کنید و وضعیت اتصال را دوباره بررسی کنید.</li>
+        <li><strong>مدل پیدا نشد:</strong> در تنظیمات، نام مدل نصب‌شده را انتخاب کنید. برای مدل پیش‌فرض باید <code>Hy-MT3-1.8B-Q8_0</code> دیده شود.</li>
+        <li><strong>ترجمه کند است:</strong> بار اول ممکن است به‌دلیل بارگذاری مدل طول بکشد. پس از آن، تا زمانی که مدل در حافظه بماند، درخواست‌ها سریع‌ترند.</li>
+        <li><strong>نتیجه ناقص است:</strong> متن را کوتاه‌تر کنید یا آن را در چند بخش جداگانه بفرستید.</li>
+      </ul>
+      <p class="note"><a href="setup.html">راه‌اندازی</a> · <a href="options.html">تنظیمات</a> · <a href="privacy.html">حریم خصوصی</a></p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Troubleshooting</p>
+      <h2>If translation does not start</h2>
+      <ul>
+        <li><strong>No connection:</strong> open the Ollama app yourself and refresh the connection status.</li>
+        <li><strong>Model not found:</strong> choose the installed model in Settings. The default should appear as <code>Hy-MT3-1.8B-Q8_0</code>.</li>
+        <li><strong>Slow translation:</strong> the first request may take longer while the model loads. Later requests are faster while it stays in memory.</li>
+        <li><strong>Incomplete result:</strong> shorten the text or send it in a few smaller selections.</li>
+      </ul>
+      <p class="note"><a href="setup.html">Setup</a> · <a href="options.html">Settings</a> · <a href="privacy.html">Privacy</a></p>
+    </section>
+  </main>
+  <script src="pages.js"></script>
+</body>
+</html>

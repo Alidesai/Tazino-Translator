@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دربارهٔ تازینو</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon32.png">
+  <script src="migration.js"></script>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="about">
+  <header class="page-head">
+    <div class="brand-row">
+      <div class="brand-main">
+        <img class="brand-logo" src="assets/icons/icon128.png" alt="" width="44" height="44">
+        <div>
+          <p class="eyebrow">Tazino</p>
+          <h1 data-i18n="aboutTitle">دربارهٔ تازینو</h1>
+          <p class="lead" data-i18n="aboutLead">ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با Ollama.</p>
+        </div>
+      </div>
+      <label class="lang-picker">
+        <span data-i18n="language">زبان صفحه</span>
+        <select id="langToggle" aria-label="Page language">
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">یادداشتی از سازنده</p>
+      <h2>چرا تازینو را ساختم؟</h2>
+      <p>من تازینو را با یک نیاز شخصی شروع کردم. موقع خواندن متن‌های انگلیسی، مخصوصاً رمان، داستان و گفت‌وگوهای طولانی، مدام باید متن را بین صفحه و Google Translate جابه‌جا می‌کردم و نتیجه هم همیشه روان و به‌دردبخور نبود. چند افزونهٔ دیگر را هم امتحان کردم؛ بعضی پولی بودند و بعضی آن‌طور که می‌خواستم با زبان فارسی کنار نمی‌آمدند. برای همین تصمیم گرفتم ابزاری بسازم که خودم واقعاً دلم می‌خواست هر روز از آن استفاده کنم.</p>
+      <p>ایده و مسیر کلی تازینو از نیازها و انتخاب‌های خودم آمده است. چیزی که دنبالش بودم فقط ترجمهٔ چند خط نبود؛ می‌خواستم راحت‌تر رمان و داستان متنی بخوانم، با چت‌بات‌هایی که فارسی را خوب پشتیبانی نمی‌کنند گفتگو کنم و در همین رفت‌وآمد بین دو زبان، انگلیسی‌ام را هم تقویت کنم. به همین دلیل ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی و استفاده از مدل محلی را در مرکز تازینو قرار دادم.</p>
+      <p>تازینو را رایگان در اختیارتان می‌گذارم؛ بدون تبلیغ، اشتراک، قابلیت پولی یا لینک حمایت مالی. با مدل محلی پیش‌فرض، بعد از نصب و راه‌اندازی دیگر برای ترجمه به اینترنت نیاز ندارید. اگر از تازینو خوشتان آمد و آن را به کسی معرفی کردید، همین لطف بزرگی است.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">A note from the creator</p>
+      <h2>Why I made Tazino</h2>
+      <p>I started Tazino because I wanted a less frustrating way to read English. When I was reading novels, stories, or long conversations, I kept switching between the page and Google Translate, and the result was not always smooth or useful. I tried a few other extensions too: some were paid, while others did not handle Persian the way I needed. So I decided to build the kind of translator I actually wanted to use myself.</p>
+      <p>The original idea and product direction came from my own needs and choices. I was not looking for a tool that only translates a couple of sentences. I wanted to read stories more comfortably, chat with bots that do not support Persian well, and improve my English along the way. That is why Tazino focuses on two-way English–Persian translation with a local model.</p>
+      <p>I’m sharing Tazino for free: no ads, subscriptions, paid features, or donation link. With the default local model installed, you can translate offline after setup. If you find Tazino useful and tell someone about it, that already means a lot.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">سازوکار پروژه</p>
+      <h2>تازینو دقیقاً چگونه کار می‌کند؟</h2>
+      <p>تازینو یک افزونهٔ Chrome با استاندارد Manifest V3 است. مدل هوش مصنوعی داخل افزونه قرار ندارد؛ افزونه رابط کاربری و مسیر ارتباط با Ollama را فراهم می‌کند و مدل جداگانه در Ollama روی رایانهٔ شما اجرا می‌شود.</p>
+      <ol>
+        <li>شما متن را در پنجرهٔ تازینو وارد می‌کنید یا بخشی از یک صفحه را انتخاب و فرمان ترجمه را اجرا می‌کنید.</li>
+        <li>افزونه درخواست را به API محلی Ollama روی همین رایانه می‌فرستد.</li>
+        <li>Ollama متن را با مدل انتخاب‌شده پردازش می‌کند و خروجی را به افزونه برمی‌گرداند.</li>
+        <li>تازینو نتیجه را در پنجره یا پنل شناور نمایش می‌دهد؛ فقط وقتی دکمهٔ کپی را بزنید، خروجی در کلیپ‌بورد نوشته می‌شود.</li>
+      </ol>
+      <h3>اتصال به localhost یعنی چه؟</h3>
+      <p>نشانی پیش‌فرض <code>http://127.0.0.1:11434</code> است. <code>127.0.0.1</code> و <code>localhost</code> به همین رایانه اشاره می‌کنند. کد افزونه API را فقط به این دو میزبان محلی و پروتکل HTTP محدود می‌کند؛ نشانی سرور راه‌دور پذیرفته نمی‌شود. درخواست ترجمه به سرور تازینو یا سرویس ترجمهٔ متعلق به سازنده فرستاده نمی‌شود.</p>
+      <p>ارتباط محلی با HTTP انجام می‌شود و رمزنگاری HTTPS ندارد. برای اجازهٔ اتصال مرورگر، مبدأ دقیق افزونه باید در <code>OLLAMA_ORIGINS</code> مجاز شود. این متغیر فهرست مبدأهای مجاز مرورگر (CORS) است و به‌تنهایی رمز عبور یا احراز هویت ایجاد نمی‌کند. برای توضیح مدل‌های ابری، <a href="privacy.html">سیاست حریم خصوصی</a> را بخوانید.</p>
+      <h3>مشخصات و دسترسی‌های افزونه</h3>
+      <ul>
+        <li><strong>مرورگر:</strong> Chrome 119 یا جدیدتر و مرورگرهای سازگار با Manifest V3.</li>
+        <li><strong>مدل پیش‌فرض:</strong> <code>Hy-MT3-1.8B-Q8_0</code>؛ وزن مدل همراه افزونه نیست و جداگانه در Ollama وارد می‌شود.</li>
+        <li><strong>activeTab:</strong> دسترسی موقت به زبانهٔ فعلی پس از اقدام کاربر، برای خواندن متن انتخاب‌شده.</li>
+        <li><strong>contextMenus:</strong> افزودن فرمان ترجمه به منوی راست‌کلیک.</li>
+        <li><strong>scripting:</strong> اجرای کد رابط پنل ترجمه در صفحه پس از درخواست کاربر.</li>
+        <li><strong>storage:</strong> نگهداری تنظیمات محلی و پیش‌نویس/تاریخچهٔ محدود در نشست مرورگر.</li>
+        <li><strong>میزبان‌های شبکه:</strong> فقط <code>http://127.0.0.1/*</code> و <code>http://localhost/*</code> برای اتصال به Ollama.</li>
+      </ul>
+      <p>تازینو حساب کاربری، تحلیل‌گر، تبلیغ، ردیاب یا سرور دریافت متن ندارد. متن صفحه در پس‌زمینه اسکن نمی‌شود. جزئیات ذخیره‌سازی در <a href="privacy.html">سیاست حریم خصوصی</a> آمده است.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">How the project works</p>
+      <h2>How does Tazino work?</h2>
+      <p>Tazino is a Manifest V3 Chrome extension. The AI model is not embedded in the extension: the extension provides the user interface and the connection to Ollama, while Ollama runs the model separately on your computer.</p>
+      <ol>
+        <li>You type text into Tazino, or select text on a webpage and invoke the translation command.</li>
+        <li>The extension sends the request to the local Ollama API on the same computer.</li>
+        <li>Ollama processes the text with the selected model and returns the output to the extension.</li>
+        <li>Tazino displays the result in the popup or floating panel. It writes to the clipboard only when you click Copy.</li>
+      </ol>
+      <h3>What does localhost mean?</h3>
+      <p>The default address is <code>http://127.0.0.1:11434</code>. Both <code>127.0.0.1</code> and <code>localhost</code> refer to this computer. The extension restricts its API endpoint to these local hosts over HTTP and rejects remote server addresses. Translation requests are not sent to a Tazino-operated server or a translation service operated by the developer.</p>
+      <p>The local connection uses HTTP, not HTTPS encryption. For the browser to connect, Ollama must allow the extension's exact origin in <code>OLLAMA_ORIGINS</code>. This is a browser-origin (CORS) allowlist; it does not add a password or authentication by itself. Read the <a href="privacy.html">Privacy Policy</a> for the cloud-model exception.</p>
+      <h3>Extension specifications and permissions</h3>
+      <ul>
+        <li><strong>Browser:</strong> Chrome 119+ and browsers compatible with Manifest V3.</li>
+        <li><strong>Default model:</strong> <code>Hy-MT3-1.8B-Q8_0</code>; model weights are not bundled and must be imported into Ollama separately.</li>
+        <li><strong>activeTab:</strong> temporary access to the current tab after a user action, for reading selected text.</li>
+        <li><strong>contextMenus:</strong> adds the translation command to the right-click menu.</li>
+        <li><strong>scripting:</strong> injects the translation panel into a page after the user requests it.</li>
+        <li><strong>storage:</strong> stores local settings and a limited draft/history for the browser session.</li>
+        <li><strong>Network hosts:</strong> only <code>http://127.0.0.1/*</code> and <code>http://localhost/*</code> for the Ollama connection.</li>
+      </ul>
+      <p>Tazino has no user accounts, analytics, advertising, tracking, or data-receiving server. It does not scan webpage content in the background. See the <a href="privacy.html">Privacy Policy</a> for storage details.</p>
+    </section>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">دسترسی سریع</p>
+      <h2>راهنما و اطلاعات</h2>
+      <p>قبل از اولین استفاده، راهنمای <a href="setup.html">راه‌اندازی</a> را بخوانید. برای کارهای روزمره، <a href="guide.html">راهنمای استفاده</a> را ببینید.</p>
+      <p class="note"><a href="privacy.html">سیاست حریم خصوصی</a> · <a href="options.html">تنظیمات</a></p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Quick links</p>
+      <h2>Guides and information</h2>
+      <p>Before your first use, read the <a href="setup.html">Setup guide</a>. For everyday features, see the <a href="guide.html">User guide</a>.</p>
+      <p class="note"><a href="privacy.html">Privacy policy</a> · <a href="options.html">Settings</a></p>
+    </section>
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">بازخورد و پشتیبانی</p>
+      <h2>گزارش مشکل یا پیشنهاد</h2>
+      <p>برای گفت‌وگوی عمومی، سؤال، نظر و ایده از <a href="https://github.com/lm9198810-design/Tazino_Translator/discussions" target="_blank" rel="noopener noreferrer">بخش Discussions</a> استفاده کنید. برای گزارش باگ مشخص یا درخواست قابلیتی که می‌خواهید پیگیری شود، از <a href="https://github.com/lm9198810-design/Tazino_Translator/issues" target="_blank" rel="noopener noreferrer">بخش Issues</a> استفاده کنید. نسخهٔ تازینو، نسخهٔ Chrome، سیستم‌عامل، نسخهٔ Ollama و مراحل بازتولید مشکل را بنویسید. متن خصوصی، اطلاعات شخصی، رمزها یا کلیدهای دسترسی را در گزارش عمومی قرار ندهید.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Feedback and support</p>
+      <h2>Report a problem or suggest an improvement</h2>
+      <p>For general questions, feedback, ideas, and open-ended conversations, use <a href="https://github.com/lm9198810-design/Tazino_Translator/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a>. For a specific bug report or a feature request you want tracked, use <a href="https://github.com/lm9198810-design/Tazino_Translator/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>. Include your Tazino version, Chrome version, operating system, Ollama version, and steps to reproduce the issue. Do not post private text, personal information, passwords, or access tokens in a public report.</p>
+    </section>
+  </main>
+  <script src="pages.js"></script>
+</body>
+</html>
