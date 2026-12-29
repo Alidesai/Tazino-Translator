@@ -1059,6 +1059,7 @@ function bindEvents() {
   $('openPrivacy').addEventListener('click', () => openPage('privacy.html'));
   $('openSettings').addEventListener('click', () => openPage('options.html'));
   $('openAbout').addEventListener('click', () => openPage('about.html'));
+  $('openFeedback').addEventListener('click', () => openPage('about.html#feedback-support'));
   $('openSetup').addEventListener('click', openSetupPage);
   $('openSetupFromHelp').addEventListener('click', openSetupPage);
   $('openSettingsFromHelp').addEventListener('click', () => openPage('options.html'));
