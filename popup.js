@@ -31,12 +31,15 @@ async function checkForUpdate() {
     const version = String(metadata?.version || '');
     const current = chrome.runtime.getManifest().version;
     if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version) || compareVersions(version, current) <= 0) return;
-    const url = new URL(String(metadata?.download_url || ''));
-    const expectedPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
-    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.pathname !== expectedPath || url.search || url.hash) return;
+    const downloadUrl = new URL(String(metadata?.download_url || ''));
+    const releaseUrl = new URL(String(metadata?.release_url || ''));
+    const expectedDownloadPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
+    const expectedReleasePath = '/lm9198810-design/Tazino-Translator/releases/tag/v' + version;
+    if (downloadUrl.protocol !== 'https:' || downloadUrl.hostname !== 'github.com' || downloadUrl.pathname !== expectedDownloadPath || downloadUrl.search || downloadUrl.hash) return;
+    if (releaseUrl.protocol !== 'https:' || releaseUrl.hostname !== 'github.com' || releaseUrl.pathname !== expectedReleasePath || releaseUrl.search || releaseUrl.hash) return;
     if (!/^[a-f0-9]{64}$/i.test(String(metadata?.sha256 || '')) || stored[UPDATE_DISMISSED_KEY] === version) return;
     availableUpdateVersion = version;
-    availableUpdateUrl = url.href;
+    availableUpdateUrl = releaseUrl.href;
     $('updateDetail').textContent = tf('updateAvailableBody', version);
     $('updateNotice').hidden = false;
   } catch {
