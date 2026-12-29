@@ -27,6 +27,10 @@ jobs:
         id: version
         shell: bash
         run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Run the release workflow from main only." >&2
+            exit 1
+          fi
           VERSION="$(node -p "require('./manifest.json').version")"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "manifest.json must contain a stable x.y.z version." >&2
