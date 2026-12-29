@@ -620,14 +620,12 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   try {
     settings = await getSettings();
     if (!isCurrent()) return;
-    const setupStatus = await chrome.storage.local.get('tazinoSetupAccepted');
-    const setupAccepted = setupStatus?.tazinoSetupAccepted === true;
     const overLimit = cleanSource.length > MAX_INPUT_CHARS;
-    const endpoint = setupAccepted && !overLimit ? cleanEndpoint(settings.endpoint) : null;
+    const endpoint = !overLimit ? cleanEndpoint(settings.endpoint) : null;
     const requested = normalizeTarget(targetLanguage || settings.targetLanguage);
     const target = resolveTargetLanguage(cleanSource, requested, auto !== false);
     const parts = overLimit ? 1 : countParts(cleanSource, target);
-    const thinking = setupAccepted && !overLimit
+    const thinking = !overLimit
       ? await getThinkingState(endpoint, settings.model, settings.think)
       : { supported: false, enabled: false };
     if (!isCurrent()) return;
@@ -654,23 +652,6 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       await sendToFrame(tabId, displayFrameId, startMessage);
     }
     if (!isCurrent()) return;
-
-    if (!setupAccepted) {
-      let uiLanguage = 'fa';
-      try {
-        const langData = await chrome.storage.local.get('uiLanguage');
-        uiLanguage = langData?.uiLanguage === 'en' ? 'en' : 'fa';
-      } catch { /* use Persian fallback */ }
-      const error = uiLanguage === 'en'
-        ? 'Before your first page translation, read Tazino’s Setup guide and press the confirmation button at the bottom of the page. It explains how to install Ollama, import the model, and allow the extension to connect.'
-        : 'قبل از اولین ترجمه از داخل صفحه، راهنمای راه‌اندازی تازینو را بخوانید و دکمهٔ تأیید را در پایین صفحه بزنید. نصب Ollama، واردکردن فایل مدل به آن و تنظیم دسترسی افزونه در راهنما توضیح داده شده است.';
-      await sendToFrame(tabId, displayFrameId, {
-        type: 'TAZINO_TRANSLATE_ERROR',
-        requestId,
-        error
-      });
-      return;
-    }
 
     const sendFrame = message => {
       if (isCurrent()) sendToFrame(tabId, displayFrameId, message).catch(() => {});
