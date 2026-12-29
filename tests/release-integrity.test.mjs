@@ -177,8 +177,8 @@ test('the project uses the noncommercial license and retains the third-party fon
 test('public documentation has consistent project URLs, creator disclosure, and noncommercial terms', async () => {
   const readme = await read('README.md');
   const about = await read('about.html');
-  assert.ok(readme.includes('I started Tazino because I wanted a more comfortable way to read English.'));
-  assert.ok(readme.includes('تازینو را با یک نیاز شخصی شروع کردم.'));
+  assert.ok(readme.includes('I wanted more than a tool for translating a few lines.'));
+  assert.ok(readme.includes('دنبال ابزاری بودم که فقط چند خط را ترجمه نکند؛'));
   assert.ok(readme.includes('I used AI tools to help with implementation'));
   assert.ok(readme.includes('برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم'));
   assert.ok(about.includes('This is my first software project, and I used AI tools to help with implementation.'));
@@ -192,8 +192,7 @@ test('public documentation has consistent project URLs, creator disclosure, and 
   assert.match(readme, /آزادی انتخاب مدل/);
   assert.match(about, /Freedom to choose your model/);
   assert.match(about, /آزادی انتخاب مدل/);
-  assert.match(readme, /I started Tazino because I wanted a more comfortable way to read English/);
-  assert.match(readme, /تازینو را با یک نیاز شخصی شروع کردم/);
+
 });
 
 test('models without Think support never receive a think request field', async () => {
