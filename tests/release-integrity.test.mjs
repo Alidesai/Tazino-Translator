@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { access, readFile, readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = relative => readFile(path.join(root, relative), 'utf8');
+const exists = async relative => {
+  try { await access(path.join(root, relative)); return true; }
+  catch { return false; }
+};
+
+test('Manifest V3 metadata is valid and matches the README release version', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const readme = await read('README.md');
+  assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.name, 'Tazino Translator');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+  assert.match(readme, new RegExp('Tazino Translator ' + manifest.version.replace(/\./g, '\\.')));
+  assert.ok(manifest.key, 'The fixed extension key must remain present to preserve the extension ID.');
+  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*']);
+  assert.ok(manifest.permissions.includes('activeTab'));
+  assert.ok(!manifest.permissions.includes('tabs'));
+  assert.ok(!manifest.permissions.includes('unlimitedStorage'));
+});
+
+test('manifest entry points and icons exist in the package', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const required = [
+    manifest.background?.service_worker,
+    manifest.action?.default_popup,
+    ...Object.values(manifest.icons || {})
+  ].filter(Boolean);
+  for (const relative of required) assert.equal(await exists(relative), true, relative + ' must exist');
+});
+
+test('all local script, stylesheet, image and page links resolve', async () => {
+  const files = (await readdir(root)).filter(name => name.endsWith('.html'));
+  assert.ok(files.length > 0);
+  for (const htmlFile of files) {
+    const source = await read(htmlFile);
+    const refs = [...source.matchAll(/\b(?:src|href)=["']([^"']+)["']/gi)].map(match => match[1]);
+    for (const raw of refs) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(raw)) continue;
+      const clean = raw.split(/[?#]/, 1)[0];
+      if (!clean) continue;
+      const target = path.resolve(root, path.dirname(htmlFile), clean);
+      assert.ok(target === root || target.startsWith(root + path.sep), htmlFile + ' contains an unsafe local path: ' + raw);
+      await stat(target).catch(() => assert.fail(htmlFile + ' references a missing local file: ' + raw));
+    }
+  }
+});
+
+test('HTML pages contain no duplicate IDs', async () => {
+  const files = (await readdir(root)).filter(name => name.endsWith('.html'));
+  for (const htmlFile of files) {
+    const source = await read(htmlFile);
+    const ids = [...source.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+    const seen = new Set();
+    const duplicates = new Set();
+    for (const id of ids) {
+      if (seen.has(id)) duplicates.add(id);
+      seen.add(id);
+    }
+    assert.deepEqual([...duplicates], [], htmlFile + ' has duplicate IDs');
+  }
+});
+
+test('all JavaScript source files parse as classic extension scripts', async () => {
+  const files = (await readdir(root)).filter(name => name.endsWith('.js'));
+  for (const file of files) {
+    const source = await read(file);
+    assert.doesNotThrow(() => new Function(source), file + ' must parse');
+  }
+});
+
+test('popup and settings localization keys exist in both languages', async () => {
+  const context = {};
+  context.globalThis = context;
+  vm.runInNewContext(await read('strings.js'), context, { filename: 'strings.js' });
+  const translations = context.TAZINO_I18N;
+  assert.ok(translations);
+  for (const htmlFile of ['popup.html', 'options.html']) {
+    const source = await read(htmlFile);
+    const keys = [...source.matchAll(/\bdata-i18n(?:-title|-aria)?=["']([^"']+)["']/gi)].map(match => match[1]);
+    for (const lang of ['fa', 'en']) {
+      const dict = translations.strings(lang);
+      for (const key of keys) {
+        assert.ok(Object.prototype.hasOwnProperty.call(dict, key), htmlFile + ' references missing ' + lang + ' key: ' + key);
+      }
+    }
+  }
+});
+
+test('documentation does not refer to the deliberately removed CHANGELOG', async () => {
+  assert.equal(await exists('CHANGELOG.md'), false);
+  for (const file of ['README.md', 'guide.html', 'setup.html']) {
+    assert.doesNotMatch(await read(file), /CHANGELOG|changelog/i, file + ' must not link to a removed changelog');
+  }
+});
+
+test('README creator attribution is present in Persian and English', async () => {
+  const readme = await read('README.md');
+  assert.match(readme, /سازندهٔ اصلی و تنها سازندهٔ پروژه:\s*Ali\.des\.ai/);
+  assert.match(readme, /Original and sole creator:\s*Ali\.des\.ai/);
+  assert.match(readme, /December 28, 2026/);
+});

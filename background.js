@@ -31,6 +31,7 @@ const SETTINGS_VERSION = 1;
 const HEALTH_TIMEOUT_MS = 7000;
 const NUM_CTX = 8192;
 const CAPABILITIES_TTL_MS = 60000;
+const HY_MT3_MAX_OUTPUT_TOKENS = 4096;
 
 const SYSTEM_PROMPTS = Object.freeze({
   fa: `You are a professional English-to-Persian translator. Your Persian must read as if it was originally written by a skilled Iranian writer: natural, fluent, contemporary Persian with a normal translation tone. It must not sound stiff, literal, or machine-made.
@@ -442,7 +443,7 @@ function estimateTokens(text) {
 }
 
 // Leaves enough room in the context window for the source, the instructions and the answer.
-function fitOutputTokens(settings, instruction, text) {
+function fitOutputTokens(settings, instruction, text, maxOutputTokens = Infinity) {
   const requested = Number(settings.maxTokens ?? DEFAULT_SETTINGS.maxTokens);
   const preferred = Number.isFinite(requested) && requested > 0
     ? Math.floor(requested)
@@ -452,7 +453,10 @@ function fitOutputTokens(settings, instruction, text) {
   if (available < 128) {
     throw userError('This text leaves too little room for a complete translation in the model context. Select a shorter part and try again.');
   }
-  return Math.min(preferred, Math.floor(available));
+  const ceiling = Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
+    ? Math.floor(maxOutputTokens)
+    : Infinity;
+  return Math.min(preferred, Math.floor(available), ceiling);
 }
 
 async function streamSinglePart(text, context, externalSignal, emit, onThinking) {
@@ -481,9 +485,12 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
         temperature: hyMt ? 0.7 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature),
         ...(hyMt ? { top_p: 0.6, top_k: 20, repeat_penalty: 1.05 } : {}),
         num_ctx: NUM_CTX,
-        num_predict: hyMt
-          ? Math.min(4096, fitOutputTokens({ ...settings, maxTokens: Math.min(Number(settings.maxTokens) || 4096, 4096) }, instruction, text))
-          : fitOutputTokens(settings, instruction, text)
+        num_predict: fitOutputTokens(
+          settings,
+          instruction,
+          text,
+          hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity
+        )
       }
     };
     if (useThinkField) body.think = thinkEnabled;
