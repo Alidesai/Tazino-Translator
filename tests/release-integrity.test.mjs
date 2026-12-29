@@ -4,6 +4,7 @@ import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = relative => readFile(path.join(root, relative), 'utf8');
@@ -81,6 +82,44 @@ test('all local script, stylesheet, image and page links resolve', async () => {
       assert.ok(target === root || target.startsWith(root + path.sep), htmlFile + ' contains an unsafe local path: ' + raw);
       await stat(target).catch(() => assert.fail(htmlFile + ' references a missing local file: ' + raw));
     }
+  }
+});
+
+test('GitHub source archives exclude development-only files but retain the extension', async () => {
+  const archive = execFileSync('git', ['archive', '--format=tar', 'HEAD']);
+  const names = execFileSync('tar', ['-tf', '-'], { input: archive, encoding: 'utf8' })
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const forbidden = [
+    /^\.github(?:\/|$)/,
+    /^tests(?:\/|$)/,
+    /^benchmarks(?:\/|$)/,
+    /^\.gitignore$/,
+    /^\.gitattributes$/,
+    /^README\.md$/,
+    /^PRIVACY\.md$/,
+    /^update\.json$/
+  ];
+  for (const name of names) {
+    assert.equal(forbidden.some(pattern => pattern.test(name)), false, 'Source archive contains development-only file: ' + name);
+  }
+  for (const required of ['manifest.json', 'background.js', 'popup.html', 'popup.js', 'content.js', 'assets/icons/icon128.png']) {
+    assert.ok(names.includes(required), 'Source archive is missing required extension file: ' + required);
+  }
+});
+
+test('GitHub issue forms exist and support links use the matching templates', async () => {
+  const bugForm = await read('.github/ISSUE_TEMPLATE/bug_report.yml');
+  const featureForm = await read('.github/ISSUE_TEMPLATE/feature_request.yml');
+  const about = await read('about.html');
+  const readme = await read('README.md');
+  assert.match(bugForm, /id: steps/);
+  assert.match(bugForm, /id: actual/);
+  assert.match(featureForm, /id: problem/);
+  assert.match(featureForm, /id: proposal/);
+  for (const source of [about, readme]) {
+    assert.match(source, /issues\/new\?template=bug_report\.yml/);
+    assert.match(source, /issues\/new\?template=feature_request\.yml/);
   }
 });
 
