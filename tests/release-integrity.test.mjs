@@ -94,6 +94,8 @@ test('GitHub source archives exclude development-only files but retain the exten
     /^\.github(?:\/|$)/,
     /^tests(?:\/|$)/,
     /^benchmarks(?:\/|$)/,
+    /^scripts(?:\/|$)/,
+    /^tools(?:\/|$)/,
     /^\.gitignore$/,
     /^\.gitattributes$/,
     /^README\.md$/,
@@ -147,7 +149,8 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(setup, /data-os="linux"/);
   assert.match(pages, /note\.hidden = !note\.dataset\.os\.split/);
   assert.match(pages, /card\.hidden = platform === 'windows' \|\| platform === 'other'/);
-  assert.match(pages, /downloadHelperButton\.hidden = platform !== 'windows'/);
+  assert.match(pages, /copyOriginButton\.disabled = !origin/);
+  assert.doesNotMatch(pages, /downloadHelperButton|buildWindowsOllamaHelper|Tazino_Ollama_Access\.bat/);
 });
 
 test('reading the setup guide is informational and never gates translation', async () => {
@@ -254,7 +257,7 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /EnvironmentVariableTarget\.User/);
   assert.match(gui, /chrome-extension:\/\/dldampaeegconaepckacncgffjngkpmp/);
   assert.match(gui, /CreateNoWindow = true/);
-  assert.match(gui, /ollama create/);
+  assert.match(gui, /Arguments = "create "/);
   assert.match(setup, /Tazino Setup\.exe/);
   assert.doesNotMatch(setup + pages, /Tazino_Ollama_Access\.bat|buildWindowsOllamaHelper|powershell -ExecutionPolicy|bash \.\/scripts/i);
 });
