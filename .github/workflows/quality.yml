@@ -21,7 +21,9 @@ jobs:
         with:
           node-version: 22
       - name: Check model setup script syntax
-        run: bash -n scripts/setup-model.sh
+        run: |
+          bash -n scripts/setup-model.sh
+          bash -n scripts/import-model.sh
       - name: Run regression tests
         run: node --test tests/*.test.mjs
 
@@ -41,6 +43,10 @@ jobs:
             [ref]$tokens,
             [ref]$parseErrors
           ) | Out-Null
-          if ($parseErrors.Count -gt 0) {
-            $parseErrors | Format-List | Out-String | Write-Error
-          }
+          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Error }
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'scripts/import-model.ps1'),
+            [ref]$tokens,
+            [ref]$parseErrors
+          ) | Out-Null
+          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Error }
