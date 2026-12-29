@@ -27,15 +27,12 @@
         setupOriginKicker: 'اتصال افزونه به Ollama',
         setupOriginTitle: 'مبدأ دقیق این نصب',
         setupOriginBody: 'Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند. فقط همین مبدأ را اضافه کنید و از مجاز کردن همهٔ افزونه‌ها خودداری کنید.',
-        setupWindowsHelper: 'در ویندوز، دکمهٔ زیر یک ابزار مخصوص همین نصب می‌سازد. آن را اجرا کنید و سپس Ollama را خودتان ببندید و دوباره باز کنید.',
+        setupWindowsHelper: 'در ویندوز، فایل Tazino Setup.exe را از پوشهٔ اصلی بستهٔ تازینو با دابل‌کلیک اجرا کنید. دستیار گرافیکی مجوز اتصال و وضعیت مدل را بررسی و آماده‌سازی می‌کند؛ پس از افزودن مجوز باید Ollama را کاملاً ببندید و دوباره باز کنید.',
         setupMacLinuxHelper: 'در macOS و Linux، مبدأ زیر را کپی کنید و طبق راهنمای رسمی Ollama به OLLAMA_ORIGINS اضافه کنید. از الگوی عمومی chrome-extension://* استفاده نکنید، مگر اینکه عمداً بخواهید همهٔ افزونه‌ها دسترسی داشته باشند.',
         setupCurrentOriginLabel: 'مبدأ دقیق این نصب:',
         setupCopyOrigin: 'کپی مبدأ',
-        setupDownloadHelper: 'دانلود ابزار راه‌اندازی ویندوز',
         setupOriginCopied: 'مبدأ افزونه کپی شد.',
         setupOriginCopyFailed: 'کپی خودکار انجام نشد؛ مبدأ را از کادر بالا دستی کپی کنید.',
-        setupHelperDownloaded: 'ابزار مخصوص همین نصب دانلود شد. پس از اجرای آن، Ollama را خودتان ببندید و دوباره باز کنید.',
-        setupHelperUnavailable: 'شناسهٔ افزونه در دسترس نیست؛ صفحهٔ راه‌اندازی را از داخل خود افزونه باز کنید.',
         language: 'زبان صفحه'
       },
       en: {
@@ -45,15 +42,12 @@
         setupOriginKicker: 'Connect Tazino to Ollama',
         setupOriginTitle: 'Exact origin for this installation',
         setupOriginBody: 'Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS. Add only this origin; avoid allowing every browser extension.',
-        setupWindowsHelper: 'On Windows, the button below creates a helper for this exact installation. Run it, then manually quit and reopen Ollama.',
+        setupWindowsHelper: 'On Windows, double-click Tazino Setup.exe in the extracted Tazino package folder. The graphical assistant checks the extension permission and model setup. After adding permission, fully quit and reopen Ollama.',
         setupMacLinuxHelper: 'On macOS and Linux, copy the origin below and add it to OLLAMA_ORIGINS using Ollama’s official guide. Avoid the broad chrome-extension://* pattern unless you intentionally want every Chrome extension to access Ollama.',
         setupCurrentOriginLabel: 'Exact origin for this installation:',
         setupCopyOrigin: 'Copy origin',
-        setupDownloadHelper: 'Download Windows setup helper',
         setupOriginCopied: 'The extension origin was copied.',
         setupOriginCopyFailed: 'Automatic copy failed. Copy the origin shown above manually.',
-        setupHelperDownloaded: 'The helper for this installation was downloaded. After running it, manually quit and reopen Ollama.',
-        setupHelperUnavailable: 'The extension ID is unavailable. Open this Setup page from inside the installed extension.',
         language: 'Page language'
       }
     }
@@ -123,7 +117,6 @@
     if (document.body?.dataset?.page === 'setup') {
       const originNode = document.getElementById('extensionOrigin');
       const copyOriginButton = document.getElementById('copyExtensionOrigin');
-      const downloadHelperButton = document.getElementById('downloadOllamaHelper');
       const helperStatus = document.getElementById('setupHelperStatus');
       const extensionId = global.chrome?.runtime?.id || '';
       const origin = /^[a-p]{32}$/.test(extensionId) ? 'chrome-extension://' + extensionId : '';
@@ -144,11 +137,6 @@
       }
       if (originNode) originNode.textContent = origin || 'Unavailable';
       if (copyOriginButton) copyOriginButton.disabled = !origin;
-      if (downloadHelperButton) {
-        downloadHelperButton.hidden = platform !== 'windows';
-        downloadHelperButton.disabled = !origin || platform !== 'windows';
-      }
-
       const setHelperStatus = key => {
         if (!helperStatus) return;
         helperStatus.dataset.messageKey = key;
@@ -169,28 +157,6 @@
         }
       });
 
-      downloadHelperButton?.addEventListener('click', () => {
-        if (!origin || !/^[a-p]{32}$/.test(extensionId)) {
-          setHelperStatus('setupHelperUnavailable');
-          return;
-        }
-        try {
-          const helper = buildWindowsOllamaHelper(extensionId);
-          const blob = new global.Blob([helper], { type: 'text/plain;charset=utf-8' });
-          const objectUrl = global.URL.createObjectURL(blob);
-          const anchor = document.createElement('a');
-          anchor.href = objectUrl;
-          anchor.download = 'Tazino_Ollama_Access.bat';
-          anchor.hidden = true;
-          document.body.appendChild(anchor);
-          anchor.click();
-          anchor.remove();
-          global.setTimeout(() => global.URL.revokeObjectURL(objectUrl), 1500);
-          setHelperStatus('setupHelperDownloaded');
-        } catch {
-          setHelperStatus('setupHelperUnavailable');
-        }
-      });
     }
     const toggle = document.getElementById('langToggle');
     if (toggle) {
@@ -202,49 +168,6 @@
     }
   }
 
-  function buildWindowsOllamaHelper(extensionId) {
-    const origin = 'chrome-extension://' + extensionId;
-    const command = [
-      "$ErrorActionPreference='Stop'",
-      "$name='OLLAMA_ORIGINS'",
-      "$origin='" + origin + "'",
-      "$userCurrent=[Environment]::GetEnvironmentVariable($name,'User')",
-      "$machineCurrent=[Environment]::GetEnvironmentVariable($name,'Machine')",
-      "$effectiveCurrent=if($null -ne $userCurrent){$userCurrent}else{$machineCurrent}",
-      "$items=@()",
-      "if($effectiveCurrent){$items=@($effectiveCurrent -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})}",
-      "if($items -contains 'chrome-extension://*'){Write-Host 'A wildcard origin already allows every extension; no setting was changed.' -ForegroundColor Yellow}else{if($items -contains $origin){Write-Host 'This extension origin is already allowed; no setting was changed.' -ForegroundColor Green}else{$items += $origin; $items=@($items | Select-Object -Unique); [Environment]::SetEnvironmentVariable($name,($items -join ','),'User'); Write-Host 'Added the exact extension origin to the user environment.' -ForegroundColor Green}}",
-      "Write-Host ('Effective OLLAMA_ORIGINS=' + ($items -join ','))"
-    ].join('; ');
-    return [
-      '@echo off',
-      'chcp 65001 >nul',
-      'setlocal',
-      'echo.',
-      'echo Tazino Translator - Ollama connection setup',
-      'echo This adds only this installation and preserves existing Ollama origins.',
-      'echo It does NOT start, stop, or install Ollama.',
-      'echo.',
-      'powershell -NoProfile -ExecutionPolicy Bypass -Command "' + command + '"',
-      'if errorlevel 1 (',
-      '  echo.',
-      '  echo Could not save the setting. Check the extension origin and try again.',
-      '  pause',
-      '  exit /b 1',
-      ')',
-      'echo.',
-      'echo Setup saved. Now do this manually:',
-      'echo  1. Quit Ollama completely from its tray icon near the Windows clock.',
-      'echo  2. Open Ollama again from the Windows Start menu.',
-      'echo  3. Return to Chrome and refresh Tazino.',
-      'echo.',
-      'echo Ollama was NOT opened or restarted by this script.',
-      'echo.',
-      'pause',
-      'endlocal',
-      ''
-    ].join('\r\n');
-  }
 
   global.TazinoPages = { readLang, saveLang, apply, init };
   if (document.body?.dataset?.page) void init();
