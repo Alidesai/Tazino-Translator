@@ -349,6 +349,27 @@ function createThinkFilter(emit) {
     },
     flush() {
       drain(true);
+    },
+    flushVisible() {
+      if (inThink) {
+        pending = '';
+        return;
+      }
+
+      // Keep only a suffix that could still become the start of a split <think> tag.
+      // All preceding characters are definitely user-visible translation text.
+      const maxPrefix = Math.min(pending.length, OPEN.length - 1);
+      let retained = 0;
+      for (let size = maxPrefix; size > 0; size--) {
+        if (OPEN.startsWith(pending.slice(-size))) {
+          retained = size;
+          break;
+        }
+      }
+
+      const visible = pending.slice(0, pending.length - retained);
+      pending = '';
+      if (visible) emit(visible);
     }
   };
 }
@@ -529,6 +550,9 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
     if (!fullText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
     return { text: fullText.trim(), doneReason };
   } catch (error) {
+    // Preserve visible text held back for split-tag detection without exposing
+    // an unfinished or partially received <think> block.
+    thinkFilter.flushVisible();
     if (externalSignal?.aborted) throw abortError();
     if (timedOut) throw userError('The model took too long to respond. Try again or translate a shorter text.');
     if (error?.name === 'AbortError') throw error;

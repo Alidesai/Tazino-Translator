@@ -611,3 +611,107 @@ test('removes think blocks even when protocol content splits the tags across chu
   filter.flush();
   assert.equal(output.join(''), 'visible startvisible end');
 });
+
+
+function makeFragmentedNdjsonResponse(records) {
+  const bytes = new TextEncoder().encode(records.join('\r\n') + '\r\n');
+  const sizes = [1, 4, 2, 7, 3, 11];
+  const body = new ReadableStream({
+    start(controller) {
+      let offset = 0;
+      let index = 0;
+      while (offset < bytes.length) {
+        const end = Math.min(bytes.length, offset + sizes[index % sizes.length]);
+        controller.enqueue(bytes.slice(offset, end));
+        offset = end;
+        index++;
+      }
+      controller.close();
+    }
+  });
+  return new Response(body, {
+    status: 200,
+    headers: { 'Content-Type': 'application/x-ndjson' }
+  });
+}
+
+function testTranslationSettings() {
+  return {
+    endpoint: 'http://127.0.0.1:11434',
+    model: 'qwen2.5:3b',
+    keepAlive: '30m',
+    temperature: 0.7,
+    maxTokens: 4096,
+    timeoutSeconds: 10,
+    think: false,
+    thinkSupported: false
+  };
+}
+
+test('reads fragmented UTF-8 NDJSON responses across arbitrary byte and CRLF boundaries', async () => {
+  const env = await makeEnvironment();
+  const originalFetch = env.context.fetch;
+  env.context.fetch = async (url, options = {}) => {
+    if (String(url).endsWith('/api/chat')) {
+      return makeFragmentedNdjsonResponse([
+        JSON.stringify({ message: { content: 'سلام' }, done: false }),
+        JSON.stringify({ message: { content: ' دنیا' }, done: true, done_reason: 'stop' })
+      ]);
+    }
+    return originalFetch(url, options);
+  };
+
+  let emitted = '';
+  const result = await env.context.__tazinoTest.streamTranslation(
+    'Hello world.',
+    testTranslationSettings(),
+    'fa',
+    null,
+    chunk => { emitted += chunk; }
+  );
+  assert.equal(result.text, 'سلام دنیا');
+  assert.equal(emitted, 'سلام دنیا');
+  assert.equal(result.doneReason, 'stop');
+});
+
+test('preserves the final visible characters when an NDJSON error interrupts streaming', async () => {
+  const env = await makeEnvironment();
+  const originalFetch = env.context.fetch;
+  env.context.fetch = async (url, options = {}) => {
+    if (String(url).endsWith('/api/chat')) {
+      return makeFragmentedNdjsonResponse([
+        JSON.stringify({ message: { content: 'visible partial text' }, done: false }),
+        JSON.stringify({ error: 'Ollama is shutting down' })
+      ]);
+    }
+    return originalFetch(url, options);
+  };
+
+  let emitted = '';
+  await assert.rejects(
+    env.context.__tazinoTest.streamTranslation(
+      'Hello world.',
+      testTranslationSettings(),
+      'fa',
+      null,
+      chunk => { emitted += chunk; }
+    ),
+    /Ollama is shutting down/
+  );
+  assert.equal(emitted, 'visible partial text');
+});
+
+test('error flushing does not expose an incomplete think tag or hidden reasoning', async () => {
+  const env = await makeEnvironment();
+  const output = [];
+  const filter = env.context.__tazinoTest.createThinkFilter(chunk => output.push(chunk));
+  filter.push('visible text<thi');
+  filter.flushVisible();
+  assert.equal(output.join(''), 'visible text');
+
+  const hiddenOutput = [];
+  const hiddenFilter = env.context.__tazinoTest.createThinkFilter(chunk => hiddenOutput.push(chunk));
+  hiddenFilter.push('visible text<think>private reasoning');
+  hiddenFilter.flushVisible();
+  assert.equal(hiddenOutput.join(''), 'visible text');
+});
