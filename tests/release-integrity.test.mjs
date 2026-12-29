@@ -262,7 +262,8 @@ test('model setup helpers and benchmark assets are present', async () => {
   assert.match(importShell, /zenity|kdialog/);
   assert.match(importPowerShell, /GetUnresolvedProviderPathFromPSPath/);
   assert.match(importShell, /model_path=.*sed/);
-  assert.match(shell, /folder_input=.*sed/);
+  const setupShellForPath = await read('scripts/setup-model.sh');
+  assert.match(setupShellForPath, /folder_input=.*sed/);
   assert.equal(await exists('update.json'), true);
   const update = JSON.parse(await read('update.json'));
   const manifestForUpdate = JSON.parse(await read('manifest.json'));

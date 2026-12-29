@@ -237,7 +237,6 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 
 For general questions, feedback, ideas, and open-ended conversations, use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions). For a specific bug report or a feature request you want tracked, open an [Issue](https://github.com/lm9198810-design/Tazino-Translator/issues). Bug reports should include the Tazino version, Chrome version, operating system, Ollama version, model name, and clear reproduction steps. Do not post private source text, personal information, passwords, access tokens, or sensitive logs in public discussions or issues.
 
-This channel is open to everyone. To share Tazino, use the official repository link.
 
 ## About the creator
 
