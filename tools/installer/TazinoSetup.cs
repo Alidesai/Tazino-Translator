@@ -48,7 +48,9 @@ internal sealed class SetupForm : Form
     private readonly Button downloadButton = new Button();
     private readonly Button importButton = new Button();
     private readonly Button copyOriginButton = new Button();
+    private Button refreshModelButton;
     private bool busy;
+    private bool connectionCheckInProgress;
     private bool ollamaOnline;
     private bool modelInstalled;
 
@@ -70,7 +72,16 @@ internal sealed class SetupForm : Form
 
         BuildInterface();
         Load += async delegate { await RefreshConnectionAsync(); };
-        FormClosing += delegate { http.Dispose(); };
+        FormClosing += delegate(object sender, FormClosingEventArgs e)
+        {
+            if (busy || connectionCheckInProgress)
+            {
+                e.Cancel = true;
+                SetStatus("برای جلوگیری از ناقص‌شدن دریافت یا ثبت مدل، پس از پایان عملیات این پنجره را ببندید.");
+                return;
+            }
+            http.Dispose();
+        };
     }
 
     private void BuildInterface()
@@ -198,7 +209,7 @@ internal sealed class SetupForm : Form
         importButton.Click += async delegate { await ImportExistingAsync(); };
         modelCard.Controls.Add(importButton);
 
-        Button refreshModelButton = new Button();
+        refreshModelButton = new Button();
         refreshModelButton.Text = "بررسی وضعیت";
         StyleButton(refreshModelButton, false);
         refreshModelButton.SetBounds(442, 122, 160, 38);
@@ -272,17 +283,20 @@ internal sealed class SetupForm : Form
 
     private void UpdateControls()
     {
-        refreshButton.Enabled = !busy;
-        allowOriginButton.Enabled = !busy;
-        copyOriginButton.Enabled = !busy;
-        downloadButton.Enabled = !busy && ollamaOnline && !modelInstalled;
-        importButton.Enabled = !busy && ollamaOnline && !modelInstalled;
+        bool operationActive = busy || connectionCheckInProgress;
+        refreshButton.Enabled = !operationActive;
+        if (refreshModelButton != null) refreshModelButton.Enabled = !operationActive;
+        allowOriginButton.Enabled = !operationActive;
+        copyOriginButton.Enabled = !operationActive;
+        downloadButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
+        importButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
     }
 
     private async Task RefreshConnectionAsync()
     {
-        if (busy) return;
-        refreshButton.Enabled = false;
+        if (busy || connectionCheckInProgress) return;
+        connectionCheckInProgress = true;
+        UpdateControls();
         connectionValue.Text = "در حال بررسی اتصال…";
         connectionValue.ForeColor = Color.FromArgb(129, 199, 255);
         connectionDetail.Text = "در حال خواندن وضعیت سرویس و فهرست مدل‌ها";
@@ -326,7 +340,7 @@ internal sealed class SetupForm : Form
         }
         finally
         {
-            refreshButton.Enabled = !busy;
+            connectionCheckInProgress = false;
             UpdateControls();
         }
     }
@@ -491,7 +505,7 @@ internal sealed class SetupForm : Form
         }
 
         string partialPath = modelPath + "." + Guid.NewGuid().ToString("N") + ".part";
-        bool downloaded = false;
+
         try
         {
             SetBusy(true, "در حال دریافت فایل رسمی مدل؛ این فایل حدود ۱٫۹۱ گیگابایت است.");
