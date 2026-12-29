@@ -1020,6 +1020,32 @@ function addToHistory(text, target, translation) {
   });
 }
 
+async function prepareHistoryBackupRemoval(id, removedEntry) {
+  const store = chrome.storage?.local;
+  if (!store?.get || !store?.set) return null;
+
+  const keys = [HISTORY_KEY, 'tarjomanHistory'];
+  const data = await store.get(keys);
+  const original = {};
+  const filtered = {};
+
+  for (const key of keys) {
+    if (!Array.isArray(data?.[key])) continue;
+    original[key] = data[key];
+    filtered[key] = data[key].filter((item, index) => {
+      const normalized = normalizeHistoryEntry(item, index);
+      if (!normalized) return true;
+      const sameEntry = removedEntry &&
+        normalized.text === removedEntry.text &&
+        normalized.target === removedEntry.target;
+      return normalized.id !== id && !sameEntry;
+    });
+  }
+
+  const changed = Object.keys(original).some(key => filtered[key].length !== original[key].length);
+  return changed ? { store, original, filtered } : null;
+}
+
 function removeHistoryItem(id) {
   return queueHistoryOp(async () => {
     await storageMigrationReady;
@@ -1029,8 +1055,22 @@ function removeHistoryItem(id) {
     const raw = Array.isArray(data?.[HISTORY_KEY]) ? data[HISTORY_KEY] : [];
     const history = raw.map(normalizeHistoryEntry).filter(Boolean).slice(0, HISTORY_LIMIT);
     if (!id) return history;
+
+    const removedEntry = history.find(item => item.id === id) || null;
     const next = history.filter(item => item.id !== id);
-    if (next.length !== history.length) await store.set({ [HISTORY_KEY]: next });
+    const sessionChanged = next.length !== history.length;
+    const backup = await prepareHistoryBackupRemoval(id, removedEntry);
+
+    try {
+      if (sessionChanged) await store.set({ [HISTORY_KEY]: next });
+      if (backup) await backup.store.set(backup.filtered);
+    } catch (error) {
+      // Keep at least one usable copy if either side of the cleanup fails.
+      if (sessionChanged) {
+        try { await store.set({ [HISTORY_KEY]: history }); } catch { /* legacy backup remains available */ }
+      }
+      throw error;
+    }
     return next;
   });
 }

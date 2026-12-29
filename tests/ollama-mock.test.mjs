@@ -510,3 +510,29 @@ test('clearing history also removes the legacy persistent backup so deleted entr
   assert.equal(env.local.values.tazinoHistory, undefined);
   assert.equal(env.local.values.tarjomanHistory, undefined);
 });
+
+
+test('deleting one history item also removes its copies from legacy backups', async () => {
+  const env = await makeEnvironment();
+  env.session.values.tazinoHistory = [
+    { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
+    { id: 'keep-session', text: 'keep-session', target: 'en', translation: 'Keep', ts: 2 }
+  ];
+  env.local.values.tazinoHistory = [
+    { id: 'backup-delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
+    { id: 'keep-current-backup', text: 'keep-current', target: 'fa', translation: 'باقی بماند', ts: 3 }
+  ];
+  env.local.values.tarjomanHistory = [
+    { id: 'legacy-delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
+    { id: 'keep-legacy-backup', text: 'keep-legacy', target: 'en', translation: 'Keep legacy', ts: 4 }
+  ];
+
+  const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
+  assert.equal(result.ok, true);
+  assert.equal(env.session.values.tazinoHistory.length, 1);
+  assert.equal(env.session.values.tazinoHistory[0].id, 'keep-session');
+  assert.equal(env.local.values.tazinoHistory.length, 1);
+  assert.equal(env.local.values.tazinoHistory[0].id, 'keep-current-backup');
+  assert.equal(env.local.values.tarjomanHistory.length, 1);
+  assert.equal(env.local.values.tarjomanHistory[0].id, 'keep-legacy-backup');
+});
