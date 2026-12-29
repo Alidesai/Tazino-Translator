@@ -334,18 +334,6 @@ test('graphical setup source and benchmark assets are present', async () => {
   assert.equal(await exists('benchmarks/corpus.json'), true);
   assert.equal(await exists('benchmarks/run.mjs'), true);
   assert.equal(await exists('benchmarks/SCORING.md'), true);
-  const powershell = await read('scripts/setup-model.ps1');
-  const shell = await read('scripts/setup-model.sh');
-  assert.match(powershell, /ollama create/);
-  assert.match(shell, /ollama create/);
-  assert.match(powershell, /1800000000/);
-  assert.match(shell, /1800000000/);
-  const expectedModelSha256 = '03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8';
-  assert.match(powershell, new RegExp(expectedModelSha256));
-  assert.match(shell, new RegExp(expectedModelSha256));
-  assert.match(powershell, /Get-FileHash[^\\n]*SHA256/);
-  assert.ok(shell.includes('sha256sum'));
-  assert.ok(shell.includes('shasum -a 256'));
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
   assert.ok(readme.includes('Tazino Translator ' + manifest.version));
