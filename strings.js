@@ -124,7 +124,7 @@
       updateAvailableTitle: 'نسخهٔ تازهٔ تازینو آماده است',
       updateAvailableBody: 'نسخهٔ {0} منتشر شده است. برای دریافت آن به صفحهٔ رسمی دانلود بروید.',
       updateOpen: 'مشاهدهٔ نسخه',
-      updateLater: 'بعداً'
+      updateDismiss: 'بستن'
     },
     en: {
       appTitle: 'Tazino',
@@ -249,7 +249,7 @@
       updateAvailableTitle: 'A new Tazino version is available',
       updateAvailableBody: 'Version {0} has been published. Open the official download page to get it.',
       updateOpen: 'View update',
-      updateLater: 'Later'
+      updateDismiss: 'Dismiss'
     }
   };
   const FALLBACK = 'fa';
