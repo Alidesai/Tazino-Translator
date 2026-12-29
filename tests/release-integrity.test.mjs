@@ -4,6 +4,7 @@ import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -255,9 +256,15 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /SHA256\.Create\(\)/);
   assert.match(gui, /OLLAMA_ORIGINS/);
   assert.match(gui, /EnvironmentVariableTarget\.User/);
-  assert.match(gui, /chrome-extension:\/\/dldampaeegconaepckacncgffjngkpmp/);
-  assert.match(gui, /CreateNoWindow = true/);
+  assert.match(gui, /effectiveValue = String\.IsNullOrWhiteSpace\(userValue\) \? machineValue : userValue/);
+  assert.match(gui, /BroadcastEnvironmentChange\(\)/);
   assert.match(gui, /Arguments = "create "/);
+  assert.doesNotMatch(gui, /Replace\("\\\\", "\\\\\\\\"\)/);
+  const manifest = JSON.parse(await read('manifest.json'));
+  const digest = createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest().subarray(0, 16);
+  const extensionId = [...digest].map(byte => String.fromCharCode(97 + (byte >> 4), 97 + (byte & 15))).join('');
+  assert.ok(gui.includes('chrome-extension://' + extensionId), 'The native assistant must target the fixed manifest extension ID.');
+  assert.match(gui, /CreateNoWindow = true/);
   assert.match(setup, /Tazino Setup\.exe/);
   assert.doesNotMatch(setup + pages, /Tazino_Ollama_Access\.bat|buildWindowsOllamaHelper|powershell -ExecutionPolicy|bash \.\/scripts/i);
 });
