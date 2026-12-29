@@ -111,6 +111,17 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(pages, /downloadHelperButton\.hidden = platform !== 'windows'/);
 });
 
+test('reading the setup guide is informational and never gates translation', async () => {
+  const popup = await read('popup.js');
+  const background = await read('background.js');
+  const begin = popup.slice(popup.indexOf('async function beginTranslation()'), popup.indexOf('function stopCurrentRequest()'));
+  const pageTranslation = background.slice(background.indexOf('async function runFrameTranslation'), background.indexOf('function sendToFrame'));
+  assert.doesNotMatch(begin, /if\s*\(!setupAccepted\)/);
+  assert.doesNotMatch(pageTranslation, /tazinoSetupAccepted|setupAccepted/);
+  assert.match(begin, /lastHealth\.state !== 'ready'/);
+  assert.match(background, /const endpoint = !overLimit \? cleanEndpoint\(settings\.endpoint\) : null/);
+});
+
 test('popup and settings scripts reference only existing static element IDs', async () => {
   for (const [htmlFile, scriptFile] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
     const html = await read(htmlFile);
