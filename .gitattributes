@@ -10,3 +10,5 @@
 /update.json export-ignore
 /README.md export-ignore
 /PRIVACY.md export-ignore
+
+/release-files.txt export-ignore
