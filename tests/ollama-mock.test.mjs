@@ -146,7 +146,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
   };
   vm.createContext(context);
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -560,4 +560,54 @@ test('single-item history deletion rolls back session data when legacy backup cl
   assert.equal(env.local.values.tazinoHistory[0].id, 'backup-delete');
 
   env.local.set = originalLocalSet;
+});
+
+
+test('parses complete NDJSON records with CRLF and ignores blank records', async () => {
+  const env = await makeEnvironment();
+  const chunks = [];
+  const record = JSON.stringify({ message: { content: 'ترجمه' }, done: false });
+  const result = env.context.__tazinoTest.parseStreamLine('  ' + record + '\r  ', chunk => chunks.push(chunk));
+  assert.deepEqual(chunks, ['ترجمه']);
+  assert.equal(result.done, false);
+  assert.equal(result.doneReason, null);
+  const blank = env.context.__tazinoTest.parseStreamLine(' \r\t ', chunk => chunks.push(chunk));
+  assert.equal(blank.done, false);
+  assert.equal(chunks.length, 1);
+});
+
+test('rejects malformed or structurally invalid NDJSON records instead of treating protocol text as translation', async () => {
+  const env = await makeEnvironment();
+  const parse = env.context.__tazinoTest.parseStreamLine;
+  assert.throws(
+    () => parse('{"message":', () => {}),
+    error => error.userFacing === true && /invalid streaming response/i.test(error.message)
+  );
+  assert.throws(
+    () => parse('[]', () => {}),
+    error => error.userFacing === true && /invalid streaming response/i.test(error.message)
+  );
+});
+
+test('keeps already parsed chunks available when a later NDJSON record reports a server error', async () => {
+  const env = await makeEnvironment();
+  const parse = env.context.__tazinoTest.parseStreamLine;
+  const received = [];
+  parse(JSON.stringify({ message: { content: 'partial translation' }, done: false }), chunk => received.push(chunk));
+  assert.throws(
+    () => parse(JSON.stringify({ error: 'Ollama is shutting down' }), chunk => received.push(chunk)),
+    /Ollama is shutting down/
+  );
+  assert.equal(received.join(''), 'partial translation');
+});
+
+test('removes think blocks even when protocol content splits the tags across chunks', async () => {
+  const env = await makeEnvironment();
+  const output = [];
+  const filter = env.context.__tazinoTest.createThinkFilter(chunk => output.push(chunk));
+  filter.push('visible start<thi');
+  filter.push('nk>private reasoning</thi');
+  filter.push('nk>visible end');
+  filter.flush();
+  assert.equal(output.join(''), 'visible startvisible end');
 });
