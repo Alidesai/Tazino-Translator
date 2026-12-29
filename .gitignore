@@ -12,3 +12,6 @@ Desktop.ini
 # Logs and temp files
 *.log
 *.tmp
+
+# Local benchmark outputs may contain private source text
+benchmarks/results*.json

@@ -147,7 +147,7 @@
       <h2>نکته‌های کاربردی</h2>
       <ul>
         <li><strong>متن بلند:</strong> سقف هر درخواست ۶۰ هزار نویسه است. متن به بخش‌های کوچک‌تر تقسیم و به‌ترتیب ترجمه می‌شود؛ نوار پیشرفت تعداد بخش‌ها را نشان می‌دهد.</li>
-        <li><strong>انتخاب مدل:</strong> Hy-MT3 مدل پیش‌فرض است، اما می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را از <a href="options.html">تنظیمات</a> انتخاب کنید. تغییر بلافاصله ذخیره می‌شود؛ کیفیت، سرعت و پشتیبانی زبان‌ها به مدل بستگی دارد.</li>
+        <li><strong>انتخاب مدل:</strong> Hy-MT3 مدل پیش‌فرض است، اما می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را از <a href="options.html">تنظیمات</a> انتخاب کنید. انتخاب مدل ذخیره می‌شود؛ کیفیت، سرعت و پشتیبانی زبان‌ها به مدل بستگی دارد. برای دریافت و ثبت خودکار مدل پیش‌فرض، اسکریپت مناسب سیستم‌عامل را از پوشهٔ <code>scripts</code> اجرا کنید.</li>
         <li><strong>Think:</strong> فقط برای مدل‌هایی که این قابلیت را پشتیبانی می‌کنند فعال می‌شود. مدل پیش‌فرض Hy-MT3 به Think نیاز ندارد.</li>
         <li><strong>بارگذاری مدل:</strong> اگر Ollama تازه باز شده است، می‌توانید مدل را از تنظیمات از قبل بارگذاری کنید تا ترجمهٔ اول سریع‌تر شروع شود.</li>
       </ul>
@@ -157,7 +157,7 @@
       <h2>Useful notes</h2>
       <ul>
         <li><strong>Long text:</strong> each request accepts up to 60,000 characters. Text is split into smaller parts and translated in order; the progress bar shows the current part.</li>
-        <li><strong>Choose a model:</strong> Hy-MT3 is the default, but you can select any installed model compatible with Ollama's chat API in <a href="options.html">Settings</a>. Changes are saved immediately; quality, speed, and language coverage depend on the selected model.</li>
+        <li><strong>Choose a model:</strong> Hy-MT3 is the default, but you can select any installed model compatible with Ollama's chat API in <a href="options.html">Settings</a>. The selection is saved; quality, speed, and language coverage depend on the selected model. Run the matching script in the <code>scripts</code> folder to download and register the default model.</li>
         <li><strong>Think:</strong> available only when the selected model supports it. The default Hy-MT3 model does not need Think.</li>
         <li><strong>Load model:</strong> after opening Ollama, you can preload the model from Settings to make the first translation start faster.</li>
       </ul>
@@ -200,6 +200,8 @@
         <li><strong>اتصال برقرار نیست:</strong> خود برنامهٔ Ollama را باز کنید و وضعیت اتصال را دوباره بررسی کنید.</li>
         <li><strong>مدل پیدا نشد:</strong> در تنظیمات، نام مدل نصب‌شده را انتخاب کنید. برای مدل پیش‌فرض باید <code>Hy-MT3-1.8B-Q8_0</code> دیده شود.</li>
         <li><strong>ترجمه کند است:</strong> بار اول ممکن است به‌دلیل بارگذاری مدل طول بکشد. پس از آن، تا زمانی که مدل در حافظه بماند، درخواست‌ها سریع‌ترند.</li>
+        <li><strong>خطای دسترسی یا مبدأ:</strong> مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> بررسی کنید و پس از تغییر، Ollama را کاملاً ببندید و دوباره باز کنید. از مجازکردن همهٔ افزونه‌ها با <code>chrome-extension://*</code> خودداری کنید.</li>
+        <li><strong>خطای API مدل:</strong> مطمئن شوید مدل در Ollama نصب است و از API گفت‌وگوی آن پشتیبانی می‌کند؛ مدل را در تنظیمات دوباره انتخاب و اتصال را تازه‌سازی کنید.</li>
         <li><strong>نتیجه ناقص است:</strong> متن را کوتاه‌تر کنید یا آن را در چند بخش جداگانه بفرستید.</li>
       </ul>
       <p class="note"><a href="setup.html">راه‌اندازی</a> · <a href="options.html">تنظیمات</a> · <a href="privacy.html">حریم خصوصی</a></p>
@@ -211,6 +213,8 @@
         <li><strong>No connection:</strong> open the Ollama app yourself and refresh the connection status.</li>
         <li><strong>Model not found:</strong> choose the installed model in Settings. The default should appear as <code>Hy-MT3-1.8B-Q8_0</code>.</li>
         <li><strong>Slow translation:</strong> the first request may take longer while the model loads. Later requests are faster while it stays in memory.</li>
+        <li><strong>Origin or access error:</strong> check that the exact extension origin is listed in <code>OLLAMA_ORIGINS</code>, then fully quit and reopen Ollama. Do not allow every extension with <code>chrome-extension://*</code>.</li>
+        <li><strong>Model API error:</strong> confirm that the model is installed and supports Ollama's chat API, then reselect it in Settings and refresh the connection.</li>
         <li><strong>Incomplete result:</strong> shorten the text or send it in a few smaller selections.</li>
       </ul>
       <p class="note"><a href="setup.html">Setup</a> · <a href="options.html">Settings</a> · <a href="privacy.html">Privacy</a></p>

@@ -6,6 +6,17 @@
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
+## مسیر راه‌اندازی در یک نگاه
+
+```mermaid
+flowchart TD
+  A[Install and open Ollama] --> B[Run the included model setup script]
+  B --> C[Load Tazino in Chrome]
+  C --> D[Allow this extension's exact origin]
+  D --> E[Confirm the privacy notice]
+  E --> F[Translate locally]
+```
+
 ## چرا تازینو؟ نقاط قوت برای استفادهٔ روزمره
 
 - **آزادی انتخاب مدل:** Hy-MT3-1.8B مدل پیش‌فرض و پیشنهادی است، اما استفاده از آن اجباری نیست. تازینو مدل‌های در دسترس Ollama را شناسایی می‌کند و اجازه می‌دهد مدل سازگار دیگری را از تنظیمات انتخاب کنید. مدل جایگزین باید در Ollama نصب شده و با API گفت‌وگوی آن سازگار باشد؛ کیفیت، سرعت، پشتیبانی زبان‌ها و مصرف منابع به مدل انتخاب‌شده بستگی دارد.
@@ -26,7 +37,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل به همراه افزونه دانلود نمی‌شود. باید آن را جداگانه دریافت و در Ollama ثبت کنید. بعد از آماده شدن این موارد، ترجمه با مدل محلی پیش‌فرض حتی بدون اینترنت هم کار می‌کند. برای دریافت نسخه‌های جدید خود افزونه باید ZIP تازه را از GitHub بگیرید و آن را دستی بارگذاری کنید.
+مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، اسکریپت همراه تازینو فایل رسمی مدل را دانلود و در Ollama ثبت می‌کند؛ لازم نیست این مرحله را با ساخت دستی Modelfile انجام دهید. افزونه همچنان باید جداگانه در Chrome بارگذاری شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
 
 ## دریافت، نصب و راه‌اندازی
 
@@ -49,25 +60,23 @@
 
 ### ۳. دریافت و ثبت مدل پیش‌فرض
 
-مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0` است و همراه افزونه دانلود نمی‌شود. فایل رسمی [Hy-MT3-1.8B-Q8_0.gguf از Tencent](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true) را دانلود کنید و در یک پوشهٔ جداگانه قرار دهید.
+پس از نصب و بازکردن Ollama، برای دریافت و ثبت مدل از اسکریپت همراه تازینو استفاده کنید:
 
-در ویندوز، PowerShell را در همان پوشه باز کنید و اجرا کنید:
+- **Windows:** از ریشهٔ پوشهٔ استخراج‌شده، PowerShell را باز کنید و اجرا کنید:
 
-~~~powershell
-Set-Content -Path Modelfile -Encoding Ascii -Value 'FROM ./Hy-MT3-1.8B-Q8_0.gguf'
-ollama create Hy-MT3-1.8B-Q8_0 -f .\Modelfile
-ollama list
-~~~
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1
+  ```
 
-در macOS یا Linux، Terminal را در همان پوشه باز کنید و اجرا کنید:
+- **macOS و Linux:** از ریشهٔ همان پوشه، Terminal را باز کنید و اجرا کنید:
 
-~~~sh
-printf 'FROM ./Hy-MT3-1.8B-Q8_0.gguf\n' > Modelfile
-ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile
-ollama list
-~~~
+  ```sh
+  bash ./scripts/setup-model.sh
+  ```
 
-در خروجی `ollama list` باید `Hy-MT3-1.8B-Q8_0` را ببینید؛ ممکن است Ollama آن را با پسوند `:latest` نشان دهد. تازینو هر دو نام را یکسان تشخیص می‌دهد.
+این اسکریپت فایل رسمی Tencent را دانلود می‌کند، اندازهٔ فایل را برای تشخیص دانلود ناقص بررسی می‌کند و آن را با نام `Hy-MT3-1.8B-Q8_0` در Ollama ثبت می‌کند. اگر مدل از قبل نصب باشد، دوباره دانلود نمی‌شود. اگر Ollama باز نباشد یا دانلود/ثبت مدل شکست بخورد، اسکریپت متوقف می‌شود و فایل موقت را برای عیب‌یابی نگه می‌دارد.
+
+این اسکریپت Ollama را نصب، اجرا یا پیکربندی نمی‌کند. اگر ترجیح می‌دهید مدل را دستی وارد کنید، [فایل رسمی GGUF](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true) را دریافت کنید، در کنار آن فایلی به نام `Modelfile` با محتوای `FROM ./Hy-MT3-1.8B-Q8_0.gguf` بسازید و `ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile` را اجرا کنید.
 
 ### ۴. اجازهٔ اتصال تازینو به Ollama
 
@@ -146,12 +155,6 @@ Ollama را باز نگه دارید، وضعیت اتصال را در تازی�
 
 ---
 
-## Project license and third-party components
-
-Tazino's original project code and materials are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE). Noncommercial use, modification, and redistribution are permitted under its terms. Commercial use of the project's own materials is not permitted. Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
-
-The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately. The model's license and conditions are set by its publisher and are separate from Tazino's project license.
-
 ---
 
 # English
@@ -161,6 +164,17 @@ The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/H
 Tazino is a Chrome extension for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
+
+## Setup at a glance
+
+```mermaid
+flowchart TD
+  A[Install and open Ollama] --> B[Run the included model setup script]
+  B --> C[Load Tazino in Chrome]
+  C --> D[Allow this extension's exact origin]
+  D --> E[Confirm the privacy notice]
+  E --> F[Translate locally]
+```
 
 ## Why Tazino? Practical strengths for everyday use
 
@@ -199,24 +213,15 @@ Users can download Tazino from the public GitHub repository and load it locally 
 
 ## Set up Ollama and the model
 
-1. Install [Ollama](https://ollama.com/download) and open it yourself. Tazino does not start or shut down Ollama.
-2. Download Tencent's [Hy-MT3-1.8B-Q8_0 GGUF model](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true) (about 1.91 GB) and save it in a separate folder.
-3. In PowerShell (Windows) or Terminal (macOS/Linux), open that folder and run the matching commands:
+1. Install [Ollama](https://ollama.com/download) and open it yourself. Tazino does not install, start, or shut down Ollama.
+2. Run the model setup script included in the Tazino ZIP:
+   - **Windows:** open PowerShell at the extracted Tazino folder and run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`.
+   - **macOS/Linux:** open Terminal at the extracted Tazino folder and run `bash ./scripts/setup-model.sh`.
+3. The script downloads Tencent's official Hy-MT3-1.8B Q8_0 GGUF (about 1.91 GB), checks that the file is not obviously truncated, and imports it into Ollama as `Hy-MT3-1.8B-Q8_0`. It skips the download when that model is already installed. It does not install or configure Ollama.
+4. Open **Setup** in Tazino to allow the exact extension origin in `OLLAMA_ORIGINS`. On Windows, use the generated helper and then fully quit and reopen Ollama. On macOS/Linux, follow the OS-specific instructions shown on the Setup page and restart Ollama after changing its environment.
+5. Keep Ollama running, confirm that the model appears in Tazino Settings, read the privacy notice, and press the setup confirmation button before your first translation.
 
-~~~powershell
-Set-Content -Path Modelfile -Encoding Ascii -Value 'FROM ./Hy-MT3-1.8B-Q8_0.gguf'
-ollama create Hy-MT3-1.8B-Q8_0 -f .\Modelfile
-ollama list
-~~~
-
-~~~sh
-printf 'FROM ./Hy-MT3-1.8B-Q8_0.gguf\n' > Modelfile
-ollama create Hy-MT3-1.8B-Q8_0 -f ./Modelfile
-ollama list
-~~~
-
-4. Open **Setup** in Tazino to allow its exact origin in `OLLAMA_ORIGINS`. On Windows, use the generated helper, then fully quit Ollama from its tray and reopen it. On macOS/Linux, copy the displayed origin and follow [Ollama's official guide](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama). Do not use the broad `chrome-extension://*` pattern.
-5. Keep Ollama running, confirm that the model appears in Tazino, read the privacy notice, and press the setup confirmation button before your first translation.
+The extension still has to be loaded manually through `chrome://extensions` using **Developer mode → Load unpacked**. Chrome does not install or update ordinary unpacked extensions automatically.
 
 ## Update Tazino from GitHub
 
@@ -261,3 +266,9 @@ I started Tazino because I wanted a more comfortable way to read English, especi
 I wanted more than a tool for translating a few lines. I wanted to read stories more easily, talk to bots that do not support Persian well, and improve my English along the way. That is why I built Tazino around two-way English–Persian translation and local models. This is my first software project, and I used AI tools to help with implementation; the idea, product direction, testing, revisions, and final decisions were mine. I am still learning as I build it, and Tazino is where that process started.
 
 **Original and sole creator: Ali.des.ai · December 28, 2026**
+
+## Project license and third-party components
+
+Tazino's original project code and materials are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE). Noncommercial use, modification, and redistribution are permitted under its terms. Commercial use of the project's own materials is not permitted. Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
+
+The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately. The model's license and conditions are set by its publisher and are separate from Tazino's project license.
