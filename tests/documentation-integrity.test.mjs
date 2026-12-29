@@ -72,5 +72,5 @@ test('the published default model, browser minimum, and local endpoint claims ma
   assert.match(readme, /Chrome 119/);
   assert.match(readme, /Hy-MT3-1\.8B-Q8_0/);
   assert.match(readme, /http:\/\/127\.0\.0\.1:11434/);
-  assert.match(background, /!\\['127\\.0\\.0\\.1', 'localhost'\\]\\.includes\\(parsed\\.hostname\\)/);
+  assert.ok(background.includes("!['127.0.0.1', 'localhost'].includes(parsed.hostname)"));
 });

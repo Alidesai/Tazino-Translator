@@ -20,7 +20,7 @@ test('popup error handling retains streamed text instead of clearing it', () => 
 test('popup draft records whether a restored translation is incomplete', () => {
   assert.match(popup, /resultIncomplete:\s*resultIsPartial/);
   assert.match(popup, /draft\?\.resultIncomplete === true/);
-  assert.match(popup, /showStoredResult\(translation,[\s\S]*?incomplete\)/);
+  assert.match(popup, /showStoredResult\(translation,[\s\S]*?partialReason\)/);
 });
 
 test('floating panel retains partial output and exposes retry and copy', () => {
@@ -37,7 +37,8 @@ test('floating panel retains partial output and exposes retry and copy', () => {
 });
 
 test('both interfaces distinguish output-limited or interrupted text from a full result', () => {
-  assert.match(popup, /resultIsPartial = message\.doneReason === 'length'/);
+  assert.match(popup, /resultPartialReason = message\.doneReason === 'length' \? 'output-limit' : ''/);
+  assert.match(popup, /resultIsPartial = Boolean\(resultPartialReason\)/);
   assert.match(panel, /resultNode\.dataset\.state = limited \? 'partial' : 'ready'/);
   assert.match(panel, /!\['ready', 'partial'\]\.includes\(resultNode\.dataset\.state\)/);
 });
@@ -66,14 +67,15 @@ test('a restored incomplete popup draft keeps the retry action available', () =>
   const end = popup.indexOf('\nfunction applyReadingScale()', start);
   assert.ok(start >= 0 && end > start);
   const handler = popup.slice(start, end);
-  assert.match(handler, /if \(resultIsPartial\) showRetry\(\)/);
+  assert.match(handler, /if \(resultPartialReason === 'interrupted'\) showRetry\(\)/);
   assert.match(handler, /else hideRetry\(\)/);
+  assert.match(handler, /resultPartialReason === 'output-limit'[\s\S]*?'outputLimit'/);
 });
 
 
 test('popup persists the reason for an incomplete result and restores retry only for interrupted requests', () => {
   assert.match(popup, /resultPartialReason,\s*resultTarget/);
-  assert.match(popup, /resultPartialReason === 'interrupted' showRetry\(\)/);
+  assert.match(popup, /if \(resultPartialReason === 'interrupted'\) showRetry\(\)/);
   assert.match(popup, /resultPartialReason === 'output-limit'[\s\S]*?'outputLimit'/);
   assert.match(popup, /resultPartialReason = resultIsPartial \? 'cancelled' : ''/);
   assert.match(popup, /resultPartialReason = resultIsPartial \? 'interrupted' : ''/);
