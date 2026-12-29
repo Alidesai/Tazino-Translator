@@ -1,6 +1,6 @@
 {
   "version": "1.0.2",
-  "release_url": "https://github.com/lm9198810-design/Tazino-Translator/releases",
-  "download_url": "https://github.com/lm9198810-design/Tazino-Translator/releases",
-  "sha256": null
+  "release_url": "https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v1.0.2",
+  "download_url": "https://github.com/lm9198810-design/Tazino-Translator/releases/download/v1.0.2/Tazino-Translator-1.0.2.zip",
+  "sha256": "0d50a96d48a4bf0b6f5cfc44e7b92b75719ff8332570459aee2353878c8ed2c1"
 }
