@@ -11,6 +11,11 @@ on:
         description: Public release notes (required only when publishing)
         required: false
         type: string
+  push:
+    branches:
+      - main
+    paths:
+      - .github/release-request.json
 
 permissions:
   contents: write
@@ -68,6 +73,9 @@ jobs:
 
       - name: Validate release version and tag
         id: version
+        env:
+          DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -79,6 +87,30 @@ jobs:
           VERSION="$(node -p "require('./manifest.json').version")"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "manifest.json must contain a stable x.y.z version." >&2
+            exit 1
+          fi
+
+          PUBLISH_RELEASE=false
+          RELEASE_NOTES_B64=""
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            REQUEST_VERSION="$(node -p "require('./.github/release-request.json').version || ''")"
+            REQUEST_PUBLISH="$(node -p "require('./.github/release-request.json').publish_release === true")"
+            RELEASE_NOTES_B64="$(node -p "Buffer.from(require('./.github/release-request.json').release_notes || '', 'utf8').toString('base64')")"
+            if [[ "$REQUEST_PUBLISH" != "true" || "$REQUEST_VERSION" != "$VERSION" || -z "$RELEASE_NOTES_B64" ]]; then
+              echo "The scoped release request must explicitly approve this exact version and contain release notes." >&2
+              exit 1
+            fi
+            PUBLISH_RELEASE=true
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
+            RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
+            if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
+              echo "Public release notes are required when publishing." >&2
+              exit 1
+            fi
+            RELEASE_NOTES_B64="$(printf '%s' "$RELEASE_NOTES" | base64 -w0)"
+          else
+            echo "Unsupported release trigger: $GITHUB_EVENT_NAME" >&2
             exit 1
           fi
 
@@ -101,6 +133,8 @@ jobs:
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "publish_release=$PUBLISH_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "release_notes_b64=$RELEASE_NOTES_B64" >> "$GITHUB_OUTPUT"
 
       - name: Stage and validate the clean end-user package
         env:
@@ -112,10 +146,11 @@ jobs:
           PACKAGE="$STAGE/Tazino-Translator-$VERSION"
           mkdir -p "$PACKAGE"
 
-          for path in LICENSE about.html background.js content.js guide.html lang-init.js manifest.json migration.js options.css options.html options.js pages.css pages.js popup.css popup.html popup.js privacy.html setup.html strings.js text-utils.js translation-prompts.js assets; do
-            test -e "$path" || { echo "Required release file is missing: $path" >&2; exit 1; }
+          while IFS= read -r path || [[ -n "$path" ]]; do
+            [[ -z "$path" || "$path" == \\#* ]] && continue
+            test -e "$path" || { echo "Required release path is missing: $path" >&2; exit 1; }
             cp -R "$path" "$PACKAGE/"
-          done
+          done < release-files.txt
 
           test -f "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe"
           cp "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe" "$PACKAGE/"
@@ -124,7 +159,7 @@ jobs:
           test -f "$PACKAGE/Tazino Setup.exe"
           node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
 
-          for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json; do
+          for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json release-files.txt; do
             if test -e "$PACKAGE/$forbidden"; then
               echo "Development or repository-only entry found in package: $forbidden" >&2
               exit 1
@@ -149,7 +184,7 @@ jobs:
           sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
 
       - name: Upload the test ZIP for personal verification
-        if: ${{ !inputs.publish_release }}
+        if: ${{ steps.version.outputs.publish_release != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: Tazino-Translator-${{ steps.version.outputs.version }}-test-package
@@ -160,15 +195,16 @@ jobs:
           retention-days: 7
 
       - name: Publish the versioned GitHub Release
-        if: ${{ inputs.publish_release }}
+        if: ${{ steps.version.outputs.publish_release == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_NOTES_B64: ${{ steps.version.outputs.release_notes_b64 }}
         shell: bash
         run: |
           set -Eeuo pipefail
+          RELEASE_NOTES="$(printf '%s' "$RELEASE_NOTES_B64" | base64 -d)"
           if [[ -z "$RELEASE_NOTES" ]]; then
             echo "Public release notes are required when publishing." >&2
             exit 1
