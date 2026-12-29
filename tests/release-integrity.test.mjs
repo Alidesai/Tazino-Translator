@@ -202,3 +202,20 @@ test('models without Think support never receive a think request field', async (
   assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = thinkEnabled;/);
   assert.equal(background.split('effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported').length - 1, 2);
 });
+
+test('model setup helpers and benchmark assets are present', async () => {
+  assert.equal(await exists('scripts/setup-model.ps1'), true);
+  assert.equal(await exists('scripts/setup-model.sh'), true);
+  assert.equal(await exists('benchmarks/corpus.json'), true);
+  assert.equal(await exists('benchmarks/run.mjs'), true);
+  assert.equal(await exists('benchmarks/SCORING.md'), true);
+  const powershell = await read('scripts/setup-model.ps1');
+  const shell = await read('scripts/setup-model.sh');
+  assert.match(powershell, /ollama create/);
+  assert.match(shell, /ollama create/);
+  assert.match(powershell, /1800000000/);
+  assert.match(shell, /1800000000/);
+  const manifest = JSON.parse(await read('manifest.json'));
+  const readme = await read('README.md');
+  assert.ok(readme.includes('Tazino Translator ' + manifest.version));
+});
