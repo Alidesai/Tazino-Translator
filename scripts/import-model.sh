@@ -18,13 +18,16 @@ printf '\nTazino Translator - import an existing GGUF file\n'
 command -v ollama >/dev/null 2>&1 || fail 'Ollama is not installed. Install it from https://ollama.com/download, open it, then run this script again.'
 models="$(ollama list 2>/dev/null)" || fail 'Ollama is installed, but its local server is not responding. Open Ollama and try again.'
 [[ -n "$models" ]] || fail 'Ollama responded, but its model list could not be read. Restart Ollama and try again.'
+printf 'Ollama is already installed and responding.\n'
 if printf '%s\n' "$models" | awk 'NR > 1 {print $1}' | grep -Eiq '^Hy-MT3-1\.8B-Q8_0(:latest)?$'; then
   printf "'%s' is already installed and visible to Ollama. Nothing needs to be imported.\n" "$MODEL_NAME"
   ollama show "$MODEL_NAME"
   exit 0
 fi
 model_path=''
-if command -v zenity >/dev/null 2>&1; then
+if [[ "$(uname -s)" == 'Darwin' ]] && command -v osascript >/dev/null 2>&1; then
+  model_path="$(osascript -e 'POSIX path of (choose file with prompt "Select the verified Hy-MT3 GGUF model file")' 2>/dev/null || true)"
+elif command -v zenity >/dev/null 2>&1; then
   model_path="$(zenity --file-selection --title='Select the verified Hy-MT3 GGUF model file' --file-filter='GGUF model (*.gguf) | *.gguf' 2>/dev/null || true)"
 elif command -v kdialog >/dev/null 2>&1; then
   model_path="$(kdialog --getopenfilename "$HOME" '*.gguf|GGUF model files' 2>/dev/null || true)"
