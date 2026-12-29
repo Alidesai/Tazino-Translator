@@ -168,6 +168,7 @@ test('the project uses the noncommercial license and retains the third-party fon
   const license = await read('LICENSE');
   assert.match(license, /PolyForm Noncommercial License 1\.0\.0/);
   assert.match(license, /Required Notice: Copyright \(c\) 2026 Ali\.des\.ai/);
+  assert.match(license, /SPDX-License-Identifier: PolyForm-Noncommercial-1\.0\.0/);
   assert.match(license, /Any noncommercial purpose is a permitted purpose/);
   assert.match(license, /No Other Rights/);
   assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
