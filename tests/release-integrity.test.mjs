@@ -177,10 +177,12 @@ test('the project uses the noncommercial license and retains the third-party fon
 test('public documentation has consistent project URLs, creator disclosure, and noncommercial terms', async () => {
   const readme = await read('README.md');
   const about = await read('about.html');
-  assert.ok(readme.includes('Tazino is my first software project developed with the assistance of AI tools.'));
-  assert.ok(readme.includes('تازینو نخستین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام.'));
-  assert.ok(about.includes('my first software project developed with the assistance of AI tools'));
-  assert.ok(about.includes('اولین پروژهٔ نرم‌افزاری من است که با کمک ابزارهای هوش مصنوعی توسعه داده‌ام'));
+  assert.ok(readme.includes('I started Tazino because I wanted a more comfortable way to read English.'));
+  assert.ok(readme.includes('تازینو را با یک نیاز شخصی شروع کردم.'));
+  assert.ok(readme.includes('I used AI tools to help with implementation'));
+  assert.ok(readme.includes('برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم'));
+  assert.ok(about.includes('This is my first software project, and I used AI tools to help with implementation.'));
+  assert.ok(about.includes('این اولین پروژهٔ نرم‌افزاری من است و برای پیاده‌سازی از ابزارهای هوش مصنوعی کمک گرفتم'));
   assert.ok(readme.includes('PolyForm Noncommercial License 1.0.0'));
   assert.ok(about.includes('PolyForm Noncommercial License 1.0.0'));
   assert.doesNotMatch(readme, /Tazino_Translator/);
