@@ -3,7 +3,6 @@
   'use strict';
 
   const LOCAL_KEYS = Object.freeze({
-    tazinoSetupAccepted: 'tarjomanSetupAccepted',
     tazinoPanelReadingScale: 'tarjomanPanelReadingScale'
   });
 
