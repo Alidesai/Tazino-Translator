@@ -31,7 +31,13 @@ Write-Host 'Tazino Translator - model download and setup' -ForegroundColor Cyan
 if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { Stop-Setup 'Ollama is not installed. Install it from https://ollama.com/download, open it, then run this script again.' }
 $models = @(& ollama list 2>$null)
 if ($LASTEXITCODE -ne 0 -or -not $models) { Stop-Setup 'Ollama is installed, but its local server or model list is not responding. Open Ollama and try again.' }
-if (($models -join [Environment]::NewLine) -match '(?im)^\s*Hy-MT3-1\.8B-Q8_0(?::latest)?\s') { Write-Host "'$ModelName' is already installed. No download is needed." -ForegroundColor Green; exit 0 }
+Write-Host 'Ollama is already installed and responding.' -ForegroundColor Green
+if (($models -join [Environment]::NewLine) -match '(?im)^\s*Hy-MT3-1\.8B-Q8_0(?::latest)?\s') {
+  & ollama show $ModelName | Out-Host
+  if ($LASTEXITCODE -ne 0) { Stop-Setup "Ollama listed '$ModelName' but could not inspect it. Check the model before continuing." }
+  Write-Host "'$ModelName' is already installed and verified. No download is needed." -ForegroundColor Green
+  exit 0
+}
 Write-Host 'Download size: about 1.91 GB. Additional disk space is needed temporarily.'
 $answer = Read-Host 'Do you want Tazino to download this model? [Y/N]'
 if ($answer -notmatch '^(y|yes)$') { Write-Host 'No files were downloaded. If you already have the GGUF file, run scripts\import-model.ps1 instead.'; exit 0 }
@@ -48,6 +54,28 @@ $modelPath = Join-Path $downloadFolder $ModelFileName
 $downloadedByScript = $false
 if (Test-Path -LiteralPath $modelPath) {
   try { Test-ModelFile $modelPath } catch { Stop-Setup "The existing file failed verification and was not changed. Choose another folder. Details: $($_.Exception.Message)" }
+  $useExisting = Read-Host "Use the verified existing file '$modelPath' and import it into Ollama? [Y/N]"
+  if ($useExisting -notmatch '^(y|yes)
+  if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) { Stop-Setup 'curl.exe was not found. Install or update Windows, then try again.' }
+  $partialPath = Join-Path $downloadFolder ("." + $ModelFileName + "." + [guid]::NewGuid().ToString('N') + '.part')
+  try {
+    Write-Host "Downloading to: $downloadFolder" -ForegroundColor Yellow
+    & curl.exe --fail --location --retry 3 --retry-delay 2 --output $partialPath $ModelUrl
+    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Check your connection and try again.' }
+    Test-ModelFile $partialPath
+    if (Test-Path -LiteralPath $modelPath) { throw 'The destination file appeared during download. It was not overwritten.' }
+    Move-Item -LiteralPath $partialPath -Destination $modelPath
+    $downloadedByScript = $true
+  } catch { Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue; Stop-Setup $_.Exception.Message }
+}
+try { Import-Model $modelPath } catch { Stop-Setup "$($_.Exception.Message) The verified GGUF file remains at: $modelPath" }
+if ($downloadedByScript) {
+  $keep = Read-Host "Keep the downloaded 1.91 GB GGUF file at '$modelPath'? [y/N]"
+  if ($keep -notmatch '^(y|yes)$') { Remove-Item -LiteralPath $modelPath -Force; Write-Host 'The original download was removed. Ollama keeps its registered model data.' -ForegroundColor Green }
+  else { Write-Host "The GGUF file was kept at: $modelPath" }
+}
+Write-Host 'Setup complete. Open Tazino Settings and refresh the Ollama model list.' -ForegroundColor Green
+) { Write-Host 'Cancelled. The existing file was not changed.'; exit 0 }
 } else {
   if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) { Stop-Setup 'curl.exe was not found. Install or update Windows, then try again.' }
   $partialPath = Join-Path $downloadFolder ("." + $ModelFileName + "." + [guid]::NewGuid().ToString('N') + '.part')
