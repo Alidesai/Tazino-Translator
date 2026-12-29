@@ -292,6 +292,9 @@
       .tj-panel, .tj-panel.wide { width: calc(100vw - 20px); max-height: 86vh; }
       .tj-title small { display: none; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .tj-panel, .tj-progress span { animation: none !important; transition: none !important; }
+    }
   `;
 
   function buildPanel() {
@@ -833,17 +836,19 @@
       copied = false;
     }
     if (!copied) {
+      let helper = null;
       try {
-        const helper = document.createElement('textarea');
+        helper = document.createElement('textarea');
         helper.value = text;
         helper.setAttribute('readonly', '');
         helper.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
         (document.body || document.documentElement).appendChild(helper);
         helper.select();
         copied = document.execCommand('copy');
-        helper.remove();
       } catch {
         copied = false;
+      } finally {
+        helper?.remove();
       }
     }
     copyButton.classList.toggle('copied', copied);

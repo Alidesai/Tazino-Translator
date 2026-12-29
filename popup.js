@@ -854,17 +854,19 @@ async function copyResult() {
     await navigator.clipboard.writeText(text);
     copied = true;
   } catch {
+    let helper = null;
     try {
-      const helper = document.createElement('textarea');
+      helper = document.createElement('textarea');
       helper.value = text;
       helper.setAttribute('readonly', '');
       helper.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
       document.body.appendChild(helper);
       helper.select();
       copied = document.execCommand('copy');
-      helper.remove();
     } catch {
       copied = false;
+    } finally {
+      helper?.remove();
     }
   }
   clearTimeout(copyResetTimer);

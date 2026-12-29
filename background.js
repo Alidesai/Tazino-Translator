@@ -134,6 +134,12 @@ function userError(message) {
   return error;
 }
 
+function textLimitError(text) {
+  return userError(
+    `Text is too long (${String(text).length.toLocaleString('en-US')} characters). The limit is ${MAX_INPUT_CHARS.toLocaleString('en-US')} characters. Select a shorter part of the page.`
+  );
+}
+
 function abortError() {
   return new DOMException('Aborted', 'AbortError');
 }
@@ -157,17 +163,23 @@ function cleanEndpoint(value) {
 
 async function getSettings() {
   const stored = await chrome.storage.local.get([...Object.keys(DEFAULT_SETTINGS), 'settingsVersion', 'numCtx']);
-  if (stored.numCtx !== undefined) {
-    // Older versions stored a context size here; the context is now fixed.
-    delete stored.numCtx;
-    chrome.storage.local.remove('numCtx').catch(() => {});
-  }
+  const hadLegacyContextSize = stored.numCtx !== undefined;
+  delete stored.numCtx;
+
   if (stored.settingsVersion !== SETTINGS_VERSION) {
-    // One-time update for installs from older versions: start on the current default model.
-    const migrated = { ...DEFAULT_SETTINGS, ...stored, model: DEFAULT_SETTINGS.model, settingsVersion: SETTINGS_VERSION };
-    chrome.storage.local.set(migrated).catch(() => {});
+    // Persist the one-time default-model migration before returning settings to callers.
+    const migrated = {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      model: DEFAULT_SETTINGS.model,
+      settingsVersion: SETTINGS_VERSION
+    };
+    await chrome.storage.local.set(migrated);
+    if (hadLegacyContextSize) await chrome.storage.local.remove('numCtx').catch(() => {});
     return migrated;
   }
+
+  if (hadLegacyContextSize) await chrome.storage.local.remove('numCtx').catch(() => {});
   return { ...DEFAULT_SETTINGS, ...stored };
 }
 
@@ -409,8 +421,15 @@ function parseStreamLine(line, onChunk, onThinking) {
   const trimmed = line.trim();
   if (!trimmed) return { done: false };
   let item;
-  try { item = JSON.parse(trimmed); } catch { return { done: false }; }
-  if (item?.error) throw new Error(item.error);
+  try {
+    item = JSON.parse(trimmed);
+  } catch {
+    throw userError('Ollama returned an invalid streaming response. Update Ollama and try again.');
+  }
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    throw userError('Ollama returned an invalid streaming response. Update Ollama and try again.');
+  }
+  if (item.error) throw new Error(item.error);
   const message = item?.message || {};
   if (typeof message.thinking === 'string' && message.thinking) onThinking?.(message.thinking);
   if (typeof message.content === 'string' && message.content) onChunk(message.content);
@@ -424,10 +443,16 @@ function estimateTokens(text) {
 
 // Leaves enough room in the context window for the source, the instructions and the answer.
 function fitOutputTokens(settings, instruction, text) {
-  const preferred = Number(settings.maxTokens ?? DEFAULT_SETTINGS.maxTokens);
+  const requested = Number(settings.maxTokens ?? DEFAULT_SETTINGS.maxTokens);
+  const preferred = Number.isFinite(requested) && requested > 0
+    ? Math.floor(requested)
+    : DEFAULT_SETTINGS.maxTokens;
   const promptTokens = estimateTokens(instruction) + estimateTokens(text) + 64;
   const available = NUM_CTX - promptTokens - 128;
-  return Math.max(512, Math.min(preferred, available));
+  if (available < 128) {
+    throw userError('This text leaves too little room for a complete translation in the model context. Select a shorter part and try again.');
+  }
+  return Math.min(preferred, Math.floor(available));
 }
 
 async function streamSinglePart(text, context, externalSignal, emit, onThinking) {
@@ -569,9 +594,7 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   const target = normalizeTarget(targetLanguage);
   const source = normalizeSourceText(text).trim();
   if (!source) throw userError('No text to translate.');
-  if (source.length > MAX_INPUT_CHARS) {
-    throw userError(`Text is too long (${source.length.toLocaleString('en-US')} characters). The limit is ${MAX_INPUT_CHARS.toLocaleString('en-US')} characters. Select a shorter part of the page.`);
-  }
+  if (source.length > MAX_INPUT_CHARS) throw textLimitError(source);
 
   const endpoint = cleanEndpoint(settings.endpoint);
   const parts = buildTranslationParts(source, getInputLimit(target));
@@ -643,7 +666,7 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     const endpoint = setupAccepted ? cleanEndpoint(settings.endpoint) : null;
     const requested = normalizeTarget(targetLanguage || settings.targetLanguage);
     const target = resolveTargetLanguage(cleanSource, requested, auto !== false);
-    const parts = countParts(cleanSource, target);
+    const parts = cleanSource.length > MAX_INPUT_CHARS ? 1 : countParts(cleanSource, target);
     const thinking = setupAccepted
       ? await getThinkingState(endpoint, settings.model, settings.think)
       : { supported: false, enabled: false };
@@ -692,6 +715,10 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     const sendFrame = message => {
       if (isCurrent()) sendToFrame(tabId, displayFrameId, message).catch(() => {});
     };
+    if (cleanSource.length > MAX_INPUT_CHARS) {
+      sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource).message });
+      return;
+    }
     const result = await streamTranslation(cleanSource, effectiveSettings, target, controller.signal, chunk => {
       sendFrame({ type: 'TAZINO_TRANSLATE_CHUNK', requestId, chunk });
     }, {
@@ -939,6 +966,11 @@ chrome.runtime.onConnect.addListener(port => {
       if (!source) return;
       const requested = message.target || settings.targetLanguage;
       const target = resolveTargetLanguage(source, requested, message.auto !== false);
+      if (source.length > MAX_INPUT_CHARS) {
+        safePost({ type: 'start', requestNumber: currentRequest, target, parts: 1 });
+        safePost({ type: 'error', requestNumber: currentRequest, error: textLimitError(source).message });
+        return;
+      }
       const parts = countParts(source, target);
       const thinking = await getThinkingState(endpoint, settings.model, settings.think);
       if (controller !== thisController || disconnected) return;
