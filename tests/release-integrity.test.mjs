@@ -114,10 +114,11 @@ test('setup page shows only the current operating system instructions', async ()
 test('reading the setup guide is informational and never gates translation', async () => {
   const popup = await read('popup.js');
   const background = await read('background.js');
-  const begin = popup.slice(popup.indexOf('async function beginTranslation()'), popup.indexOf('function stopCurrentRequest()'));
-  const pageTranslation = background.slice(background.indexOf('async function runFrameTranslation'), background.indexOf('function sendToFrame'));
+  const beginStart = popup.indexOf('async function beginTranslation()');
+  const beginEnd = popup.indexOf('async function swapDirection()', beginStart);
+  const begin = popup.slice(beginStart, beginEnd);
   assert.doesNotMatch(begin, /if\s*\(!setupAccepted\)/);
-  assert.doesNotMatch(pageTranslation, /tazinoSetupAccepted|setupAccepted/);
+  assert.doesNotMatch(background, /tazinoSetupAccepted|setupAccepted/);
   assert.match(begin, /lastHealth\.state !== 'ready'/);
   assert.match(background, /const endpoint = !overLimit \? cleanEndpoint\(settings\.endpoint\) : null/);
 });
