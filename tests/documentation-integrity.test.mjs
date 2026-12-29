@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+async function read(path) {
+  return readFile(new URL('../' + path, import.meta.url), 'utf8');
+}
+
+test('published version metadata remains synchronized without advertising unreleased main commits', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const update = JSON.parse(await read('update.json'));
+  const releaseRequest = JSON.parse(await read('.github/release-request.json'));
+  const readme = await read('README.md');
+  const bugForm = await read('.github/ISSUE_TEMPLATE/bug_report.yml');
+
+  assert.equal(update.version, manifest.version);
+  assert.equal(releaseRequest.version, manifest.version);
+  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + manifest.version);
+  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + manifest.version + '/Tazino-Translator-' + manifest.version + '.zip');
+  assert.match(update.sha256, /^[a-f0-9]{64}$/i);
+  assert.ok(readme.includes('Tazino Translator ' + manifest.version));
+  assert.ok(bugForm.includes('placeholder: ' + manifest.version));
+});
+
+test('README and user guide explain the full input cap and direction-specific model part limits', async () => {
+  const readme = await read('README.md');
+  const guide = await read('guide.html');
+  assert.match(readme, /۶۰ هزار نویسه/);
+  assert.match(readme, /۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی/);
+  assert.match(readme, /up to 60,000 characters/);
+  assert.match(readme, /10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English/);
+  assert.match(guide, /هر ورودی حداکثر ۶۰ هزار نویسه/);
+  assert.match(guide, /۱۰ هزار نویسه در ترجمهٔ انگلیسی به فارسی و ۶ هزار نویسه در ترجمهٔ فارسی به انگلیسی/);
+  assert.match(guide, /full input can contain up to 60,000 characters/);
+  assert.match(guide, /10,000 characters for English-to-Persian and 6,000 for Persian-to-English/);
+});
+
+test('README, About, and Guide document partial-result preservation and restart-based retry in both languages', async () => {
+  const readme = await read('README.md');
+  const about = await read('about.html');
+  const guide = await read('guide.html');
+  for (const [name, content] of [['README', readme], ['About', about], ['Guide', guide]]) {
+    assert.match(content, /بخش دریافت‌شده حفظ/);
+    assert.match(content, /received (?:portion|text) is preserved/);
+  }
+  assert.match(readme, /تلاش دوباره ترجمه را از متن اصلی آغاز می‌کند/);
+  assert.match(readme, /Retry starts a fresh translation from the original source/);
+  assert.match(guide, /درخواست را از متن اصلی شروع می‌کند/);
+  assert.match(guide, /starts a fresh request from the original source/);
+  assert.match(guide, /فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند/);
+  assert.match(guide, /Only completed translations are saved in history/);
+});
+
+test('privacy documentation discloses the saved completeness status of the popup draft', async () => {
+  for (const [path, fa, en] of [
+    ['PRIVACY.md', /وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی/, /completeness status of its current result/],
+    ['privacy.html', /وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی/, /completeness status of its current result/]
+  ]) {
+    const content = await read(path);
+    assert.match(content, fa, path + ' Persian disclosure');
+    assert.match(content, en, path + ' English disclosure');
+  }
+});
+
+test('the published default model, browser minimum, and local endpoint claims match implementation', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const readme = await read('README.md');
+  const background = await read('background.js');
+  assert.equal(manifest.minimum_chrome_version, '119');
+  assert.equal(manifest.version, '1.0.2');
+  assert.match(manifest.description, /Hy-MT3 1\.8B model by default/);
+  assert.match(readme, /Chrome 119/);
+  assert.match(readme, /Hy-MT3-1\.8B-Q8_0/);
+  assert.match(readme, /http:\/\/127\.0\.0\.1:11434/);
+  assert.match(background, /!\\['127\\.0\\.0\\.1', 'localhost'\\]\\.includes\\(parsed\\.hostname\\)/);
+});
