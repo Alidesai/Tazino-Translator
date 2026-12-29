@@ -37,32 +37,42 @@ async function checkForUpdate() {
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPDATE_REQUEST_TIMEOUT);
-    let response;
     try {
-      response = await fetch(UPDATE_METADATA_URL + '?check=' + now, {
+      const response = await fetch(UPDATE_METADATA_URL + '?check=' + now, {
         cache: 'no-store',
         signal: controller.signal
       });
+      if (!response.ok) return;
+
+      const metadata = await response.json();
+      const version = String(metadata?.version || '');
+      const current = chrome.runtime.getManifest().version;
+      if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version)) return;
+
+      // A valid current/older version is a successful check even before the first release.
+      if (compareVersions(version, current) <= 0) {
+        await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
+        return;
+      }
+
+      const downloadUrl = new URL(String(metadata?.download_url || ''));
+      const releaseUrl = new URL(String(metadata?.release_url || ''));
+      const expectedDownloadPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
+      const expectedReleasePath = '/lm9198810-design/Tazino-Translator/releases/tag/v' + version;
+      if (downloadUrl.protocol !== 'https:' || downloadUrl.hostname !== 'github.com' || downloadUrl.pathname !== expectedDownloadPath || downloadUrl.search || downloadUrl.hash) return;
+      if (releaseUrl.protocol !== 'https:' || releaseUrl.hostname !== 'github.com' || releaseUrl.pathname !== expectedReleasePath || releaseUrl.search || releaseUrl.hash) return;
+      if (!/^[a-f0-9]{64}$/i.test(String(metadata?.sha256 || ''))) return;
+
+      await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
+      if (stored[UPDATE_DISMISSED_KEY] === version) return;
+
+      availableUpdateVersion = version;
+      availableUpdateUrl = releaseUrl.href;
+      $('updateDetail').textContent = tf('updateAvailableBody', version);
+      $('updateNotice').hidden = false;
     } finally {
       clearTimeout(timeout);
     }
-    if (!response.ok) return;
-    const metadata = await response.json();
-    await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
-    const version = String(metadata?.version || '');
-    const current = chrome.runtime.getManifest().version;
-    if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version) || compareVersions(version, current) <= 0) return;
-    const downloadUrl = new URL(String(metadata?.download_url || ''));
-    const releaseUrl = new URL(String(metadata?.release_url || ''));
-    const expectedDownloadPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
-    const expectedReleasePath = '/lm9198810-design/Tazino-Translator/releases/tag/v' + version;
-    if (downloadUrl.protocol !== 'https:' || downloadUrl.hostname !== 'github.com' || downloadUrl.pathname !== expectedDownloadPath || downloadUrl.search || downloadUrl.hash) return;
-    if (releaseUrl.protocol !== 'https:' || releaseUrl.hostname !== 'github.com' || releaseUrl.pathname !== expectedReleasePath || releaseUrl.search || releaseUrl.hash) return;
-    if (!/^[a-f0-9]{64}$/i.test(String(metadata?.sha256 || '')) || stored[UPDATE_DISMISSED_KEY] === version) return;
-    availableUpdateVersion = version;
-    availableUpdateUrl = releaseUrl.href;
-    $('updateDetail').textContent = tf('updateAvailableBody', version);
-    $('updateNotice').hidden = false;
   } catch {
     // Update checks are optional. Network failures never affect translation.
   }

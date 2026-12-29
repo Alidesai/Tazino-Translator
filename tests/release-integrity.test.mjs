@@ -24,7 +24,7 @@ test('update notices are weekly, manually published, and never auto-install', as
   assert.doesNotMatch(workflow, /on:\s*\n\s*push:/);
 });
 
-test('update checks retry failed requests safely and have a finite timeout', async () => {
+test('update checks retry failures safely, time out through body parsing, and cache only validated metadata', async () => {
   const popup = await read('popup.js');
   assert.match(popup, /UPDATE_SUCCESS_KEY/);
   assert.match(popup, /UPDATE_ATTEMPT_KEY/);
@@ -32,8 +32,13 @@ test('update checks retry failed requests safely and have a finite timeout', asy
   assert.match(popup, /UPDATE_REQUEST_TIMEOUT = 8000/);
   assert.match(popup, /new AbortController\(\)/);
   assert.match(popup, /signal: controller\.signal/);
+  assert.match(popup, /const metadata = await response\.json\(\)/);
   assert.match(popup, /clearTimeout\(timeout\)/);
-  assert.match(popup, /await chrome\.storage\.local\.set\(\{ \[UPDATE_SUCCESS_KEY\]: now \}\)/);
+  const check = popup.slice(popup.indexOf('async function checkForUpdate()'), popup.indexOf('async function dismissUpdateNotice()'));
+  assert.ok(check.indexOf('const metadata = await response.json()') < check.indexOf('const version = String(metadata?.version || \'\')'));
+  assert.ok(check.indexOf('const version = String(metadata?.version || \'\')') < check.indexOf('UPDATE_SUCCESS_KEY]: now'));
+  assert.ok(check.indexOf('expectedReleasePath') < check.indexOf('UPDATE_SUCCESS_KEY]: now'));
+  assert.ok(check.includes('if (compareVersions(version, current) <= 0)'));
 });
 
 test('Manifest V3 metadata is valid and matches the README release version', async () => {
