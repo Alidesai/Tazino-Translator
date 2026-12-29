@@ -48,10 +48,12 @@ test('update checks retry failures safely, time out through body parsing, and ca
 test('Manifest V3 metadata is valid and matches the README release version', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
+  const bugTemplate = await read('.github/ISSUE_TEMPLATE/bug_report.yml');
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'Tazino Translator');
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(readme, new RegExp('Tazino Translator ' + manifest.version.replace(/\./g, '\\.')));
+  assert.match(bugTemplate, new RegExp('placeholder: ' + manifest.version.replace(/\./g, '\\.')));
   assert.ok(manifest.key, 'The fixed extension key must remain present to preserve the extension ID.');
   assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*', 'https://raw.githubusercontent.com/*']);
   assert.ok(manifest.permissions.includes('activeTab'));
