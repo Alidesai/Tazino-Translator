@@ -242,7 +242,7 @@ function renderSetupHelp(health) {
   const card = $('setupHelp');
   if (!health) {
     card.hidden = true;
-    $('setupIntro').hidden = setupAccepted;
+    $('setupIntro').hidden = true;
     return;
   }
   $('setupIntro').hidden = true;
@@ -747,14 +747,6 @@ function showRetry() { $('retry').hidden = false; }
 
 async function beginTranslation() {
   if (isTranslating) return;
-  if (!setupAccepted) {
-    $('setupIntro').hidden = false;
-    $('result').textContent = t('setupGuideRequired');
-    $('result').className = 'result-content error';
-    $('copy').disabled = true;
-    setResultStatus(t('setupIntroEyebrow'), 'warn');
-    return;
-  }
   if (!lastHealth) {
     renderSetupHelp({ ok: false, state: 'checking' });
     $('result').textContent = t('setupBlockedResult');
