@@ -5,6 +5,7 @@ MODEL_NAME='Hy-MT3-1.8B-Q8_0'
 MODEL_FILE='Hy-MT3-1.8B-Q8_0.gguf'
 MODEL_URL='https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true'
 MINIMUM_BYTES=1800000000
+EXPECTED_SHA256='03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8'
 
 printf '\nTazino Translator - local model setup\n'
 printf 'This downloads Tencent official Q8_0 GGUF and imports it into Ollama.\n'
@@ -43,6 +44,19 @@ curl --fail --location --retry 3 --retry-delay 2 --output "$TMP_DIR/$MODEL_FILE"
 DOWNLOADED_BYTES="$(wc -c < "$TMP_DIR/$MODEL_FILE" | tr -d '[:space:]')"
 if [[ "$DOWNLOADED_BYTES" -lt "$MINIMUM_BYTES" ]]; then
   printf 'The downloaded file is unexpectedly small (%s bytes).\n' "$DOWNLOADED_BYTES" >&2
+  exit 1
+fi
+
+if command -v sha256sum >/dev/null 2>&1; then
+  ACTUAL_SHA256="$(sha256sum "$TMP_DIR/$MODEL_FILE" | awk '{print $1}')"
+elif command -v shasum >/dev/null 2>&1; then
+  ACTUAL_SHA256="$(shasum -a 256 "$TMP_DIR/$MODEL_FILE" | awk '{print $1}')"
+else
+  printf 'A SHA-256 utility (sha256sum or shasum) is required to verify the model.\n' >&2
+  exit 1
+fi
+if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
+  printf 'SHA-256 verification failed. Expected %s, received %s.\n' "$EXPECTED_SHA256" "$ACTUAL_SHA256" >&2
   exit 1
 fi
 

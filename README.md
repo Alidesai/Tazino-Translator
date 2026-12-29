@@ -74,7 +74,7 @@ flowchart TD
   bash ./scripts/setup-model.sh
   ```
 
-این اسکریپت فایل رسمی Tencent را دانلود می‌کند، اندازهٔ فایل را برای تشخیص دانلود ناقص بررسی می‌کند و آن را با نام `Hy-MT3-1.8B-Q8_0` در Ollama ثبت می‌کند. اگر مدل از قبل نصب باشد، دوباره دانلود نمی‌شود. اگر Ollama باز نباشد یا دانلود/ثبت مدل شکست بخورد، اسکریپت متوقف می‌شود و فایل موقت را برای عیب‌یابی نگه می‌دارد.
+این اسکریپت فایل رسمی Tencent را دانلود می‌کند، اندازه و هش SHA-256 آن را برای بررسی کامل‌بودن و اصالت فایل می‌سنجد و سپس آن را با نام `Hy-MT3-1.8B-Q8_0` در Ollama ثبت می‌کند. اگر مدل از قبل نصب باشد، دوباره دانلود نمی‌شود. اگر Ollama باز نباشد یا دانلود/ثبت مدل شکست بخورد، اسکریپت متوقف می‌شود و فایل موقت را برای عیب‌یابی نگه می‌دارد.
 
 این اسکریپت Ollama را نصب، اجرا یا پیکربندی نمی‌کند. اگر ترجیح می‌دهید مدل را دستی وارد کنید، [فایل رسمی GGUF](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true) را دریافت کنید، در کنار آن فایلی به نام `Modelfile` با محتوای `FROM ./Hy-MT3-1.8B-Q8_0.gguf` بسازید و `ollama create Hy-MT3-1.8B-Q8_0 -f Modelfile` را اجرا کنید.
 
@@ -217,7 +217,7 @@ Users can download Tazino from the public GitHub repository and load it locally 
 2. Run the model setup script included in the Tazino ZIP:
    - **Windows:** open PowerShell at the extracted Tazino folder and run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`.
    - **macOS/Linux:** open Terminal at the extracted Tazino folder and run `bash ./scripts/setup-model.sh`.
-3. The script downloads Tencent's official Hy-MT3-1.8B Q8_0 GGUF (about 1.91 GB), checks that the file is not obviously truncated, and imports it into Ollama as `Hy-MT3-1.8B-Q8_0`. It skips the download when that model is already installed. It does not install or configure Ollama.
+3. The script downloads Tencent's official Hy-MT3-1.8B Q8_0 GGUF (about 1.91 GB), verifies its size and SHA-256 checksum, and imports it into Ollama as `Hy-MT3-1.8B-Q8_0`. It skips the download when that model is already installed. It does not install or configure Ollama.
 4. Open **Setup** in Tazino to allow the exact extension origin in `OLLAMA_ORIGINS`. On Windows, use the generated helper and then fully quit and reopen Ollama. On macOS/Linux, follow the OS-specific instructions shown on the Setup page and restart Ollama after changing its environment.
 5. Keep Ollama running, confirm that the model appears in Tazino Settings, read the privacy notice, and press the setup confirmation button before your first translation.
 

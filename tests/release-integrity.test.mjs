@@ -215,6 +215,11 @@ test('model setup helpers and benchmark assets are present', async () => {
   assert.match(shell, /ollama create/);
   assert.match(powershell, /1800000000/);
   assert.match(shell, /1800000000/);
+  const expectedModelSha256 = '03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8';
+  assert.match(powershell, new RegExp(expectedModelSha256));
+  assert.match(shell, new RegExp(expectedModelSha256));
+  assert.match(powershell, /Get-FileHash[^\\n]*SHA256/);
+  assert.match(shell, /sha256sum[\\s\\S]*shasum -a 256/);
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
   assert.ok(readme.includes('Tazino Translator ' + manifest.version));

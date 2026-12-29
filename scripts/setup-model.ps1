@@ -4,6 +4,7 @@ $ModelName = 'Hy-MT3-1.8B-Q8_0'
 $ModelFileName = 'Hy-MT3-1.8B-Q8_0.gguf'
 $ModelUrl = 'https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true'
 $MinimumBytes = 1800000000
+$ExpectedSha256 = '03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8'
 
 Write-Host ''
 Write-Host 'Tazino Translator - local model setup' -ForegroundColor Cyan
@@ -39,6 +40,11 @@ try {
   $downloadedBytes = (Get-Item -LiteralPath $modelPath).Length
   if ($downloadedBytes -lt $MinimumBytes) {
     throw "The downloaded file is unexpectedly small ($downloadedBytes bytes). The file was kept at: $modelPath"
+  }
+
+  $actualSha256 = (Get-FileHash -LiteralPath $modelPath -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actualSha256 -ne $ExpectedSha256) {
+    throw "SHA-256 verification failed. Expected $ExpectedSha256, received $actualSha256. The file was kept at: $modelPath"
   }
 
   Set-Content -LiteralPath (Join-Path $tempDir 'Modelfile') -Encoding Ascii -Value "FROM ./$ModelFileName"
