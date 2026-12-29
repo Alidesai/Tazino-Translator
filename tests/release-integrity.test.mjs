@@ -283,11 +283,13 @@ test('one shared release-files manifest drives both test and release ZIP creatio
   assert.match(await read('.gitattributes'), /\/release-files\.txt export-ignore/);
 });
 
-test('privacy documentation lists only data the current extension actually stores', async () => {
-  const privacy = await read('PRIVACY.md');
-  assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
-  assert.match(privacy, /up to 15 recent translations/);
-  assert.match(privacy, /GitHub may receive your IP address/);
+test('both privacy pages list only data the current extension actually stores', async () => {
+  for (const privacy of [await read('PRIVACY.md'), await read('privacy.html')]) {
+    assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
+    assert.match(privacy, /15 recent translations|۱۵ ترجمهٔ اخیر/);
+    assert.match(privacy, /GitHub may receive your IP address|GitHub ممکن است IP/);
+  }
+  assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
 });
 
 test('Windows setup prevents closing during active network or model operations', async () => {
