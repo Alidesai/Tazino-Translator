@@ -6,8 +6,6 @@
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
-
-
 ## امکانات اصلی
 
 - **ترجمهٔ رفت‌وبرگشت:** متن را در پنجرهٔ افزونه وارد کنید یا از صفحه انتخاب کنید و با راست‌کلیک یا `Alt + T` ترجمه بگیرید.
@@ -24,7 +22,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، اسکریپت همراه تازینو فایل رسمی مدل را دانلود و در Ollama ثبت می‌کند؛ لازم نیست این مرحله را با ساخت دستی Modelfile انجام دهید. افزونه همچنان باید جداگانه در Chrome بارگذاری شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
+مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت و بررسی فایل رسمی مدل یا واردکردن فایل GGUF موجود را فراهم می‌کند و آن را در Ollama ثبت می‌کند. خود افزونه همچنان جداگانه در Chrome بارگذاری می‌شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
 
 ## دریافت، نصب و راه‌اندازی
 
@@ -38,7 +36,7 @@
 4. روی **Load unpacked** بزنید و همان پوشهٔ دارای `manifest.json` را انتخاب کنید.
 5. برای دسترسی سریع، آیکن تازینو را در نوار ابزار سنجاق کنید.
 
-برای نصب عادی از **Code → Download ZIP** استفاده نکنید؛ این آرشیو شاخهٔ توسعه است و فایل‌های غیرضروری برای کاربر نهایی را نیز دارد.
+برای نصب عادی از **Code → Download ZIP** استفاده نکنید؛ آن آرشیو بستهٔ آمادهٔ کاربر نهایی نیست و فایل اجرایی دستیار گرافیکی را ندارد. بستهٔ آماده باید از مسیر انتشار یا فایل آزمایشی رسمی دریافت شود.
 
 **نکته‌های مهم:** پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً در آن است، نه پوشهٔ والد یا خود فایل ZIP. پوشهٔ استخراج‌شده را در محل دائمی و قابل‌دسترسی (مثلاً پوشه‌ای با نام `Tazino` در Documents) نگه دارید؛ آن را بعداً جابه‌جا یا حذف نکنید، چون Chrome افزونه را از همان مسیر اجرا می‌کند. چون این نصب از فروشگاه رسمی نیست، ممکن است Chrome هشدار Developer mode یا افزونهٔ بارگذاری‌شده به‌صورت دستی نشان دهد؛ این هشدار برای روش Unpacked طبیعی است. فقط فایل‌های دریافت‌شده از مخزن رسمی تازینو را نصب کنید. Chrome نسخه‌های GitHub را خودکار دریافت نمی‌کند.
 
@@ -119,8 +117,6 @@ Ollama را باز نگه دارید و در پنجرهٔ تازینو وضعی�
 
 ---
 
----
-
 # English
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
@@ -128,8 +124,6 @@ Ollama را باز نگه دارید و در پنجرهٔ تازینو وضعی�
 Tazino is a Chrome extension for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
-
-
 
 ## Features
 
@@ -151,7 +145,7 @@ The model is downloaded separately; it is not bundled with the extension. Intern
 
 ## Install Tazino from GitHub
 
-Users can download Tazino from the public GitHub repository and load it locally as an unpacked extension in Chrome or a compatible browser. There is no separate installer package or automatic extension updater.
+The Chrome extension itself is loaded locally as an unpacked extension. The separate `Tazino Setup.exe` is a Windows graphical assistant for configuring Ollama and the model; it does not install the Chrome extension. Extension updates are checked automatically, but installed manually.
 
 1. For a published version, open the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and download that version's ZIP.
 2. Extract the ZIP and locate the folder that directly contains `manifest.json`.
@@ -159,7 +153,7 @@ Users can download Tazino from the public GitHub repository and load it locally 
 4. Select **Load unpacked** and choose the folder containing `manifest.json`.
 5. Pin Tazino to the toolbar for quick access.
 
-Do not use **Code → Download ZIP** for normal installation; that source archive also contains files that are not needed by end users.
+Do not use **Code → Download ZIP** for normal installation; it is a source archive, not the complete end-user package, and does not include the compiled Windows graphical assistant.
 
 **Important:** select the folder that directly contains `manifest.json`, not its parent folder or the ZIP file. Keep the extracted folder in a permanent location (for example, a `Tazino` folder in Documents). Do not move or delete it later; Chrome loads the extension from that exact path. Because this is not a store installation, Chrome may show a Developer mode or manually-loaded-extension warning; that is expected for an unpacked extension. Only load files downloaded from the official Tazino repository. Chrome will not fetch new GitHub versions automatically.
 
@@ -211,7 +205,6 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 ## Contact and support
 
 Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature and update request](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
-
 
 ## About the creator
 
