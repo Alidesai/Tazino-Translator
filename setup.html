@@ -83,7 +83,7 @@
       <p><strong>macOS و Linux:</strong> در Terminal و از ریشهٔ پوشهٔ تازینو اجرا کنید:</p>
       <pre><code>bash ./scripts/setup-model.sh</code></pre>
       <h3>روش دوم: واردکردن فایل GGUF موجود</h3>
-      <p>اگر فایل رسمی را قبلاً دانلود کرده‌اید، اسکریپت واردکردن را اجرا کنید. در Windows پنجرهٔ انتخاب فایل باز می‌شود؛ در macOS و Linux، اگر <code>zenity</code> یا <code>kdialog</code> موجود باشد انتخاب‌گر گرافیکی باز می‌شود و در غیر این صورت می‌توانید مسیر کامل فایل را وارد کنید. اسکریپت اندازه و SHA-256 فایل را بررسی می‌کند، برای ثبت مدل در Ollama تأیید می‌گیرد و فایل اصلی شما را جابه‌جا، کپی یا حذف نمی‌کند.</p>
+      <p>اگر فایل رسمی را قبلاً دانلود کرده‌اید، اسکریپت واردکردن را اجرا کنید. در Windows پنجرهٔ انتخاب فایل باز می‌شود؛ در macOS انتخاب‌گر فایل خود سیستم باز می‌شود؛ در Linux، اگر <code>zenity</code> یا <code>kdialog</code> موجود باشد انتخاب‌گر گرافیکی باز می‌شود و در غیر این صورت می‌توانید مسیر کامل فایل را وارد کنید. اسکریپت اندازه و SHA-256 فایل را بررسی می‌کند، برای ثبت مدل در Ollama تأیید می‌گیرد و فایل اصلی شما را جابه‌جا، کپی یا حذف نمی‌کند.</p>
       <p><strong>Windows:</strong> <code>powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1</code></p>
       <p><strong>macOS و Linux:</strong> <code>bash ./scripts/import-model.sh</code></p>
       <p class="note">این اسکریپت‌ها Ollama را نصب، اجرا، خاموش یا پیکربندی نمی‌کنند. محل دانلود فایل GGUF با محل داخلی نگهداری مدل‌های Ollama متفاوت است؛ تازینو فایل را با روش رسمی <code>ollama create</code> به Ollama معرفی می‌کند و به پوشهٔ داخلی آن دست نمی‌زند.</p>
@@ -100,7 +100,7 @@
       <p><strong>macOS and Linux:</strong> run from the Tazino folder root in Terminal:</p>
       <pre><code>bash ./scripts/setup-model.sh</code></pre>
       <h3>Method 2: import an existing GGUF file</h3>
-      <p>If you already downloaded the official file, run the import script. Windows opens a file picker. On macOS and Linux, a graphical picker is used when <code>zenity</code> or <code>kdialog</code> is available; otherwise, enter the full file path. The script verifies the file size and SHA-256, asks for confirmation before registering it in Ollama, and never moves, copies, or deletes your original file.</p>
+      <p>If you already downloaded the official file, run the import script. Windows opens a file picker. macOS uses its built-in file picker. On Linux, a graphical picker is used when <code>zenity</code> or <code>kdialog</code> is available; otherwise, enter the full file path. The script verifies the file size and SHA-256, asks for confirmation before registering it in Ollama, and never moves, copies, or deletes your original file.</p>
       <p><strong>Windows:</strong> <code>powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1</code></p>
       <p><strong>macOS and Linux:</strong> <code>bash ./scripts/import-model.sh</code></p>
       <p class="note">These scripts do not install, start, stop, or configure Ollama. The GGUF download location is separate from Ollama's internal model storage. Tazino uses the supported <code>ollama create</code> command and does not modify Ollama's internal folders.</p>
