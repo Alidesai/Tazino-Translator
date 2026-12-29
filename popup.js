@@ -236,7 +236,6 @@ function renderSetupHelp(health) {
   let title = '';
   let body = '';
   let steps = [];
-  let showModelCode = false;
 
   if (health.state === 'checking') {
     state = 'checking';
@@ -247,7 +246,6 @@ function renderSetupHelp(health) {
     title = t('setupHelpModelTitle');
     body = t('setupHelpModelBody');
     steps = ['setupHelpModelStep1', 'setupHelpModelStep2', 'setupHelpModelStep3'];
-    showModelCode = true;
   } else if (health.state === 'tags-error') {
     state = 'permission';
     title = t('setupHelpPermissionTitle');
@@ -273,7 +271,6 @@ function renderSetupHelp(health) {
     item.textContent = t(key);
     list.appendChild(item);
   }
-  $('setupHelpCodeWrap').hidden = !showModelCode;
   card.hidden = false;
 }
 
