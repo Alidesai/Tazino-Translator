@@ -262,7 +262,7 @@ test('release workflow supports manual dispatch and only a scoped release-reques
   assert.equal(workflow.split('name: Publish update metadata after the release is available').length - 1, 1);
   assert.match(workflow, /done < release-files\.txt/);
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
-  assert.match(workflow, /release-files\\.txt/);
+  assert.match(workflow, /release-files[.]txt/);
   assert.match(workflow, /git push origin HEAD:main/);
   assert.doesNotMatch(workflow, /if find \$PACKAGE[\s\S]{0,160}mkdir -p dist/);
 });
