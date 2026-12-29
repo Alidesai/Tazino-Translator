@@ -537,3 +537,27 @@ test('deleting one history item also removes its copies from legacy backups', as
   assert.equal(env.local.values.tarjomanHistory.length, 1);
   assert.equal(env.local.values.tarjomanHistory[0].id, 'keep-legacy-backup');
 });
+
+
+test('single-item history deletion rolls back session data when legacy backup cleanup fails', async () => {
+  const env = await makeEnvironment();
+  await env.send({ type: 'TAZINO_GET_HISTORY' });
+  env.session.values.tazinoHistory = [
+    { id: 'keep-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: 1 },
+    { id: 'keep-other', text: 'keep-me', target: 'en', translation: 'Keep', ts: 2 }
+  ];
+  env.local.values.tazinoHistory = [
+    { id: 'backup-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: 1 }
+  ];
+  const originalLocalSet = env.local.set.bind(env.local);
+  env.local.set = async () => { throw new Error('Injected backup storage failure.'); };
+
+  const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'keep-delete' });
+  assert.equal(result.ok, false);
+  assert.equal(env.session.values.tazinoHistory.length, 2);
+  assert.equal(env.session.values.tazinoHistory[0].id, 'keep-delete');
+  assert.equal(env.local.values.tazinoHistory.length, 1);
+  assert.equal(env.local.values.tazinoHistory[0].id, 'backup-delete');
+
+  env.local.set = originalLocalSet;
+});
