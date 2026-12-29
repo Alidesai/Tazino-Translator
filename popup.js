@@ -8,6 +8,7 @@ const UPDATE_CHECK_KEY = 'tazinoUpdateLastCheck';
 const UPDATE_DISMISSED_KEY = 'tazinoDismissedUpdate';
 const UPDATE_CHECK_INTERVAL = 7 * 24 * 60 * 60 * 1000;
 let availableUpdateUrl = '';
+let availableUpdateVersion = '';
 
 function compareVersions(left, right) {
   const a = String(left).split('.').map(Number);
@@ -29,7 +30,28 @@ async function checkForUpdate() {
     const metadata = await response.json();
     const version = String(metadata?.version || '');
     const current = chrome.runtime.getManifest().version;
-    const expectedUrl = new RegExp('^https://github\\.com/lm9198810-design/Tazino-Translator/releases/download/v' + version.replace(/\\./g, '\\\\.') + '/Tazino-Translator-' + version.replace(/\\./g, '\\\\.') + '\\.zip
+    if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version) || compareVersions(version, current) <= 0) return;
+    const url = new URL(String(metadata?.download_url || ''));
+    const expectedPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
+    if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.pathname !== expectedPath || url.search || url.hash) return;
+    if (!/^[a-f0-9]{64}$/i.test(String(metadata?.sha256 || '')) || stored[UPDATE_DISMISSED_KEY] === version) return;
+    availableUpdateVersion = version;
+    availableUpdateUrl = url.href;
+    $('updateDetail').textContent = tf('updateAvailableBody', version);
+    $('updateNotice').hidden = false;
+  } catch {
+    // Update checks are optional. Network failures never affect translation.
+  }
+}
+
+async function dismissUpdateNotice() {
+  if (!availableUpdateVersion) return;
+  await chrome.storage.local.set({ [UPDATE_DISMISSED_KEY]: availableUpdateVersion });
+  $('updateNotice').hidden = true;
+  availableUpdateUrl = '';
+  availableUpdateVersion = '';
+}
+
 const READING_SCALE_KEY = 'tazinoReadingScale';
 const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';
