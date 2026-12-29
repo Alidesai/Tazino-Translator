@@ -207,7 +207,14 @@ test('all translated internal pages have matching page dictionary keys', async (
     const source = await read(htmlFile);
     const keys = [...source.matchAll(/\bdata-i18n(?:-title|-aria)?=["']([^"']+)["']/gi)].map(match => match[1]);
     for (const key of keys) {
-      assert.match(pages, new RegExp('\\b' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\test('popup and settings localization keys exist in both languages', async () => {') + ':'),
+      assert.ok(pages.includes(key + ':'), htmlFile + ' references a missing page translation: ' + key);
+    }
+  }
+  assert.doesNotMatch(pages, /setupHelperUnavailable/);
+  assert.match(pages, /setupOriginUnavailable/);
+});
+
+test('popup and settings localization keys exist in both languages', async () => {') + ':'),
         htmlFile + ' references a missing page translation: ' + key);
     }
   }
