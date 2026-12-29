@@ -32,5 +32,5 @@ test('benchmark is local-only and never pulls models',async()=>{
   assert.match(runner,/127\.0\.0\.1/);
   assert.match(runner,/localhost/);
   assert.doesNotMatch(runner,/\/api\/pull/);
-  assert.match(runner,/never pulls models/i);
+  assert.match(runner,/never (?:downloads|pulls) models/i);
 });
