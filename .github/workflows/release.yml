@@ -14,8 +14,33 @@ on:
 permissions:
   contents: write
 jobs:
+  build-windows-setup:
+    name: Build the graphical Windows setup assistant
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Compile Tazino Setup.exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler was not found.' }
+          New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll '/out:dist\\Tazino Setup.exe' 'tools\\installer\\TazinoSetup.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation of Tazino Setup.exe failed.' }
+          if (-not (Test-Path -LiteralPath 'dist\\Tazino Setup.exe')) { throw 'Tazino Setup.exe was not produced.' }
+      - name: Upload the graphical setup assistant
+        uses: actions/upload-artifact@v4
+        with:
+          name: TazinoSetup-Windows
+          path: 'dist/Tazino Setup.exe'
+          if-no-files-found: error
+          retention-days: 1
+
   publish:
     name: Test, package, and publish the approved version
+    needs: build-windows-setup
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -26,6 +51,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Download the graphical setup assistant
+        uses: actions/download-artifact@v4
+        with:
+          name: TazinoSetup-Windows
+          path: ${{ runner.temp }}/tazino-setup
       - name: Run regression tests
         run: node --test tests/*.test.mjs
       - name: Validate release version
@@ -67,14 +97,81 @@ jobs:
           STAGE="$RUNNER_TEMP/tazino-package"
           PACKAGE="$STAGE/Tazino-Translator-$VERSION"
           mkdir -p "$PACKAGE"
-          FILES=(LICENSE PRIVACY.md README.md about.html background.js content.js guide.html lang-init.js manifest.json migration.js options.css options.html options.js pages.css pages.js popup.css popup.html popup.js privacy.html setup.html strings.js text-utils.js translation-prompts.js assets scripts)
+          FILES=(LICENSE about.html background.js content.js guide.html lang-init.js manifest.json migration.js options.css options.html options.js pages.css pages.js popup.css popup.html popup.js privacy.html setup.html strings.js text-utils.js translation-prompts.js assets)
           for path in "${FILES[@]}"; do
             test -e "$path" || { echo "Required release file is missing: $path" >&2; exit 1; }
             cp -R "$path" "$PACKAGE/"
           done
-          test -f "$PACKAGE/manifest.json"
+          test -f "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe"
+          cp "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe" "$PACKAGE/"
+          test -f "$PACKAGE/manifest.json" && test -f "$PACKAGE/Tazino Setup.exe"
           node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
-          test ! -d "$PACKAGE/tests" && test ! -d "$PACKAGE/benchmarks" && test ! -d "$PACKAGE/.github"
+          test ! -d "$PACKAGE/tests" && test ! -d "$PACKAGE/benchmarks" && test ! -d "$PACKAGE/.github" && test ! -d "$PACKAGE/scripts" && test ! -d "$PACKAGE/tools"
+          if find "$PACKAGE" -type f | grep -E '/(README|PRIVACY)\\.md$|/update\\.json
+          mkdir -p dist
+          (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip" "Tazino-Translator-$VERSION")
+          cd dist
+          sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
+          unzip -t "Tazino-Translator-$VERSION.zip"
+      - name: Upload the test ZIP for personal verification
+        if: ${{ !inputs.publish_release }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tazino-Translator-${{ steps.version.outputs.version }}-test-package
+          path: |
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip.sha256
+          retention-days: 7
+
+      - name: Publish or refresh the versioned GitHub Release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$RELEASE_NOTES" ]]; then echo "Public release notes are required when publishing." >&2; exit 1; fi
+          ZIP="dist/Tazino-Translator-$VERSION.zip"
+          CHECKSUM="$ZIP.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" "$CHECKSUM" --clobber
+            gh release edit "$TAG" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES"
+          else
+            gh release create "$TAG" "$ZIP" "$CHECKSUM" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
+          fi
+      - name: Publish update metadata after the release is available
+        if: ${{ inputs.publish_release }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          CURRENT_VERSION="$(node -p "require('./manifest.json').version")"
+          if [[ "$CURRENT_VERSION" != "$VERSION" ]]; then
+            echo "main changed during release; update metadata was not changed." >&2
+            exit 1
+          fi
+          ZIP_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Tazino-Translator-$VERSION.zip"
+          SHA256="$(awk '{print $1}' "dist/Tazino-Translator-$VERSION.zip.sha256")"
+          RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\n')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Tazino update metadata for $VERSION"
+            git push origin HEAD:main
+          fi
+; then
+            echo "Development or repository-only files entered the release ZIP." >&2
+            exit 1
+          fi
           mkdir -p dist
           (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip" "Tazino-Translator-$VERSION")
           cd dist
