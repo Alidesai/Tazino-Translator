@@ -6,6 +6,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -374,16 +375,15 @@ internal sealed class SetupForm : Form
         {
             string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User) ?? "";
             string machineValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.Machine) ?? "";
+            // On Windows, the user-level variable takes precedence over the machine-level one.
+            string effectiveValue = String.IsNullOrWhiteSpace(userValue) ? machineValue : userValue;
             List<string> origins = new List<string>();
 
-            foreach (string value in new string[] { machineValue, userValue })
+            foreach (string item in effectiveValue.Split(','))
             {
-                foreach (string item in value.Split(','))
-                {
-                    string cleaned = item.Trim();
-                    if (cleaned.Length > 0 && !origins.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
-                        origins.Add(cleaned);
-                }
+                string cleaned = item.Trim();
+                if (cleaned.Length > 0 && !origins.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
+                    origins.Add(cleaned);
             }
 
             if (origins.Any(x => String.Equals(x, "chrome-extension://*", StringComparison.OrdinalIgnoreCase)))
@@ -395,13 +395,21 @@ internal sealed class SetupForm : Form
                 return;
             }
 
-            if (!origins.Contains(ExtensionOrigin, StringComparer.OrdinalIgnoreCase))
-                origins.Add(ExtensionOrigin);
+            if (origins.Contains(ExtensionOrigin, StringComparer.OrdinalIgnoreCase))
+            {
+                SetStatus("مبدأ دقیق تازینو از قبل در OLLAMA_ORIGINS ثبت شده است.");
+                MessageBox.Show(this,
+                    "مبدأ دقیق تازینو از قبل در تنظیمات مؤثر OLLAMA_ORIGINS وجود دارد.\r\n\r\nاگر Ollama پیش از این تنظیم اجرا شده است، آن را کاملاً ببندید و دوباره باز کنید.",
+                    "دسترسی از قبل ثبت شده است", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
+            origins.Add(ExtensionOrigin);
             Environment.SetEnvironmentVariable("OLLAMA_ORIGINS", String.Join(",", origins), EnvironmentVariableTarget.User);
+            BroadcastEnvironmentChange();
             SetStatus("مبدأ دقیق تازینو به تنظیمات کاربر افزوده شد. Ollama را کاملاً ببندید و دوباره باز کنید.");
             MessageBox.Show(this,
-                "مجوز مبدأ دقیق تازینو ذخیره شد.\r\n\r\nاکنون Ollama را از System Tray کاملاً ببندید و دوباره باز کنید. سپس در پنجرهٔ تازینو «بررسی دوباره» را بزنید.",
+                "مجوز مبدأ دقیق تازینو ذخیره و به برنامه‌های در حال اجرا اعلام شد.\r\n\r\nاکنون Ollama را از System Tray کاملاً ببندید و دوباره باز کنید. سپس در پنجرهٔ تازینو «بررسی دوباره» را بزنید.",
                 "تنظیم دسترسی انجام شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -412,6 +420,22 @@ internal sealed class SetupForm : Form
                 "خطا در تنظیم دسترسی", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
+
+    private void BroadcastEnvironmentChange()
+    {
+        UIntPtr result;
+        SendMessageTimeout(new IntPtr(0xffff), 0x001A, UIntPtr.Zero, "Environment", 0x0002, 5000, out result);
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(
+        IntPtr windowHandle,
+        uint message,
+        UIntPtr wParam,
+        string lParam,
+        uint flags,
+        uint timeoutMilliseconds,
+        out UIntPtr result);
 
     private async Task DownloadAndInstallAsync()
     {
@@ -670,7 +694,8 @@ internal sealed class SetupForm : Form
 
     private static string QuoteArgument(string value)
     {
-        return "\"" + (value ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        // Paths are checked to contain no quotes or line breaks. Preserve Windows backslashes.
+        return "\"" + (value ?? "") + "\"";
     }
 
     private static string FormatBytes(long value)
