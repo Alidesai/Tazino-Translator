@@ -63,7 +63,7 @@ if ($answer -notmatch '^(y|yes)$') {
 $defaultFolder = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\Tazino'
 $folderInput = Read-Host "Choose a download folder (Enter for $defaultFolder)"
 if ([string]::IsNullOrWhiteSpace($folderInput)) { $downloadFolder = $defaultFolder }
-else { $downloadFolder = [Environment]::ExpandEnvironmentVariables($folderInput.Trim().Trim('"')) }
+else { $downloadFolder = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath([Environment]::ExpandEnvironmentVariables($folderInput.Trim().Trim('"'))) }
 if (Test-Path -LiteralPath $downloadFolder -PathType Leaf) { Stop-Setup 'The selected download location is a file, not a folder.' }
 if (-not (Test-Path -LiteralPath $downloadFolder -PathType Container)) {
   $create = Read-Host 'The folder does not exist. Create it? [Y/N]'
