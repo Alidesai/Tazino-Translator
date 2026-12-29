@@ -11,6 +11,7 @@ Write-Host 'Ollama is already installed and responding.' -ForegroundColor Green
 if (($models -join [Environment]::NewLine) -match '(?im)^\s*Hy-MT3-1\.8B-Q8_0(?::latest)?\s') {
   Write-Host "'$ModelName' is already installed and visible to Ollama. Nothing needs to be imported." -ForegroundColor Green
   & ollama show $ModelName | Out-Host
+  if ($LASTEXITCODE -ne 0) { Stop-Import "Ollama listed '$ModelName' but could not inspect it. Check the model before continuing." }
   exit 0
 }
 $modelPath = $null
