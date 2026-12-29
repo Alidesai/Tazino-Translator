@@ -1,0 +1,681 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.Run(new SetupForm());
+    }
+}
+
+internal sealed class SetupForm : Form
+{
+    private const string ModelName = "Hy-MT3-1.8B-Q8_0";
+    private const string ModelFileName = "Hy-MT3-1.8B-Q8_0.gguf";
+    private const string ModelUrl = "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true";
+    private const string ExpectedSha256 = "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8";
+    private const long MinimumBytes = 1800000000L;
+    private const string OllamaEndpoint = "http://127.0.0.1:11434";
+    private const string ExtensionOrigin = "chrome-extension://dldampaeegconaepckacncgffjngkpmp";
+
+    private readonly HttpClient http = new HttpClient();
+    private readonly JavaScriptSerializer json = new JavaScriptSerializer();
+    private readonly Label connectionValue = new Label();
+    private readonly Label connectionDetail = new Label();
+    private readonly Label modelValue = new Label();
+    private readonly Label originValue = new Label();
+    private readonly Label statusValue = new Label();
+    private readonly ProgressBar progress = new ProgressBar();
+    private readonly Button refreshButton = new Button();
+    private readonly Button allowOriginButton = new Button();
+    private readonly Button downloadButton = new Button();
+    private readonly Button importButton = new Button();
+    private readonly Button copyOriginButton = new Button();
+    private bool busy;
+    private bool ollamaOnline;
+    private bool modelInstalled;
+
+    public SetupForm()
+    {
+        Text = "Tazino Setup";
+        StartPosition = FormStartPosition.CenterScreen;
+        MinimumSize = new Size(720, 590);
+        Size = new Size(780, 650);
+        BackColor = Color.FromArgb(15, 20, 32);
+        ForeColor = Color.FromArgb(232, 238, 248);
+        Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        RightToLeft = RightToLeft.Yes;
+        RightToLeftLayout = true;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        MaximizeBox = false;
+
+        http.Timeout = TimeSpan.FromMinutes(45);
+
+        BuildInterface();
+        Load += async delegate { await RefreshConnectionAsync(); };
+        FormClosing += delegate { http.Dispose(); };
+    }
+
+    private void BuildInterface()
+    {
+        Panel header = new Panel();
+        header.Dock = DockStyle.Top;
+        header.Height = 94;
+        header.BackColor = Color.FromArgb(20, 28, 44);
+        Controls.Add(header);
+
+        Label title = new Label();
+        title.Text = "تازینو | دستیار راه‌اندازی";
+        title.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+        title.ForeColor = Color.FromArgb(243, 247, 255);
+        title.TextAlign = ContentAlignment.MiddleRight;
+        title.SetBounds(24, 12, 700, 36);
+        header.Controls.Add(title);
+
+        Label caption = new Label();
+        caption.Text = "اتصال به Ollama، آماده‌سازی مدل و بررسی نهایی؛ بدون پنجرهٔ ترمینال";
+        caption.ForeColor = Color.FromArgb(157, 174, 197);
+        caption.TextAlign = ContentAlignment.MiddleRight;
+        caption.SetBounds(24, 52, 700, 24);
+        header.Controls.Add(caption);
+
+        Panel connectionCard = CreateCard(108);
+        connectionCard.SetBounds(20, 112, 724, 112);
+        Controls.Add(connectionCard);
+
+        AddCardTitle(connectionCard, "۱. بررسی اتصال Ollama", 12);
+        connectionValue.Text = "در حال بررسی…";
+        connectionValue.Font = new Font(Font, FontStyle.Bold);
+        connectionValue.ForeColor = Color.FromArgb(110, 211, 183);
+        connectionValue.TextAlign = ContentAlignment.MiddleRight;
+        connectionValue.SetBounds(18, 38, 470, 24);
+        connectionCard.Controls.Add(connectionValue);
+
+        connectionDetail.Text = "Ollama باید روی همین رایانه اجرا شده باشد.";
+        connectionDetail.ForeColor = Color.FromArgb(165, 179, 199);
+        connectionDetail.TextAlign = ContentAlignment.MiddleRight;
+        connectionDetail.SetBounds(18, 65, 470, 24);
+        connectionCard.Controls.Add(connectionDetail);
+
+        refreshButton.Text = "بررسی دوباره";
+        StyleButton(refreshButton, false);
+        refreshButton.SetBounds(520, 42, 170, 38);
+        refreshButton.Click += async delegate { await RefreshConnectionAsync(); };
+        connectionCard.Controls.Add(refreshButton);
+
+        Panel accessCard = CreateCard(116);
+        accessCard.SetBounds(20, 236, 724, 120);
+        Controls.Add(accessCard);
+        AddCardTitle(accessCard, "۲. اجازهٔ اتصال افزونه", 12);
+
+        Label accessInfo = new Label();
+        accessInfo.Text = "برای ارتباط افزونه با Ollama، مبدأ ثابت همین نسخه به تنظیمات کاربر اضافه می‌شود. بعد از آن باید Ollama را کاملاً ببندید و دوباره باز کنید.";
+        accessInfo.ForeColor = Color.FromArgb(165, 179, 199);
+        accessInfo.TextAlign = ContentAlignment.MiddleRight;
+        accessInfo.SetBounds(18, 40, 470, 52);
+        accessCard.Controls.Add(accessInfo);
+
+        originValue.Text = ExtensionOrigin;
+        originValue.Font = new Font("Consolas", 8.5F, FontStyle.Regular);
+        originValue.ForeColor = Color.FromArgb(129, 199, 255);
+        originValue.TextAlign = ContentAlignment.MiddleLeft;
+        originValue.RightToLeft = RightToLeft.No;
+        originValue.SetBounds(18, 91, 470, 18);
+        accessCard.Controls.Add(originValue);
+
+        allowOriginButton.Text = "افزودن مجوز اتصال";
+        StyleButton(allowOriginButton, true);
+        allowOriginButton.SetBounds(520, 44, 170, 38);
+        allowOriginButton.Click += delegate { AddExtensionOrigin(); };
+        accessCard.Controls.Add(allowOriginButton);
+
+        copyOriginButton.Text = "کپی مبدأ";
+        StyleButton(copyOriginButton, false);
+        copyOriginButton.SetBounds(520, 86, 170, 28);
+        copyOriginButton.Click += delegate
+        {
+            try
+            {
+                Clipboard.SetText(ExtensionOrigin);
+                SetStatus("مبدأ افزونه کپی شد.");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("کپی انجام نشد: " + ex.Message);
+            }
+        };
+        accessCard.Controls.Add(copyOriginButton);
+
+        Panel modelCard = CreateCard(174);
+        modelCard.SetBounds(20, 368, 724, 178);
+        Controls.Add(modelCard);
+        AddCardTitle(modelCard, "۳. نصب یا واردکردن مدل ترجمه", 12);
+
+        modelValue.Text = "برای بررسی مدل، ابتدا اتصال Ollama را بررسی کنید.";
+        modelValue.ForeColor = Color.FromArgb(165, 179, 199);
+        modelValue.TextAlign = ContentAlignment.MiddleRight;
+        modelValue.SetBounds(18, 40, 672, 26);
+        modelCard.Controls.Add(modelValue);
+
+        Label modelInfo = new Label();
+        modelInfo.Text = "مدل پیش‌فرض: Hy-MT3 1.8B · حجم دانلود حدود ۱٫۹۱ گیگابایت · بررسی SHA-256";
+        modelInfo.ForeColor = Color.FromArgb(140, 157, 180);
+        modelInfo.TextAlign = ContentAlignment.MiddleRight;
+        modelInfo.SetBounds(18, 69, 672, 22);
+        modelCard.Controls.Add(modelInfo);
+
+        progress.SetBounds(18, 97, 672, 12);
+        progress.Style = ProgressBarStyle.Continuous;
+        progress.Value = 0;
+        modelCard.Controls.Add(progress);
+
+        downloadButton.Text = "دریافت و نصب مدل";
+        StyleButton(downloadButton, true);
+        downloadButton.SetBounds(18, 122, 200, 38);
+        downloadButton.Click += async delegate { await DownloadAndInstallAsync(); };
+        modelCard.Controls.Add(downloadButton);
+
+        importButton.Text = "واردکردن فایل موجود";
+        StyleButton(importButton, false);
+        importButton.SetBounds(230, 122, 200, 38);
+        importButton.Click += async delegate { await ImportExistingAsync(); };
+        modelCard.Controls.Add(importButton);
+
+        Button refreshModelButton = new Button();
+        refreshModelButton.Text = "بررسی وضعیت";
+        StyleButton(refreshModelButton, false);
+        refreshModelButton.SetBounds(442, 122, 160, 38);
+        refreshModelButton.Click += async delegate { await RefreshConnectionAsync(); };
+        modelCard.Controls.Add(refreshModelButton);
+
+        Panel footer = new Panel();
+        footer.Dock = DockStyle.Bottom;
+        footer.Height = 54;
+        footer.BackColor = Color.FromArgb(20, 28, 44);
+        Controls.Add(footer);
+
+        statusValue.Text = "برای شروع، وضعیت اتصال را بررسی می‌کنیم.";
+        statusValue.ForeColor = Color.FromArgb(173, 190, 213);
+        statusValue.TextAlign = ContentAlignment.MiddleRight;
+        statusValue.SetBounds(20, 10, 724, 32);
+        footer.Controls.Add(statusValue);
+
+        UpdateControls();
+    }
+
+    private Panel CreateCard(int height)
+    {
+        Panel panel = new Panel();
+        panel.Height = height;
+        panel.BackColor = Color.FromArgb(25, 34, 52);
+        panel.BorderStyle = BorderStyle.FixedSingle;
+        return panel;
+    }
+
+    private void AddCardTitle(Panel parent, string text, int top)
+    {
+        Label title = new Label();
+        title.Text = text;
+        title.Font = new Font(Font, FontStyle.Bold);
+        title.ForeColor = Color.FromArgb(230, 238, 250);
+        title.TextAlign = ContentAlignment.MiddleRight;
+        title.SetBounds(18, top, 672, 24);
+        parent.Controls.Add(title);
+    }
+
+    private void StyleButton(Button button, bool primary)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 1;
+        button.FlatAppearance.BorderColor = primary
+            ? Color.FromArgb(62, 177, 154)
+            : Color.FromArgb(64, 82, 108);
+        button.BackColor = primary
+            ? Color.FromArgb(33, 121, 106)
+            : Color.FromArgb(35, 48, 69);
+        button.ForeColor = Color.FromArgb(245, 249, 255);
+        button.Cursor = Cursors.Hand;
+        button.Font = new Font(Font, FontStyle.Bold);
+    }
+
+    private void SetStatus(string message)
+    {
+        statusValue.Text = message;
+        statusValue.Refresh();
+    }
+
+    private void SetBusy(bool value, string message)
+    {
+        busy = value;
+        progress.Style = value ? ProgressBarStyle.Marquee : ProgressBarStyle.Continuous;
+        if (!value) progress.Value = 0;
+        SetStatus(message);
+        UpdateControls();
+    }
+
+    private void UpdateControls()
+    {
+        refreshButton.Enabled = !busy;
+        allowOriginButton.Enabled = !busy;
+        copyOriginButton.Enabled = !busy;
+        downloadButton.Enabled = !busy && ollamaOnline && !modelInstalled;
+        importButton.Enabled = !busy && ollamaOnline && !modelInstalled;
+    }
+
+    private async Task RefreshConnectionAsync()
+    {
+        if (busy) return;
+        refreshButton.Enabled = false;
+        connectionValue.Text = "در حال بررسی اتصال…";
+        connectionValue.ForeColor = Color.FromArgb(129, 199, 255);
+        connectionDetail.Text = "در حال خواندن وضعیت سرویس و فهرست مدل‌ها";
+        try
+        {
+            string versionJson = await GetApiTextAsync("/api/version", 8000);
+            string version = ReadVersion(versionJson);
+            List<string> models = await GetModelsAsync();
+            ollamaOnline = true;
+            modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
+
+            connectionValue.Text = "Ollama متصل است" + (String.IsNullOrEmpty(version) ? "" : " · نسخه " + version);
+            connectionValue.ForeColor = Color.FromArgb(110, 211, 183);
+            connectionDetail.Text = "سرویس محلی پاسخ می‌دهد و فهرست مدل‌ها قابل‌خواندن است.";
+            modelValue.Text = modelInstalled
+                ? "مدل " + ModelName + " از قبل نصب و در Ollama ثبت شده است."
+                : "Ollama آماده است؛ مدل پیش‌فرض هنوز در فهرست نصب‌شده‌ها نیست.";
+            modelValue.ForeColor = modelInstalled
+                ? Color.FromArgb(110, 211, 183)
+                : Color.FromArgb(255, 202, 125);
+            SetStatus(modelInstalled
+                ? "اتصال و مدل آماده‌اند. می‌توانید به تازینو برگردید و ترجمه کنید."
+                : "اتصال برقرار است. برای نصب مدل، دریافت یا واردکردن فایل را انتخاب کنید.");
+        }
+        catch (Exception ex)
+        {
+            ollamaOnline = false;
+            modelInstalled = false;
+            connectionValue.Text = "اتصال کامل برقرار نشد";
+            connectionValue.ForeColor = Color.FromArgb(255, 151, 142);
+            connectionDetail.Text = "Ollama را باز نگه دارید؛ برای دسترسی افزونه، مجوز مرحلهٔ ۲ را تنظیم و Ollama را دوباره اجرا کنید.";
+            modelValue.Text = "ابتدا اتصال Ollama را برقرار کنید.";
+            modelValue.ForeColor = Color.FromArgb(165, 179, 199);
+            SetStatus("جزئیات بررسی: " + ex.Message);
+        }
+        finally
+        {
+            refreshButton.Enabled = !busy;
+            UpdateControls();
+        }
+    }
+
+    private async Task<string> GetApiTextAsync(string path, int timeoutMilliseconds)
+    {
+        using (CancellationTokenSource cancellation = new CancellationTokenSource(timeoutMilliseconds))
+        using (HttpResponseMessage response = await http.GetAsync(OllamaEndpoint + path, cancellation.Token))
+        {
+            string body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+                throw new InvalidOperationException("Ollama پاسخ " + (int)response.StatusCode + " برگرداند.");
+            return body;
+        }
+    }
+
+    private async Task<List<string>> GetModelsAsync()
+    {
+        string payload = await GetApiTextAsync("/api/tags", 10000);
+        Dictionary<string, object> root = json.Deserialize<Dictionary<string, object>>(payload);
+        List<string> names = new List<string>();
+        object raw;
+        if (root == null || !root.TryGetValue("models", out raw) || !(raw is object[]))
+            return names;
+
+        foreach (object item in (object[])raw)
+        {
+            Dictionary<string, object> model = item as Dictionary<string, object>;
+            object value;
+            if (model != null && model.TryGetValue("name", out value) && value != null)
+                names.Add(Convert.ToString(value));
+        }
+        return names;
+    }
+
+    private string ReadVersion(string payload)
+    {
+        Dictionary<string, object> root = json.Deserialize<Dictionary<string, object>>(payload);
+        object value;
+        return root != null && root.TryGetValue("version", out value) ? Convert.ToString(value) : "";
+    }
+
+    private static string NormalizeModelName(string name)
+    {
+        return (name ?? "").Trim().Replace(":latest", "").ToLowerInvariant();
+    }
+
+    private void AddExtensionOrigin()
+    {
+        try
+        {
+            string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User) ?? "";
+            string machineValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.Machine) ?? "";
+            List<string> origins = new List<string>();
+
+            foreach (string value in new string[] { machineValue, userValue })
+            {
+                foreach (string item in value.Split(','))
+                {
+                    string cleaned = item.Trim();
+                    if (cleaned.Length > 0 && !origins.Contains(cleaned, StringComparer.OrdinalIgnoreCase))
+                        origins.Add(cleaned);
+                }
+            }
+
+            if (origins.Any(x => String.Equals(x, "chrome-extension://*", StringComparison.OrdinalIgnoreCase)))
+            {
+                SetStatus("دسترسی عمومی افزونه‌ها از قبل فعال است؛ هیچ تنظیمی تغییر نکرد.");
+                MessageBox.Show(this,
+                    "در OLLAMA_ORIGINS از قبل chrome-extension://* وجود دارد. همهٔ افزونه‌های Chrome مجازند؛ تنظیمی تغییر نکرد.",
+                    "دسترسی Ollama", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (!origins.Contains(ExtensionOrigin, StringComparer.OrdinalIgnoreCase))
+                origins.Add(ExtensionOrigin);
+
+            Environment.SetEnvironmentVariable("OLLAMA_ORIGINS", String.Join(",", origins), EnvironmentVariableTarget.User);
+            SetStatus("مبدأ دقیق تازینو به تنظیمات کاربر افزوده شد. Ollama را کاملاً ببندید و دوباره باز کنید.");
+            MessageBox.Show(this,
+                "مجوز مبدأ دقیق تازینو ذخیره شد.\r\n\r\nاکنون Ollama را از System Tray کاملاً ببندید و دوباره باز کنید. سپس در پنجرهٔ تازینو «بررسی دوباره» را بزنید.",
+                "تنظیم دسترسی انجام شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("ذخیرهٔ مجوز انجام نشد: " + ex.Message);
+            MessageBox.Show(this,
+                "تغییر OLLAMA_ORIGINS انجام نشد.\r\n\r\n" + ex.Message,
+                "خطا در تنظیم دسترسی", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private async Task DownloadAndInstallAsync()
+    {
+        if (busy || !ollamaOnline || modelInstalled) return;
+
+        string downloadDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Downloads", "Tazino");
+
+        using (FolderBrowserDialog picker = new FolderBrowserDialog())
+        {
+            picker.Description = "محل ذخیرهٔ فایل مدل ۱٫۹۱ گیگابایتی را انتخاب کنید.";
+            picker.ShowNewFolderButton = true;
+            if (Directory.Exists(downloadDirectory)) picker.SelectedPath = downloadDirectory;
+            if (picker.ShowDialog(this) != DialogResult.OK) return;
+            downloadDirectory = picker.SelectedPath;
+        }
+
+        string modelPath = Path.Combine(downloadDirectory, ModelFileName);
+        if (File.Exists(modelPath))
+        {
+            try
+            {
+                SetBusy(true, "در حال بررسی فایل موجود…");
+                await VerifyModelFileAsync(modelPath);
+                SetBusy(false, "فایل موجود معتبر است.");
+                await ImportVerifiedFileAsync(modelPath, false);
+            }
+            catch (Exception ex)
+            {
+                SetBusy(false, "فایل موجود معتبر نیست: " + ex.Message);
+                MessageBox.Show(this,
+                    "فایل موجود بازنویسی نمی‌شود.\r\n\r\n" + ex.Message + "\r\n\r\nیک پوشهٔ دیگر انتخاب کنید یا فایل را خودتان جابه‌جا کنید.",
+                    "فایل موجود", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            return;
+        }
+
+        string partialPath = modelPath + "." + Guid.NewGuid().ToString("N") + ".part";
+        bool downloaded = false;
+        try
+        {
+            SetBusy(true, "در حال دریافت فایل رسمی مدل؛ این فایل حدود ۱٫۹۱ گیگابایت است.");
+            using (CancellationTokenSource cancellation = new CancellationTokenSource(TimeSpan.FromHours(4)))
+            using (HttpResponseMessage response = await http.GetAsync(ModelUrl, HttpCompletionOption.ResponseHeadersRead, cancellation.Token))
+            {
+                if (!response.IsSuccessStatusCode)
+                    throw new InvalidOperationException("دریافت مدل با پاسخ HTTP " + (int)response.StatusCode + " متوقف شد.");
+
+                long total = response.Content.Headers.ContentLength ?? -1L;
+                using (Stream input = await response.Content.ReadAsStreamAsync())
+                using (FileStream output = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1024 * 1024, true))
+                {
+                    byte[] buffer = new byte[1024 * 1024];
+                    long received = 0;
+                    int count;
+                    while ((count = await input.ReadAsync(buffer, 0, buffer.Length, cancellation.Token)) > 0)
+                    {
+                        await output.WriteAsync(buffer, 0, count, cancellation.Token);
+                        received += count;
+                        if (total > 0)
+                        {
+                            int percent = (int)Math.Max(0, Math.Min(100, received * 100L / total));
+                            progress.Style = ProgressBarStyle.Continuous;
+                            progress.Value = percent;
+                            SetStatus("دریافت مدل: " + percent + "% · " + FormatBytes(received) + " / " + FormatBytes(total));
+                        }
+                        else
+                        {
+                            SetStatus("دریافت مدل: " + FormatBytes(received));
+                        }
+                    }
+                    await output.FlushAsync();
+                }
+            }
+
+            SetStatus("در حال بررسی اندازه و امضای SHA-256 فایل…");
+            await VerifyModelFileAsync(partialPath);
+            if (File.Exists(modelPath))
+                throw new IOException("فایل مقصد هنگام دریافت ایجاد شد؛ فایل موجود دست‌نخورده باقی ماند.");
+
+            File.Move(partialPath, modelPath);
+            downloaded = true;
+            await ImportVerifiedFileAsync(modelPath, true);
+        }
+        catch (Exception ex)
+        {
+            SetBusy(false, "عملیات کامل نشد: " + ex.Message);
+            MessageBox.Show(this,
+                "دانلود یا بررسی فایل کامل نشد.\r\n\r\n" + ex.Message + "\r\n\r\nفایل ناقص موقت حذف می‌شود و فایل‌های قبلی بازنویسی نمی‌شوند.",
+                "دریافت مدل ناموفق بود", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            try { if (File.Exists(partialPath)) File.Delete(partialPath); } catch { }
+            if (!busy) await RefreshConnectionAsync();
+        }
+    }
+
+    private async Task ImportExistingAsync()
+    {
+        if (busy || !ollamaOnline || modelInstalled) return;
+        using (OpenFileDialog picker = new OpenFileDialog())
+        {
+            picker.Title = "فایل رسمی Hy-MT3 را انتخاب کنید";
+            picker.Filter = "GGUF model (*.gguf)|*.gguf|All files (*.*)|*.*";
+            picker.CheckFileExists = true;
+            picker.Multiselect = false;
+            if (picker.ShowDialog(this) != DialogResult.OK) return;
+            await ImportVerifiedFileAsync(picker.FileName, false);
+        }
+    }
+
+    private async Task ImportVerifiedFileAsync(string modelPath, bool downloadedByAssistant)
+    {
+        if (busy) return;
+        try
+        {
+            SetBusy(true, "در حال بررسی اندازه و SHA-256 فایل مدل…");
+            await VerifyModelFileAsync(modelPath);
+            SetBusy(true, "فایل معتبر است؛ در حال ثبت مدل در Ollama. ممکن است چند دقیقه زمان ببرد.");
+            await RegisterModelWithOllamaAsync(modelPath);
+            SetBusy(false, "مدل با موفقیت در Ollama ثبت شد.");
+            await RefreshConnectionAsync();
+
+            if (downloadedByAssistant && File.Exists(modelPath))
+            {
+                DialogResult keep = MessageBox.Show(this,
+                    "مدل با موفقیت ثبت شد.\r\n\r\nآیا فایل اصلی GGUF را هم نگه می‌دارید؟ نگه‌نداشتن آن حدود ۱٫۹۱ گیگابایت فضا آزاد می‌کند؛ Ollama نسخهٔ ثبت‌شدهٔ خود را حفظ می‌کند.",
+                    "حذف فایل دانلودشده؟", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+                if (keep == DialogResult.No)
+                {
+                    try
+                    {
+                        File.Delete(modelPath);
+                        SetStatus("مدل آماده است؛ فایل دانلود اولیه حذف شد.");
+                    }
+                    catch (Exception ex)
+                    {
+                        SetStatus("مدل آماده است، اما فایل دانلود اولیه حذف نشد: " + ex.Message);
+                    }
+                }
+                else
+                {
+                    SetStatus("مدل آماده است؛ فایل اصلی در " + modelPath + " نگه داشته شد.");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            SetBusy(false, "واردکردن مدل انجام نشد: " + ex.Message);
+            MessageBox.Show(this,
+                "ثبت مدل انجام نشد.\r\n\r\n" + ex.Message + "\r\n\r\nفایل اصلی شما حذف یا جابه‌جا نمی‌شود.",
+                "واردکردن مدل ناموفق بود", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (busy) SetBusy(false, "آمادهٔ بررسی دوباره.");
+            await RefreshConnectionAsync();
+        }
+    }
+
+    private async Task VerifyModelFileAsync(string path)
+    {
+        FileInfo info = new FileInfo(path);
+        if (!info.Exists) throw new FileNotFoundException("فایل مدل پیدا نشد.", path);
+        if (info.Length < MinimumBytes)
+            throw new InvalidDataException("اندازهٔ فایل کمتر از مقدار مورد انتظار است؛ احتمالاً دانلود ناقص است.");
+
+        string actual = await Task.Run(delegate
+        {
+            using (SHA256 sha = SHA256.Create())
+            using (FileStream file = File.OpenRead(path))
+            {
+                byte[] hash = sha.ComputeHash(file);
+                StringBuilder result = new StringBuilder(hash.Length * 2);
+                foreach (byte value in hash) result.Append(value.ToString("x2"));
+                return result.ToString();
+            }
+        });
+
+        if (!String.Equals(actual, ExpectedSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("SHA-256 فایل با مدل رسمی تطبیق ندارد. فایل تغییر داده نشده است.");
+    }
+
+    private async Task RegisterModelWithOllamaAsync(string modelPath)
+    {
+        string executable = FindOllamaExecutable();
+        if (String.IsNullOrEmpty(executable))
+            throw new FileNotFoundException("برنامهٔ خط فرمان Ollama پیدا نشد. نصب رسمی Ollama را بررسی و دوباره تلاش کنید.");
+
+        string normalizedPath = modelPath.Replace('\\', '/');
+        if (normalizedPath.Contains("\"") || normalizedPath.Contains("\r") || normalizedPath.Contains("\n"))
+            throw new InvalidDataException("مسیر فایل شامل نویسهٔ پشتیبانی‌نشده است.");
+
+        string tempDirectory = Path.Combine(Path.GetTempPath(), "Tazino-Import-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDirectory);
+        string modelfile = Path.Combine(tempDirectory, "Modelfile");
+
+        try
+        {
+            File.WriteAllText(modelfile, "FROM \"" + normalizedPath + "\"", new UTF8Encoding(false));
+            ProcessStartInfo start = new ProcessStartInfo();
+            start.FileName = executable;
+            start.Arguments = "create " + QuoteArgument(ModelName) + " -f " + QuoteArgument(modelfile);
+            start.WorkingDirectory = tempDirectory;
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            start.WindowStyle = ProcessWindowStyle.Hidden;
+            start.RedirectStandardOutput = true;
+            start.RedirectStandardError = true;
+
+            using (Process process = new Process())
+            {
+                process.StartInfo = start;
+                if (!process.Start()) throw new InvalidOperationException("فرایند ثبت مدل شروع نشد.");
+                Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+                Task<string> errorTask = process.StandardError.ReadToEndAsync();
+                await Task.Run(delegate { process.WaitForExit(); });
+
+                string output = await outputTask;
+                string error = await errorTask;
+                if (process.ExitCode != 0)
+                {
+                    string detail = (error + "\r\n" + output).Trim();
+                    if (detail.Length > 1200) detail = detail.Substring(detail.Length - 1200);
+                    throw new InvalidOperationException("Ollama نتوانست مدل را ثبت کند. " + detail);
+                }
+            }
+
+            List<string> models = await GetModelsAsync();
+            if (!models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName)))
+                throw new InvalidOperationException("فرایند ثبت پایان یافت، اما مدل در فهرست Ollama دیده نمی‌شود.");
+        }
+        finally
+        {
+            try { Directory.Delete(tempDirectory, true); } catch { }
+        }
+    }
+
+    private static string FindOllamaExecutable()
+    {
+        string pathValue = Environment.GetEnvironmentVariable("PATH") ?? "";
+        foreach (string folder in pathValue.Split(Path.PathSeparator))
+        {
+            string candidate = Path.Combine(folder.Trim().Trim('"'), "ollama.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string[] candidates = new string[]
+        {
+            Path.Combine(local, "Programs", "Ollama", "ollama.exe"),
+            Path.Combine(programFiles, "Ollama", "ollama.exe")
+        };
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private static string QuoteArgument(string value)
+    {
+        return "\"" + (value ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    }
+
+    private static string FormatBytes(long value)
+    {
+        return (value / 1024.0 / 1024.0 / 1024.0).ToString("0.00") + " GB";
+    }
+}
