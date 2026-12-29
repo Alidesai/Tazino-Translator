@@ -56,34 +56,13 @@ jobs:
           Remove-Item -LiteralPath $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
 
-          $files = @(
-            'LICENSE',
-            'about.html',
-            'background.js',
-            'content.js',
-            'guide.html',
-            'lang-init.js',
-            'manifest.json',
-            'migration.js',
-            'options.css',
-            'options.html',
-            'options.js',
-            'pages.css',
-            'pages.js',
-            'popup.css',
-            'popup.html',
-            'popup.js',
-            'privacy.html',
-            'setup.html',
-            'strings.js',
-            'text-utils.js',
-            'translation-prompts.js'
-          )
+          $files = Get-Content -LiteralPath 'release-files.txt' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') }
+          if ($files.Count -eq 0) { throw 'release-files.txt is empty.' }
+          if (($files | Select-Object -Unique).Count -ne $files.Count) { throw 'release-files.txt contains duplicate paths.' }
           foreach ($file in $files) {
-            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Required package file is missing: $file" }
-            Copy-Item -LiteralPath $file -Destination $packageRoot
+            if (-not (Test-Path -LiteralPath $file)) { throw "Required package path is missing: $file" }
+            Copy-Item -LiteralPath $file -Destination $packageRoot -Recurse
           }
-          Copy-Item -LiteralPath 'assets' -Destination $packageRoot -Recurse
           Copy-Item -LiteralPath 'dist\Tazino Setup.exe' -Destination $packageRoot
 
           $forbiddenNames = @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', '.gitattributes', 'update.json')
