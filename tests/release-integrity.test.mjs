@@ -19,6 +19,8 @@ test('update notices are weekly, manually published, and never auto-install', as
   assert.match(popup, /expectedReleasePath/);
   assert.match(popup, /chrome\.tabs\.create/);
   assert.match(workflow, /workflow_dispatch/);
+  assert.match(workflow, /publish_release:[\s\S]*default: false/);
+  assert.match(workflow, /actions\/upload-artifact@v4/);
   assert.doesNotMatch(workflow, /on:\s*\n\s*push:/);
 });
 
