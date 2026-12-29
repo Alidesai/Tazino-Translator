@@ -1,9 +1,9 @@
-name: Publish Tazino update
+name: Build and publish Tazino
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: Publish publicly (leave unchecked to build a test ZIP only)
+        description: Publish a public GitHub Release (leave unchecked for a test ZIP only)
         required: true
         default: false
         type: boolean
@@ -11,15 +11,18 @@ on:
         description: Public release notes (required only when publishing)
         required: false
         type: string
+
 permissions:
   contents: write
+
 jobs:
   build-windows-setup:
-    name: Build the graphical Windows setup assistant
+    name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
       - name: Compile Tazino Setup.exe
         shell: pwsh
         run: |
@@ -30,6 +33,7 @@ jobs:
           & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll '/out:dist\Tazino Setup.exe' 'tools\installer\TazinoSetup.cs'
           if ($LASTEXITCODE -ne 0) { throw 'Compilation of Tazino Setup.exe failed.' }
           if (-not (Test-Path -LiteralPath 'dist\Tazino Setup.exe')) { throw 'Tazino Setup.exe was not produced.' }
+
       - name: Upload the graphical setup assistant
         uses: actions/upload-artifact@v4
         with:
@@ -38,8 +42,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  publish:
-    name: Test, package, and publish the approved version
+  package:
+    name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest
     steps:
@@ -47,48 +51,58 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22
+
       - name: Download the graphical setup assistant
         uses: actions/download-artifact@v4
         with:
           name: TazinoSetup-Windows
           path: ${{ runner.temp }}/tazino-setup
+
       - name: Run regression tests
         run: node --test tests/*.test.mjs
-      - name: Validate release version
+
+      - name: Validate release version and tag
         id: version
         shell: bash
         run: |
+          set -Eeuo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
             echo "Run the release workflow from main only." >&2
             exit 1
           fi
+
           VERSION="$(node -p "require('./manifest.json').version")"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "manifest.json must contain a stable x.y.z version." >&2
             exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
           TAG="v$VERSION"
           if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
             git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
             EXISTING_TAG_COMMIT="$(git rev-list -n 1 "$TAG")"
             if [[ "$EXISTING_TAG_COMMIT" != "$GITHUB_SHA" ]]; then
-              echo "Tag $TAG already points to a different commit. Bump manifest.json and publish a new version instead of replacing that tag." >&2
+              echo "Tag $TAG already points to different source code. Bump manifest.json before publishing." >&2
               exit 1
             fi
           fi
+
           PUBLISHED_VERSION="$(node -p "require('./update.json').version || ''")"
           PUBLISHED_SHA="$(node -p "require('./update.json').sha256 || ''")"
           if [[ "$PUBLISHED_VERSION" == "$VERSION" && "$PUBLISHED_SHA" =~ ^[a-fA-F0-9]{64}$ ]]; then
-            echo "This version has already been announced. Bump manifest.json before publishing another update." >&2
+            echo "Version $VERSION has already been announced. Bump manifest.json before publishing another update." >&2
             exit 1
           fi
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-      - name: Build curated user ZIP and checksum
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Stage and validate the clean end-user package
         env:
           VERSION: ${{ steps.version.outputs.version }}
         shell: bash
@@ -97,86 +111,43 @@ jobs:
           STAGE="$RUNNER_TEMP/tazino-package"
           PACKAGE="$STAGE/Tazino-Translator-$VERSION"
           mkdir -p "$PACKAGE"
-          FILES=(LICENSE about.html background.js content.js guide.html lang-init.js manifest.json migration.js options.css options.html options.js pages.css pages.js popup.css popup.html popup.js privacy.html setup.html strings.js text-utils.js translation-prompts.js assets)
-          for path in "${FILES[@]}"; do
+
+          for path in LICENSE about.html background.js content.js guide.html lang-init.js manifest.json migration.js options.css options.html options.js pages.css pages.js popup.css popup.html popup.js privacy.html setup.html strings.js text-utils.js translation-prompts.js assets; do
             test -e "$path" || { echo "Required release file is missing: $path" >&2; exit 1; }
             cp -R "$path" "$PACKAGE/"
           done
+
           test -f "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe"
           cp "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe" "$PACKAGE/"
-          test -f "$PACKAGE/manifest.json" && test -f "$PACKAGE/Tazino Setup.exe"
-          node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
-          test ! -d "$PACKAGE/tests" && test ! -d "$PACKAGE/benchmarks" && test ! -d "$PACKAGE/.github" && test ! -d "$PACKAGE/scripts" && test ! -d "$PACKAGE/tools"
-          if find "$PACKAGE" -type f | grep -E '/(README|PRIVACY)\.md$|/update\.json
-          mkdir -p dist
-          (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip" "Tazino-Translator-$VERSION")
-          cd dist
-          sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
-          unzip -t "Tazino-Translator-$VERSION.zip"
-      - name: Upload the test ZIP for personal verification
-        if: ${{ !inputs.publish_release }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: Tazino-Translator-${{ steps.version.outputs.version }}-test-package
-          path: |
-            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip
-            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip.sha256
-          retention-days: 7
 
-      - name: Publish or refresh the versioned GitHub Release
-        if: ${{ inputs.publish_release }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          if [[ -z "$RELEASE_NOTES" ]]; then echo "Public release notes are required when publishing." >&2; exit 1; fi
-          ZIP="dist/Tazino-Translator-$VERSION.zip"
-          CHECKSUM="$ZIP.sha256"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" "$CHECKSUM" --clobber
-            gh release edit "$TAG" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES"
-          else
-            gh release create "$TAG" "$ZIP" "$CHECKSUM" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
-          fi
-      - name: Publish update metadata after the release is available
-        if: ${{ inputs.publish_release }}
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          git fetch origin main
-          git checkout -B main origin/main
-          CURRENT_VERSION="$(node -p "require('./manifest.json').version")"
-          if [[ "$CURRENT_VERSION" != "$VERSION" ]]; then
-            echo "main changed during release; update metadata was not changed." >&2
-            exit 1
-          fi
-          ZIP_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Tazino-Translator-$VERSION.zip"
-          SHA256="$(awk '{print $1}' "dist/Tazino-Translator-$VERSION.zip.sha256")"
-          RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\n')"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add update.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish Tazino update metadata for $VERSION"
-            git push origin HEAD:main
-          fi
-; then
+          test -f "$PACKAGE/manifest.json"
+          test -f "$PACKAGE/Tazino Setup.exe"
+          node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
+
+          for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json; do
+            if test -e "$PACKAGE/$forbidden"; then
+              echo "Development or repository-only entry found in package: $forbidden" >&2
+              exit 1
+            fi
+          done
+
+          mkdir -p dist
+          ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip"
+          (cd "$STAGE" && zip -qr "$ZIP" "Tazino-Translator-$VERSION")
+          unzip -t "$ZIP"
+
+          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\\.md$|(^|/)update\\.json$'; then
             echo "Development or repository-only files entered the release ZIP." >&2
             exit 1
           fi
-          mkdir -p dist
-          (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip" "Tazino-Translator-$VERSION")
+
+          for required in "Tazino-Translator-$VERSION/manifest.json" "Tazino-Translator-$VERSION/Tazino Setup.exe" "Tazino-Translator-$VERSION/popup.html" "Tazino-Translator-$VERSION/background.js"; do
+            unzip -Z1 "$ZIP" | grep -Fxq "$required" || { echo "Required package entry is missing: $required" >&2; exit 1; }
+          done
+
           cd dist
           sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
-          unzip -t "Tazino-Translator-$VERSION.zip"
+
       - name: Upload the test ZIP for personal verification
         if: ${{ !inputs.publish_release }}
         uses: actions/upload-artifact@v4
@@ -185,9 +156,10 @@ jobs:
           path: |
             dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip
             dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip.sha256
+          if-no-files-found: error
           retention-days: 7
 
-      - name: Publish or refresh the versioned GitHub Release
+      - name: Publish the versioned GitHub Release
         if: ${{ inputs.publish_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -197,7 +169,11 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          if [[ -z "$RELEASE_NOTES" ]]; then echo "Public release notes are required when publishing." >&2; exit 1; fi
+          if [[ -z "$RELEASE_NOTES" ]]; then
+            echo "Public release notes are required when publishing." >&2
+            exit 1
+          fi
+
           ZIP="dist/Tazino-Translator-$VERSION.zip"
           CHECKSUM="$ZIP.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -206,6 +182,7 @@ jobs:
           else
             gh release create "$TAG" "$ZIP" "$CHECKSUM" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
           fi
+
       - name: Publish update metadata after the release is available
         if: ${{ inputs.publish_release }}
         env:
@@ -221,10 +198,13 @@ jobs:
             echo "main changed during release; update metadata was not changed." >&2
             exit 1
           fi
+
           ZIP_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Tazino-Translator-$VERSION.zip"
           SHA256="$(awk '{print $1}' "dist/Tazino-Translator-$VERSION.zip.sha256")"
           RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+
           VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\n')"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add update.json
