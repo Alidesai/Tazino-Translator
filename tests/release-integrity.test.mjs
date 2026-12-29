@@ -12,6 +12,16 @@ const exists = async relative => {
   catch { return false; }
 };
 
+test('update notices are weekly, manually published, and never auto-install', async () => {
+  const popup = await read('popup.js');
+  const workflow = await read('.github/workflows/release.yml');
+  assert.match(popup, /UPDATE_CHECK_INTERVAL = 7 \* 24 \* 60 \* 60 \* 1000/);
+  assert.match(popup, /expectedReleasePath/);
+  assert.match(popup, /chrome\.tabs\.create/);
+  assert.match(workflow, /workflow_dispatch/);
+  assert.doesNotMatch(workflow, /on:\s*\n\s*push:/);
+});
+
 test('Manifest V3 metadata is valid and matches the README release version', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
