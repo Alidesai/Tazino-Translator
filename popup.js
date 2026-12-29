@@ -91,7 +91,6 @@ const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';
 const UI_LANG_KEY = 'uiLanguage';
 const UI_LANG_SET_KEY = 'uiLanguageSet';
-const SETUP_ACCEPTED_KEY = 'tazinoSetupAccepted';
 
 let uiLang = 'fa';
 let targetLanguage = 'fa';
@@ -101,7 +100,6 @@ let latestRequestNumber = null;
 let fullResult = '';
 let isTranslating = false;
 let lastHealth = null;
-let setupAccepted = false;
 let resultFrame = 0;
 let readingScale = 1;
 let savedModel = '';
@@ -227,25 +225,12 @@ function renderCurrentStatus() {
   applyHealth(lastHealth);
 }
 
-async function initSetupIntro() {
-  try {
-    const data = await chrome.storage.local.get(SETUP_ACCEPTED_KEY);
-    setupAccepted = data?.[SETUP_ACCEPTED_KEY] === true;
-    $('setupIntro').hidden = setupAccepted;
-  } catch {
-    setupAccepted = false;
-    $('setupIntro').hidden = false;
-  }
-}
-
 function renderSetupHelp(health) {
   const card = $('setupHelp');
   if (!health) {
     card.hidden = true;
-    $('setupIntro').hidden = true;
     return;
   }
-  $('setupIntro').hidden = true;
 
   let state = '';
   let title = '';
@@ -1078,7 +1063,6 @@ function bindEvents() {
   $('openSettings').addEventListener('click', () => openPage('options.html'));
   $('openAbout').addEventListener('click', () => openPage('about.html'));
   $('openSetup').addEventListener('click', openSetupPage);
-  $('openSetupFromIntro').addEventListener('click', openSetupPage);
   $('openSetupFromHelp').addEventListener('click', openSetupPage);
   $('openSettingsFromHelp').addEventListener('click', () => openPage('options.html'));
   $('refreshFromHelp').addEventListener('click', checkConnection);
@@ -1091,10 +1075,6 @@ function bindEvents() {
 
   if (chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[SETUP_ACCEPTED_KEY]) {
-        setupAccepted = changes[SETUP_ACCEPTED_KEY].newValue === true;
-        $('setupIntro').hidden = setupAccepted;
-      }
       if (area === 'session' && changes[HISTORY_KEY]) {
         const next = changes[HISTORY_KEY].newValue;
         renderHistory(Array.isArray(next) ? next : []);
@@ -1117,7 +1097,6 @@ bindEvents();
   await TAZINO_MIGRATION.migrateStorage();
   const gateShown = await initLanguage();
   if (!gateShown) applyI18n();
-  await initSetupIntro();
   await loadSettings();
   void checkForUpdate();
   await restoreDraft();
