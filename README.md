@@ -46,38 +46,19 @@
 
 از [وب‌سایت Ollama](https://ollama.com/download) نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و برنامه را خودتان باز کنید. تازینو Ollama را به‌صورت خودکار اجرا یا خاموش نمی‌کند.
 
-### ۳. راه‌اندازی مدل پیش‌فرض
+### ۳. راه‌اندازی مدل و اتصال افزونه
 
-Ollama را خودتان نصب و باز کنید. اگر از قبل نصب است، نیازی به نصب مجدد نیست. اسکریپت‌های تازینو ابتدا اتصال به Ollama و فهرست مدل‌های ثبت‌شده را بررسی می‌کنند و اگر مدل پیش‌فرض از قبل موجود باشد، بدون دانلود یا واردکردن مجدد متوقف می‌شوند.
+Ollama را از [وب‌سایت رسمی](https://ollama.com/download) نصب و باز کنید. اگر از قبل نصب است، آن را دوباره نصب نکنید. در بستهٔ استخراج‌شدهٔ تازینو، فایل **Tazino Setup.exe** را با دابل‌کلیک اجرا کنید.
 
-**روش اول — دانلود با انتخاب محل ذخیره:**
+دستیار گرافیکی Windows اتصال به Ollama را بررسی می‌کند، مجوز مبدأ دقیق افزونه را به تنظیمات کاربر اضافه می‌کند و فهرست مدل‌ها را می‌خواند. اگر مدل پیش‌فرض نصب نباشد، می‌توانید فایل رسمی حدود ۱٫۹۱ گیگابایتی را از داخل همان پنجره دریافت و صحت آن را بررسی کنید یا فایل GGUF موجود را با پنجرهٔ انتخاب فایل وارد کنید. سپس دستیار مدل را در Ollama ثبت می‌کند و وجود آن را دوباره بررسی می‌کند.
 
-- **Windows:** در PowerShell از ریشهٔ پوشهٔ تازینو اجرا کنید: `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`
-- **macOS/Linux:** در Terminal اجرا کنید: `bash ./scripts/setup-model.sh`
+پس از افزودن مجوز اتصال، Ollama را کاملاً از System Tray ببندید و دوباره باز کنید؛ سپس به پنجرهٔ تازینو برگردید و اتصال را تازه‌سازی کنید. دستیار Ollama را نصب، اجرا یا خاموش نمی‌کند. فایل GGUF اصلی فقط پس از موفقیت و با تأیید شما حذف می‌شود.
 
-اسکریپت پیش از دانلود از شما اجازه می‌گیرد، محل ذخیره را می‌پرسد و برای ساخت پوشهٔ جدید نیز تأیید می‌گیرد. فایل ابتدا با نام موقت دانلود و با اندازه و SHA-256 بررسی می‌شود. پس از واردکردن موفق مدل به Ollama، از شما می‌پرسد فایل اولیهٔ ۱٫۹۱ گیگابایتی را نگه دارید یا حذف کند؛ پاسخ پیش‌فرض حذف است. اگر فایلی با همان نام از قبل در پوشه باشد، آن را بازنویسی نمی‌کند.
+دستیار گرافیکی فعلاً برای Windows ارائه می‌شود. در macOS و Linux باید مبدأ دقیق نمایش‌داده‌شده در صفحهٔ Setup را طبق [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) به تنظیمات محیطی اضافه کنید و Ollama را دوباره راه‌اندازی کنید. از مجازکردن همهٔ افزونه‌ها با `chrome-extension://*` خودداری کنید، مگر اینکه عمداً چنین دسترسی گسترده‌ای می‌خواهید.
 
-**روش دوم — واردکردن فایل موجود:**
+### ۴. بررسی نهایی
 
-- **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1`
-- **macOS/Linux:** `bash ./scripts/import-model.sh`
-
-این اسکریپت فایل GGUF را با انتخاب‌گر سیستم‌عامل یا مسیر دستی دریافت می‌کند، اندازه و SHA-256 آن را بررسی می‌کند و پیش از ثبت مدل تأیید می‌گیرد. فایل اصلی شما جابه‌جا، کپی یا حذف نمی‌شود. اگر مدل از قبل در Ollama ثبت شده باشد، اسکریپت آن را تشخیص می‌دهد و کاری انجام نمی‌دهد.
-
-هر دو اسکریپت فقط مدل را با دستور رسمی `ollama create` ثبت می‌کنند؛ به پوشهٔ داخلی مدل‌های Ollama دست نمی‌زنند و Ollama را نصب، اجرا، خاموش یا پیکربندی نمی‌کنند. محل دانلود GGUF با محل داخلی نگهداری مدل‌های Ollama متفاوت است.
-
-### ۴. اجازهٔ اتصال تازینو به Ollama
-
-از داخل افزونه، صفحهٔ **Setup / راه‌اندازی** را باز کنید. این صفحه مبدأ دقیق همین نصب را نمایش می‌دهد:
-
-- **Windows:** دکمهٔ ساخت ابزار راه‌اندازی را بزنید، فایل BAT تولیدشده را اجرا کنید و پس از موفقیت، Ollama را خودتان از System Tray کاملاً ببندید و دوباره باز کنید.
-- **macOS و Linux:** مبدأ نمایش‌داده‌شده را کپی کنید و طبق [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) به `OLLAMA_ORIGINS` اضافه کنید.
-
-فقط مبدأ همین افزونه را مجاز کنید؛ از الگوی عمومی `chrome-extension://*` استفاده نکنید. ابزار ویندوز فقط تنظیم لازم را به متغیر محیطی کاربر اضافه می‌کند و Ollama را نصب، اجرا یا خاموش نمی‌کند.
-
-### ۵. تأیید و آزمایش
-
-Ollama را باز نگه دارید، وضعیت اتصال را در تازینو بررسی کنید، مدل پیش‌فرض را انتخاب کنید و توضیح حریم خصوصی را بخوانید. با زدن دکمهٔ تأیید در انتهای صفحهٔ Setup، اجازهٔ اولین ترجمه فعال می‌شود.
+Ollama را باز نگه دارید و در پنجرهٔ تازینو وضعیت اتصال را بررسی کنید. وقتی Ollama متصل باشد و مدل انتخاب‌شده در فهرست آن دیده شود، ترجمه آماده است؛ خواندن یا تأیید راهنما قفل ترجمه را باز نمی‌کند.
 
 ## به‌روزرسانی تازینو از GitHub
 
@@ -184,23 +165,17 @@ Do not use **Code → Download ZIP** for normal installation; that source archiv
 
 ## Set up Ollama and the model
 
-Install and open Ollama yourself. If it is already installed, do not install it again. Tazino's scripts first check the local Ollama connection and its registered model list. If the default model is already present, they stop without downloading or importing it again.
+Install and open [Ollama](https://ollama.com/download). If it is already installed, do not install it again. In the extracted Tazino package, double-click **Tazino Setup.exe**.
 
-**Method 1 — download and choose the storage location:**
+The Windows graphical assistant checks the local Ollama connection, adds permission for this exact extension origin to the user environment, and reads the installed-model list. When the default model is missing, choose the official download (about 1.91 GB) with file-integrity verification, or select an existing GGUF file with the file picker. The assistant registers the model in Ollama and verifies that it appears in the model list.
 
-- **Windows:** run in PowerShell from the Tazino folder root: `powershell -ExecutionPolicy Bypass -File .\scripts\setup-model.ps1`
-- **macOS/Linux:** run in Terminal: `bash ./scripts/setup-model.sh`
+After adding connection permission, fully quit Ollama from its system tray and reopen it. Return to Tazino and refresh the connection. The assistant does not install, start, or shut down Ollama. The original GGUF file is removed only after a successful import and your confirmation.
 
-The script asks for permission before downloading, asks where to save the file, and asks before creating a new folder. It downloads under a temporary name and verifies the size and SHA-256 before importing. After a successful import, it asks whether to keep or delete the original 1.91 GB download; the default is to delete it. An existing file with the same name is never overwritten.
+The graphical assistant is currently provided for Windows. On macOS and Linux, add the exact origin shown on Tazino's Setup page to Ollama's service environment using the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins), then restart Ollama. Avoid allowing every browser extension with `chrome-extension://*` unless you deliberately want that broad access.
 
-**Method 2 — import an existing file:**
+## Final connection check
 
-- **Windows:** `powershell -ExecutionPolicy Bypass -File .\scripts\import-model.ps1`
-- **macOS/Linux:** `bash ./scripts/import-model.sh`
-
-The import script uses an operating-system file picker when available, or accepts a manually entered path. It verifies the file size and SHA-256 and asks before registering the model. Your original file is never moved, copied, or deleted. If the model is already registered in Ollama, the script detects it and does nothing.
-
-Both scripts use Ollama's supported `ollama create` command. They do not modify Ollama's internal model folders or install, start, stop, or configure Ollama. The GGUF download location is separate from Ollama's internal model storage.
+Keep Ollama open and refresh the connection status in Tazino. Translation is ready when Ollama responds and the selected model appears in its installed-model list. Reading or acknowledging the guide does not gate translation.
 
 ## Update Tazino from GitHub
 
