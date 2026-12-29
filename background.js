@@ -121,10 +121,10 @@ function normalizeKeepAlive(value) {
 function friendlyMessage(error, settings = DEFAULT_SETTINGS) {
   const raw = String(error?.message || error || 'Unknown error');
   if (/model .* not found|model not found|pull model manifest/i.test(raw)) {
-    return `The model "${settings.model}" is not registered in Ollama yet. Downloading a GGUF file alone is not enough. Open Tazino's Setup guide and follow “Import the model into Ollama”, then run "ollama list" and select the exact model name in Settings.`;
+    return `The model "${settings.model}" is not registered in Ollama yet. Open the extracted Tazino package and run "Tazino Setup.exe" to download or import the model with the graphical assistant, then refresh the connection.`;
   }
   if (/failed to fetch|networkerror|load failed|fetch failed|econnrefused|connection refused|err_connection/i.test(raw)) {
-    return 'Could not reach local Ollama. Open the Ollama app and leave it running. If it is already open on Windows, open Tazino’s Setup page, download and run the helper generated for this installation, fully quit Ollama from its system tray, reopen it, and refresh Tazino. See the Setup guide for the full steps.';
+    return 'Could not reach local Ollama. Open the Ollama app and leave it running. If connection permission was just changed, fully quit Ollama from its system tray, reopen it, and refresh Tazino.';
   }
   if (/context length|maximum context|too many tokens|exceeds the available context|context window|requires more than the context|prompt input length|numeric is out of range/i.test(raw)) {
     return 'The text is longer than the model\'s context window. Split it into shorter parts and try again.';
