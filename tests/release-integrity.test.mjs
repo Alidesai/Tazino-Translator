@@ -166,6 +166,21 @@ test('reading the setup guide is informational and never gates translation', asy
   assert.match(background, /const endpoint = !overLimit \? cleanEndpoint\(settings\.endpoint\) : null/);
 });
 
+test('the first translate click waits for Ollama and rechecks stale offline status', async () => {
+  const popup = await read('popup.js');
+  const beginStart = popup.indexOf('async function beginTranslation()');
+  const beginEnd = popup.indexOf('async function swapDirection()', beginStart);
+  const begin = popup.slice(beginStart, beginEnd);
+  const healthStart = popup.indexOf('async function checkConnection()');
+  const healthEnd = popup.indexOf('async function preloadModel()', healthStart);
+  const health = popup.slice(healthStart, healthEnd);
+  assert.match(begin, /await checkConnection\(\)/);
+  assert.match(begin, /if \(!lastHealth\?\.ok \|\| lastHealth\.state !== 'ready'\)/);
+  assert.match(begin, /waitingForInitialHealth = true/);
+  assert.match(health, /if \(healthCheckPromise\) return healthCheckPromise/);
+  assert.match(health, /if \(healthCheckPromise === request\) healthCheckPromise = null/);
+});
+
 test('popup and settings scripts reference only existing static element IDs', async () => {
   for (const [htmlFile, scriptFile] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
     const html = await read(htmlFile);
