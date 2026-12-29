@@ -514,6 +514,7 @@ test('clearing history also removes the legacy persistent backup so deleted entr
 
 test('deleting one history item also removes its copies from legacy backups', async () => {
   const env = await makeEnvironment();
+  await env.send({ type: 'TAZINO_GET_HISTORY' }); // Wait for the one-time migration before seeding test state.
   env.session.values.tazinoHistory = [
     { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
     { id: 'keep-session', text: 'keep-session', target: 'en', translation: 'Keep', ts: 2 }
