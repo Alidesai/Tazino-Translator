@@ -293,19 +293,25 @@ internal sealed class SetupForm : Form
             List<string> models = await GetModelsAsync();
             ollamaOnline = true;
             modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
+            bool originConfigured = IsExtensionOriginConfigured();
 
-            connectionValue.Text = "Ollama متصل است" + (String.IsNullOrEmpty(version) ? "" : " · نسخه " + version);
+            connectionValue.Text = "API محلی Ollama در دسترس است" + (String.IsNullOrEmpty(version) ? "" : " · نسخه " + version);
             connectionValue.ForeColor = Color.FromArgb(110, 211, 183);
-            connectionDetail.Text = "سرویس محلی پاسخ می‌دهد و فهرست مدل‌ها قابل‌خواندن است.";
+            connectionDetail.Text = originConfigured
+                ? "سرویس پاسخ می‌دهد و مبدأ افزونه در تنظیمات محیطی ثبت شده است. اگر Chrome هنوز متصل نیست، Ollama را کاملاً ببندید و دوباره باز کنید."
+                : "این برنامه به API محلی دسترسی دارد، اما مبدأ دقیق افزونه در OLLAMA_ORIGINS ثبت نشده است. ابتدا «افزودن مجوز اتصال» را بزنید.";
+            allowOriginButton.Text = originConfigured ? "بازبینی مجوز" : "افزودن مجوز اتصال";
             modelValue.Text = modelInstalled
                 ? "مدل " + ModelName + " از قبل نصب و در Ollama ثبت شده است."
                 : "Ollama آماده است؛ مدل پیش‌فرض هنوز در فهرست نصب‌شده‌ها نیست.";
             modelValue.ForeColor = modelInstalled
                 ? Color.FromArgb(110, 211, 183)
                 : Color.FromArgb(255, 202, 125);
-            SetStatus(modelInstalled
-                ? "اتصال و مدل آماده‌اند. می‌توانید به تازینو برگردید و ترجمه کنید."
-                : "اتصال برقرار است. برای نصب مدل، دریافت یا واردکردن فایل را انتخاب کنید.");
+            SetStatus(!originConfigured
+                ? "API محلی پاسخ می‌دهد، اما برای دسترسی Chrome باید مبدأ افزونه مجاز شود."
+                : modelInstalled
+                    ? "API در دسترس است و مدل ثبت شده؛ پس از راه‌اندازی دوباره Ollama، اتصال را داخل افزونه بررسی کنید."
+                    : "اتصال محلی برقرار است. برای نصب مدل، دریافت یا واردکردن فایل را انتخاب کنید.");
         }
         catch (Exception ex)
         {
@@ -369,6 +375,16 @@ internal sealed class SetupForm : Form
         return (name ?? "").Trim().Replace(":latest", "").ToLowerInvariant();
     }
 
+    private bool IsExtensionOriginConfigured()
+    {
+        string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User);
+        string machineValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.Machine) ?? "";
+        string effectiveValue = userValue == null ? machineValue : userValue;
+        return effectiveValue.Split(',').Any(item =>
+            String.Equals(item.Trim(), ExtensionOrigin, StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(item.Trim(), "chrome-extension://*", StringComparison.OrdinalIgnoreCase));
+    }
+
     private void AddExtensionOrigin()
     {
         try
@@ -376,7 +392,7 @@ internal sealed class SetupForm : Form
             string userValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.User) ?? "";
             string machineValue = Environment.GetEnvironmentVariable("OLLAMA_ORIGINS", EnvironmentVariableTarget.Machine) ?? "";
             // On Windows, the user-level variable takes precedence over the machine-level one.
-            string effectiveValue = String.IsNullOrWhiteSpace(userValue) ? machineValue : userValue;
+            string effectiveValue = userValue == null ? machineValue : userValue;
             List<string> origins = new List<string>();
 
             foreach (string item in effectiveValue.Split(','))
