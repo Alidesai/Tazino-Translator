@@ -22,6 +22,7 @@ try {
   $dialog.Filter = 'GGUF model (*.gguf)|*.gguf|All files (*.*)|*.*'
   $dialog.CheckFileExists = $true
   if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $modelPath = $dialog.FileName }
+  else { Write-Host 'Cancelled. No files were changed.'; exit 0 }
 } catch { Write-Host 'The file picker is unavailable; enter the full path manually.' -ForegroundColor Yellow }
 if ([string]::IsNullOrWhiteSpace($modelPath)) { $modelPath = Read-Host 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel)' }
 if ([string]::IsNullOrWhiteSpace($modelPath)) { Write-Host 'Cancelled. No files were changed.'; exit 0 }
