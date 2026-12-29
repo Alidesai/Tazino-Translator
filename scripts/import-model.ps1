@@ -7,6 +7,7 @@ Write-Host 'Tazino Translator - import an existing GGUF file' -ForegroundColor C
 if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { Stop-Import 'Ollama is not installed. Install it from https://ollama.com/download, open it, then run this script again.' }
 $models = @(& ollama list 2>$null)
 if ($LASTEXITCODE -ne 0 -or -not $models) { Stop-Import 'Ollama is installed, but its local server or model list is not responding. Open Ollama and try again.' }
+Write-Host 'Ollama is already installed and responding.' -ForegroundColor Green
 if (($models -join [Environment]::NewLine) -match '(?im)^\s*Hy-MT3-1\.8B-Q8_0(?::latest)?\s') {
   Write-Host "'$ModelName' is already installed and visible to Ollama. Nothing needs to be imported." -ForegroundColor Green
   & ollama show $ModelName | Out-Host
