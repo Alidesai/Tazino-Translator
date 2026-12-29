@@ -1,72 +1,77 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 MODEL_NAME='Hy-MT3-1.8B-Q8_0'
 MODEL_FILE='Hy-MT3-1.8B-Q8_0.gguf'
 MODEL_URL='https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf?download=true'
 MINIMUM_BYTES=1800000000
 EXPECTED_SHA256='03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8'
-
-printf '\nTazino Translator - local model setup\n'
-printf 'This downloads Tencent official Q8_0 GGUF and imports it into Ollama.\n'
-printf 'It does not install, start, stop, or configure Ollama.\n\n'
-
-if ! command -v ollama >/dev/null 2>&1; then
-  printf 'Ollama was not found. Install it from https://ollama.com/download, open it, then run this script again.\n' >&2
-  exit 1
-fi
-
-if ! ollama list >/dev/null 2>&1; then
-  printf 'Ollama is installed but its local server is not responding. Open the Ollama app/service and try again.\n' >&2
-  exit 1
-fi
-
-if ollama list | awk 'NR > 1 {print $1}' | grep -Fxq "$MODEL_NAME" ||
-   ollama list | awk 'NR > 1 {print $1}' | grep -Fxq "$MODEL_NAME:latest"; then
-  printf "The model '%s' is already installed. No download is needed.\n" "$MODEL_NAME"
-  exit 0
-fi
-
-TMP_DIR="$(mktemp -d)"
-SUCCESS=0
-cleanup() {
-  if [[ "$SUCCESS" -eq 1 ]]; then
-    rm -rf "$TMP_DIR"
-  else
-    printf 'Temporary files were kept for troubleshooting: %s\n' "$TMP_DIR" >&2
-  fi
+fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
+verify_file() {
+  [[ -f "$1" ]] || fail "Model file not found: $1"
+  local bytes hash
+  bytes="$(wc -c < "$1" | tr -d '[:space:]')"
+  [[ "$bytes" -ge "$MINIMUM_BYTES" ]] || fail "The model file is too small ($bytes bytes); it may be incomplete."
+  if command -v sha256sum >/dev/null 2>&1; then hash="$(sha256sum "$1" | awk '{print $1}')"
+  elif command -v shasum >/dev/null 2>&1; then hash="$(shasum -a 256 "$1" | awk '{print $1}')"
+  else fail 'A SHA-256 utility (sha256sum or shasum) is required.'; fi
+  [[ "$hash" == "$EXPECTED_SHA256" ]] || fail "SHA-256 verification failed. Expected $EXPECTED_SHA256, received $hash."
 }
-trap cleanup EXIT
-
-printf 'Downloading the model (about 1.91 GB). Keep this terminal open...\n'
-curl --fail --location --retry 3 --retry-delay 2 --output "$TMP_DIR/$MODEL_FILE" "$MODEL_URL"
-
-DOWNLOADED_BYTES="$(wc -c < "$TMP_DIR/$MODEL_FILE" | tr -d '[:space:]')"
-if [[ "$DOWNLOADED_BYTES" -lt "$MINIMUM_BYTES" ]]; then
-  printf 'The downloaded file is unexpectedly small (%s bytes).\n' "$DOWNLOADED_BYTES" >&2
-  exit 1
+check_ollama() {
+  command -v ollama >/dev/null 2>&1 || fail 'Ollama is not installed. Install it from https://ollama.com/download, open it, then run this script again.'
+  local listing
+  listing="$(ollama list 2>/dev/null)" || fail 'Ollama is installed, but its local server is not responding. Open Ollama and try again.'
+  [[ -n "$listing" ]] || fail 'Ollama responded, but its model list could not be read. Restart Ollama and try again.'
+  printf '%s\n' "$listing"
+}
+model_installed() { printf '%s\n' "$1" | awk 'NR > 1 {print $1}' | grep -Eiq '^Hy-MT3-1\.8B-Q8_0(:latest)?$'; }
+import_model() {
+  local model_path="$1" temp_dir safe_path
+  temp_dir="$(mktemp -d "\${TMPDIR:-/tmp}/tazino-import.XXXXXX")"
+  safe_path="$(cd "$(dirname "$model_path")" && pwd)/$(basename "$model_path")"
+  [[ "$safe_path" != *'"'* && "$safe_path" != *$'\n'* && "$safe_path" != *$'\r'* ]] || fail 'The selected path contains unsupported quote or line-break characters.'
+  printf 'FROM "%s"\n' "$safe_path" > "$temp_dir/Modelfile"
+  printf '\nImporting the verified model into Ollama...\n'
+  if ! ollama create "$MODEL_NAME" -f "$temp_dir/Modelfile"; then rm -rf "$temp_dir"; fail "Ollama could not import the model. The GGUF file was not changed: $model_path"; fi
+  if ! ollama show "$MODEL_NAME" >/dev/null; then rm -rf "$temp_dir"; fail "Ollama did not confirm '$MODEL_NAME'. The GGUF file was kept: $model_path"; fi
+  local after
+  after="$(ollama list 2>/dev/null)" || { rm -rf "$temp_dir"; fail "Could not verify Ollama's model list after import."; }
+  model_installed "$after" || { rm -rf "$temp_dir"; fail "The import finished, but '$MODEL_NAME' is not in Ollama's model list."; }
+  rm -rf "$temp_dir"
+  printf "\nSuccess. '%s' is registered in Ollama.\n" "$MODEL_NAME"
+}
+printf '\nTazino Translator - model download and setup\nOllama is checked but never installed, started, stopped, or reconfigured.\n'
+OLLAMA_MODELS="$(check_ollama)"
+if model_installed "$OLLAMA_MODELS"; then printf "'%s' is already installed and visible to Ollama. No download or import is needed.\n" "$MODEL_NAME"; exit 0; fi
+printf '\nModel: %s\nDownload size: about 1.91 GB. Additional disk space is needed temporarily.\n' "$MODEL_FILE"
+read -r -p 'Do you want Tazino to download this model? [y/N] ' answer
+[[ "$answer" =~ ^([yY]|[yY][eE][sS])$ ]] || { printf 'No files were downloaded. If you already have the GGUF file, run scripts/import-model.sh instead.\n'; exit 0; }
+default_folder="$HOME/Downloads/Tazino"
+read -r -p "Choose a download folder (Enter for $default_folder): " folder_input
+download_folder="\${folder_input:-$default_folder}"
+download_folder="\${download_folder/#\~/$HOME}"
+[[ ! -e "$download_folder" || -d "$download_folder" ]] || fail 'The selected download location is a file, not a folder.'
+if [[ ! -d "$download_folder" ]]; then
+  read -r -p 'The folder does not exist. Create it? [y/N] ' create_answer
+  [[ "$create_answer" =~ ^([yY]|[yY][eE][sS])$ ]] || { printf 'Cancelled. No folder or file was created.\n'; exit 0; }
+  mkdir -p "$download_folder"
 fi
-
-if command -v sha256sum >/dev/null 2>&1; then
-  ACTUAL_SHA256="$(sha256sum "$TMP_DIR/$MODEL_FILE" | awk '{print $1}')"
-elif command -v shasum >/dev/null 2>&1; then
-  ACTUAL_SHA256="$(shasum -a 256 "$TMP_DIR/$MODEL_FILE" | awk '{print $1}')"
+model_path="$download_folder/$MODEL_FILE"
+downloaded_by_script=0
+if [[ -e "$model_path" ]]; then verify_file "$model_path"; printf 'A verified model file already exists at the selected location.\n'
 else
-  printf 'A SHA-256 utility (sha256sum or shasum) is required to verify the model.\n' >&2
-  exit 1
+  command -v curl >/dev/null 2>&1 || fail 'curl was not found. Install curl and try again.'
+  partial_path="$download_folder/.$MODEL_FILE.$$.part"
+  trap 'rm -f "\${partial_path:-}"' EXIT
+  printf 'Downloading to: %s\n' "$download_folder"
+  curl --fail --location --retry 3 --retry-delay 2 --output "$partial_path" "$MODEL_URL" || fail 'Download failed. Check your connection and try again.'
+  verify_file "$partial_path"
+  [[ ! -e "$model_path" ]] || fail 'The destination file appeared during download. It was not overwritten.'
+  mv "$partial_path" "$model_path"; trap - EXIT; downloaded_by_script=1
 fi
-if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
-  printf 'SHA-256 verification failed. Expected %s, received %s.\n' "$EXPECTED_SHA256" "$ACTUAL_SHA256" >&2
-  exit 1
+import_model "$model_path"
+if [[ "$downloaded_by_script" -eq 1 ]]; then
+  read -r -p "Keep the downloaded 1.91 GB GGUF file at '$model_path'? [y/N] " keep_answer
+  if [[ ! "$keep_answer" =~ ^([yY]|[yY][eE][sS])$ ]]; then rm -f -- "$model_path"; printf 'The original download was removed. Ollama keeps its registered model data.\n'
+  else printf 'The GGUF file was kept at: %s\n' "$model_path"; fi
 fi
-
-printf 'FROM ./%s\n' "$MODEL_FILE" > "$TMP_DIR/Modelfile"
-printf 'Importing the model into Ollama...\n'
-(
-  cd "$TMP_DIR"
-  ollama create "$MODEL_NAME" -f Modelfile
-)
-ollama show "$MODEL_NAME" >/dev/null
-
-SUCCESS=1
-printf "\nDone. Select '%s' in Tazino Settings.\n" "$MODEL_NAME"
+printf '\nSetup complete. Open Tazino Settings and refresh the Ollama model list.\n'
