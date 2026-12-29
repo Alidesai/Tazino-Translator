@@ -38,7 +38,7 @@ jobs:
 
       - name: Build ZIP and SHA-256 checksum
         env:
-          VERSION: \${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir -p dist
           git archive --format=zip --prefix="Tazino-Translator-$VERSION/" "$GITHUB_SHA" \
@@ -48,8 +48,8 @@ jobs:
 
       - name: Publish GitHub Release
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          VERSION: \${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
             "dist/Tazino-Translator-$VERSION.zip" \
