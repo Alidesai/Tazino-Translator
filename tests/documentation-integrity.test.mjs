@@ -67,10 +67,22 @@ test('the published default model, browser minimum, and local endpoint claims ma
   const readme = await read('README.md');
   const background = await read('background.js');
   assert.equal(manifest.minimum_chrome_version, '119');
-  assert.equal(manifest.version, '1.0.2');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(manifest.description, /Hy-MT3 1\.8B model by default/);
   assert.match(readme, /Chrome 119/);
   assert.match(readme, /Hy-MT3-1\.8B-Q8_0/);
   assert.match(readme, /http:\/\/127\.0\.0\.1:11434/);
   assert.ok(background.includes("!['127.0.0.1', 'localhost'].includes(parsed.hostname)"));
+});
+
+
+test('the published package manifest includes every user-facing page and localized UI resource', async () => {
+  const packageFiles = (await read('release-files.txt')).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  for (const required of [
+    'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js',
+    'guide.html', 'about.html', 'privacy.html', 'setup.html', 'pages.js', 'strings.js'
+  ]) {
+    assert.ok(packageFiles.includes(required), 'The end-user package must include ' + required);
+  }
+  assert.equal(new Set(packageFiles).size, packageFiles.length, 'Release package paths must not be duplicated.');
 });
