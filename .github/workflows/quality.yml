@@ -20,33 +20,111 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Check model setup script syntax
-        run: |
-          bash -n scripts/setup-model.sh
-          bash -n scripts/import-model.sh
       - name: Run regression tests
         run: node --test tests/*.test.mjs
 
-  powershell-syntax:
-    name: Windows setup script syntax
+  windows-package:
+    name: Build Windows setup assistant and clean test ZIP
+    needs: tests
     runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
-      - name: Parse PowerShell setup script
+
+      - name: Compile the graphical setup assistant
         shell: pwsh
         run: |
-          $tokens = $null
-          $parseErrors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            (Join-Path $PWD 'scripts/setup-model.ps1'),
-            [ref]$tokens,
-            [ref]$parseErrors
-          ) | Out-Null
-          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Error }
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            (Join-Path $PWD 'scripts/import-model.ps1'),
-            [ref]$tokens,
-            [ref]$parseErrors
-          ) | Out-Null
-          if ($parseErrors.Count -gt 0) { $parseErrors | Format-List | Out-String | Write-Error }
+          $ErrorActionPreference = 'Stop'
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler was not found.' }
+          New-Item -ItemType Directory -Force -Path 'dist' | Out-Null
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Net.Http.dll /reference:System.Web.Extensions.dll '/out:dist\Tazino Setup.exe' 'tools\installer\TazinoSetup.cs'
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation of Tazino Setup.exe failed.' }
+          if (-not (Test-Path -LiteralPath 'dist\Tazino Setup.exe')) { throw 'The graphical setup assistant was not produced.' }
+
+      - name: Stage and validate the clean end-user package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -Raw 'manifest.json' | ConvertFrom-Json
+          $version = [string]$manifest.version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'manifest.json has an invalid version.' }
+
+          $stageRoot = Join-Path $env:RUNNER_TEMP 'tazino-package-stage'
+          $packageName = "Tazino-Translator-$version"
+          $packageRoot = Join-Path $stageRoot $packageName
+          Remove-Item -LiteralPath $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
+
+          $files = @(
+            'LICENSE',
+            'about.html',
+            'background.js',
+            'content.js',
+            'guide.html',
+            'lang-init.js',
+            'manifest.json',
+            'migration.js',
+            'options.css',
+            'options.html',
+            'options.js',
+            'pages.css',
+            'pages.js',
+            'popup.css',
+            'popup.html',
+            'popup.js',
+            'privacy.html',
+            'setup.html',
+            'strings.js',
+            'text-utils.js',
+            'translation-prompts.js'
+          )
+          foreach ($file in $files) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Required package file is missing: $file" }
+            Copy-Item -LiteralPath $file -Destination $packageRoot
+          }
+          Copy-Item -LiteralPath 'assets' -Destination $packageRoot -Recurse
+          Copy-Item -LiteralPath 'dist\Tazino Setup.exe' -Destination $packageRoot
+
+          $forbiddenNames = @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', '.gitattributes', 'update.json')
+          foreach ($name in $forbiddenNames) {
+            if (Test-Path -LiteralPath (Join-Path $packageRoot $name)) { throw "Development-only file or folder entered the package: $name" }
+          }
+          foreach ($required in @('manifest.json', 'Tazino Setup.exe', 'popup.html', 'background.js', 'privacy.html', 'assets')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $required))) { throw "Required end-user package entry is missing: $required" }
+          }
+
+          $manifestInPackage = Get-Content -Raw (Join-Path $packageRoot 'manifest.json') | ConvertFrom-Json
+          if ($manifestInPackage.version -ne $version -or $manifestInPackage.manifest_version -ne 3) { throw 'The staged extension manifest does not match the source version or Manifest V3.' }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zipPath = Join-Path $env:GITHUB_WORKSPACE "dist\$packageName-test.zip"
+          if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
+
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName })
+            foreach ($forbidden in @('.github/', 'tests/', 'benchmarks/', 'scripts/', 'tools/', 'README.md', 'PRIVACY.md', '.gitignore', 'update.json')) {
+              if ($entries | Where-Object { $_ -like "$forbidden*" }) { throw "Forbidden package entry found in ZIP: $forbidden" }
+            }
+            foreach ($required in @('manifest.json', 'Tazino Setup.exe', 'popup.html', 'background.js', 'privacy.html')) {
+              if ($entries -notcontains $required) { throw "ZIP is missing required entry: $required" }
+            }
+          }
+          finally { $archive.Dispose() }
+
+          $hash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -NoNewline -Encoding ascii -Path "$zipPath.sha256" -Value "$hash  $packageName-test.zip"
+          Write-Host "Created $zipPath"
+          Write-Host "SHA-256: $hash"
+
+      - name: Upload the clean test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tazino-Translator-\${{ github.sha }}-test-package
+          path: |
+            dist/Tazino-Translator-*-test.zip
+            dist/Tazino-Translator-*-test.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
