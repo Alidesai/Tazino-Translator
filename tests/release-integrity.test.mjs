@@ -169,3 +169,11 @@ test('the project has no root-level reuse license but retains the third-party fo
   }
   assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
 });
+
+test('models without Think support never receive a think request field', async () => {
+  const background = await read('background.js');
+  assert.match(background, /const mayUseThinkField = settings\.thinkSupported !== false && !hyMt;/);
+  assert.match(background, /const thinkAttempts = mayUseThinkField \? \[true, false\] : \[false\];/);
+  assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = thinkEnabled;/);
+  assert.equal((background.match(/thinkSupported: thinking\.supported/g) || []).length, 2);
+});

@@ -470,6 +470,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const thinkEnabled = settings.think === true;
   const thoughtSink = thinkEnabled && typeof onThinking === 'function' ? onThinking : null;
   const hyMt = isHyMtModel(settings.model);
+  const mayUseThinkField = settings.thinkSupported !== false && !hyMt;
   // The detailed few-shot prompt gives noticeably better idiom/literary quality
   // on short selections, but Hy-MT3 stops early on longer or repetitive text.
   // Keep the reliable short instruction for anything longer than a quick selection.
@@ -499,7 +500,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
         )
       }
     };
-    if (useThinkField) body.think = thinkEnabled;
+    if (useThinkField && mayUseThinkField) body.think = thinkEnabled;
     return body;
   };
 
@@ -537,8 +538,10 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
 
   try {
     let response = null;
-    // Some models or older Ollama builds reject the "think" field. Retry once without it.
-    for (const useThinkField of [true, false]) {
+    // Unsupported models never receive the optional field. Older compatible models
+    // may reject it, so supported/unknown models get one retry without it.
+    const thinkAttempts = mayUseThinkField ? [true, false] : [false];
+    for (const useThinkField of thinkAttempts) {
       armIdleTimer();
       response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
@@ -697,7 +700,7 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       ? await getThinkingState(endpoint, settings.model, settings.think)
       : { supported: false, enabled: false };
     if (!isCurrent()) return;
-    const effectiveSettings = { ...settings, think: thinking.enabled };
+    const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
     const startMessage = {
       type: 'TAZINO_TRANSLATE_START',
       requestId,
@@ -1002,7 +1005,7 @@ chrome.runtime.onConnect.addListener(port => {
       const parts = countParts(source, target);
       const thinking = await getThinkingState(endpoint, settings.model, settings.think);
       if (controller !== thisController || disconnected) return;
-      const effectiveSettings = { ...settings, think: thinking.enabled };
+      const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
       safePost({ type: 'start', requestNumber: currentRequest, target, parts });
       const result = await streamTranslation(source, effectiveSettings, target, thisController.signal, chunk => {
         if (controller === thisController) safePost({ type: 'chunk', requestNumber: currentRequest, chunk });
