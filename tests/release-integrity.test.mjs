@@ -160,5 +160,5 @@ test('incomplete length-limited translations are not saved as completed history'
   assert.equal(context.__isComplete({ text: 'Partial translation', doneReason: 'length' }), false);
   assert.equal(context.__isComplete({ text: '', doneReason: 'stop' }), false);
   assert.equal(context.__isComplete(null), false);
-  assert.equal((background.match(/if \\(isCompleteTranslationResult\\(result\\)\\) await addToHistory/g) || []).length, 2);
+  assert.equal(background.split('if (isCompleteTranslationResult(result)) await addToHistory').length - 1, 2);
 });
