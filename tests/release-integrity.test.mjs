@@ -214,14 +214,6 @@ test('all translated internal pages have matching page dictionary keys', async (
   assert.match(pages, /setupOriginUnavailable/);
 });
 
-test('popup and settings localization keys exist in both languages', async () => {') + ':'),
-        htmlFile + ' references a missing page translation: ' + key);
-    }
-  }
-  assert.doesNotMatch(pages, /setupHelperUnavailable/);
-  assert.match(pages, /setupOriginUnavailable/);
-});
-
 test('popup and settings localization keys exist in both languages', async () => {
   const context = {};
   context.globalThis = context;
