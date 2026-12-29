@@ -147,7 +147,7 @@ jobs:
           mkdir -p "$PACKAGE"
 
           while IFS= read -r path || [[ -n "$path" ]]; do
-            [[ -z "$path" || "$path" == \\#* ]] && continue
+            [[ -z "$path" ]] && continue
             test -e "$path" || { echo "Required release path is missing: $path" >&2; exit 1; }
             cp -R "$path" "$PACKAGE/"
           done < release-files.txt
@@ -157,7 +157,8 @@ jobs:
 
           test -f "$PACKAGE/manifest.json"
           test -f "$PACKAGE/Tazino Setup.exe"
-          node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$PACKAGE/manifest.json"
+          PACKAGE_VERSION="$(node -p "require('./$PACKAGE/manifest.json').version")"
+          test "$PACKAGE_VERSION" = "$VERSION" || { echo "Package manifest version does not match release version." >&2; exit 1; }
 
           for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json release-files.txt; do
             if test -e "$PACKAGE/$forbidden"; then
@@ -176,7 +177,7 @@ jobs:
             exit 1
           fi
 
-          for required in "Tazino-Translator-$VERSION/manifest.json" "Tazino-Translator-$VERSION/Tazino Setup.exe" "Tazino-Translator-$VERSION/popup.html" "Tazino-Translator-$VERSION/background.js"; do
+          for required in "Tazino-Translator-$VERSION/manifest.json" "Tazino-Translator-$VERSION/Tazino Setup.exe" "Tazino-Translator-$VERSION/popup.html" "Tazino-Translator-$VERSION/background.js" "Tazino-Translator-$VERSION/privacy.html" "Tazino-Translator-$VERSION/LICENSE"; do
             unzip -Z1 "$ZIP" | grep -Fxq "$required" || { echo "Required package entry is missing: $required" >&2; exit 1; }
           done
 
@@ -220,7 +221,7 @@ jobs:
           fi
 
       - name: Publish update metadata after the release is available
-        if: ${{ inputs.publish_release }}
+        if: ${{ steps.version.outputs.publish_release == 'true' }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
