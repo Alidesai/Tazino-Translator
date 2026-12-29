@@ -1,0 +1,58 @@
+name: Build versioned release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, package, and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run regression tests
+        run: node --test tests/*.test.mjs
+
+      - name: Verify tag matches extension version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./manifest.json').version")"
+          TAG_VERSION="$(echo "$GITHUB_REF_NAME" | sed 's/^v//')"
+          if [[ "$TAG_VERSION" != "$VERSION" ]]; then
+            echo "Tag does not match manifest version $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build ZIP and SHA-256 checksum
+        env:
+          VERSION: \${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix="Tazino-Translator-$VERSION/" "$GITHUB_SHA" \
+            > "dist/Tazino-Translator-$VERSION.zip"
+          cd dist
+          sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          VERSION: \${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/Tazino-Translator-$VERSION.zip" \
+            "dist/Tazino-Translator-$VERSION.zip.sha256" \
+            --title "Tazino Translator $VERSION" \
+            --generate-notes
