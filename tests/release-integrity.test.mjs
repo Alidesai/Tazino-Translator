@@ -162,3 +162,10 @@ test('incomplete length-limited translations are not saved as completed history'
   assert.equal(context.__isComplete(null), false);
   assert.equal(background.split('if (isCompleteTranslationResult(result)) await addToHistory').length - 1, 2);
 });
+
+test('the project has no root-level reuse license but retains the third-party font license', async () => {
+  for (const rootLicense of ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'LICENCE', 'LICENCE.txt']) {
+    assert.equal(await exists(rootLicense), false, rootLicense + ' must not grant a project-wide license.');
+  }
+  assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
+});
