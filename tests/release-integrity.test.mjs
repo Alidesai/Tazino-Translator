@@ -37,7 +37,9 @@ test('update checks retry failures safely, time out through body parsing, and ca
   const check = popup.slice(popup.indexOf('async function checkForUpdate()'), popup.indexOf('async function dismissUpdateNotice()'));
   assert.ok(check.indexOf('const metadata = await response.json()') < check.indexOf('const version = String(metadata?.version || \'\')'));
   assert.ok(check.indexOf('const version = String(metadata?.version || \'\')') < check.indexOf('UPDATE_SUCCESS_KEY]: now'));
-  assert.ok(check.indexOf('expectedReleasePath') < check.indexOf('UPDATE_SUCCESS_KEY]: now'));
+  assert.ok(check.indexOf('expectedReleasePath') < check.lastIndexOf('UPDATE_SUCCESS_KEY]: now'));
+  assert.ok(check.indexOf('const timeout = setTimeout') < check.indexOf('const metadata = await response.json()'));
+  assert.ok(check.indexOf('const metadata = await response.json()') < check.indexOf('clearTimeout(timeout)'));
   assert.ok(check.includes('if (compareVersions(version, current) <= 0)'));
 });
 
