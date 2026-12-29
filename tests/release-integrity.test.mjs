@@ -348,6 +348,8 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   const setup = await read('setup.html');
   const pages = await read('pages.js');
   assert.match(gui, /class SetupForm : Form/);
+  assert.match(gui, /ServicePointManager\.SecurityProtocol \|= SecurityProtocolType\.Tls12/);
+  assert.match(gui, /string userValue = Environment\.GetEnvironmentVariable\("OLLAMA_ORIGINS", EnvironmentVariableTarget\.User\);/);
   assert.match(gui, /FolderBrowserDialog/);
   assert.match(gui, /OpenFileDialog/);
   assert.match(gui, /HttpCompletionOption\.ResponseHeadersRead/);
