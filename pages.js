@@ -235,13 +235,11 @@
       "$origin='" + origin + "'",
       "$userCurrent=[Environment]::GetEnvironmentVariable($name,'User')",
       "$machineCurrent=[Environment]::GetEnvironmentVariable($name,'Machine')",
-      "$userItems=@()",
-      "if($userCurrent){$userItems=@($userCurrent -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})}",
-      "$machineItems=@()",
-      "if($machineCurrent){$machineItems=@($machineCurrent -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})}",
-      "$effective=@($machineItems + $userItems)",
-      "if($effective -contains 'chrome-extension://*'){Write-Host 'A wildcard origin already allows every extension; no setting was changed.' -ForegroundColor Yellow}else{if($effective -contains $origin){Write-Host 'This extension origin is already allowed; no setting was changed.' -ForegroundColor Green}else{$userItems += $origin; $userItems=@($userItems | Select-Object -Unique); [Environment]::SetEnvironmentVariable($name,($userItems -join ','),'User'); Write-Host 'Added the exact extension origin to the user environment.' -ForegroundColor Green}}",
-      "Write-Host ('Effective OLLAMA_ORIGINS=' + (@($machineItems + $userItems | Select-Object -Unique) -join ','))"
+      "$effectiveCurrent=if($null -ne $userCurrent){$userCurrent}else{$machineCurrent}",
+      "$items=@()",
+      "if($effectiveCurrent){$items=@($effectiveCurrent -split ',' | ForEach-Object {$_.Trim()} | Where-Object {$_})}",
+      "if($items -contains 'chrome-extension://*'){Write-Host 'A wildcard origin already allows every extension; no setting was changed.' -ForegroundColor Yellow}else{if($items -contains $origin){Write-Host 'This extension origin is already allowed; no setting was changed.' -ForegroundColor Green}else{$items += $origin; $items=@($items | Select-Object -Unique); [Environment]::SetEnvironmentVariable($name,($items -join ','),'User'); Write-Host 'Added the exact extension origin to the user environment.' -ForegroundColor Green}}",
+      "Write-Host ('Effective OLLAMA_ORIGINS=' + ($items -join ','))"
     ].join('; ');
     return [
       '@echo off',

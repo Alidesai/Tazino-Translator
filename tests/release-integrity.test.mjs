@@ -138,6 +138,8 @@ test('Windows Ollama helper emits valid nested PowerShell conditionals', async (
   assert.match(helper, /chrome-extension:\/\/abcdefghijklmnopabcdefghijklmnop/);
   assert.doesNotMatch(helper, /;\s*elseif\b/i);
   assert.match(helper, /GetEnvironmentVariable\(\$name,'Machine'\)/);
+  assert.match(helper, /\$effectiveCurrent=if\(\$null -ne \$userCurrent\)\{\$userCurrent\}else\{\$machineCurrent\}/);
+  assert.doesNotMatch(helper, /\$machineItems\s*\+\s*\$userItems/);
   assert.match(helper, /SetEnvironmentVariable\(\$name,[\s\S]*?'User'\)/);
   assert.match(helper, /chrome-extension:\/\/\*.*already allows every extension/);
 });
