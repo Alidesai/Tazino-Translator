@@ -490,6 +490,12 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
   assert.match(gui, /private async Task VerifyModelFileAsync\(string path, CancellationToken cancellationToken\)/);
   assert.match(gui, /cancellationToken\.Register\(delegate/);
   assert.match(gui, /process\.Kill\(\)/);
+  assert.match(gui, /cancelOperationButton\.Text = "در حال لغو…"/);
+  const existingStart = gui.indexOf('if (File.Exists(modelPath))');
+  const existingEnd = gui.indexOf('string partialPath = modelPath', existingStart);
+  const existingFilePath = gui.slice(existingStart, existingEnd);
+  assert.match(existingFilePath, /await ImportVerifiedFileAsync\(modelPath, false\)/);
+  assert.doesNotMatch(existingFilePath, /VerifyModelFileAsync/);
   assert.match(gui, /فایل موقت حذف می‌شود و فایل اصلی دست‌نخورده می‌ماند/);
   assert.match(gui, /ثبت مدل لغو شد؛ فایل اصلی شما حفظ شده است/);
 });

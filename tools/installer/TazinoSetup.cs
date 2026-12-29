@@ -295,7 +295,10 @@ internal sealed class SetupForm : Form
     private void SetBusy(bool value, string message)
     {
         if (value && !busy)
+        {
             operationCancellation = new CancellationTokenSource();
+            cancelOperationButton.Text = "لغو عملیات";
+        }
         else if (!value)
         {
             if (operationCancellation != null)
@@ -316,6 +319,7 @@ internal sealed class SetupForm : Form
     {
         if (!busy || operationCancellation == null || operationCancellation.IsCancellationRequested) return;
         operationCancellation.Cancel();
+        cancelOperationButton.Text = "در حال لغو…";
         SetStatus("درخواست لغو ثبت شد؛ در حال توقف امن عملیات و پاک‌کردن فایل موقت…");
         UpdateControls();
     }
@@ -530,25 +534,7 @@ internal sealed class SetupForm : Form
         string modelPath = Path.Combine(downloadDirectory, ModelFileName);
         if (File.Exists(modelPath))
         {
-            try
-            {
-                SetBusy(true, "در حال بررسی فایل موجود…");
-                CancellationToken operationToken = operationCancellation.Token;
-                await VerifyModelFileAsync(modelPath, operationToken);
-                SetBusy(false, "فایل موجود معتبر است.");
-                await ImportVerifiedFileAsync(modelPath, false);
-            }
-            catch (OperationCanceledException)
-            {
-                SetBusy(false, "بررسی فایل لغو شد؛ فایل اصلی بدون تغییر باقی ماند.");
-            }
-            catch (Exception ex)
-            {
-                SetBusy(false, "فایل موجود معتبر نیست: " + ex.Message);
-                MessageBox.Show(this,
-                    "فایل موجود بازنویسی نمی‌شود.\r\n\r\n" + ex.Message + "\r\n\r\nیک پوشهٔ دیگر انتخاب کنید یا فایل را خودتان جابه‌جا کنید.",
-                    "فایل موجود", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            await ImportVerifiedFileAsync(modelPath, false);
             return;
         }
 
