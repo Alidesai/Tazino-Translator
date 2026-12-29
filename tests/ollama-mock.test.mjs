@@ -48,7 +48,7 @@ function makeJsonResponse(data, status = 200) {
   });
 }
 
-async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'] } = {}) {
+async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'], streamCompleted = true } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
     endpoint: 'http://127.0.0.1:11434',
@@ -107,8 +107,8 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
           }) + '\n'));
           controller.enqueue(encoder.encode(JSON.stringify({
             message: { content: ' دنیا' },
-            done: true,
-            done_reason: 'stop'
+            done: streamCompleted,
+            ...(streamCompleted ? { done_reason: 'stop' } : {})
           }) + '\n'));
           controller.close();
         }
@@ -271,4 +271,23 @@ test('translation request uses the selected local model and consumes mocked Olla
   assert.equal(chatCall.body.stream, true);
   assert.equal(chatCall.body.messages[1].content, 'Hello world.');
   assert.equal(Object.hasOwn(chatCall.body, 'think'), false);
+});
+
+
+test('rejects a stream that closes after partial output without a terminal completion event', async () => {
+  const env = await makeEnvironment({ streamCompleted: false });
+  const settings = {
+    endpoint: 'http://127.0.0.1:11434',
+    model: 'qwen2.5:3b',
+    keepAlive: '30m',
+    temperature: 0.7,
+    maxTokens: 4096,
+    timeoutSeconds: 10,
+    think: false,
+    thinkSupported: false
+  };
+  await assert.rejects(
+    env.context.__tazinoTest.streamTranslation('Hello world.', settings, 'fa', null, () => {}),
+    /ended the response before confirming/i
+  );
 });

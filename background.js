@@ -451,6 +451,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   let fullText = '';
   let started = false;
   let doneReason = null;
+  let streamCompleted = false;
   const thinkFilter = createThinkFilter(rawChunk => {
     let chunk = rawChunk;
     if (!started) {
@@ -501,6 +502,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
         armIdleTimer();
         thoughtSink(thought);
       } : null);
+      if (result.done) streamCompleted = true;
       if (result.doneReason) doneReason = result.doneReason;
     };
 
@@ -517,6 +519,9 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
       buffer += decoder.decode();
       if (buffer.trim()) receiveLine(buffer);
       thinkFilter.flush();
+      if (!streamCompleted) {
+        throw userError('Ollama ended the response before confirming that the translation was complete. Please try again.');
+      }
     } finally {
       try { reader.releaseLock(); } catch { /* already released */ }
     }
