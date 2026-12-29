@@ -169,7 +169,7 @@ jobs:
 
           mkdir -p dist
           ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip"
-          (cd "$STAGE" && zip -qr "$ZIP" "Tazino-Translator-$VERSION")
+          (cd "$PACKAGE" && zip -qr "$ZIP" *)
           unzip -t "$ZIP"
 
           if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)(update\.json|release-files\.txt)$'; then
@@ -177,7 +177,7 @@ jobs:
             exit 1
           fi
 
-          for required in "Tazino-Translator-$VERSION/manifest.json" "Tazino-Translator-$VERSION/Tazino Setup.exe" "Tazino-Translator-$VERSION/popup.html" "Tazino-Translator-$VERSION/background.js" "Tazino-Translator-$VERSION/privacy.html" "Tazino-Translator-$VERSION/LICENSE"; do
+          for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "privacy.html" "LICENSE"; do
             unzip -Z1 "$ZIP" | grep -Fxq "$required" || { echo "Required package entry is missing: $required" >&2; exit 1; }
           done
 
