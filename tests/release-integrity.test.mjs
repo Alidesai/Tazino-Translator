@@ -263,6 +263,9 @@ test('release workflow supports manual dispatch and only a scoped release-reques
   assert.equal(workflow.split('name: Stage and validate the clean end-user package').length - 1, 1);
   assert.equal(workflow.split('name: Publish update metadata after the release is available').length - 1, 1);
   assert.match(workflow, /done < release-files\.txt/);
+  assert.match(workflow, /\(cd "\$PACKAGE" && zip -qr "\$ZIP" \*\)/);
+  assert.match(workflow, /for required in "manifest\.json" "Tazino Setup\.exe"/);
+  assert.doesNotMatch(workflow, /Tazino-Translator-\$VERSION\/manifest\.json/);
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
   assert.match(workflow, /release-files[.]txt/);
   assert.match(workflow, /git push origin HEAD:main/);
