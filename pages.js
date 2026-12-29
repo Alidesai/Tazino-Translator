@@ -180,7 +180,7 @@
         : /Linux|CrOS/i.test(platformInfo) ? 'linux'
         : 'other';
       for (const note of document.querySelectorAll('[data-os]')) {
-        note.hidden = note.dataset.os !== platform;
+        note.hidden = !note.dataset.os.split(/\s+/).includes(platform);
       }
       for (const card of document.querySelectorAll('.ollama-origin-instructions')) {
         card.hidden = platform === 'windows' || platform === 'other';

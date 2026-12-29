@@ -111,7 +111,6 @@
       <p class="card-kicker">گام ۳ · تنظیم Ollama در macOS و Linux</p>
       <h2>تنظیم OLLAMA_ORIGINS در macOS و Linux</h2>
       <p>Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند. کارت بعدی مبدأ دقیق همین نصب افزونه را نمایش می‌دهد.</p>
-      <p class="note" data-os="windows">در Windows از ابزار ساخته‌شده در کارت بعد استفاده کنید.</p>
       <p class="note" data-os="mac">در macOS، مبدأ را کپی کنید و در Terminal دستور <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی جایگزین‌شده اجرا کنید؛ سپس Ollama را کاملاً ببندید و باز کنید. اگر از قبل مبدأهای دیگری دارید، آن‌ها را با ویرگول حفظ و مبدأ تازینو را به همان فهرست اضافه کنید.</p>
       <p class="note" data-os="linux">در Linux با سرویس systemd، دستور <code>sudo systemctl edit ollama.service</code> را اجرا کنید و زیر بخش <code>[Service]</code> خط <code>Environment="OLLAMA_ORIGINS=chrome-extension://شناسه-دقیق"</code> را با مبدأ واقعی بنویسید؛ سپس <code>sudo systemctl daemon-reload</code> و <code>sudo systemctl restart ollama</code> را اجرا کنید. اگر قبلاً این متغیر را دارید، مقدارهای قبلی را در همان فهرست نگه دارید.</p>
     </section>
@@ -119,7 +118,6 @@
       <p class="card-kicker">Step 3 · Configure Ollama on macOS and Linux</p>
       <h2>Configure OLLAMA_ORIGINS on macOS and Linux</h2>
       <p>Ollama must allow the extension’s exact origin in <code>OLLAMA_ORIGINS</code>. The next card displays the exact origin of this extension installation.</p>
-      <p class="note" data-os="windows">On Windows, use the generated helper in the next card.</p>
       <p class="note" data-os="mac">On macOS, copy the exact origin and run <code>launchctl setenv OLLAMA_ORIGINS "chrome-extension://EXACT-ID"</code> in Terminal, replacing the placeholder with the origin shown here, then fully quit and reopen Ollama. Preserve any origins already in that comma-separated value.</p>
       <p class="note" data-os="linux">On Linux with systemd, run <code>sudo systemctl edit ollama.service</code>, add <code>[Service]</code> and <code>Environment="OLLAMA_ORIGINS=chrome-extension://EXACT-ID"</code> with the real origin, then run <code>sudo systemctl daemon-reload</code> and <code>sudo systemctl restart ollama</code>. Preserve any origins already configured.</p>
     </section>
@@ -128,13 +126,13 @@
       <h2 data-i18n="setupOriginTitle">مبدأ دقیق این نصب</h2>
       <div data-lang="fa">
         <p data-i18n="setupOriginBody">Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند.</p>
-        <p data-i18n="setupWindowsHelper">در ویندوز، دکمهٔ زیر یک ابزار مخصوص همین نصب می‌سازد.</p>
-        <p data-i18n="setupMacLinuxHelper">در macOS و Linux، مبدأ زیر را کپی کنید و طبق راهنمای رسمی Ollama عمل کنید.</p>
+        <p data-i18n="setupWindowsHelper" data-os="windows">در ویندوز، فایل دریافت‌شده را اجرا کنید و پس از موفقیت، Ollama را کاملاً ببندید و دوباره باز کنید.</p>
+        <p data-i18n="setupMacLinuxHelper" data-os="mac linux">در macOS و Linux، مبدأ زیر را کپی کنید و طبق راهنمای رسمی Ollama عمل کنید.</p>
       </div>
       <div data-lang="en">
         <p data-i18n="setupOriginBody">Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS.</p>
-        <p data-i18n="setupWindowsHelper">On Windows, the button below creates a helper for this exact installation.</p>
-        <p data-i18n="setupMacLinuxHelper">On macOS and Linux, copy the origin below and follow Ollama’s official guide.</p>
+        <p data-i18n="setupWindowsHelper" data-os="windows">On Windows, run the downloaded helper, then fully quit and reopen Ollama.</p>
+        <p data-i18n="setupMacLinuxHelper" data-os="mac linux">On macOS and Linux, copy the origin below and follow Ollama’s official guide.</p>
       </div>
       <p class="setup-origin-line">
         <strong><span data-i18n="setupCurrentOriginLabel">مبدأ دقیق این نصب:</span></strong>

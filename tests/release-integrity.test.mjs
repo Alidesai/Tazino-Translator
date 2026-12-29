@@ -99,7 +99,7 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(setup, /data-os="windows"/);
   assert.match(setup, /data-os="mac"/);
   assert.match(setup, /data-os="linux"/);
-  assert.match(pages, /note\.hidden = note\.dataset\.os !== platform/);
+  assert.match(pages, /note\.hidden = !note\.dataset\.os\.split/);
   assert.match(pages, /card\.hidden = platform === 'windows' \|\| platform === 'other'/);
   assert.match(pages, /downloadHelperButton\.hidden = platform !== 'windows'/);
 });
