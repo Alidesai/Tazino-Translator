@@ -18,7 +18,6 @@
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
 - **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه را می‌توان از داخل افزونه نیز پاک کرد.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
-- **تأیید راه‌اندازی:** فقط یک نشان ذخیره می‌شود که نشان می‌دهد اطلاعیه را تأیید کرده‌اید؛ متن ترجمه در این نشان قرار نمی‌گیرد.
 
 ### بررسی نسخهٔ جدید
 تازینو هنگام بازکردن پنجرهٔ Popup، فایل عمومی اطلاعات نسخه را از GitHub معمولاً هر هفت روز یک بار دریافت می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. این درخواست فقط برای خواندن شمارهٔ نسخه، نشانی دانلود و هش فایل منتشرشده است؛ متن ترجمه، تاریخچه، تنظیمات Ollama یا محتوای صفحات در آن قرار نمی‌گیرد. زمان آخرین بررسی و نسخه‌ای که اعلانش را بسته‌اید، به‌صورت محلی در فضای ذخیره‌سازی افزونه ثبت می‌شوند. مانند هر درخواست وب، GitHub ممکن است نشانی IP و اطلاعات معمول اتصال را دریافت کند. اگر شبکه در دسترس نباشد، این بررسی ناموفق می‌شود و قابلیت‌های محلی تازینو را متوقف نمی‌کند.
@@ -44,7 +43,6 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
 - **Draft and history:** the popup draft and up to 15 recent translations are stored in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; you can also clear the history inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
-- **Setup acknowledgement:** only a flag showing that you acknowledged the notice is stored; the translation text is not included in that flag.
 
 ### Update checks
 When the popup opens, Tazino checks a public GitHub update-metadata file normally once every seven days; failed checks are retried no sooner than six hours later. The request only reads the published version number, download URL, and package checksum; it does not include translation text, history, Ollama settings, or webpage content. The last-check time and the version of a notice you dismiss are stored locally in the extension. As with any web request, GitHub may receive your IP address and ordinary connection metadata. If the network is unavailable, the check simply fails and does not interrupt Tazino's local features.
