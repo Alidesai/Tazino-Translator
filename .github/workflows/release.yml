@@ -2,9 +2,14 @@ name: Publish Tazino update
 on:
   workflow_dispatch:
     inputs:
-      release_notes:
-        description: Public release notes shown to users
+      publish_release:
+        description: Publish publicly (leave unchecked to build a test ZIP only)
         required: true
+        default: false
+        type: boolean
+      release_notes:
+        description: Public release notes (required only when publishing)
+        required: false
         type: string
 permissions:
   contents: write
@@ -66,7 +71,18 @@ jobs:
           cd dist
           sha256sum "Tazino-Translator-$VERSION.zip" > "Tazino-Translator-$VERSION.zip.sha256"
           unzip -t "Tazino-Translator-$VERSION.zip"
+      - name: Upload the test ZIP for personal verification
+        if: ${{ !inputs.publish_release }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tazino-Translator-${{ steps.version.outputs.version }}-test-package
+          path: |
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip.sha256
+          retention-days: 7
+
       - name: Publish or refresh the versioned GitHub Release
+        if: ${{ inputs.publish_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
@@ -75,6 +91,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
+          if [[ -z "$RELEASE_NOTES" ]]; then echo "Public release notes are required when publishing." >&2; exit 1; fi
           ZIP="dist/Tazino-Translator-$VERSION.zip"
           CHECKSUM="$ZIP.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -84,6 +101,7 @@ jobs:
             gh release create "$TAG" "$ZIP" "$CHECKSUM" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
           fi
       - name: Publish update metadata after the release is available
+        if: ${{ inputs.publish_release }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
