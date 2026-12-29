@@ -25,14 +25,19 @@ if printf '%s\n' "$models" | awk 'NR > 1 {print $1}' | grep -Eiq '^Hy-MT3-1\.8B-
   exit 0
 fi
 model_path=''
+picker_available=0
 if [[ "$(uname -s)" == 'Darwin' ]] && command -v osascript >/dev/null 2>&1; then
+  picker_available=1
   model_path="$(osascript -e 'POSIX path of (choose file with prompt "Select the verified Hy-MT3 GGUF model file")' 2>/dev/null || true)"
 elif command -v zenity >/dev/null 2>&1; then
+  picker_available=1
   model_path="$(zenity --file-selection --title='Select the verified Hy-MT3 GGUF model file' --file-filter='GGUF model (*.gguf) | *.gguf' 2>/dev/null || true)"
 elif command -v kdialog >/dev/null 2>&1; then
+  picker_available=1
   model_path="$(kdialog --getopenfilename "$HOME" '*.gguf|GGUF model files' 2>/dev/null || true)"
 fi
-if [[ -z "$model_path" ]]; then read -r -p 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel): ' model_path; fi
+if [[ "$picker_available" -eq 1 && -z "$model_path" ]]; then printf 'Cancelled. No files were changed.\n'; exit 0; fi
+if [[ "$picker_available" -eq 0 ]]; then read -r -p 'Enter the full path to Hy-MT3-1.8B-Q8_0.gguf (or press Enter to cancel): ' model_path; fi
 [[ -n "$model_path" ]] || { printf 'Cancelled. No files were changed.\n'; exit 0; }
 if [[ "$model_path" == '~/'* ]]; then model_path="$HOME/$(printf '%s' "$model_path" | cut -c3-)"; fi
 verify_file "$model_path"
