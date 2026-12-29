@@ -490,3 +490,23 @@ test('a replaced page-selection request cannot publish a stale completion while 
     releaseSecondSettingsRead();
   }
 });
+
+
+test('clearing history also removes the legacy persistent backup so deleted entries cannot return', async () => {
+  const env = await makeEnvironment();
+  env.session.values.tazinoHistory = [
+    { id: 'session-entry', text: 'Current history', target: 'fa', translation: 'سابقهٔ فعلی', ts: 1 }
+  ];
+  env.local.values.tazinoHistory = [
+    { id: 'current-backup', text: 'Current backup', target: 'fa', translation: 'پشتیبان فعلی', ts: 2 }
+  ];
+  env.local.values.tarjomanHistory = [
+    { id: 'legacy-backup', text: 'Legacy backup', target: 'en', translation: 'Old history', ts: 3 }
+  ];
+
+  const result = await env.send({ type: 'TAZINO_CLEAR_HISTORY' });
+  assert.deepEqual(result, { ok: true });
+  assert.equal(env.session.values.tazinoHistory, undefined);
+  assert.equal(env.local.values.tazinoHistory, undefined);
+  assert.equal(env.local.values.tarjomanHistory, undefined);
+});

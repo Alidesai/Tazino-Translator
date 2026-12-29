@@ -735,7 +735,7 @@ function clearPersistedHistory() {
     const operations = [];
     const sessionStore = getHistoryStore();
     if (sessionStore?.remove) operations.push(sessionStore.remove(HISTORY_KEY));
-    if (chrome.storage?.local?.remove) operations.push(chrome.storage.local.remove(HISTORY_KEY));
+    if (chrome.storage?.local?.remove) operations.push(chrome.storage.local.remove([HISTORY_KEY, 'tarjomanHistory']));
     if (!operations.length) throw new Error('History storage is unavailable.');
     await Promise.all(operations);
   });
