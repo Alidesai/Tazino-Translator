@@ -46,14 +46,14 @@
       <ul>
         <li><strong>تنظیمات افزونه:</strong> آدرس Ollama، مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.</li>
         <li><strong>زبان رابط:</strong> انتخاب زبان در فضای محلی افزونه و یک حافظهٔ کمکی محلی ذخیره می‌شود.</li>
-        <li><strong>پیش‌نویس و تاریخچه:</strong> متن پنجره، وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد.</li>
+        <li><strong>پیش‌نویس و تاریخچه:</strong> پیش‌نویس و وضعیت نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود؛ سقف حجمی آن حدود ۴ مگابایت است و با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه دکمهٔ پاک کردن جداگانه دارد.</li>
         <li><strong>کلیپ‌بورد:</strong> تازینو فقط با فشردن دکمهٔ Copy نتیجه را در کلیپ‌بورد می‌نویسد و محتوای کلیپ‌بورد را نمی‌خواند.</li>
       </ul>
       <h2>بررسی نسخهٔ جدید</h2>
       <p>هنگام بازکردن Popup، تازینو فایل عمومی اطلاعات نسخه را از GitHub معمولاً هر هفت روز یک بار می‌خواند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. درخواست فقط شمارهٔ نسخه، نشانی دانلود و هش فایل منتشرشده را دریافت می‌کند و شامل متن ترجمه، تاریخچه، تنظیمات Ollama یا محتوای صفحات نیست. زمان آخرین بررسی و نسخه‌ای که اعلانش را بسته‌اید، محلی ذخیره می‌شوند. GitHub ممکن است IP و اطلاعات معمول اتصال را دریافت کند. در صورت قطع اینترنت، این بررسی ناموفق می‌شود اما قابلیت‌های محلی تازینو ادامه پیدا می‌کنند.</p>
       <p>این اطلاعات در مرورگر و روی دستگاه خودتان باقی می‌مانند و برای سازنده ارسال نمی‌شوند.</p>
       <h2>پاک کردن اطلاعات</h2>
-      <p>متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. داده‌های نشست ممکن است با پایان نشست Chrome یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شوند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.</p>
+      <p>متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار تا زمان پاک‌کردن دستی یا حذف داده‌های افزونه باقی می‌ماند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.</p>
       <p class="note"><a href="about.html">دربارهٔ تازینو</a> · <a href="guide.html">راهنمای استفاده</a> · <a href="setup.html">راه‌اندازی</a></p>
     </section>
     <section class="card" data-lang="en">
@@ -72,7 +72,7 @@
       <ul>
         <li><strong>Extension settings:</strong> the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are stored in the extension's local storage.</li>
         <li><strong>Interface language:</strong> the selected UI language is stored in extension storage and in a small local cache.</li>
-        <li><strong>Draft and history:</strong> the popup draft, the completeness status of its current result, and up to 15 recent translations are kept in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; history can also be cleared inside Tazino.</li>
+        <li><strong>Draft and history:</strong> the popup draft and current-result status are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage with a conservative 4 MiB budget; it survives browser restarts and extension updates. History can be cleared inside Tazino.</li>
         <li><strong>Clipboard:</strong> Tazino writes a result to the clipboard only when you click Copy and does not read clipboard contents.</li>
       </ul>
       <h2>Update checks</h2>

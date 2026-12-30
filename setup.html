@@ -72,29 +72,31 @@
       <p class="note">Ollama must be open whenever you use Tazino. The extension does not start or shut down the Ollama app.</p>
     </section>
 
-    <section class="card" data-lang="fa">
+        <section class="card" data-lang="fa">
       <p class="card-kicker">گام ۲</p>
-      <h2>بارگذاری افزونه در Chrome</h2>
-      <ol>
-        <li>فایل ZIP تازینو را از صفحهٔ <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases</a> دریافت و استخراج کنید.</li>
-        <li>پوشه‌ای را پیدا کنید که فایل <code>manifest.json</code> مستقیماً داخل آن است.</li>
-        <li>در Chrome آدرس <code>chrome://extensions</code> را باز و <strong>Developer mode</strong> را روشن کنید.</li>
-        <li>روی <strong>Load unpacked</strong> بزنید و همان پوشهٔ دارای <code>manifest.json</code> را انتخاب کنید؛ خود ZIP یا پوشهٔ والد را انتخاب نکنید.</li>
-        <li>آیکن تازینو را در نوار ابزار سنجاق کنید و پوشهٔ استخراج‌شده را در محل دائمی نگه دارید؛ بعداً آن را جابه‌جا یا حذف نکنید.</li>
-      </ol>
-      <p class="note">این کار افزونه را در Chrome بارگذاری می‌کند. فایل <code>Tazino Setup.exe</code> که در گام بعد اجرا می‌شود، افزونه را نصب یا بارگذاری نمی‌کند؛ آن فقط دستیار آماده‌سازی Ollama و مدل در Windows است.</p>
+      <h2>بارگذاری افزونه در مرورگر</h2>
+      <p>از صفحهٔ <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases</a> بستهٔ مناسب مرورگر خود را دریافت و استخراج کنید. پوشه‌ای را انتخاب کنید که فایل <code>manifest.json</code> مستقیماً داخل آن است.</p>
+      <ul>
+        <li><strong>Chrome:</strong> <code>chrome://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
+        <li><strong>Edge:</strong> <code>edge://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
+        <li><strong>Brave:</strong> <code>brave://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
+        <li><strong>Opera:</strong> <code>opera://extensions</code> ← روشن‌کردن Developer Mode ← <strong>Load Unpacked Extension</strong>.</li>
+        <li><strong>Firefox:</strong> بستهٔ مخصوص Firefox را بگیرید، به <code>about:debugging#/runtime/this-firefox</code> بروید، <strong>Load Temporary Add-on</strong> را بزنید و `manifest.json` همان بسته را انتخاب کنید. این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود؛ نصب دائمی نیازمند XPI امضاشده توسط Mozilla است که هنوز منتشر نشده است.</li>
+      </ul>
+      <p class="note">بستهٔ اصلی برای مرورگرهای Chromium است و بستهٔ Firefox Manifest جداگانه دارد. فایل ZIP یا پوشهٔ والد را انتخاب نکنید. Safari در این نسخه بستهٔ نصب ندارد و به برنامهٔ میزبان Xcode و امضای Apple نیاز دارد.</p>
     </section>
-    <section class="card" data-lang="en">
+        <section class="card" data-lang="en">
       <p class="card-kicker">Step 2</p>
-      <h2>Load the extension in Chrome</h2>
-      <ol>
-        <li>Download the Tazino ZIP from the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a> and extract it.</li>
-        <li>Find the folder that directly contains <code>manifest.json</code>.</li>
-        <li>In Chrome, open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
-        <li>Select <strong>Load unpacked</strong> and choose that folder containing <code>manifest.json</code>, not the ZIP or its parent folder.</li>
-        <li>Pin the Tazino icon to the toolbar and keep the extracted folder in a permanent location; do not move or delete it later.</li>
-      </ol>
-      <p class="note">This step loads the extension into Chrome. <code>Tazino Setup.exe</code>, used in the next step, does not install or load the extension; it is only a Windows assistant for preparing Ollama access and the model.</p>
+      <h2>Load the extension in your browser</h2>
+      <p>Download and extract the package for your browser from the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a>. Choose the directory that directly contains <code>manifest.json</code>.</p>
+      <ul>
+        <li><strong>Chrome:</strong> open <code>chrome://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
+        <li><strong>Edge:</strong> open <code>edge://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
+        <li><strong>Brave:</strong> open <code>brave://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
+        <li><strong>Opera:</strong> open <code>opera://extensions</code>, enable Developer Mode, then choose <strong>Load Unpacked Extension</strong>.</li>
+        <li><strong>Firefox:</strong> use the Firefox-specific package, open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select that package's `manifest.json`. This is temporary and Firefox removes it when restarted. Permanent installation requires an XPI signed by Mozilla; one is not published yet.</li>
+      </ul>
+      <p class="note">The main ZIP is for Chromium browsers; Firefox has its own Manifest. Do not select the ZIP or its parent folder. Safari is not packaged in this release and needs an Xcode host app and Apple's signing process.</p>
     </section>
 
     <section class="card" data-lang="fa">
@@ -133,16 +135,16 @@
       <p>Hy-MT3 is the default, not the only option. After installing other compatible models, you can select them in <a href="options.html">Settings</a>. Cloud-connected models may send text to a remote provider.</p>
     </section>
 <section class="card ollama-origin-instructions" data-lang="fa">
-      <p class="card-kicker">گام ۴ · فقط برای macOS و Linux</p>
-      <h2>تنظیم OLLAMA_ORIGINS در macOS و Linux</h2>
-      <p>در این دو سیستم‌عامل دستیار گرافیکی Windows وجود ندارد. مبدأ دقیق افزونه را از کارت بعدی کپی کنید و طبق <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">راهنمای رسمی Ollama</a> به <code>OLLAMA_ORIGINS</code> اضافه کنید. مقدارهای قبلی این متغیر را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید.</p>
+      <p class="card-kicker">گام ۴ · Firefox در همهٔ سیستم‌عامل‌ها، یا Chromium در macOS و Linux</p>
+      <h2>تنظیم دستی OLLAMA_ORIGINS برای Firefox، macOS و Linux</h2>
+      <p>برای Firefox در همهٔ سیستم‌عامل‌ها، و برای مرورگرهای Chromium در macOS و Linux، دستیار Windows کاربرد ندارد. مبدأ دقیق نمایش‌داده‌شده در کارت بعدی را کپی کنید و طبق <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">راهنمای رسمی Ollama</a> به <code>OLLAMA_ORIGINS</code> اضافه کنید. مقدارهای قبلی این متغیر را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید.</p>
       <p class="note" data-os="mac">پس از ذخیره، Ollama را کاملاً ببندید و دوباره باز کنید.</p>
       <p class="note" data-os="linux">پس از ذخیره، سرویس Ollama را دوباره راه‌اندازی کنید.</p>
     </section>
     <section class="card ollama-origin-instructions" data-lang="en">
-      <p class="card-kicker">Step 4 · macOS and Linux only</p>
-      <h2>Configure OLLAMA_ORIGINS on macOS and Linux</h2>
-      <p>There is no Windows graphical assistant on these operating systems. Copy the exact extension origin from the next card and add it to <code>OLLAMA_ORIGINS</code> using the <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">official Ollama instructions</a>. Preserve existing values and add only this extension's exact origin.</p>
+      <p class="card-kicker">Step 4 · Firefox on any OS, or Chromium in macOS and Linux</p>
+      <h2>Configure OLLAMA_ORIGINS manually for Firefox, macOS, and Linux</h2>
+      <p>The Windows helper does not configure Firefox. For Firefox on any operating system, and Chromium browsers on macOS/Linux, copy the exact extension origin shown in the next card and add it to <code>OLLAMA_ORIGINS</code> using the <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">official Ollama instructions</a>. Preserve existing values and add only this extension's exact origin.</p>
       <p class="note" data-os="mac">After saving, fully quit and reopen Ollama.</p>
       <p class="note" data-os="linux">After saving, restart the Ollama service.</p>
     </section>
@@ -152,12 +154,12 @@
       <h2 data-i18n="setupOriginTitle">مبدأ دقیق این نصب</h2>
       <div data-lang="fa">
         <p data-i18n="setupOriginBody">Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند.</p>
-        <p data-i18n="setupWindowsHelper" data-os="windows">در ویندوز، دستیار گرافیکی Tazino Setup.exe را از پوشهٔ بستهٔ استخراج‌شده اجرا کنید. بعد از افزودن مجوز، Ollama را ببندید و دوباره باز کنید.</p>
+        <p data-i18n="setupWindowsHelper" data-os="windows" data-browser="chromium">در Windows و مرورگرهای Chromium، دستیار Tazino Setup.exe را اجرا کنید. برای Firefox حتی در Windows باید مبدأ moz-extension را دستی به OLLAMA_ORIGINS اضافه کنید.</p>
         <p data-i18n="setupMacLinuxHelper" data-os="mac linux">در macOS و Linux، مبدأ دقیق زیر را در تنظیمات محیطی Ollama وارد کنید و راهنمای رسمی را ببینید.</p>
       </div>
       <div data-lang="en">
         <p data-i18n="setupOriginBody">Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS.</p>
-        <p data-i18n="setupWindowsHelper" data-os="windows">On Windows, run the Tazino Setup.exe graphical assistant from the extracted package folder. After adding permission, quit and reopen Ollama.</p>
+        <p data-i18n="setupWindowsHelper" data-os="windows" data-browser="chromium">On Windows with a Chromium browser, run Tazino Setup.exe. For Firefox, including on Windows, add the moz-extension origin to OLLAMA_ORIGINS manually.</p>
         <p data-i18n="setupMacLinuxHelper" data-os="mac linux">On macOS and Linux, add the exact origin below to Ollama's service environment and follow the official guide.</p>
       </div>
       <p class="setup-origin-line">

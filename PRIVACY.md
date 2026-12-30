@@ -16,7 +16,7 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های مربوط به نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره، وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این اطلاعات با پایان نشست مرورگر یا راه‌اندازی دوباره/به‌روزرسانی افزونه ممکن است پاک شوند؛ تاریخچه را می‌توان از داخل افزونه نیز پاک کرد.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود و سقف حجمی آن حدود ۴ مگابایت است؛ با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل افزونه پاک کرد.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### بررسی نسخهٔ جدید
@@ -25,7 +25,7 @@
 این داده‌ها در فضای ذخیره‌سازی مرورگر روی دستگاه شما قرار دارند و به سازندهٔ تازینو ارسال نمی‌شوند.
 
 ### پاک کردن اطلاعات
-متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. داده‌های نشست ممکن است با پایان نشست Chrome یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شوند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
+متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار فقط با اقدام کاربر یا حذف داده‌های افزونه پاک می‌شود. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
 
 ## English
 
@@ -41,7 +41,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft, the completeness status of its current result, and up to 15 recent translations are stored in Chrome session storage. They may be cleared when the browser session ends or the extension is restarted/updated; you can also clear the history inside the extension.
+- **Draft and history:** the popup draft and the completeness status of its current result are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage with a conservative 4 MiB budget; it survives browser restarts and extension updates. You can clear history inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Update checks

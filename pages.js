@@ -120,8 +120,13 @@
       const originNode = document.getElementById('extensionOrigin');
       const copyOriginButton = document.getElementById('copyExtensionOrigin');
       const helperStatus = document.getElementById('setupHelperStatus');
-      const extensionId = global.chrome?.runtime?.id || '';
-      const origin = /^[a-p]{32}$/.test(extensionId) ? 'chrome-extension://' + extensionId : '';
+      let origin = '';
+      try {
+        const extensionBase = global.chrome?.runtime?.getURL?.('/');
+        const parsedOrigin = extensionBase ? new URL(extensionBase).origin : '';
+        if (/^(?:chrome-extension|moz-extension):\/\//i.test(parsedOrigin)) origin = parsedOrigin;
+      } catch { /* browser does not expose a supported extension origin */ }
+      const browserName = /Firefox\//i.test(global.navigator?.userAgent || '') ? 'firefox' : 'chromium';
       const platformInfo = [
         global.navigator?.userAgentData?.platform,
         global.navigator?.platform,
@@ -134,8 +139,11 @@
       for (const note of document.querySelectorAll('[data-os]')) {
         note.hidden = !note.dataset.os.split(/\s+/).includes(platform);
       }
+      for (const note of document.querySelectorAll('[data-browser]')) {
+        note.hidden = !note.dataset.browser.split(/\s+/).includes(browserName);
+      }
       for (const card of document.querySelectorAll('.ollama-origin-instructions')) {
-        card.hidden = platform === 'windows' || platform === 'other';
+        card.hidden = platform === 'windows' && browserName !== 'firefox';
       }
       if (originNode) originNode.textContent = origin || 'Unavailable';
       if (copyOriginButton) copyOriginButton.disabled = !origin;
