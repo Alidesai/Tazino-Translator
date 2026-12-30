@@ -51,9 +51,22 @@ const HY_MT3_INSTRUCTIONS = Object.freeze({
     return isHyMt ? HY_MT3_INSTRUCTIONS[language] : SYSTEM_PROMPTS[language];
   }
 
+  function buildTranslationMessages(model, target, sourceText) {
+    const language = target === 'en' ? 'en' : 'fa';
+    const source = String(sourceText ?? '');
+    if (/^hy-mt/i.test(String(model || '').trim())) {
+      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}\\n${source}` }];
+    }
+    return [
+      { role: 'system', content: SYSTEM_PROMPTS[language] },
+      { role: 'user', content: source }
+    ];
+  }
+
   global.TAZINO_PROMPTS = Object.freeze({
     SYSTEM_PROMPTS,
     HY_MT3_INSTRUCTIONS,
-    getTranslationInstruction
+    getTranslationInstruction,
+    buildTranslationMessages
   });
 })(globalThis);
