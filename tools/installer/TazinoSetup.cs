@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using Microsoft.Win32;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
@@ -52,6 +53,17 @@ internal sealed class SetupForm : Form
     private readonly Button importButton = new Button();
     private readonly Button copyOriginButton = new Button();
     private readonly Button cancelOperationButton = new Button();
+    private readonly Button quickSetupButton = new Button();
+    private readonly Button installOllamaButton = new Button();
+    private readonly Button startOllamaButton = new Button();
+    private readonly Button openBrowserSetupButton = new Button();
+    private readonly Button openExtensionFolderButton = new Button();
+    private readonly ComboBox browserSelector = new ComboBox();
+    private readonly Label browserState = new Label();
+    private readonly Label browserDetail = new Label();
+    private readonly Label originState = new Label();
+    private readonly Label modelDetail = new Label();
+    private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
     private CancellationTokenSource operationCancellation;
     private Button refreshModelButton;
     private bool busy;
@@ -59,12 +71,21 @@ internal sealed class SetupForm : Form
     private bool ollamaOnline;
     private bool modelInstalled;
 
+    private sealed class BrowserOption
+    {
+        public string Name;
+        public string ExecutablePath;
+        public string ExtensionsPage;
+        public override string ToString() { return Name; }
+    }
+
     public SetupForm()
     {
         Text = "Tazino Setup";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(720, 740);
-        Size = new Size(780, 740);
+        MinimumSize = new Size(840, 880);
+        Size = new Size(840, 880);
+        ClientSize = new Size(824, 840);
         BackColor = Color.FromArgb(15, 20, 32);
         ForeColor = Color.FromArgb(232, 238, 248);
         Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
@@ -99,176 +120,226 @@ internal sealed class SetupForm : Form
 
     private void BuildInterface()
     {
+        DetectBrowsers();
+
         Panel header = new Panel();
-        header.Dock = DockStyle.Top;
-        header.Height = 94;
+        header.SetBounds(0, 0, 824, 86);
         header.BackColor = Color.FromArgb(20, 28, 44);
         Controls.Add(header);
-
         Label title = new Label();
         title.Text = "تازینو | دستیار راه‌اندازی";
         title.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(243, 247, 255);
         title.TextAlign = ContentAlignment.MiddleRight;
-        title.SetBounds(24, 12, 700, 36);
+        title.SetBounds(22, 8, 778, 36);
         header.Controls.Add(title);
-
         Label caption = new Label();
-        caption.Text = "دستیار جداگانهٔ Windows برای آماده‌سازی Ollama و مدل؛ نه نصب‌کنندهٔ افزونهٔ Chrome";
+        caption.Text = "هر مرحله جداگانه قابل اجراست؛ یا راه‌اندازی پیشنهادی را انتخاب کنید.";
         caption.ForeColor = Color.FromArgb(157, 174, 197);
         caption.TextAlign = ContentAlignment.MiddleRight;
-        caption.SetBounds(24, 52, 700, 24);
+        caption.SetBounds(22, 46, 778, 24);
         header.Controls.Add(caption);
 
-        Panel introCard = CreateCard(68);
-        introCard.SetBounds(20, 112, 724, 68);
-        introCard.BackColor = Color.FromArgb(35, 40, 53);
-        Controls.Add(introCard);
+        Panel workspace = new Panel();
+        workspace.SetBounds(0, 86, 824, 696);
+        workspace.AutoScroll = true;
+        workspace.BackColor = BackColor;
+        Controls.Add(workspace);
 
-        Label introTitle = new Label();
-        introTitle.Text = "این فایل افزونهٔ Chrome را نصب نمی‌کند";
-        introTitle.Font = new Font(Font, FontStyle.Bold);
-        introTitle.ForeColor = Color.FromArgb(255, 210, 145);
-        introTitle.TextAlign = ContentAlignment.MiddleRight;
-        introTitle.SetBounds(18, 8, 672, 23);
-        introCard.Controls.Add(introTitle);
+        Panel quickCard = CreateCard(64);
+        quickCard.SetBounds(12, 10, 780, 64);
+        quickCard.BackColor = Color.FromArgb(35, 40, 53);
+        workspace.Controls.Add(quickCard);
+        Label quickTitle = new Label();
+        quickTitle.Text = "شروع سریع";
+        quickTitle.Font = new Font(Font, FontStyle.Bold);
+        quickTitle.ForeColor = Color.FromArgb(243, 247, 255);
+        quickTitle.TextAlign = ContentAlignment.MiddleRight;
+        quickTitle.SetBounds(205, 8, 555, 22);
+        quickCard.Controls.Add(quickTitle);
+        Label quickInfo = new Label();
+        quickInfo.Text = "وضعیت را بررسی می‌کند و فقط کارهای لازم را به‌ترتیب پیشنهاد می‌دهد.";
+        quickInfo.ForeColor = Color.FromArgb(178, 194, 216);
+        quickInfo.TextAlign = ContentAlignment.MiddleRight;
+        quickInfo.SetBounds(205, 31, 555, 22);
+        quickCard.Controls.Add(quickInfo);
+        quickSetupButton.Text = "راه‌اندازی پیشنهادی";
+        StyleButton(quickSetupButton, true);
+        quickSetupButton.SetBounds(16, 13, 176, 38);
+        quickSetupButton.Click += async delegate { await RunQuickSetupAsync(); };
+        quickCard.Controls.Add(quickSetupButton);
 
-        Label introDetail = new Label();
-        introDetail.Text = "افزونه را جداگانه در Chrome از مسیر chrome://extensions و گزینهٔ Load unpacked بارگذاری کنید. این دستیار فقط مجوز اتصال Ollama و مدل ترجمه را آماده می‌کند.";
-        introDetail.ForeColor = Color.FromArgb(178, 194, 216);
-        introDetail.TextAlign = ContentAlignment.MiddleRight;
-        introDetail.SetBounds(18, 32, 672, 29);
-        introCard.Controls.Add(introDetail);
+        Panel browserCard = CreateCard(134);
+        browserCard.SetBounds(12, 84, 780, 134);
+        workspace.Controls.Add(browserCard);
+        AddCardTitle(browserCard, "۱. مرورگر و بارگذاری افزونه", 10);
+        browserSelector.DropDownStyle = ComboBoxStyle.DropDownList;
+        browserSelector.SetBounds(18, 42, 300, 30);
+        browserSelector.SelectedIndexChanged += delegate { UpdateBrowserStatus(); };
+        browserCard.Controls.Add(browserSelector);
+        browserState.SetBounds(338, 42, 420, 28);
+        browserState.TextAlign = ContentAlignment.MiddleCenter;
+        browserCard.Controls.Add(browserState);
+        browserDetail.Text = "در حال بررسی مرورگرهای نصب‌شده…";
+        browserDetail.ForeColor = Color.FromArgb(165, 179, 199);
+        browserDetail.TextAlign = ContentAlignment.MiddleRight;
+        browserDetail.SetBounds(18, 76, 740, 22);
+        browserCard.Controls.Add(browserDetail);
+        openBrowserSetupButton.Text = "بازکردن صفحهٔ افزونه‌ها";
+        StyleButton(openBrowserSetupButton, true);
+        openBrowserSetupButton.SetBounds(18, 98, 210, 28);
+        openBrowserSetupButton.Click += delegate { OpenBrowserSetup(); };
+        browserCard.Controls.Add(openBrowserSetupButton);
+        openExtensionFolderButton.Text = "بازکردن پوشهٔ افزونه";
+        StyleButton(openExtensionFolderButton, false);
+        openExtensionFolderButton.SetBounds(238, 98, 210, 28);
+        openExtensionFolderButton.Click += delegate { OpenExtensionFolder(); };
+        browserCard.Controls.Add(openExtensionFolderButton);
 
-        Panel connectionCard = CreateCard(108);
-        connectionCard.SetBounds(20, 194, 724, 112);
-        Controls.Add(connectionCard);
-
-        AddCardTitle(connectionCard, "۱. بررسی اتصال Ollama", 12);
-        connectionValue.Text = "در حال بررسی…";
-        connectionValue.Font = new Font(Font, FontStyle.Bold);
-        connectionValue.ForeColor = Color.FromArgb(110, 211, 183);
-        connectionValue.TextAlign = ContentAlignment.MiddleRight;
-        connectionValue.SetBounds(18, 38, 470, 24);
+        Panel connectionCard = CreateCard(122);
+        connectionCard.SetBounds(12, 228, 780, 122);
+        workspace.Controls.Add(connectionCard);
+        AddCardTitle(connectionCard, "۲. سرویس Ollama", 10);
+        connectionValue.SetBounds(18, 40, 176, 30);
+        connectionValue.TextAlign = ContentAlignment.MiddleCenter;
         connectionCard.Controls.Add(connectionValue);
-
-        connectionDetail.Text = "Ollama باید روی همین رایانه اجرا شده باشد.";
+        connectionDetail.Text = "در حال بررسی API محلی و نسخهٔ Ollama…";
         connectionDetail.ForeColor = Color.FromArgb(165, 179, 199);
         connectionDetail.TextAlign = ContentAlignment.MiddleRight;
-        connectionDetail.SetBounds(18, 65, 470, 24);
+        connectionDetail.SetBounds(208, 38, 390, 52);
         connectionCard.Controls.Add(connectionDetail);
-
         refreshButton.Text = "بررسی دوباره";
         StyleButton(refreshButton, false);
-        refreshButton.SetBounds(520, 42, 170, 38);
+        refreshButton.SetBounds(614, 38, 144, 32);
         refreshButton.Click += async delegate { await RefreshConnectionAsync(); };
         connectionCard.Controls.Add(refreshButton);
+        installOllamaButton.Text = "دریافت Ollama";
+        StyleButton(installOllamaButton, false);
+        installOllamaButton.SetBounds(18, 86, 176, 28);
+        installOllamaButton.Click += delegate { OpenOllamaDownload(); };
+        connectionCard.Controls.Add(installOllamaButton);
+        startOllamaButton.Text = "اجرای Ollama";
+        StyleButton(startOllamaButton, true);
+        startOllamaButton.SetBounds(208, 86, 176, 28);
+        startOllamaButton.Click += async delegate { await StartOllamaAsync(); };
+        connectionCard.Controls.Add(startOllamaButton);
 
         Panel accessCard = CreateCard(116);
-        accessCard.SetBounds(20, 318, 724, 120);
-        Controls.Add(accessCard);
-        AddCardTitle(accessCard, "۲. اجازهٔ اتصال افزونه", 12);
-
+        accessCard.SetBounds(12, 360, 780, 116);
+        workspace.Controls.Add(accessCard);
+        AddCardTitle(accessCard, "۳. مجوز اتصال تازینو", 10);
+        originState.SetBounds(18, 40, 176, 28);
+        originState.TextAlign = ContentAlignment.MiddleCenter;
+        accessCard.Controls.Add(originState);
         Label accessInfo = new Label();
-        accessInfo.Text = "برای ارتباط افزونه با Ollama، مبدأ ثابت همین نسخه به تنظیمات کاربر اضافه می‌شود. بعد از آن باید Ollama را کاملاً ببندید و دوباره باز کنید.";
+        accessInfo.Text = "فقط مبدأ همین افزونه به تنظیمات کاربر افزوده می‌شود؛ مقدارهای قبلی حفظ می‌شوند.";
         accessInfo.ForeColor = Color.FromArgb(165, 179, 199);
         accessInfo.TextAlign = ContentAlignment.MiddleRight;
-        accessInfo.SetBounds(18, 40, 470, 52);
+        accessInfo.SetBounds(208, 36, 390, 35);
         accessCard.Controls.Add(accessInfo);
-
         originValue.Text = ExtensionOrigin;
         originValue.Font = new Font("Consolas", 8.5F, FontStyle.Regular);
         originValue.ForeColor = Color.FromArgb(129, 199, 255);
         originValue.TextAlign = ContentAlignment.MiddleLeft;
         originValue.RightToLeft = RightToLeft.No;
-        originValue.SetBounds(18, 91, 470, 18);
+        originValue.SetBounds(18, 80, 580, 20);
         accessCard.Controls.Add(originValue);
-
-        allowOriginButton.Text = "افزودن مجوز اتصال";
+        allowOriginButton.Text = "تنظیم مجوز اتصال";
         StyleButton(allowOriginButton, true);
-        allowOriginButton.SetBounds(520, 44, 170, 38);
+        allowOriginButton.SetBounds(614, 38, 144, 32);
         allowOriginButton.Click += delegate { AddExtensionOrigin(); };
         accessCard.Controls.Add(allowOriginButton);
-
         copyOriginButton.Text = "کپی مبدأ";
         StyleButton(copyOriginButton, false);
-        copyOriginButton.SetBounds(520, 86, 170, 28);
+        copyOriginButton.SetBounds(614, 78, 144, 28);
         copyOriginButton.Click += delegate
         {
-            try
-            {
-                Clipboard.SetText(ExtensionOrigin);
-                SetStatus("مبدأ افزونه کپی شد.");
-            }
-            catch (Exception ex)
-            {
-                SetStatus("کپی انجام نشد: " + ex.Message);
-            }
+            try { Clipboard.SetText(ExtensionOrigin); SetStatus("مبدأ دقیق تازینو کپی شد."); }
+            catch (Exception ex) { SetStatus("کپی انجام نشد: " + ex.Message); }
         };
         accessCard.Controls.Add(copyOriginButton);
 
-        Panel modelCard = CreateCard(174);
-        modelCard.SetBounds(20, 450, 724, 178);
-        Controls.Add(modelCard);
-        AddCardTitle(modelCard, "۳. نصب یا واردکردن مدل ترجمه", 12);
-
-        modelValue.Text = "برای بررسی مدل، ابتدا اتصال Ollama را بررسی کنید.";
-        modelValue.ForeColor = Color.FromArgb(165, 179, 199);
-        modelValue.TextAlign = ContentAlignment.MiddleRight;
-        modelValue.SetBounds(18, 40, 672, 26);
+        Panel modelCard = CreateCard(172);
+        modelCard.SetBounds(12, 490, 780, 172);
+        workspace.Controls.Add(modelCard);
+        AddCardTitle(modelCard, "۴. مدل ترجمه", 10);
+        modelValue.SetBounds(18, 40, 176, 30);
+        modelValue.TextAlign = ContentAlignment.MiddleCenter;
         modelCard.Controls.Add(modelValue);
-
-        Label modelInfo = new Label();
-        modelInfo.Text = "مدل پیش‌فرض: Hy-MT3 1.8B · حجم دانلود حدود ۱٫۹۱ گیگابایت · بررسی SHA-256";
-        modelInfo.ForeColor = Color.FromArgb(140, 157, 180);
-        modelInfo.TextAlign = ContentAlignment.MiddleRight;
-        modelInfo.SetBounds(18, 69, 672, 22);
-        modelCard.Controls.Add(modelInfo);
-
-        progress.SetBounds(18, 97, 672, 12);
+        modelDetail.Text = "مدل پیش‌فرض Hy-MT3 1.8B · دانلود حدود ۱٫۹۱ گیگابایت · بررسی SHA-256";
+        modelDetail.ForeColor = Color.FromArgb(165, 179, 199);
+        modelDetail.TextAlign = ContentAlignment.MiddleRight;
+        modelDetail.SetBounds(208, 38, 550, 32);
+        modelCard.Controls.Add(modelDetail);
+        progress.SetBounds(18, 82, 740, 12);
         progress.Style = ProgressBarStyle.Continuous;
         progress.Value = 0;
         modelCard.Controls.Add(progress);
-
-        downloadButton.Text = "دریافت و نصب مدل";
+        downloadButton.Text = "دانلود و نصب مدل";
         StyleButton(downloadButton, true);
-        downloadButton.SetBounds(18, 122, 200, 38);
+        downloadButton.SetBounds(18, 112, 220, 38);
         downloadButton.Click += async delegate { await DownloadAndInstallAsync(); };
         modelCard.Controls.Add(downloadButton);
-
-        importButton.Text = "واردکردن فایل موجود";
+        importButton.Text = "استفاده از فایل موجود";
         StyleButton(importButton, false);
-        importButton.SetBounds(230, 122, 200, 38);
+        importButton.SetBounds(248, 112, 220, 38);
         importButton.Click += async delegate { await ImportExistingAsync(); };
         modelCard.Controls.Add(importButton);
-
         refreshModelButton = new Button();
-        refreshModelButton.Text = "بررسی وضعیت";
+        refreshModelButton.Text = "بررسی مدل";
         StyleButton(refreshModelButton, false);
-        refreshModelButton.SetBounds(442, 122, 160, 38);
+        refreshModelButton.SetBounds(478, 112, 180, 38);
         refreshModelButton.Click += async delegate { await RefreshConnectionAsync(); };
         modelCard.Controls.Add(refreshModelButton);
 
         Panel footer = new Panel();
-        footer.Dock = DockStyle.Bottom;
-        footer.Height = 54;
+        footer.SetBounds(0, 782, 824, 58);
         footer.BackColor = Color.FromArgb(20, 28, 44);
         Controls.Add(footer);
-
-        statusValue.Text = "برای شروع، وضعیت اتصال را بررسی می‌کنیم.";
-        statusValue.ForeColor = Color.FromArgb(173, 190, 213);
+        statusValue.Text = "آمادهٔ بررسی؛ وضعیت هر مرحله جداگانه نمایش داده می‌شود.";
+        statusValue.ForeColor = Color.FromArgb(218, 228, 241);
         statusValue.TextAlign = ContentAlignment.MiddleRight;
-        statusValue.SetBounds(20, 10, 530, 32);
+        statusValue.SetBounds(18, 10, 560, 36);
         footer.Controls.Add(statusValue);
-
         cancelOperationButton.Text = "لغو عملیات";
         StyleButton(cancelOperationButton, false);
-        cancelOperationButton.SetBounds(566, 8, 174, 36);
+        cancelOperationButton.SetBounds(600, 10, 198, 36);
         cancelOperationButton.Visible = false;
         cancelOperationButton.Click += delegate { CancelCurrentOperation(); };
         footer.Controls.Add(cancelOperationButton);
 
+        UpdateBrowserStatus();
         UpdateControls();
+    }
+
+    private void SetIndicator(Label label, string text, int state)
+    {
+        label.Text = text;
+        label.Font = new Font(Font, FontStyle.Bold);
+        label.BorderStyle = BorderStyle.FixedSingle;
+        label.BackColor = state == 1 ? Color.FromArgb(24, 70, 61)
+            : state == 2 ? Color.FromArgb(78, 57, 34)
+            : state == 3 ? Color.FromArgb(34, 57, 82)
+            : Color.FromArgb(78, 42, 45);
+        label.ForeColor = state == 1 ? Color.FromArgb(146, 235, 201)
+            : state == 2 ? Color.FromArgb(255, 213, 145)
+            : state == 3 ? Color.FromArgb(157, 207, 255)
+            : Color.FromArgb(255, 164, 164);
+    }
+
+    private void UpdateBrowserStatus()
+    {
+        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
+        if (detectedBrowsers.Count == 0)
+        {
+            SetIndicator(browserState, "مرورگر پشتیبانی‌شده پیدا نشد", 2);
+            browserDetail.Text = "مرورگر را نصب کنید یا افزونه را طبق راهنمای دستی بارگذاری کنید.";
+            return;
+        }
+        SetIndicator(browserState, "مرورگر شناسایی شد", 1);
+        browserDetail.Text = selected == null
+            ? "یک مرورگر را انتخاب کنید؛ صفحهٔ افزونه‌ها و پوشهٔ بسته جداگانه باز می‌شوند."
+            : selected.Name + " شناسایی شد. تأیید Load unpacked در مرورگر بر عهدهٔ شماست.";
     }
 
     private Panel CreateCard(int height)
@@ -358,6 +429,12 @@ internal sealed class SetupForm : Form
         if (refreshModelButton != null) refreshModelButton.Enabled = !operationActive;
         allowOriginButton.Enabled = !operationActive;
         copyOriginButton.Enabled = !operationActive;
+        browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
+        openBrowserSetupButton.Enabled = !operationActive && detectedBrowsers.Count > 0;
+        openExtensionFolderButton.Enabled = !operationActive;
+        quickSetupButton.Enabled = !operationActive;
+        installOllamaButton.Enabled = !operationActive && !ollamaOnline;
+        startOllamaButton.Enabled = !operationActive && !ollamaOnline;
         downloadButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
         importButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
         cancelOperationButton.Visible = busy;
@@ -381,39 +458,312 @@ internal sealed class SetupForm : Form
             modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
             bool originConfigured = IsExtensionOriginConfigured();
 
-            connectionValue.Text = "API محلی Ollama در دسترس است" + (String.IsNullOrEmpty(version) ? "" : " · نسخه " + version);
-            connectionValue.ForeColor = Color.FromArgb(110, 211, 183);
-            connectionDetail.Text = originConfigured
-                ? "سرویس پاسخ می‌دهد و مبدأ افزونه در تنظیمات محیطی ثبت شده است. اگر Chrome هنوز متصل نیست، Ollama را کاملاً ببندید و دوباره باز کنید."
-                : "این برنامه به API محلی دسترسی دارد، اما مبدأ دقیق افزونه در OLLAMA_ORIGINS ثبت نشده است. ابتدا «افزودن مجوز اتصال» را بزنید.";
-            allowOriginButton.Text = originConfigured ? "بازبینی مجوز" : "افزودن مجوز اتصال";
-            modelValue.Text = modelInstalled
-                ? "مدل " + ModelName + " از قبل نصب و در Ollama ثبت شده است."
-                : "Ollama آماده است؛ مدل پیش‌فرض هنوز در فهرست نصب‌شده‌ها نیست.";
-            modelValue.ForeColor = modelInstalled
-                ? Color.FromArgb(110, 211, 183)
-                : Color.FromArgb(255, 202, 125);
+            SetIndicator(connectionValue, "آماده", 1);
+            connectionDetail.Text = "API محلی Ollama پاسخ می‌دهد" + (String.IsNullOrEmpty(version) ? "." : " · نسخه " + version + ".");
+            SetIndicator(originState, originConfigured ? "مجوز ثبت شده" : "نیازمند اقدام", originConfigured ? 1 : 2);
+            allowOriginButton.Text = originConfigured ? "بازبینی مجوز" : "تنظیم مجوز اتصال";
+            SetIndicator(modelValue, modelInstalled ? "مدل آماده است" : "مدل نصب نیست", modelInstalled ? 1 : 2);
+            modelDetail.Text = modelInstalled
+                ? "مدل " + ModelName + " در فهرست Ollama پیدا شد."
+                : "برای نصب، فایل رسمی را دانلود یا نسخهٔ معتبر موجود را انتخاب کنید.";
             SetStatus(!originConfigured
-                ? "API محلی پاسخ می‌دهد، اما برای دسترسی Chrome باید مبدأ افزونه مجاز شود."
+                ? "Ollama فعال است؛ مجوز اتصال تازینو هنوز ثبت نشده است."
                 : modelInstalled
-                    ? "API در دسترس است و مدل ثبت شده؛ پس از راه‌اندازی دوباره Ollama، اتصال را داخل افزونه بررسی کنید."
-                    : "اتصال محلی برقرار است. برای نصب مدل، دریافت یا واردکردن فایل را انتخاب کنید.");
+                    ? "Ollama، مجوز اتصال و مدل آماده‌اند. حالا صفحهٔ افزونه‌ها را باز کنید."
+                    : "Ollama و مجوز اتصال آماده‌اند؛ مدل ترجمه هنوز نصب نشده است.");
         }
         catch (Exception ex)
         {
             ollamaOnline = false;
             modelInstalled = false;
-            connectionValue.Text = "اتصال کامل برقرار نشد";
-            connectionValue.ForeColor = Color.FromArgb(255, 151, 142);
-            connectionDetail.Text = "Ollama را باز نگه دارید؛ برای دسترسی افزونه، مجوز مرحلهٔ ۲ را تنظیم و Ollama را دوباره اجرا کنید.";
-            modelValue.Text = "ابتدا اتصال Ollama را برقرار کنید.";
-            modelValue.ForeColor = Color.FromArgb(165, 179, 199);
-            SetStatus("جزئیات بررسی: " + ex.Message);
+            SetIndicator(connectionValue, "Ollama در دسترس نیست", 2);
+            connectionDetail.Text = "سرویس محلی پاسخ نداد. می‌توانید آن را اجرا کنید یا نسخهٔ رسمی را دریافت کنید.";
+            bool originOk = IsExtensionOriginConfigured();
+            SetIndicator(originState, originOk ? "مجوز ثبت شده" : "نیازمند اقدام", originOk ? 1 : 2);
+            SetIndicator(modelValue, "وضعیت نامشخص", 2);
+            modelDetail.Text = "برای بررسی مدل، ابتدا API محلی Ollama باید در دسترس باشد.";
+            SetStatus("بررسی اتصال کامل نشد: " + ex.Message);
         }
         finally
         {
             connectionCheckInProgress = false;
             UpdateControls();
+        }
+    }
+
+    private void DetectBrowsers()
+    {
+        detectedBrowsers.Clear();
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        AddDetectedBrowser("Google Chrome", "chrome.exe", "chrome://extensions",
+            JoinPath(local, "Google", "Chrome", "Application", "chrome.exe"),
+            JoinPath(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
+            JoinPath(programFilesX86, "Google", "Chrome", "Application", "chrome.exe"));
+        AddDetectedBrowser("Microsoft Edge", "msedge.exe", "edge://extensions",
+            JoinPath(programFilesX86, "Microsoft", "Edge", "Application", "msedge.exe"),
+            JoinPath(programFiles, "Microsoft", "Edge", "Application", "msedge.exe"),
+            JoinPath(local, "Microsoft", "Edge", "Application", "msedge.exe"));
+        AddDetectedBrowser("Brave", "brave.exe", "brave://extensions",
+            JoinPath(local, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
+            JoinPath(programFiles, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
+            JoinPath(programFilesX86, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"));
+        AddDetectedBrowser("Opera", "launcher.exe", "opera://extensions",
+            JoinPath(local, "Programs", "Opera", "launcher.exe"),
+            JoinPath(programFiles, "Opera", "launcher.exe"),
+            JoinPath(programFilesX86, "Opera", "launcher.exe"));
+        browserSelector.Items.Clear();
+        foreach (BrowserOption option in detectedBrowsers) browserSelector.Items.Add(option);
+        if (browserSelector.Items.Count > 0) browserSelector.SelectedIndex = 0;
+    }
+
+    private static string JoinPath(string root, params string[] parts)
+    {
+        if (String.IsNullOrWhiteSpace(root)) return null;
+        string result = root;
+        foreach (string part in parts) result = Path.Combine(result, part);
+        return result;
+    }
+
+    private void AddDetectedBrowser(string name, string executableName, string page, params string[] candidates)
+    {
+        string path = ReadAppPath(executableName);
+        if (String.IsNullOrEmpty(path) || !File.Exists(path))
+            path = candidates.FirstOrDefault(candidate => !String.IsNullOrEmpty(candidate) && File.Exists(candidate));
+        if (String.IsNullOrEmpty(path)) return;
+        if (!detectedBrowsers.Any(item => String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase)))
+        {
+            BrowserOption option = new BrowserOption();
+            option.Name = name;
+            option.ExecutablePath = path;
+            option.ExtensionsPage = page;
+            detectedBrowsers.Add(option);
+        }
+    }
+
+    private static string ReadAppPath(string executableName)
+    {
+        string[] keys = new string[]
+        {
+            @"Software\Microsoft\Windows\CurrentVersion\App Paths\" + executableName,
+            @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\App Paths\" + executableName
+        };
+        RegistryKey[] roots = new RegistryKey[] { Registry.CurrentUser, Registry.LocalMachine };
+        foreach (RegistryKey root in roots)
+        {
+            foreach (string keyPath in keys)
+            {
+                try
+                {
+                    using (RegistryKey key = root.OpenSubKey(keyPath))
+                    {
+                        if (key == null) continue;
+                        string value = Convert.ToString(key.GetValue(null));
+                        if (!String.IsNullOrWhiteSpace(value))
+                        {
+                            value = value.Trim().Trim('"');
+                            if (File.Exists(value)) return value;
+                        }
+                    }
+                }
+                catch { }
+            }
+        }
+        return null;
+    }
+
+    private void OpenBrowserSetup()
+    {
+        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
+        if (selected == null)
+        {
+            SetStatus("مرورگر پشتیبانی‌شده‌ای شناسایی نشد؛ از روش دستی استفاده کنید.");
+            return;
+        }
+        string extensionDirectory = GetExtensionDirectory(true);
+        if (String.IsNullOrEmpty(extensionDirectory)) return;
+        try
+        {
+            ProcessStartInfo browser = new ProcessStartInfo();
+            browser.FileName = selected.ExecutablePath;
+            browser.Arguments = QuoteArgument(selected.ExtensionsPage);
+            browser.UseShellExecute = false;
+            Process.Start(browser);
+            ProcessStartInfo folder = new ProcessStartInfo();
+            folder.FileName = "explorer.exe";
+            folder.Arguments = QuoteArgument(extensionDirectory);
+            folder.UseShellExecute = true;
+            Process.Start(folder);
+            SetStatus(selected.Name + " و پوشهٔ بسته باز شدند. Developer mode و Load unpacked را در مرورگر تأیید کنید.");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("بازکردن مرورگر کامل نشد: " + ex.Message);
+            MessageBox.Show(this, "صفحهٔ افزونه‌ها یا پوشه باز نشد.\r\n\r\n" + ex.Message,
+                "بازکردن مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void OpenExtensionFolder()
+    {
+        string extensionDirectory = GetExtensionDirectory(true);
+        if (String.IsNullOrEmpty(extensionDirectory)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = QuoteArgument(extensionDirectory),
+                UseShellExecute = true
+            });
+            SetStatus("پوشهٔ معتبر افزونه باز شد؛ همین پوشه را در Load unpacked انتخاب کنید.");
+        }
+        catch (Exception ex) { SetStatus("بازکردن پوشه انجام نشد: " + ex.Message); }
+    }
+
+    private string GetExtensionDirectory(bool askForFolder)
+    {
+        string current = AppDomain.CurrentDomain.BaseDirectory;
+        if (IsValidExtensionDirectory(current)) return current;
+        if (!askForFolder) return null;
+        using (FolderBrowserDialog picker = new FolderBrowserDialog())
+        {
+            picker.Description = "پوشه‌ای را انتخاب کنید که manifest.json افزونه مستقیماً داخل آن باشد.";
+            picker.ShowNewFolderButton = false;
+            if (Directory.Exists(current)) picker.SelectedPath = current;
+            if (picker.ShowDialog(this) != DialogResult.OK) return null;
+            if (!IsValidExtensionDirectory(picker.SelectedPath))
+            {
+                MessageBox.Show(this,
+                    "این پوشه بستهٔ معتبر تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json همان نسخه مستقیماً داخل آن باشد.",
+                    "پوشهٔ نامعتبر", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return null;
+            }
+            return picker.SelectedPath;
+        }
+    }
+
+    private bool IsValidExtensionDirectory(string directory)
+    {
+        try
+        {
+            string manifestPath = Path.Combine(directory, "manifest.json");
+            if (!File.Exists(manifestPath)) return false;
+            Dictionary<string, object> manifest = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(manifestPath, Encoding.UTF8));
+            object nameValue;
+            object keyValue;
+            if (manifest == null ||
+                !manifest.TryGetValue("name", out nameValue) ||
+                !String.Equals(Convert.ToString(nameValue), "Tazino Translator", StringComparison.Ordinal) ||
+                !manifest.TryGetValue("key", out keyValue)) return false;
+            byte[] publicKey = Convert.FromBase64String(Convert.ToString(keyValue));
+            byte[] digest;
+            using (SHA256 sha = SHA256.Create()) digest = sha.ComputeHash(publicKey);
+            StringBuilder id = new StringBuilder();
+            for (int i = 0; i < 16; i++)
+            {
+                id.Append((char)('a' + (digest[i] >> 4)));
+                id.Append((char)('a' + (digest[i] & 15)));
+            }
+            return String.Equals("chrome-extension://" + id.ToString(), ExtensionOrigin, StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    private void OpenOllamaDownload()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "https://ollama.com/download/windows",
+                UseShellExecute = true
+            });
+            SetStatus("صفحهٔ رسمی دریافت Ollama باز شد. پس از نصب، به این پنجره برگردید و «بررسی دوباره» را بزنید.");
+        }
+        catch (Exception ex) { SetStatus("بازکردن صفحهٔ دریافت Ollama انجام نشد: " + ex.Message); }
+    }
+
+    private async Task StartOllamaAsync()
+    {
+        if (busy || connectionCheckInProgress) return;
+        if (ollamaOnline) { SetStatus("Ollama همین حالا فعال است."); return; }
+        string executable = FindOllamaExecutable();
+        if (String.IsNullOrEmpty(executable))
+        {
+            SetStatus("Ollama نصب‌شده پیدا نشد؛ ابتدا نسخهٔ رسمی را دریافت و نصب کنید.");
+            OpenOllamaDownload();
+            return;
+        }
+        connectionCheckInProgress = true;
+        UpdateControls();
+        SetIndicator(connectionValue, "در حال اجرا…", 3);
+        connectionDetail.Text = "سرویس محلی Ollama در حال راه‌اندازی است.";
+        try
+        {
+            ProcessStartInfo start = new ProcessStartInfo();
+            start.FileName = executable;
+            start.Arguments = "serve";
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            start.WindowStyle = ProcessWindowStyle.Hidden;
+            Process.Start(start);
+            bool ready = false;
+            for (int attempt = 0; attempt < 20; attempt++)
+            {
+                await Task.Delay(1200);
+                try { await GetApiTextAsync("/api/version", 1800); ready = true; break; }
+                catch { SetStatus("در انتظار پاسخ Ollama… (" + (attempt + 1) + "/20)"); }
+            }
+            SetStatus(ready ? "سرویس Ollama اجرا شد؛ در حال بررسی مدل و مجوز اتصال."
+                : "فرایند اجرا شد، اما API هنوز پاسخ نمی‌دهد. وضعیت را دوباره بررسی کنید.");
+        }
+        catch (Exception ex) { SetStatus("اجرای Ollama ناموفق بود: " + ex.Message); }
+        finally
+        {
+            connectionCheckInProgress = false;
+            UpdateControls();
+        }
+        await RefreshConnectionAsync();
+    }
+
+    private async Task RunQuickSetupAsync()
+    {
+        if (busy || connectionCheckInProgress) return;
+        await RefreshConnectionAsync();
+        if (!ollamaOnline)
+        {
+            if (!String.IsNullOrEmpty(FindOllamaExecutable())) await StartOllamaAsync();
+            else { OpenOllamaDownload(); return; }
+        }
+        if (!ollamaOnline)
+        {
+            SetStatus("ابتدا Ollama را نصب یا اجرا کنید؛ سپس راه‌اندازی پیشنهادی را دوباره انتخاب کنید.");
+            return;
+        }
+        bool originWasConfigured = IsExtensionOriginConfigured();
+        if (!originWasConfigured) AddExtensionOrigin();
+        bool originWasAdded = !originWasConfigured && IsExtensionOriginConfigured();
+        await RefreshConnectionAsync();
+        if (!modelInstalled)
+        {
+            DialogResult download = MessageBox.Show(this,
+                "مدل رسمی Hy-MT3 حدود ۱٫۹۱ گیگابایت دانلود می‌شود و SHA-256 آن پیش از ثبت بررسی خواهد شد. ادامه می‌دهید؟",
+                "تأیید دریافت مدل", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (download != DialogResult.Yes)
+            {
+                SetStatus("دانلود مدل رد شد؛ می‌توانید بعداً فقط همین مرحله را اجرا کنید.");
+                return;
+            }
+            await DownloadAndInstallAsync();
+        }
+        if (modelInstalled)
+        {
+            OpenBrowserSetup();
+            SetStatus(originWasAdded
+                ? "مجوز تازینو ثبت شد؛ Ollama را کاملاً ببندید و دوباره باز کنید، سپس اتصال را بررسی کنید."
+                : "سرویس و مدل بررسی شدند. مرحلهٔ نهایی بارگذاری افزونه را در مرورگر تأیید کنید.");
         }
     }
 
@@ -511,7 +861,8 @@ internal sealed class SetupForm : Form
             origins.Add(ExtensionOrigin);
             Environment.SetEnvironmentVariable("OLLAMA_ORIGINS", String.Join(",", origins), EnvironmentVariableTarget.User);
             BroadcastEnvironmentChange();
-            SetStatus("مبدأ دقیق تازینو به تنظیمات کاربر افزوده شد. Ollama را کاملاً ببندید و دوباره باز کنید.");
+            SetIndicator(originState, "مجوز ثبت شد", 1);
+            SetStatus("مبدأ دقیق تازینو ذخیره شد؛ برای اعمال مجوز، Ollama را کاملاً ببندید و دوباره باز کنید.");
             MessageBox.Show(this,
                 "مجوز مبدأ دقیق تازینو ذخیره و به برنامه‌های در حال اجرا اعلام شد.\r\n\r\nاکنون Ollama را از System Tray کاملاً ببندید و دوباره باز کنید. سپس در پنجرهٔ تازینو «بررسی دوباره» را بزنید.",
                 "تنظیم دسترسی انجام شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -795,21 +1146,25 @@ internal sealed class SetupForm : Form
 
     private static string FindOllamaExecutable()
     {
+        string registered = ReadAppPath("ollama.exe");
+        if (!String.IsNullOrEmpty(registered) && File.Exists(registered)) return registered;
         string pathValue = Environment.GetEnvironmentVariable("PATH") ?? "";
         foreach (string folder in pathValue.Split(Path.PathSeparator))
         {
+            if (String.IsNullOrWhiteSpace(folder)) continue;
             string candidate = Path.Combine(folder.Trim().Trim('"'), "ollama.exe");
             if (File.Exists(candidate)) return candidate;
         }
-
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
         string[] candidates = new string[]
         {
-            Path.Combine(local, "Programs", "Ollama", "ollama.exe"),
-            Path.Combine(programFiles, "Ollama", "ollama.exe")
+            JoinPath(local, "Programs", "Ollama", "ollama.exe"),
+            JoinPath(programFiles, "Ollama", "ollama.exe"),
+            JoinPath(programFilesX86, "Ollama", "ollama.exe")
         };
-        return candidates.FirstOrDefault(File.Exists);
+        return candidates.FirstOrDefault(candidate => !String.IsNullOrEmpty(candidate) && File.Exists(candidate));
     }
 
     private static string QuoteArgument(string value)

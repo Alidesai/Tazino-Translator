@@ -518,22 +518,32 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
 });
 
 
-test('Windows setup assistant visibly distinguishes itself from the Chrome extension and has room for the notice', async () => {
+test('Windows setup presents clearly labelled independent steps and a guided quick-start action', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
-  assert.match(gui, /این فایل افزونهٔ Chrome را نصب نمی‌کند/);
+  const setup = await read('setup.html');
+  assert.match(gui, /راه‌اندازی پیشنهادی/);
+  assert.match(gui, /SetIndicator\(connectionValue, "آماده", 1\)/);
+  assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
+  assert.match(gui, /SetIndicator\(modelValue, modelInstalled \? "مدل آماده است" : "مدل نصب نیست"/);
+  assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
+  assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
+  assert.match(gui, /private async Task ImportExistingAsync\(\)/);
+  assert.match(gui, /private void DetectBrowsers\(\)/);
   assert.match(gui, /chrome:\/\/extensions/);
-  assert.match(gui, /Load unpacked/);
-  assert.match(gui, /دستیار جداگانهٔ Windows/);
-  assert.match(gui, /MinimumSize = new Size\(720, 740\)/);
-  assert.match(gui, /Size = new Size\(780, 740\)/);
-  assert.match(gui, /introCard\.SetBounds\(20, 112, 724, 68\)/);
-  assert.match(gui, /connectionCard\.SetBounds\(20, 194, 724, 112\)/);
-  assert.match(gui, /accessCard\.SetBounds\(20, 318, 724, 120\)/);
-  assert.match(gui, /modelCard\.SetBounds\(20, 450, 724, 178\)/);
-  assert.match(gui, /FlatAppearance\.MouseOverBackColor/);
-  assert.match(gui, /FlatAppearance\.MouseDownBackColor/);
+  assert.match(gui, /edge:\/\/extensions/);
+  assert.match(gui, /brave:\/\/extensions/);
+  assert.match(gui, /opera:\/\/extensions/);
+  assert.match(gui, /private async Task StartOllamaAsync\(\)/);
+  assert.match(gui, /https:\/\/ollama\.com\/download\/windows/);
+  assert.match(gui, /Registry\.CurrentUser/);
+  assert.match(gui, /Registry\.LocalMachine/);
+  assert.match(gui, /IsValidExtensionDirectory/);
+  assert.match(gui, /AutoScroll = true/);
+  assert.match(gui, /MinimumSize = new Size\(840, 880\)/);
+  assert.doesNotMatch(gui, /powershell\.exe|ExecutionPolicy|runas/);
+  assert.match(setup, /مرورگرهای Chromium نصب‌شده/);
+  assert.match(setup, /تأیید Load unpacked/);
 });
-
 
 test('release cleanup removes superseded public entries but preserves their Git tags', async () => {
   const workflow = await read('.github/workflows/release.yml');
