@@ -447,9 +447,18 @@ test('graphical setup source and benchmark assets are present', async () => {
   assert.equal(await exists('update.json'), true);
   const update = JSON.parse(await read('update.json'));
   const manifestForUpdate = JSON.parse(await read('manifest.json'));
-  assert.equal(update.version, manifestForUpdate.version);
-  assert.equal(typeof update.release_url, 'string');
-  assert.equal(typeof update.download_url, 'string');
+  assert.match(update.version, /^\d+\.\d+\.\d+$/);
+  const publishedParts = update.version.split('.').map(Number);
+  const manifestParts = manifestForUpdate.version.split('.').map(Number);
+  assert.equal(publishedParts.length, 3);
+  assert.equal(manifestParts.length, 3);
+  let versionOrder = 0;
+  for (let index = 0; index < 3 && versionOrder === 0; index++) {
+    versionOrder = publishedParts[index] - manifestParts[index];
+  }
+  assert.ok(versionOrder <= 0, 'Published metadata must not advertise an unpublished extension version.');
+  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + update.version);
+  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + update.version + '/Tazino-Translator-' + update.version + '.zip');
   assert.match(await read('.github/workflows/release.yml'), /workflow_dispatch/);
   assert.doesNotMatch(await read('.github/workflows/release.yml'), /generate-notes|git archive/);
   assert.equal(await exists('benchmarks/corpus.json'), true);
