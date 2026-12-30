@@ -139,8 +139,8 @@ test('README and Setup guide explain the same first-run order and distinguish th
   assert.ok(faInstall.indexOf('Load unpacked') < faInstall.indexOf('Tazino Setup.exe'));
   assert.ok(enInstall.indexOf('Install and open Ollama') < enInstall.indexOf('Load unpacked'));
   assert.ok(enInstall.indexOf('Load unpacked') < enInstall.indexOf('Tazino Setup.exe'));
-  assert.match(setup, /گام ۲[\s\S]*?بارگذاری افزونه در Chrome[\s\S]*?گام ۳/);
-  assert.match(setup, /Step 2[\s\S]*?Load the extension in Chrome[\s\S]*?Step 3/);
+  assert.match(setup, /گام ۲[\s\S]*?بارگذاری افزونه در مرورگر[\s\S]*?گام ۳/);
+  assert.match(setup, /Step 2[\s\S]*?Load the extension in your browser[\s\S]*?Step 3/);
   assert.match(guide, /برای اولین استفاده[\s\S]*?Load unpacked/);
 });
 
