@@ -191,3 +191,55 @@ test('popup source cannot be edited while a translation result is in flight', ()
   const handler = popup.slice(start, end + 2);
   assert.match(handler, /\$\('source'\)\.readOnly = active/);
 });
+
+
+test('draft checkpoint scheduling is throttled and writes a captured partial result once', () => {
+  const start = popup.indexOf('function scheduleDraftCheckpoint() {');
+  const end = popup.indexOf('\\n}\\n', start);
+  assert.ok(start >= 0 && end > start);
+  const scheduler = popup.slice(start, end + 2);
+  const harness = vm.runInNewContext([
+    'let draftCheckpointTimer = 0;',
+    'const DRAFT_CHECKPOINT_INTERVAL = 1500;',
+    'let isTranslating = true;',
+    "let fullResult = 'partial';",
+    'let writes = 0;',
+    'const timers = [];',
+    'function setTimeout(callback, delay) { timers.push({ callback, delay }); return timers.length; }',
+    'function writeDraft() { writes += 1; }',
+    scheduler,
+    'scheduleDraftCheckpoint();',
+    'scheduleDraftCheckpoint();',
+    '({ timers, get writes() { return writes; }, fire() { timers[0].callback(); } })'
+  ].join('\\n'));
+
+  assert.equal(harness.timers.length, 1, 'repeated chunks must not create parallel checkpoint timers');
+  assert.equal(harness.timers[0].delay, 1500);
+  assert.equal(harness.writes, 0);
+  harness.fire();
+  assert.equal(harness.writes, 1);
+});
+
+test('a scheduled draft checkpoint is discarded when translation ends before the timer fires', () => {
+  const start = popup.indexOf('function scheduleDraftCheckpoint() {');
+  const end = popup.indexOf('\\n}\\n', start);
+  assert.ok(start >= 0 && end > start);
+  const scheduler = popup.slice(start, end + 2);
+  const harness = vm.runInNewContext([
+    'let draftCheckpointTimer = 0;',
+    'const DRAFT_CHECKPOINT_INTERVAL = 1500;',
+    'let isTranslating = true;',
+    "let fullResult = 'partial';",
+    'let writes = 0;',
+    'let callback = null;',
+    'function setTimeout(next) { callback = next; return 1; }',
+    'function writeDraft() { writes += 1; }',
+    scheduler,
+    'scheduleDraftCheckpoint();',
+    'isTranslating = false;',
+    'callback();',
+    '({ writes })'
+  ].join('\\n'));
+
+  assert.equal(harness.writes, 0);
+});
