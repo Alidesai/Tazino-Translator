@@ -32,20 +32,26 @@ on:
 
           **Installation notes:** The Firefox package is temporary and is removed when Firefox closes. The Safari source package requires Xcode on macOS. Tazino Setup.exe is only for Windows and Chromium browsers.
         type: string
-  workflow_run:
-    workflows:
-      - Quality checks
-    branches:
-      - main
-    types:
-      - completed
+  workflow_call:
+    inputs:
+      publish_release:
+        description: Publish a public GitHub Release
+        required: true
+        type: boolean
+      replace_existing_tag:
+        description: Replace the existing tag and package files for this version
+        required: true
+        type: boolean
+      release_notes:
+        description: Public release notes
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   build-windows-setup:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -100,9 +106,9 @@ jobs:
       - name: Validate release version and tag
         id: version
         env:
-          DISPATCH_PUBLISH_RELEASE: ${{ github.event_name == 'workflow_run' || inputs.publish_release }}
+          DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
-          DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes || '## فارسی: نسخهٔ ۱.۰.۶؛ اصلاح پرامت Hy-MT3 برای ترجمهٔ درست جمله‌های خبری، امری، تکه‌جمله‌ها و متن بدون نشانهٔ پایانی. | English: Version 1.0.6 improves the Hy-MT3 prompt for statements, commands, fragments, and text without terminal punctuation.' }}
+          DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
         shell: bash
         run: |
           set -Eeuo pipefail
