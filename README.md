@@ -1,4 +1,4 @@
-# تازینو | Tazino Translator 1.0.6
+# تازینو | Tazino Translator 1.0.7
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -10,7 +10,8 @@
 
 - **ترجمهٔ رفت‌وبرگشت:** متن را در پنجرهٔ افزونه وارد کنید یا از صفحه انتخاب کنید و با راست‌کلیک یا `Alt + T` ترجمه بگیرید.
 - **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
-- **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است.
+- **برداشت معنایی و نشانه‌گذاری:** مدل از دستور زبان و بافت متن برای تشخیص خبری، پرسشی، امری یا تعجبی بودن جمله استفاده می‌کند و برداشت خود را در واژه‌گزینی و نشانه‌گذاری ترجمه نشان می‌دهد؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
+- **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است. هر بخش جداگانه پردازش می‌شود؛ مدل بافت داخل همان بخش را می‌بیند، اما بخش قبلی به‌عنوان حافظه به درخواست بعدی منتقل نمی‌شود.
 - **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
 - **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما باقی می‌مانند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز نگهداری می‌شوند. در مرورگرهایی که سهمیهٔ ثابت فضای افزونه را گزارش می‌کنند، تا ۸۰٪ آن برای تاریخچه قابل استفاده است؛ در مرورگرهای بدون سهمیهٔ ثابتِ قابل گزارش، سقف محافظه‌کارانهٔ ۴ مگابایت اعمال می‌شود. موارد منقضی هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند.
 
@@ -32,7 +33,7 @@
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.6.zip`.
+- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.7.zip`.
 - **Firefox:** بستهٔ `Tazino-Translator-1.0.6-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
 - **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.6-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
 
@@ -105,7 +106,8 @@ With the default local model, translation runs on your own computer. After Ollam
 
 - **Two-way translation:** type or paste text into the popup, or select webpage text and use the context menu or `Alt + T`.
 - **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
-- **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English.
+- **Semantic punctuation:** the model infers whether a sentence is a statement, question, command, or exclamation from grammar and context, then reflects that interpretation in the translation's wording and punctuation. Missing terminal punctuation alone does not turn a statement into a question.
+- **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English. Each part is processed separately: the model sees the context within that part, but a previous part is not carried into the next request as conversational memory.
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
 - **Persistent history:** completed translations survive browser restarts and are retained for up to 90 days. The history budget uses up to 80% of a fixed extension-storage quota when the browser exposes one; browsers without an exposed fixed quota use a conservative 4 MiB cap. Expired entries are pruned when the extension or history is opened.
 
