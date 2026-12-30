@@ -55,7 +55,7 @@ const HY_MT3_INSTRUCTIONS = Object.freeze({
     const language = target === 'en' ? 'en' : 'fa';
     const source = String(sourceText ?? '');
     if (/^hy-mt/i.test(String(model || '').trim())) {
-      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}\\n${source}` }];
+      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}\n${source}` }];
     }
     return [
       { role: 'system', content: SYSTEM_PROMPTS[language] },
