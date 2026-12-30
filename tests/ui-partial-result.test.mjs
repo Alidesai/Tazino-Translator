@@ -20,7 +20,7 @@ test('popup error handling retains streamed text instead of clearing it', () => 
 
 test('popup draft records whether a restored translation is incomplete', () => {
   assert.match(popup, /resultIncomplete:\s*incomplete/);
-  assert.match(popup, /function buildDraftSnapshot\\(state\\)/);
+  assert.ok(popup.includes('function buildDraftSnapshot(state) {'));
   assert.match(popup, /draft\?\.resultIncomplete === true/);
   assert.match(popup, /showStoredResult\(translation,[\s\S]*?partialReason\)/);
 });
