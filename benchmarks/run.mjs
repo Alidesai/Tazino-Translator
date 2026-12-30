@@ -51,10 +51,7 @@ async function translate(model,target,source) {
   const isHy = /^hy-mt/i.test(model.trim());
   const body = {
     model,
-    messages: [
-      { role:'system', content:instructionFor(model,target,source.length) },
-      { role:'user', content:source }
-    ],
+    messages: promptContext.TAZINO_PROMPTS.buildTranslationMessages(model,target,source),
     stream:false,
     keep_alive:'30m',
     options:{
