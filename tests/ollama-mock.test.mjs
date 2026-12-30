@@ -281,7 +281,7 @@ test('Hy-MT3 prompt infers intent from context and reflects it in translated pun
     assert.match(prompt[0].content, /Read the entire provided passage/i);
     assert.match(prompt[0].content, /resolve word senses, idioms, pronouns, references, tone, and register/i);
     assert.match(prompt[0].content, /Infer whether each utterance is a statement, a genuine question/i);
-    assert.match(prompt[0].content, /question mark \(\?\) only when the intended meaning is interrogative/i);
+    assert.match(prompt[0].content, /question mark \((?:؟|\?)\) only when the intended meaning is interrogative/i);
     assert.match(prompt[0].content, /do not turn a statement into a question merely because the source has no final punctuation/i);
     assert.ok(prompt[0].content.includes(samples[index].text), 'The complete source text must be present in the prompt.');
     assert.equal(calls[index].body.options.temperature, 0.7);
