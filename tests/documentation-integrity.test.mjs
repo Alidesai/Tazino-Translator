@@ -23,7 +23,7 @@ test('published version metadata remains synchronized without advertising unrele
     }
     return 0;
   };
-  assert.match(update.version, /^\\d+\\.\\d+\\.\\d+$/);
+  assert.ok(/^\d+\.\d+\.\d+$/.test(update.version));
   assert.ok(compareVersions(update.version, manifest.version) <= 0,
     'Published update metadata must never advertise a version newer than the checked-out extension.');
   assert.equal(releaseRequest.version, manifest.version);
