@@ -32,7 +32,7 @@ test('Manifest V3 metadata is valid and matches the README release version', asy
   assert.match(readme, new RegExp('Tazino Translator ' + manifest.version.replace(/\./g, '\\.')));
   assert.match(bugTemplate, new RegExp('placeholder: ' + manifest.version.replace(/\./g, '\\.')));
   assert.ok(manifest.key, 'The fixed extension key must remain present to preserve the extension ID.');
-  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*', 'https://raw.githubusercontent.com/*']);
+  assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*']);
   assert.ok(manifest.permissions.includes('activeTab'));
   assert.ok(!manifest.permissions.includes('tabs'));
   assert.ok(!manifest.permissions.includes('unlimitedStorage'));
