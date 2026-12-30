@@ -385,10 +385,10 @@ function parseStreamLine(line, onChunk, onThinking) {
   try {
     item = JSON.parse(trimmed);
   } catch {
-    throw userError('Ollama returned an invalid streaming response. Update Ollama and try again.');
+    throw userError('Ollama returned an invalid streaming response. Check your Ollama installation and try again.');
   }
   if (!item || typeof item !== 'object' || Array.isArray(item)) {
-    throw userError('Ollama returned an invalid streaming response. Update Ollama and try again.');
+    throw userError('Ollama returned an invalid streaming response. Check your Ollama installation and try again.');
   }
   if (item.error) throw new Error(item.error);
   const message = item?.message || {};
@@ -513,7 +513,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
       throw userError(friendlyMessage(new Error(detail || `HTTP ${response.status}`), settings));
     }
     if (!response?.ok) throw userError('Ollama did not accept the translation request.');
-    if (!response.body) throw userError('Ollama did not return a streaming response. Update Ollama and try again.');
+    if (!response.body) throw userError('Ollama did not return a streaming response. Check your Ollama installation and try again.');
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();

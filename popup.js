@@ -3,89 +3,6 @@
 const $ = id => document.getElementById(id);
 
 const MAX_INPUT_CHARS = 60000;
-const UPDATE_METADATA_URL = 'https://raw.githubusercontent.com/lm9198810-design/Tazino-Translator/main/update.json';
-const UPDATE_CHECK_KEY = 'tazinoUpdateLastCheck';
-const UPDATE_SUCCESS_KEY = 'tazinoUpdateLastSuccessfulCheck';
-const UPDATE_ATTEMPT_KEY = 'tazinoUpdateLastAttempt';
-const UPDATE_DISMISSED_KEY = 'tazinoDismissedUpdate';
-const UPDATE_CHECK_INTERVAL = 7 * 24 * 60 * 60 * 1000;
-const UPDATE_RETRY_INTERVAL = 6 * 60 * 60 * 1000;
-const UPDATE_REQUEST_TIMEOUT = 8000;
-let availableUpdateUrl = '';
-let availableUpdateVersion = '';
-
-function compareVersions(left, right) {
-  const a = String(left).split('.').map(Number);
-  const b = String(right).split('.').map(Number);
-  for (let i = 0; i < 3; i++) {
-    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0) ? 1 : -1;
-  }
-  return 0;
-}
-
-async function checkForUpdate() {
-  const now = Date.now();
-  try {
-    const stored = await chrome.storage.local.get([
-      UPDATE_CHECK_KEY, UPDATE_SUCCESS_KEY, UPDATE_ATTEMPT_KEY, UPDATE_DISMISSED_KEY
-    ]);
-    const lastSuccess = Number(stored[UPDATE_SUCCESS_KEY] || 0);
-    const lastAttempt = Number(stored[UPDATE_ATTEMPT_KEY] || stored[UPDATE_CHECK_KEY] || 0);
-    if (lastSuccess && now >= lastSuccess && now - lastSuccess < UPDATE_CHECK_INTERVAL) return;
-    if (lastAttempt && (now < lastAttempt || now - lastAttempt < UPDATE_RETRY_INTERVAL)) return;
-    await chrome.storage.local.set({ [UPDATE_ATTEMPT_KEY]: now });
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), UPDATE_REQUEST_TIMEOUT);
-    try {
-      const response = await fetch(UPDATE_METADATA_URL + '?check=' + now, {
-        cache: 'no-store',
-        signal: controller.signal
-      });
-      if (!response.ok) return;
-
-      const metadata = await response.json();
-      const version = String(metadata?.version || '');
-      const current = chrome.runtime.getManifest().version;
-      if (!/^[0-9]+[.][0-9]+[.][0-9]+$/.test(version)) return;
-
-      // A valid current/older version is a successful check even before the first release.
-      if (compareVersions(version, current) <= 0) {
-        await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
-        return;
-      }
-
-      const downloadUrl = new URL(String(metadata?.download_url || ''));
-      const releaseUrl = new URL(String(metadata?.release_url || ''));
-      const expectedDownloadPath = '/lm9198810-design/Tazino-Translator/releases/download/v' + version + '/Tazino-Translator-' + version + '.zip';
-      const expectedReleasePath = '/lm9198810-design/Tazino-Translator/releases/tag/v' + version;
-      if (downloadUrl.protocol !== 'https:' || downloadUrl.hostname !== 'github.com' || downloadUrl.pathname !== expectedDownloadPath || downloadUrl.search || downloadUrl.hash) return;
-      if (releaseUrl.protocol !== 'https:' || releaseUrl.hostname !== 'github.com' || releaseUrl.pathname !== expectedReleasePath || releaseUrl.search || releaseUrl.hash) return;
-      if (!/^[a-f0-9]{64}$/i.test(String(metadata?.sha256 || ''))) return;
-
-      await chrome.storage.local.set({ [UPDATE_SUCCESS_KEY]: now });
-      if (stored[UPDATE_DISMISSED_KEY] === version) return;
-
-      availableUpdateVersion = version;
-      availableUpdateUrl = releaseUrl.href;
-      $('updateDetail').textContent = tf('updateAvailableBody', version);
-      $('updateNotice').hidden = false;
-    } finally {
-      clearTimeout(timeout);
-    }
-  } catch {
-    // Update checks are optional. Network failures never affect translation.
-  }
-}
-
-async function dismissUpdateNotice() {
-  if (!availableUpdateVersion) return;
-  await chrome.storage.local.set({ [UPDATE_DISMISSED_KEY]: availableUpdateVersion });
-  $('updateNotice').hidden = true;
-  availableUpdateUrl = '';
-  availableUpdateVersion = '';
-}
-
 const READING_SCALE_KEY = 'tazinoReadingScale';
 const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';
@@ -1197,8 +1114,6 @@ function bindEvents() {
   $('openSetupFromHelp').addEventListener('click', openSetupPage);
   $('openSettingsFromHelp').addEventListener('click', () => openPage('options.html'));
   $('refreshFromHelp').addEventListener('click', checkConnection);
-  $('updateOpen').addEventListener('click', () => { if (availableUpdateUrl) chrome.tabs.create({ url: availableUpdateUrl }); });
-  $('updateDismiss').addEventListener('click', () => { void dismissUpdateNotice(); });
 
   for (const btn of document.querySelectorAll('[data-lang-pick]')) {
     btn.addEventListener('click', () => chooseLanguage(btn.getAttribute('data-lang-pick')));
@@ -1229,7 +1144,6 @@ bindEvents();
   const gateShown = await initLanguage();
   if (!gateShown) applyI18n();
   await loadSettings();
-  void checkForUpdate();
   await restoreDraft();
   void refreshHistory();
   try { $('source').focus(); } catch { /* ignore */ }

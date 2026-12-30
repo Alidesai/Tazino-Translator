@@ -15,7 +15,7 @@
       connectionLoadFail: 'بارگذاری مدل ناموفق بود',
       connectionLoading: 'در حال بارگذاری مدل…',
       connectionKeepOllama: 'Ollama را باز نگه دارید. اولین بارگذاری ممکن است کمی زمان ببرد.',
-      connectionRefresh: 'بررسی اتصال و به‌روزرسانی فهرست مدل‌ها',
+      connectionRefresh: 'بررسی اتصال و تازه‌سازی فهرست مدل‌ها',
       loadModel: 'بارگذاری مدل',
       loadingModel: 'در حال بارگذاری…',
       modelReadyDetail: '{0} آمادهٔ ترجمه است.',
@@ -59,7 +59,7 @@
       thinkOffline: 'برای بررسی پشتیبانی از تفکر، به Ollama وصل شوید.',
       thinkUnavailable: 'برای مدل انتخابی در دسترس نیست.',
       thinkHelpNormal: 'فرایند استدلال مدل نمایش داده می‌شود. کندتر است و توکن بیشتری مصرف می‌کند.',
-      settingsNote: 'تغییرات بلافاصله ذخیره می‌شوند. فهرست مدل‌ها از Ollama خوانده می‌شود؛ بعد از نصب مدل، به‌روزرسانی کنید.',
+      settingsNote: 'تغییرات بلافاصله ذخیره می‌شوند. فهرست مدل‌ها از Ollama خوانده می‌شود؛ بعد از نصب مدل، فهرست را تازه‌سازی کنید.',
       language: 'زبان رابط کاربری',
       about: 'درباره',
       feedback: 'بازخورد',
@@ -116,10 +116,6 @@
       setupHelpOpenSettings: 'تنظیمات مدل',
       setupHelpRefresh: 'بررسی دوباره',
       setupBlockedResult: 'ترجمه شروع نشد. ابتدا مراحل راه‌اندازی بالا را انجام دهید و سپس اتصال را دوباره بررسی کنید.',
-      updateAvailableTitle: 'نسخهٔ تازهٔ تازینو آماده است',
-      updateAvailableBody: 'نسخهٔ {0} منتشر شده است. برای دریافت آن به صفحهٔ رسمی دانلود بروید.',
-      updateOpen: 'مشاهدهٔ نسخه',
-      updateDismiss: 'بستن'
     },
     en: {
       appTitle: 'Tazino',
@@ -236,10 +232,6 @@
       setupHelpOpenSettings: 'Model settings',
       setupHelpRefresh: 'Check again',
       setupBlockedResult: 'Translation did not start. Complete the setup steps above, then check the connection again.',
-      updateAvailableTitle: 'A new Tazino version is available',
-      updateAvailableBody: 'Version {0} has been published. Open the official download page to get it.',
-      updateOpen: 'View update',
-      updateDismiss: 'Dismiss'
     }
   };
   const FALLBACK = 'fa';

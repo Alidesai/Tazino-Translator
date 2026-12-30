@@ -24,7 +24,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت فایل رسمی و بررسی SHA-256 آن، یا واردکردن نسخهٔ موجود از همان فایل رسمی با تطبیق دقیق SHA-256 را فراهم می‌کند و سپس آن را در Ollama ثبت می‌کند. فایل GGUF دلخواه یا مدل‌های دیگر از این مسیر وارد نمی‌شوند؛ آن‌ها را جداگانه در Ollama نصب کنید. خود افزونه همچنان جداگانه در Chrome بارگذاری می‌شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
+مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت فایل رسمی و بررسی SHA-256 آن، یا واردکردن نسخهٔ موجود از همان فایل رسمی با تطبیق دقیق SHA-256 را فراهم می‌کند و سپس آن را در Ollama ثبت می‌کند. فایل GGUF دلخواه یا مدل‌های دیگر از این مسیر وارد نمی‌شوند؛ آن‌ها را جداگانه در Ollama نصب کنید. خود افزونه نیز جداگانه در Chrome بارگذاری می‌شود.
 
 ## دریافت و نصب افزونهٔ تازینو
 
@@ -57,29 +57,6 @@
 ۵. **بررسی اتصال:** Ollama را کاملاً ببندید و دوباره باز کنید، سپس وضعیت اتصال را در تازینو تازه‌سازی کنید. ترجمه زمانی آماده است که Ollama پاسخ دهد و مدل انتخابی پیدا شود.
 
 افزونه و Ollama دو برنامهٔ جدا هستند. **Load unpacked** افزونه را در مرورگر بارگذاری می‌کند؛ **Tazino Setup.exe** فقط دستیار Windows برای تنظیم دسترسی مرورگرهای Chromium و آماده‌سازی مدل است.
-## به‌روزرسانی تازینو از GitHub
-
-تازینو هنگام بازکردن Popup، اطلاعات نسخه را معمولاً هر هفت روز یک بار از GitHub بررسی می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی شاخهٔ `main` هیچ اعلانی ایجاد نمی‌کنند. این بررسی فقط اطلاعات نسخه را می‌خواند و متن ترجمه یا تاریخچه را ارسال نمی‌کند.
-
-وقتی اعلان نسخهٔ جدید را دیدید:
-
-1. روی **مشاهدهٔ نسخه** بزنید تا صفحهٔ رسمی نسخهٔ منتشرشده باز شود.
-2. ZIP همان نسخه را دریافت و در یک پوشهٔ موقت استخراج کنید.
-3. Chrome را کاملاً ببندید و از پوشهٔ فعلی نصب تازینو نسخهٔ پشتیبان بسازید.
-4. محتویات پوشهٔ نسخهٔ جدید را در همان پوشهٔ اصلی نصب جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و `manifest.json` باید مستقیماً در ریشهٔ آن باشد.
-5. صفحهٔ مدیریت افزونه‌های مرورگر را باز کنید و Tazino را Reload کنید. نصب موقت Firefox با بستن مرورگر حذف می‌شود.
-6. نسخهٔ نمایش‌داده‌شده را بررسی کنید.
-
-نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. در صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود.
-
-## استفادهٔ روزمره
-
-- **متن داخل صفحه:** متن را انتخاب کنید و راست‌کلیک یا `Alt + T` را بزنید.
-- **پنجرهٔ افزونه:** روی آیکن تازینو کلیک کنید، متن را وارد کنید و جهت ترجمه را انتخاب کنید.
-- **میانبر پنجره:** `Ctrl + Enter` ترجمه را شروع می‌کند؛ هنگام ترجمه دوباره آن را بزنید تا متوقف شود.
-- **متن بلند:** سقف ورودی ۶۰ هزار نویسه است. اندازهٔ هر بخش حداکثر ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است. اگر مدل به سقف خروجی برسد، ممکن است نتیجه ناقص باشد.
-- **تاریخچه:** ترجمه‌های کامل در فضای ذخیره‌سازی محلی و ماندگار افزونه نگهداری می‌شوند؛ سقف حجمی محافظه‌کارانه حدود ۴ مگابایت است و نمایش تاریخچه در پنجره به‌صورت صفحه‌ای انجام می‌شود.
-
 ## اتصال محلی و سازوکار فنی
 
 تازینو یک افزونهٔ Chrome مبتنی بر Manifest V3 است و سرور ترجمهٔ متعلق به سازنده ندارد. مسیر عادی درخواست این است: شما متن را وارد یا انتخاب می‌کنید، افزونه درخواست را به Ollama روی همان رایانه می‌فرستد، Ollama آن را با مدل انتخاب‌شده پردازش می‌کند و نتیجه را به افزونه برمی‌گرداند.
@@ -96,11 +73,11 @@
 
 با مدل محلی پیش‌فرض، متن برای پردازش به Ollama روی همان دستگاه فرستاده می‌شود و سرور تازینو آن را دریافت نمی‌کند. اگر در Ollama یک مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، متن ممکن است برای پردازش به آن سرویس‌دهنده ارسال شود؛ سیاست حریم خصوصی همان سرویس اعمال می‌شود.
 
-تنظیمات در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند. پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ جاری در فضای نشست مرورگر ذخیره می‌شود و ممکن است با پایان نشست پاک شود؛ اما تاریخچهٔ ترجمه‌های کامل در فضای محلی و ماندگار افزونه با سقف حجمی حدود ۴ مگابایت ذخیره می‌شود و با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
+تنظیمات در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند. پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ جاری در فضای نشست مرورگر ذخیره می‌شود و ممکن است با پایان نشست پاک شود؛ اما تاریخچهٔ ترجمه‌های کامل در فضای محلی و ماندگار افزونه با سقف حجمی حدود ۴ مگابایت ذخیره می‌شود و با بستن مرورگر پاک نمی‌شود. تاریخچه را می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
 
 ## تماس و پشتیبانی
 
-برای سؤال و گفت‌وگوی عمومی از [Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش مشکل، [فرم گزارش باگ](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) را تکمیل کنید؛ برای پیشنهاد قابلیت یا درخواست تغییر و به‌روزرسانی، [فرم درخواست قابلیت و به‌روزرسانی](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) را بفرستید. فرم‌ها اطلاعات لازم برای بررسی را می‌گیرند. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گزارش عمومی قرار ندهید.
+برای سؤال و گفت‌وگوی عمومی از [Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش مشکل، [فرم گزارش باگ](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) را تکمیل کنید؛ برای پیشنهاد قابلیت یا درخواست تغییر، [فرم درخواست قابلیت](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) را بفرستید. فرم‌ها اطلاعات لازم برای بررسی را می‌گیرند. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گزارش عمومی قرار ندهید.
 
 ## دربارهٔ سازنده
 
@@ -142,7 +119,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 - [Ollama](https://ollama.com/download), installed and running on your computer.
 - The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
 
-The model is downloaded separately; it is not bundled with the extension. Internet is needed for the initial Ollama/model downloads and for manually downloading future Tazino versions from GitHub. With the default local model installed, translation itself works offline.
+The model is downloaded separately; it is not bundled with the extension. Internet is needed for the initial Ollama and model downloads. With the default local model installed, translation itself works offline.
 
 ## Install the Tazino extension
 
@@ -175,21 +152,6 @@ Choose the directory that directly contains `manifest.json`, not the ZIP or its 
 5. **Check the connection:** fully quit and reopen Ollama, then refresh Tazino's connection status. Translation is ready when Ollama responds and the selected model is found.
 
 The browser extension and Ollama are separate applications. **Load unpacked** loads the extension into the browser; **Tazino Setup.exe** is only a Windows helper for Chromium-origin access and model preparation.
-## Update Tazino from GitHub
-
-When the popup opens, Tazino normally checks GitHub update metadata once every seven days. If a check fails, it will not retry sooner than six hours later. It only announces versions published through the manual release command; ordinary commits to `main` do not trigger notices. The check reads version information only and does not send translation text or history.
-
-When a new-version notice appears:
-
-1. Select **View update** to open the official published version page.
-2. Download that version's ZIP and extract it to a temporary folder.
-3. Fully close Chrome and make a backup copy of the current Tazino installation folder.
-4. Replace the contents inside the original installation folder with the new version's contents. Do not move or delete the original folder; `manifest.json` must remain directly inside it.
-5. Reopen your browser, open its extension-management page, and reload Tazino. Firefox's temporary installation disappears when Firefox closes.
-6. Check the displayed version.
-
-Installation is not automatic. If the internet is unavailable or the GitHub check fails, translation and other local features continue to work. Only the latest published version is retained on the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases).
-
 ## Local connection architecture
 
 Tazino is a cross-browser Manifest V3 extension and does not use a translation server operated by its developer. The normal request path is: you enter or select text, the extension sends it to Ollama on the same computer, Ollama processes it with the selected model, and the result returns to the extension.
@@ -208,7 +170,7 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 
 ## Contact and support
 
-Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature and update request](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
+Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature request](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
 
 ## About the creator
 

@@ -31,7 +31,7 @@
   </header>
   <main>
     <section class="card" data-lang="fa">
-      <p class="card-kicker">آخرین به‌روزرسانی: ۳۰ دسامبر ۲۰۲۶</p>
+      <p class="card-kicker">تاریخ سند: ۳۰ دسامبر ۲۰۲۶</p>
       <h2>خلاصهٔ حریم خصوصی</h2>
       <p><strong>تازینو متن‌های شما را برای سازنده جمع‌آوری یا ارسال نمی‌کند.</strong> تازینو حساب کاربری، سرور دریافت اطلاعات، تحلیل‌گر، تبلیغ یا ردیاب ندارد. با مدل پیش‌فرض محلی، پردازش در Ollama روی رایانهٔ خودتان انجام می‌شود.</p>
       <h2>متن چگونه پردازش می‌شود؟</h2>
@@ -49,15 +49,12 @@
         <li><strong>پیش‌نویس و تاریخچه:</strong> پیش‌نویس و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود، با بستن مرورگر پاک نمی‌شود و پس از ۹۰ روز منقضی می‌شود. اگر مرورگر سهمیهٔ ثابت فضای محلی افزونه را گزارش کند، تازینو تا ۸۰٪ آن را به تاریخچه اختصاص می‌دهد؛ در مرورگرهایی که سهمیهٔ ثابتی گزارش نمی‌کنند، سقف محافظه‌کارانهٔ ۴ مگابایت به کار می‌رود. موارد منقضی هنگام راه‌اندازی افزونه یا بازکردن تاریخچه حذف می‌شوند.</li>
         <li><strong>کلیپ‌بورد:</strong> تازینو فقط با فشردن دکمهٔ Copy نتیجه را در کلیپ‌بورد می‌نویسد و محتوای کلیپ‌بورد را نمی‌خواند.</li>
       </ul>
-      <h2>بررسی نسخهٔ جدید</h2>
-      <p>هنگام بازکردن Popup، تازینو فایل عمومی اطلاعات نسخه را از GitHub معمولاً هر هفت روز یک بار می‌خواند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. درخواست فقط شمارهٔ نسخه، نشانی دانلود و هش فایل منتشرشده را دریافت می‌کند و شامل متن ترجمه، تاریخچه، تنظیمات Ollama یا محتوای صفحات نیست. زمان آخرین بررسی و نسخه‌ای که اعلانش را بسته‌اید، محلی ذخیره می‌شوند. GitHub ممکن است IP و اطلاعات معمول اتصال را دریافت کند. در صورت قطع اینترنت، این بررسی ناموفق می‌شود اما قابلیت‌های محلی تازینو ادامه پیدا می‌کنند.</p>
-      <p>این اطلاعات در مرورگر و روی دستگاه خودتان باقی می‌مانند و برای سازنده ارسال نمی‌شوند.</p>
       <h2>پاک کردن اطلاعات</h2>
       <p>متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار تا زمان پاک‌کردن دستی یا حذف داده‌های افزونه باقی می‌ماند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.</p>
       <p class="note"><a href="about.html">دربارهٔ تازینو</a> · <a href="guide.html">راهنمای استفاده</a> · <a href="setup.html">راه‌اندازی</a></p>
     </section>
     <section class="card" data-lang="en">
-      <p class="card-kicker">Last updated: December 30, 2026</p>
+      <p class="card-kicker">Document date: December 30, 2026</p>
       <h2>Privacy summary</h2>
       <p><strong>Tazino does not collect or send your text to its developer.</strong> There are no Tazino accounts, data-receiving servers, analytics, ads, or trackers. With the default local model, processing happens in Ollama on your own computer.</p>
       <h2>How is text processed?</h2>
@@ -75,9 +72,6 @@
         <li><strong>Draft and history:</strong> the popup draft and an explicit complete/incomplete status for its current result are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage, survives browser restarts, and expires after 90 days. If the browser exposes a fixed local-extension quota, Tazino uses up to 80% of it for history. Browsers that do not expose a fixed quota use a conservative 4 MiB cap. Expired entries are pruned when the extension starts or history is opened. History can also be cleared manually.</li>
         <li><strong>Clipboard:</strong> Tazino writes a result to the clipboard only when you click Copy and does not read clipboard contents.</li>
       </ul>
-      <h2>Update checks</h2>
-      <p>When the popup opens, Tazino reads a public version-metadata file from GitHub normally once every seven days; failed checks are retried no sooner than six hours later. The request retrieves only the version number, download URL, and published package checksum; it does not contain translation text, history, Ollama settings, or webpage content. The last-check time and dismissed version are stored locally. GitHub may receive your IP address and ordinary connection metadata. If the internet is unavailable, the check fails without interrupting Tazino’s local features.</p>
-      <p>This information remains in the browser on your device and is not sent to the developer.</p>
       <h2>Deleting information</h2>
       <p>Use Clear to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. You can remove saved settings by clearing the extension's data in your browser.</p>
       <p class="note"><a href="about.html">About Tazino</a> · <a href="guide.html">User guide</a> · <a href="setup.html">Setup</a></p>

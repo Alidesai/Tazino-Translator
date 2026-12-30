@@ -13,8 +13,7 @@
   ],
   "host_permissions": [
     "http://127.0.0.1/*",
-    "http://localhost/*",
-    "https://raw.githubusercontent.com/*"
+    "http://localhost/*"
   ],
   "web_accessible_resources": [
     {

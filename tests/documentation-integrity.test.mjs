@@ -6,40 +6,6 @@ async function read(path) {
   return readFile(new URL('../' + path, import.meta.url), 'utf8');
 }
 
-test('published version metadata remains synchronized without advertising unreleased main commits', async () => {
-  const manifest = JSON.parse(await read('manifest.json'));
-  const update = JSON.parse(await read('update.json'));
-  const releaseRequest = JSON.parse(await read('.github/release-request.json'));
-  const readme = await read('README.md');
-  const bugForm = await read('.github/ISSUE_TEMPLATE/bug_report.yml');
-
-  const compareVersions = (left, right) => {
-    const a = String(left).split('.').map(Number);
-    const b = String(right).split('.').map(Number);
-    assert.equal(a.length, 3);
-    assert.equal(b.length, 3);
-    for (let index = 0; index < 3; index++) {
-      if (a[index] !== b[index]) return a[index] - b[index];
-    }
-    return 0;
-  };
-  assert.ok(/^\d+\.\d+\.\d+$/.test(update.version));
-  assert.ok(compareVersions(update.version, manifest.version) <= 0,
-    'Published update metadata must never advertise a version newer than the checked-out extension.');
-  if (releaseRequest.publish_release === true) {
-    assert.equal(releaseRequest.version, manifest.version,
-      'An approved release request must target the exact checked-out source version.');
-  } else {
-    assert.equal(releaseRequest.version, update.version,
-      'An inactive release request must remain tied to the latest published version.');
-  }
-  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + update.version);
-  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + update.version + '/Tazino-Translator-' + update.version + '.zip');
-  assert.match(update.sha256, /^[a-f0-9]{64}$/i);
-  assert.ok(readme.includes('Tazino Translator ' + manifest.version));
-  assert.ok(bugForm.includes('placeholder: ' + manifest.version));
-});
-
 test('README and user guide explain the full input cap and direction-specific model part limits', async () => {
   const readme = await read('README.md');
   const guide = await read('guide.html');
@@ -139,8 +105,8 @@ test('README and Setup guide explain the same first-run order and distinguish th
   assert.ok(englishMarker > 0, 'README must retain its bilingual section divider');
   const faReadme = readme.slice(0, englishMarker);
   const enReadme = readme.slice(englishMarker);
-  const faInstall = faReadme.slice(faReadme.indexOf('## دریافت و نصب افزونهٔ تازینو'), faReadme.indexOf('## به‌روزرسانی تازینو از GitHub'));
-  const enInstall = enReadme.slice(enReadme.indexOf('## Install the Tazino extension'), enReadme.indexOf('## Update Tazino from GitHub'));
+  const faInstall = faReadme.slice(faReadme.indexOf('## دریافت و نصب افزونهٔ تازینو'), faReadme.indexOf('## اتصال محلی و سازوکار فنی'));
+  const enInstall = enReadme.slice(enReadme.indexOf('## Install the Tazino extension'), enReadme.indexOf('## Local connection architecture'));
   assert.ok(faInstall.indexOf('نصب و بازکردن Ollama') < faInstall.indexOf('Load unpacked'));
   assert.ok(faInstall.indexOf('Load unpacked') < faInstall.indexOf('Tazino Setup.exe'));
   assert.ok(enInstall.indexOf('Install and open Ollama') < enInstall.indexOf('Load unpacked'));
@@ -164,11 +130,3 @@ test('the creator-written Persian About introduction remains intact', async () =
   assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install the Chrome extension or Ollama/);
 });
 
-
-test('release links consistently describe that only the newest public release is retained', async () => {
-  for (const file of ['README.md', 'guide.html', 'setup.html', 'about.html']) {
-    const source = await read(file);
-    assert.match(source, /فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود/, file + ' Persian release-retention statement');
-    assert.match(source, /Only the latest published version is retained/, file + ' English release-retention statement');
-  }
-});

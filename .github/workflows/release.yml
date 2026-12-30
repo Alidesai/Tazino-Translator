@@ -11,12 +11,6 @@ on:
         description: Public release notes (required only when publishing)
         required: false
         type: string
-  push:
-    branches:
-      - main
-    paths:
-      - .github/release-request.json
-
 permissions:
   contents: write
 
@@ -92,29 +86,13 @@ jobs:
             exit 1
           fi
 
-          PUBLISH_RELEASE=false
-          RELEASE_NOTES_B64=""
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            REQUEST_VERSION="$(node -p "require('./.github/release-request.json').version || ''")"
-            REQUEST_PUBLISH="$(node -p "require('./.github/release-request.json').publish_release === true")"
-            RELEASE_NOTES_B64="$(node -p "Buffer.from(require('./.github/release-request.json').release_notes || '', 'utf8').toString('base64')")"
-            if [[ "$REQUEST_PUBLISH" != "true" || "$REQUEST_VERSION" != "$VERSION" || -z "$RELEASE_NOTES_B64" ]]; then
-              echo "The scoped release request must explicitly approve this exact version and contain release notes." >&2
-              exit 1
-            fi
-            PUBLISH_RELEASE=true
-          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
-            RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
-            if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
-              echo "Public release notes are required when publishing." >&2
-              exit 1
-            fi
-            RELEASE_NOTES_B64="$(printf '%s' "$RELEASE_NOTES" | base64 -w0)"
-          else
-            echo "Unsupported release trigger: $GITHUB_EVENT_NAME" >&2
+          PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
+          RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
+          if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
+            echo "Public release notes are required when publishing." >&2
             exit 1
           fi
+          RELEASE_NOTES_B64="$(printf '%s' "$RELEASE_NOTES" | base64 -w0)"
 
           TAG="v$VERSION"
           if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
@@ -126,12 +104,6 @@ jobs:
             fi
           fi
 
-          PUBLISHED_VERSION="$(node -p "require('./update.json').version || ''")"
-          PUBLISHED_SHA="$(node -p "require('./update.json').sha256 || ''")"
-          if [[ "$PUBLISHED_VERSION" == "$VERSION" && "$PUBLISHED_SHA" =~ ^[a-fA-F0-9]{64}$ ]]; then
-            echo "Version $VERSION has already been announced. Bump manifest.json before publishing another update." >&2
-            exit 1
-          fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -162,7 +134,7 @@ jobs:
           PACKAGE_VERSION="$(node -e "console.log(require(process.argv[1]).version)" "$PACKAGE/manifest.json")"
           test "$PACKAGE_VERSION" = "$VERSION" || { echo "Package manifest version does not match release version." >&2; exit 1; }
 
-          for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes update.json release-files.txt; do
+          for forbidden in .github tests benchmarks scripts tools README.md PRIVACY.md .gitignore .gitattributes release-files.txt; do
             if test -e "$PACKAGE/$forbidden"; then
               echo "Development or repository-only entry found in package: $forbidden" >&2
               exit 1
@@ -182,7 +154,7 @@ jobs:
           (cd "$PACKAGE" && zip -qr "$ZIP" *)
           unzip -t "$ZIP"
 
-          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)(update\.json|release-files\.txt)$'; then
+          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)release-files\.txt$'; then
             echo "Development or repository-only files entered the release ZIP." >&2
             exit 1
           fi
@@ -246,33 +218,3 @@ jobs:
             echo "Removing superseded public release: $old_tag"
             gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes
           done <<< "$OLD_RELEASE_TAGS"
-
-      - name: Publish update metadata after the release is available
-        if: ${{ steps.version.outputs.publish_release == 'true' }}
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          git fetch origin main
-          git checkout -B main origin/main
-          CURRENT_VERSION="$(node -p "require('./manifest.json').version")"
-          if [[ "$CURRENT_VERSION" != "$VERSION" ]]; then
-            echo "main changed during release; update metadata was not changed." >&2
-            exit 1
-          fi
-
-          ZIP_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Tazino-Translator-$VERSION.zip"
-          SHA256="$(awk '{print $1}' "dist/Tazino-Translator-$VERSION.zip.sha256")"
-          RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-
-          VERSION="$VERSION" ZIP_URL="$ZIP_URL" RELEASE_URL="$RELEASE_URL" SHA256="$SHA256" node -e "const fs=require('fs');fs.writeFileSync('update.json',JSON.stringify({version:process.env.VERSION,release_url:process.env.RELEASE_URL,download_url:process.env.ZIP_URL,sha256:process.env.SHA256},null,2)+'\n')"
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add update.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish Tazino update metadata for $VERSION"
-            git push origin HEAD:main
-          fi

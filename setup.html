@@ -146,7 +146,7 @@
         <li data-os="mac">On macOS, set the variable in Ollama's launch environment using the official <code>launchctl</code> instructions, then fully quit and reopen Ollama.</li>
         <li data-os="linux">On Linux, add the variable to the Ollama systemd service environment, reload the daemon, and restart the service.</li>
         <li data-browser="safari">Safari changes the extension host between launches for privacy. Use <code>safari-web-extension://*</code> in <code>OLLAMA_ORIGINS</code>. This allows all Safari extensions to access the local Ollama API; enable it only if you accept that broader access.</li>
-        <li data-browser="firefox">In Firefox, copy the exact origin shown above. If you reinstall the extension or change profiles, update this value.</li>
+        <li data-browser="firefox">In Firefox, copy the exact origin shown above. If you reinstall the extension or change profiles, enter the new origin here.</li>
       </ul>
       <p class="note" data-os="windows">Restart Ollama after changing the environment variable.</p>
       <p class="note" data-os="mac">After saving, fully quit and reopen Ollama.</p>
@@ -176,7 +176,6 @@
     </section>
 
     <section class="card" data-lang="fa">
-      <p class="card-kicker">به‌روزرسانی از GitHub</p><section class="card" data-lang="fa">
       <p class="card-kicker">گام ۵</p>
       <h2>بررسی نهایی اتصال</h2>
       <ol>
@@ -197,31 +196,6 @@
       <p class="note">On Windows, the assistant adds permission in Step 3. On macOS and Linux, you add the exact origin to Ollama in Step 4. Tazino does not start or shut down Ollama automatically.</p>
     </section>
 
-
-      <h2>اعلان نسخه و نصب دستی</h2>
-      <p>تازینو هنگام بازکردن Popup، معمولاً هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. هیچ فایل یا نسخه‌ای خودکار دانلود یا جایگزین نمی‌شود.</p>
-      <ol>
-        <li>در اعلان، روی <strong>مشاهدهٔ نسخه</strong> بزنید و ZIP نسخهٔ منتشرشده را دریافت کنید.</li>
-        <li>ZIP را در پوشه‌ای موقت استخراج کنید.</li>
-        <li>Chrome را کاملاً ببندید و از پوشهٔ نصب فعلی تازینو نسخهٔ پشتیبان بسازید.</li>
-        <li>محتویات نسخهٔ تازه را داخل همان پوشهٔ اصلی جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و <code>manifest.json</code> باید مستقیماً در ریشه باشد.</li>
-        <li>Chrome را باز کنید، به <code>chrome://extensions</code> بروید و روی <strong>Reload</strong> کارت تازینو بزنید.</li>
-      </ol>
-      <p>در صفحهٔ <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases</a> فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود. اگر بررسی GitHub شکست بخورد، قابلیت‌های محلی تازینو متوقف نمی‌شوند.</p>
-    </section>
-    <section class="card" data-lang="en">
-      <p class="card-kicker">GitHub updates</p>
-      <h2>Update notice and manual installation</h2>
-      <p>When the popup opens, Tazino checks GitHub version metadata normally once every seven days. If a check fails, it will not retry sooner than six hours later. It only announces versions explicitly published through the manual release command; ordinary commits do not trigger notices. No version is downloaded or replaced automatically.</p>
-      <ol>
-        <li>In the notice, select <strong>View update</strong> and download the published version's ZIP.</li>
-        <li>Extract the ZIP to a temporary folder.</li>
-        <li>Fully close Chrome and make a backup of the current Tazino installation folder.</li>
-        <li>Replace the contents inside the original folder with the new version's contents. Do not move or delete the original folder; <code>manifest.json</code> must remain directly inside it.</li>
-        <li>Reopen Chrome, open <code>chrome://extensions</code>, and click <strong>Reload</strong> on the Tazino card.</li>
-      </ol>
-      <p>Only the latest published version is retained on the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a>. If the GitHub check fails, Tazino's local features continue to work.</p>
-    </section>
   </main>
   <script src="pages.js"></script>
 </body>

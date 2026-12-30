@@ -795,29 +795,3 @@ textarea::-webkit-scrollbar-thumb:hover { background: rgba(126, 170, 214, .42); 
 .setup-help[hidden] {
   display: none !important;
 }
-
-
-/* Optional GitHub update notice */
-.update-notice[hidden] { display: none; }
-.update-notice {
-  display: grid;
-  gap: 9px;
-  margin: -5px 0 15px;
-  padding: 12px 13px;
-  border: 1px solid rgba(107, 151, 255, .24);
-  border-radius: 14px;
-  background: rgba(107, 151, 255, .07);
-}
-.update-notice-copy strong { display: block; color: #e8f0ff; font-size: 12px; }
-.update-notice-copy p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
-.update-notice-actions { display: flex; align-items: center; gap: 8px; }
-.update-open, .update-dismiss {
-  min-height: 30px;
-  padding: 5px 11px;
-  border-radius: 9px;
-  font-size: 11px;
-  font-weight: 650;
-}
-.update-open { border: 1px solid rgba(107,151,255,.35); background: rgba(107,151,255,.16); color: #dce8ff; }
-.update-dismiss { border: 1px solid var(--line); background: transparent; color: var(--muted); }
-.update-open:hover, .update-dismiss:hover { filter: brightness(1.12); }

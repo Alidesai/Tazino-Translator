@@ -14,37 +14,6 @@ const exists = async relative => {
   catch { return false; }
 };
 
-test('update notices are weekly, manually published, and never auto-install', async () => {
-  const popup = await read('popup.js');
-  const workflow = await read('.github/workflows/release.yml');
-  assert.match(popup, /UPDATE_CHECK_INTERVAL = 7 \* 24 \* 60 \* 60 \* 1000/);
-  assert.match(popup, /expectedReleasePath/);
-  assert.match(popup, /chrome\.tabs\.create/);
-  assert.match(workflow, /workflow_dispatch/);
-  assert.match(workflow, /publish_release:[\s\S]*default: false/);
-  assert.match(workflow, /actions\/upload-artifact@v4/);
-  assert.doesNotMatch(workflow, /on:\s*\n\s*push:/);
-});
-
-test('update checks retry failures safely, time out through body parsing, and cache only validated metadata', async () => {
-  const popup = await read('popup.js');
-  assert.match(popup, /UPDATE_SUCCESS_KEY/);
-  assert.match(popup, /UPDATE_ATTEMPT_KEY/);
-  assert.match(popup, /UPDATE_RETRY_INTERVAL = 6 \* 60 \* 60 \* 1000/);
-  assert.match(popup, /UPDATE_REQUEST_TIMEOUT = 8000/);
-  assert.match(popup, /new AbortController\(\)/);
-  assert.match(popup, /signal: controller\.signal/);
-  assert.match(popup, /const metadata = await response\.json\(\)/);
-  assert.match(popup, /clearTimeout\(timeout\)/);
-  const check = popup.slice(popup.indexOf('async function checkForUpdate()'), popup.indexOf('async function dismissUpdateNotice()'));
-  assert.ok(check.indexOf('const metadata = await response.json()') < check.indexOf('const version = String(metadata?.version || \'\')'));
-  assert.ok(check.indexOf('const version = String(metadata?.version || \'\')') < check.indexOf('UPDATE_SUCCESS_KEY]: now'));
-  assert.ok(check.indexOf('expectedReleasePath') < check.lastIndexOf('UPDATE_SUCCESS_KEY]: now'));
-  assert.ok(check.indexOf('const timeout = setTimeout') < check.indexOf('const metadata = await response.json()'));
-  assert.ok(check.indexOf('const metadata = await response.json()') < check.indexOf('clearTimeout(timeout)'));
-  assert.ok(check.includes('if (compareVersions(version, current) <= 0)'));
-});
-
 test('Chromium Manifest V3 uses a dedicated worker bootstrap that imports all dependencies', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   const worker = await read('background-worker.js');
@@ -290,25 +259,22 @@ test('popup and settings localization keys exist in both languages', async () =>
   }
 });
 
-test('release workflow supports manual dispatch and only a scoped release-request push', async () => {
+test('release workflow packages the checked-out main branch through manual dispatch', async () => {
   const workflow = await read('.github/workflows/release.yml');
   assert.match(workflow, /^on:\n  workflow_dispatch:/m);
-  assert.match(workflow, /push:\n    branches:\n      - main\n    paths:\n      - \.github\/release-request\.json/);
+  assert.doesNotMatch(workflow, /^  push:/m);
   assert.match(workflow, /DISPATCH_PUBLISH_RELEASE/);
-  assert.match(workflow, /PUBLISH_RELEASE=true/);
+  assert.match(workflow, /PUBLISH_RELEASE=/);
   assert.match(workflow, /release_notes_b64/);
   assert.match(workflow, /if: \$\{\{ steps\.version\.outputs\.publish_release != 'true' \}\}/);
   assert.match(workflow, /if: \$\{\{ steps\.version\.outputs\.publish_release == 'true' \}\}/);
-  assert.doesNotMatch(workflow, /if: \$\{\{ inputs\.publish_release \}\}/);
   assert.equal(workflow.split('name: Stage and validate the clean end-user package').length - 1, 1);
-  assert.equal(workflow.split('name: Publish update metadata after the release is available').length - 1, 1);
   assert.match(workflow, /done < release-files\.txt/);
   assert.match(workflow, /\(cd "\$PACKAGE" && zip -qr "\$ZIP" \*\)/);
   assert.match(workflow, /for required in "manifest\.json" "Tazino Setup\.exe"/);
   assert.doesNotMatch(workflow, /Tazino-Translator-\$VERSION\/manifest\.json/);
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
   assert.match(workflow, /release-files[.]txt/);
-  assert.match(workflow, /git push origin HEAD:main/);
   assert.doesNotMatch(workflow, /if find \$PACKAGE[\s\S]{0,160}mkdir -p dist/);
 });
 
@@ -318,7 +284,7 @@ test('one shared release-files manifest drives both test and release ZIP creatio
   assert.equal(new Set(lines).size, lines.length, 'Package paths must be unique.');
   for (const file of lines) {
     assert.equal(await exists(file), true, 'Package path is missing: ' + file);
-    assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|update\.json|release-files\.txt)(?:\/|$)/);
+    assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|release-files\.txt)(?:\/|$)/);
   }
   for (const required of ['LICENSE', 'NOTICE', 'manifest.json', 'background.js', 'background-worker.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
     assert.ok(lines.includes(required), 'Required end-user package path is missing: ' + required);
@@ -333,8 +299,7 @@ test('both privacy pages list only data the current extension actually stores', 
     assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
     assert.match(privacy, /90 days|۹۰ روز/);
     assert.match(privacy, /80%|۸۰٪/);
-    assert.match(privacy, /GitHub may receive your IP address|GitHub ممکن است IP/);
-  }
+    }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
 });
 
@@ -493,21 +458,6 @@ test('graphical setup source and benchmark assets are present', async () => {
   assert.match(gui, /OLLAMA_ORIGINS/);
   assert.equal(await exists('benchmarks/SCORING.md'), true);
   assert.equal(await exists('benchmarks/corpus.json'), true);
-  assert.equal(await exists('update.json'), true);
-  const update = JSON.parse(await read('update.json'));
-  const manifestForUpdate = JSON.parse(await read('manifest.json'));
-  assert.match(update.version, /^\d+\.\d+\.\d+$/);
-  const publishedParts = update.version.split('.').map(Number);
-  const manifestParts = manifestForUpdate.version.split('.').map(Number);
-  assert.equal(publishedParts.length, 3);
-  assert.equal(manifestParts.length, 3);
-  let versionOrder = 0;
-  for (let index = 0; index < 3 && versionOrder === 0; index++) {
-    versionOrder = publishedParts[index] - manifestParts[index];
-  }
-  assert.ok(versionOrder <= 0, 'Published metadata must not advertise an unpublished extension version.');
-  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + update.version);
-  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + update.version + '/Tazino-Translator-' + update.version + '.zip');
   assert.match(await read('.github/workflows/release.yml'), /workflow_dispatch/);
   assert.doesNotMatch(await read('.github/workflows/release.yml'), /generate-notes|git archive/);
   assert.equal(await exists('benchmarks/corpus.json'), true);
@@ -576,14 +526,13 @@ test('Windows setup assistant visibly distinguishes itself from the Chrome exten
 });
 
 
-test('publishing a new version removes older public releases but preserves their Git tags', async () => {
+test('release cleanup removes superseded public entries but preserves their Git tags', async () => {
   const workflow = await read('.github/workflows/release.yml');
   const cleanupStart = workflow.indexOf('      - name: Remove superseded public releases');
-  const metadataStart = workflow.indexOf('      - name: Publish update metadata after the release is available', cleanupStart);
-  assert.ok(cleanupStart >= 0 && metadataStart > cleanupStart, 'release cleanup must run after publishing and before update metadata');
-  const cleanup = workflow.slice(cleanupStart, metadataStart);
+  assert.ok(cleanupStart >= 0, 'the optional release cleanup step must be present');
+  const cleanup = workflow.slice(cleanupStart);
   assert.ok(cleanup.includes("if: ${{ steps.version.outputs.publish_release == \'true\' }}"));
-  assert.ok(cleanup.includes('gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq \'.[].tagName\''));
+  assert.ok(cleanup.includes("gh release list --repo \"$GITHUB_REPOSITORY\" --limit 1000 --json tagName --jq '.[].tagName'"));
   assert.ok(cleanup.includes('[[ -z "$old_tag" || "$old_tag" == "$TAG" ]] '));
   assert.ok(cleanup.includes('gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes'));
   assert.doesNotMatch(cleanup, /--cleanup-tag/, 'historical Git tags must not be deleted');

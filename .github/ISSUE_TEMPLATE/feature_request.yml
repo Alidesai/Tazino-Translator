@@ -1,5 +1,5 @@
-name: Feature or update request
-description: Suggest an improvement or request a change to Tazino.
+name: Feature request
+description: Suggest a feature or improvement for Tazino.
 title: "[Feature]: "
 labels:
   - enhancement

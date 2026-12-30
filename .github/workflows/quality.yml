@@ -98,7 +98,7 @@ jobs:
           }
           Copy-Item -LiteralPath 'dist\Tazino Setup.exe' -Destination $packageRoot
 
-          $forbiddenNames = @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', '.gitattributes', 'update.json', 'release-files.txt')
+          $forbiddenNames = @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', '.gitattributes', 'release-files.txt')
           foreach ($name in $forbiddenNames) {
             if (Test-Path -LiteralPath (Join-Path $packageRoot $name)) { throw "Development-only file or folder entered the package: $name" }
           }
@@ -117,7 +117,7 @@ jobs:
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
           try {
             $entries = @($archive.Entries | ForEach-Object { $_.FullName })
-            foreach ($forbidden in @('.github/', 'tests/', 'benchmarks/', 'scripts/', 'tools/', 'README.md', 'PRIVACY.md', '.gitignore', 'update.json', 'release-files.txt')) {
+            foreach ($forbidden in @('.github/', 'tests/', 'benchmarks/', 'scripts/', 'tools/', 'README.md', 'PRIVACY.md', '.gitignore', 'release-files.txt')) {
               if ($entries | Where-Object { $_ -like "$forbidden*" }) { throw "Forbidden package entry found in ZIP: $forbidden" }
             }
             foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html')) {
