@@ -36,7 +36,6 @@ const promptSource = await readFile(resolve(root, 'translation-prompts.js'), 'ut
 const promptContext = {};
 vm.createContext(promptContext);
 vm.runInContext(promptSource, promptContext, { filename:'translation-prompts.js' });
-const instructionFor = promptContext.TAZINO_PROMPTS.getTranslationInstruction;
 
 async function getJson(path) {
   const response = await fetch(baseUrl + path, { signal: AbortSignal.timeout(10000) });
