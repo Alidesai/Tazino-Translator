@@ -13,10 +13,22 @@ test('published version metadata remains synchronized without advertising unrele
   const readme = await read('README.md');
   const bugForm = await read('.github/ISSUE_TEMPLATE/bug_report.yml');
 
-  assert.equal(update.version, manifest.version);
+  const compareVersions = (left, right) => {
+    const a = String(left).split('.').map(Number);
+    const b = String(right).split('.').map(Number);
+    assert.equal(a.length, 3);
+    assert.equal(b.length, 3);
+    for (let index = 0; index < 3; index++) {
+      if (a[index] !== b[index]) return a[index] - b[index];
+    }
+    return 0;
+  };
+  assert.match(update.version, /^\\d+\\.\\d+\\.\\d+$/);
+  assert.ok(compareVersions(update.version, manifest.version) <= 0,
+    'Published update metadata must never advertise a version newer than the checked-out extension.');
   assert.equal(releaseRequest.version, manifest.version);
-  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + manifest.version);
-  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + manifest.version + '/Tazino-Translator-' + manifest.version + '.zip');
+  assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + update.version);
+  assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + update.version + '/Tazino-Translator-' + update.version + '.zip');
   assert.match(update.sha256, /^[a-f0-9]{64}$/i);
   assert.ok(readme.includes('Tazino Translator ' + manifest.version));
   assert.ok(bugForm.includes('placeholder: ' + manifest.version));

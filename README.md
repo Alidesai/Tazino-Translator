@@ -1,4 +1,4 @@
-# تازینو | Tazino Translator 1.0.2
+# تازینو | Tazino Translator 1.0.3
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
