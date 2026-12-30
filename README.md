@@ -2,7 +2,7 @@
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
-تازینو افزونه‌ای برای مرورگرهای مبتنی بر Chromium است تا متن‌های انگلیسی و فارسی را راحت‌تر بخوانید، داستان و رمان دنبال کنید یا با چت‌بات‌هایی گفتگو کنید که فارسی را خوب پشتیبانی نمی‌کنند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
+تازینو افزونه‌ای چندمرورگری برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی است. بسته‌های جداگانه برای Chromium، Firefox و Safari در macOS ساخته می‌شوند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
@@ -20,7 +20,7 @@
 
 ## چه چیزهایی لازم دارید؟
 
-- Chrome 119+، Microsoft Edge، Brave، Opera یا مرورگر سازگار با Chromium. بستهٔ Firefox در این نسخه ارائه نمی‌شود.
+- Chrome 119+، Microsoft Edge، Brave، Opera، Firefox 128+ یا Safari 16.4+ در macOS.
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
@@ -32,9 +32,9 @@
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave، Opera و مرورگرهای Chromium:** فایل اصلی با نام `Tazino-Translator-1.0.5.zip`.
-- **Firefox:** در این نسخه بستهٔ نصب Firefox ارائه نمی‌شود.
-- **Safari:** در این نسخه بستهٔ نصب Safari ارائه نمی‌شود. Safari به برنامهٔ میزبان ساخته‌شده با Xcode و فرایند امضای اپل نیاز دارد.
+- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.4.zip`.
+- **Firefox:** بستهٔ `Tazino-Translator-1.0.4-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
+- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.4-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
 
 ### ترتیب راه‌اندازی
 
@@ -45,13 +45,14 @@
    - Edge: آدرس `edge://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
    - Brave: آدرس `brave://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
    - Opera: آدرس `opera://extensions` را باز کنید، Developer Mode را روشن و **Load Unpacked Extension** را انتخاب کنید.
-   - Firefox: بستهٔ سازگار با Firefox در این نسخه ارائه نشده است؛ بستهٔ Chromium را در Firefox بارگذاری نکنید.
+   - Firefox: بسته را استخراج کنید، `about:debugging#/runtime/this-firefox` را باز کنید، **Load Temporary Add-on** را بزنید و `manifest.json` را انتخاب کنید. نصب موقت است و با بستن Firefox حذف می‌شود.
+   - Safari: در macOS بستهٔ Safari source را استخراج کنید و دستور `xcrun safari-web-extension-packager --macos-only --copy-resources /path/to/extracted-extension` را اجرا کنید؛ سپس پروژهٔ Xcode را Build/Run کنید و افزونه را از Safari → Settings → Extensions فعال کنید.
 
 پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید.
 
 ۳. **آماده‌سازی اتصال و مدل در Windows برای مرورگرهای Chromium:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ ثابت این نسخه را اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این ابزار افزونهٔ Chrome را نصب نمی‌کند و Ollama را هم نصب نمی‌کند و برای Firefox کاربرد ندارد.
 
-۴. **مرورگرهای Chromium در macOS/Linux:** صفحهٔ راه‌اندازی را از داخل افزونه باز کنید و مبدأ دقیق نمایش‌داده‌شده را به `OLLAMA_ORIGINS` اضافه کنید. مقدارهای قبلی را حفظ کنید و از wildcard عمومی استفاده نکنید. راهنمای رسمی در [Ollama FAQ](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) است.
+۴. **Firefox و تنظیم دستی:** مبدأ دقیق نمایش‌داده‌شده در صفحهٔ راه‌اندازی را به `OLLAMA_ORIGINS` اضافه کنید. برای Safari از `safari-web-extension://*` استفاده می‌شود؛ این الگو دسترسی همهٔ افزونه‌های Safari به Ollama محلی را مجاز می‌کند. دستورالعمل هر سیستم‌عامل در [راهنمای راه‌اندازی](setup.html) و [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) آمده است.
 
 ۵. **بررسی اتصال:** Ollama را کاملاً ببندید و دوباره باز کنید، سپس وضعیت اتصال را در تازینو تازه‌سازی کنید. ترجمه زمانی آماده است که Ollama پاسخ دهد و مدل انتخابی پیدا شود.
 
@@ -66,7 +67,7 @@
 2. ZIP همان نسخه را دریافت و در یک پوشهٔ موقت استخراج کنید.
 3. Chrome را کاملاً ببندید و از پوشهٔ فعلی نصب تازینو نسخهٔ پشتیبان بسازید.
 4. محتویات پوشهٔ نسخهٔ جدید را در همان پوشهٔ اصلی نصب جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و `manifest.json` باید مستقیماً در ریشهٔ آن باشد.
-5. صفحهٔ مدیریت افزونه‌های همان مرورگر را باز کنید و روی **Reload** کارت تازینو بزنید. Firefox در این نسخه بستهٔ نصب ندارد.
+5. صفحهٔ مدیریت افزونه‌های مرورگر را باز کنید و Tazino را Reload کنید. نصب موقت Firefox با بستن مرورگر حذف می‌شود.
 6. نسخهٔ نمایش‌داده‌شده را بررسی کنید.
 
 نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. در صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود.
@@ -119,7 +120,7 @@
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
-Tazino is a Chromium-based browser extension for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
+Tazino is a cross-browser extension for translating English and Persian in Chromium-based browsers, Firefox, and Safari on macOS. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
 
@@ -137,7 +138,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 ## Requirements
 
-- Chrome 119+, Microsoft Edge, Brave, Opera, or another compatible Chromium browser. A Firefox package is not provided in this version.
+- Chrome 119+, Microsoft Edge, Brave, Opera, Firefox 128+, or Safari 16.4+ on macOS.
 - [Ollama](https://ollama.com/download), installed and running on your computer.
 - The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
 
@@ -149,9 +150,9 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, Opera, and compatible Chromium browsers:** `Tazino-Translator-1.0.5.zip`.
-- **Firefox:** no Firefox installation package is provided in this version.
-- **Safari:** a Safari installable package is not included in this release. Safari requires a containing Xcode app and Apple's signing/distribution process.
+- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.4.zip`.
+- **Firefox:** `Tazino-Translator-1.0.4-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
+- **Safari on macOS:** `Tazino-Translator-1.0.4-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
 
 ### First-time setup
 
@@ -162,13 +163,14 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
    - Edge: open `edge://extensions`, enable Developer mode, and choose **Load unpacked**.
    - Brave: open `brave://extensions`, enable Developer mode, and choose **Load unpacked**.
    - Opera: open `opera://extensions`, enable Developer Mode, and choose **Load Unpacked Extension**.
-   - Firefox: a Firefox-compatible package is not provided in this version. Do not load the Chromium package in Firefox.
+   - Firefox: extract the package, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. This is removed when Firefox closes; permanent public installation requires a signed package.
+   - Safari: on macOS, extract the Safari source package and run `xcrun safari-web-extension-packager --macos-only --copy-resources /path/to/extracted-extension`. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions.
 
 Choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder.
 
 3. **Prepare Ollama access and the model on Windows (Chromium browsers only):** run **Tazino Setup.exe** from the extracted folder. The assistant configures this build's fixed Chromium extension origin and can prepare the official model. It does not install the Chrome extension or Ollama.
 
-4. **Chromium on macOS/Linux:** open Tazino's Setup page inside the extension and add the exact origin shown there to `OLLAMA_ORIGINS`. Preserve existing values and do not use a broad wildcard. See the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
+4. **Firefox and manual setup:** add the exact origin shown in Tazino's Setup page to `OLLAMA_ORIGINS`. For Safari, use `safari-web-extension://*`; this allows all Safari extensions to access the local Ollama API. OS-specific steps are in the [Setup guide](setup.html) and [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
 
 5. **Check the connection:** fully quit and reopen Ollama, then refresh Tazino's connection status. Translation is ready when Ollama responds and the selected model is found.
 
@@ -183,7 +185,7 @@ When a new-version notice appears:
 2. Download that version's ZIP and extract it to a temporary folder.
 3. Fully close Chrome and make a backup copy of the current Tazino installation folder.
 4. Replace the contents inside the original installation folder with the new version's contents. Do not move or delete the original folder; `manifest.json` must remain directly inside it.
-5. Reopen Chrome, open `chrome://extensions`, and click **Reload** on the Tazino card.
+5. Reopen your browser, open its extension-management page, and reload Tazino. Firefox's temporary installation disappears when Firefox closes.
 6. Check the displayed version.
 
 Installation is not automatic. If the internet is unavailable or the GitHub check fails, translation and other local features continue to work. Only the latest published version is retained on the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases).
@@ -202,7 +204,7 @@ The default Hy-MT3 model runs on your device. If you choose a cloud-connected or
 
 ## Privacy
 
-Tazino's developer does not collect, receive, store, sell, or share your translation text. The extension has no Tazino account system, analytics, advertising, tracking, or data-receiving server. This does not mean that no information is stored on your device: settings are saved in the browser's local extension storage, and the popup draft (including whether its current result is complete or partial) is kept in session storage, while completed translation history is kept in persistent local extension storage with a 4 MiB budget. History survives browser restarts and extension updates until you clear it or remove the extension's data. The extension writes to the clipboard only when you click Copy and does not read clipboard contents. If you choose a cloud-connected Ollama model, its provider may receive the text. Read the [Privacy Policy](PRIVACY.md) for the full details.
+Tazino's developer does not collect, receive, store, sell, or share your translation text. The extension has no Tazino account system, analytics, advertising, tracking, or data-receiving server. This does not mean that no information is stored on your device: settings are saved in the browser's local extension storage, and the popup draft (including whether its current result is complete or partial) is kept in session storage, while completed translation history is kept in persistent local extension storage for up to 90 days. The history budget follows the browser's reported storage quota and keeps 20% free for other extension data. History survives browser restarts and is automatically pruned when the extension or history is opened. The extension writes to the clipboard only when you click Copy and does not read clipboard contents. If you choose a cloud-connected Ollama model, its provider may receive the text. Read the [Privacy Policy](PRIVACY.md) for the full details.
 
 ## Contact and support
 
