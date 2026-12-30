@@ -19,7 +19,8 @@ test('popup error handling retains streamed text instead of clearing it', () => 
 });
 
 test('popup draft records whether a restored translation is incomplete', () => {
-  assert.match(popup, /resultIncomplete:\s*resultIsPartial/);
+  assert.match(popup, /resultIncomplete:\s*incomplete/);
+  assert.match(popup, /function buildDraftSnapshot\\(state\\)/);
   assert.match(popup, /draft\?\.resultIncomplete === true/);
   assert.match(popup, /showStoredResult\(translation,[\s\S]*?partialReason\)/);
 });
@@ -84,9 +85,10 @@ test('popup persists the reason for an incomplete result and restores retry only
 
 
 test('an in-flight popup draft is restored as interrupted instead of complete', () => {
-  const match = popup.match(/function buildDraftSnapshot\\(state\\) \\{[\\s\\S]*?\\n\\}/);
-  assert.ok(match, 'draft snapshot builder must be available for direct regression testing');
-  const buildDraftSnapshot = vm.runInNewContext(match[0] + '; buildDraftSnapshot');
+  const start = popup.indexOf('function buildDraftSnapshot(state) {');
+  const end = popup.indexOf('\n}\n', start);
+  assert.ok(start >= 0 && end > start, 'draft snapshot builder must be available for direct regression testing');
+  const buildDraftSnapshot = vm.runInNewContext(popup.slice(start, end + 2) + '; buildDraftSnapshot');
 
   const snapshot = buildDraftSnapshot({
     text: 'Source text',
@@ -105,9 +107,10 @@ test('an in-flight popup draft is restored as interrupted instead of complete', 
 });
 
 test('draft snapshot preserves the explicit output-limit and cancelled states', () => {
-  const match = popup.match(/function buildDraftSnapshot\\(state\\) \\{[\\s\\S]*?\\n\\}/);
-  assert.ok(match);
-  const buildDraftSnapshot = vm.runInNewContext(match[0] + '; buildDraftSnapshot');
+  const start = popup.indexOf('function buildDraftSnapshot(state) {');
+  const end = popup.indexOf('\n}\n', start);
+  assert.ok(start >= 0 && end > start);
+  const buildDraftSnapshot = vm.runInNewContext(popup.slice(start, end + 2) + '; buildDraftSnapshot');
 
   const outputLimited = buildDraftSnapshot({
     text: 'Source',
@@ -135,12 +138,16 @@ test('draft snapshot preserves the explicit output-limit and cancelled states', 
 });
 
 test('serialized draft operations cannot let an old write resurrect a cleared draft', async () => {
-  const declaration = popup.match(/let draftWriteQueue = Promise\\.resolve\\(\\);/);
-  const helper = popup.match(/function enqueueDraftWrite\\(operation\\) \\{[\\s\\S]*?\\n\\}/);
-  assert.ok(declaration && helper, 'draft writes must share a serialized queue');
-  const queue = vm.runInNewContext(
-    declaration[0] + '\\n' + helper[0] + '\\n({ enqueueDraftWrite, wait: () => draftWriteQueue })'
-  );
+  const declaration = 'let draftWriteQueue = Promise.resolve();';
+  const start = popup.indexOf('function enqueueDraftWrite(operation) {');
+  const end = popup.indexOf('\n}\n', start);
+  assert.ok(start >= 0 && end > start, 'draft writes must share a serialized queue');
+  const helper = popup.slice(start, end + 2);
+  const queue = vm.runInNewContext([
+    declaration,
+    helper,
+    '({ enqueueDraftWrite, wait: () => draftWriteQueue })'
+  ].join('\n'));
 
   const operations = [];
   let releaseFirst;
