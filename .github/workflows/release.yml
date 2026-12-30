@@ -20,6 +20,7 @@ on:
           - ترجمهٔ انگلیسی و فارسی با مدل محلی Ollama انجام می‌شود.
           - تاریخچهٔ ترجمه‌ها به‌صورت محلی و ماندگار ذخیره می‌شود و هر مورد پس از ۹۰ روز منقضی می‌شود.
           - بسته‌های جداگانه برای Chromium، Firefox و Safari ارائه شده‌اند.
+          - دستور ترجمهٔ مدل پیش‌فرض اصلاح شده تا جمله‌های خبری، امری، تکه‌جمله‌ها و متن بدون نشانهٔ پایانی نیز به‌عنوان متن منبع ترجمه شوند.
 
           **نکات نصب:** بستهٔ Firefox برای نصب موقت است و با بستن Firefox حذف می‌شود. بستهٔ Safari برای ساخت در macOS به Xcode نیاز دارد. دستیار Tazino Setup.exe فقط برای Windows و مرورگرهای Chromium است.
 
@@ -27,6 +28,7 @@ on:
           - English–Persian translation runs through local Ollama.
           - Translation history is stored persistently on the device, with entries expiring after 90 days.
           - Separate packages are provided for Chromium, Firefox, and Safari.
+          - The default model's translation prompt now explicitly treats statements, commands, fragments, and text without terminal punctuation as source text to translate.
 
           **Installation notes:** The Firefox package is temporary and is removed when Firefox closes. The Safari source package requires Xcode on macOS. Tazino Setup.exe is only for Windows and Chromium browsers.
         type: string
