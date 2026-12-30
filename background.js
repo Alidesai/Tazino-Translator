@@ -8,7 +8,7 @@ const {
   getInputLimit,
   countParts
 } = TAZINO_TEXT;
-const { getTranslationInstruction } = TAZINO_PROMPTS;
+const { getTranslationInstruction, buildTranslationMessages } = TAZINO_PROMPTS;
 const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 
 const MENU_ID = 'tazino-translate-selection';
@@ -431,12 +431,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
-      messages: hyMt
-        ? [{ role: 'user', content: `${instruction}\n${text}` }]
-        : [
-            { role: 'system', content: instruction },
-            { role: 'user', content: text }
-          ],
+      messages: buildTranslationMessages(settings.model, target, text),
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
