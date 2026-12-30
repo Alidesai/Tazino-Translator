@@ -752,6 +752,7 @@ async function buildContextMenuTitle() {
 let menuQueue = Promise.resolve();
 
 function createContextMenu() {
+  if (!chrome.contextMenus?.removeAll || !chrome.contextMenus?.create) return;
   menuQueue = menuQueue.then(async () => {
     const title = await buildContextMenuTitle();
     await new Promise(resolve => {
@@ -868,43 +869,47 @@ async function resolveContextSelection(tabId, info) {
   return String(info.selectionText || '');
 }
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== MENU_ID || !tab?.id) return;
-  (async () => {
-    const selectedText = await resolveContextSelection(tab.id, info);
-    if (!selectedText.trim()) return;
-    const settings = await getSettings();
-    await runFrameTranslation(tab.id, selectedText, settings.targetLanguage, true);
-  })().catch(() => {
-    // Ignore restricted tab or storage errors on context-menu click.
-  });
-});
-
-chrome.commands.onCommand.addListener(command => {
-  if (command !== 'translate-selection') return;
-  (async () => {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    if (!tab?.id) return;
-    let results;
-    try {
-      results = await chrome.scripting.executeScript({
-        target: { tabId: tab.id, allFrames: true },
-        func: readSelectionInPage
-      });
-    } catch {
-      results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readSelectionInPage });
-    }
-    const selected = (results || [])
-      .filter(item => typeof item.result === 'string' && item.result.trim())
-      .sort((a, b) => b.result.length - a.result.length)[0];
-    if (selected) {
+if (chrome.contextMenus?.onClicked?.addListener) {
+  chrome.contextMenus.onClicked.addListener((info, tab) => {
+    if (info.menuItemId !== MENU_ID || !tab?.id) return;
+    (async () => {
+      const selectedText = await resolveContextSelection(tab.id, info);
+      if (!selectedText.trim()) return;
       const settings = await getSettings();
-      await runFrameTranslation(tab.id, selected.result, settings.targetLanguage, true);
-    }
-  })().catch(() => {
-    // Restricted browser pages cannot be scripted; Chrome keeps those pages protected.
+      await runFrameTranslation(tab.id, selectedText, settings.targetLanguage, true);
+    })().catch(() => {
+      // Ignore restricted tab or storage errors on context-menu click.
+    });
   });
-});
+}
+
+if (chrome.commands?.onCommand?.addListener) {
+  chrome.commands.onCommand.addListener(command => {
+    if (command !== 'translate-selection') return;
+    (async () => {
+      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (!tab?.id) return;
+      let results;
+      try {
+        results = await chrome.scripting.executeScript({
+          target: { tabId: tab.id, allFrames: true },
+          func: readSelectionInPage
+        });
+      } catch {
+        results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readSelectionInPage });
+      }
+      const selected = (results || [])
+        .filter(item => typeof item.result === 'string' && item.result.trim())
+        .sort((a, b) => b.result.length - a.result.length)[0];
+      if (selected) {
+        const settings = await getSettings();
+        await runFrameTranslation(tab.id, selected.result, settings.targetLanguage, true);
+      }
+    })().catch(() => {
+      // Restricted browser pages cannot be scripted; Chrome keeps those pages protected.
+    });
+  });
+}
 
 chrome.runtime.onConnect.addListener(port => {
   if (port.name !== 'tazino-translation') return;

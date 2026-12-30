@@ -23,6 +23,39 @@ jobs:
       - name: Run regression tests
         run: node --test tests/*.test.mjs
 
+  browser-packages:
+    name: Build Firefox and Safari test packages
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build and verify browser packages
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          VERSION="$(node -p "require('./manifest.json').version")"
+          OUTPUT="$RUNNER_TEMP/tazino-browser-packages"
+          node scripts/build-browser-packages.mjs "$OUTPUT"
+          mkdir -p dist
+          (cd "$OUTPUT/firefox" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-firefox.zip" .)
+          (cd "$OUTPUT/safari" && zip -qr "$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-safari-source.zip" .)
+          unzip -t "dist/Tazino-Translator-$VERSION-firefox.zip"
+          unzip -t "dist/Tazino-Translator-$VERSION-safari-source.zip"
+      - name: Upload browser-specific test packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tazino-Translator-browser-packages
+          path: |
+            dist/Tazino-Translator-*-firefox.zip
+            dist/Tazino-Translator-*-safari-source.zip
+          if-no-files-found: error
+          retention-days: 7
+
   windows-package:
     name: Build Windows setup assistant and clean test ZIP
     needs: tests

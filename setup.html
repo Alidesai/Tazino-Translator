@@ -82,8 +82,7 @@
         <li><strong>Brave:</strong> <code>brave://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
         <li><strong>Opera:</strong> <code>opera://extensions</code> ← روشن‌کردن Developer Mode ← <strong>Load Unpacked Extension</strong>.</li>
         <li><strong>Firefox:</strong> بسته را استخراج کنید، <code>about:debugging#/runtime/this-firefox</code> را باز کنید، روی <strong>Load Temporary Add-on</strong> بزنید و فایل <code>manifest.json</code> را انتخاب کنید. نصب موقت است و با بستن Firefox حذف می‌شود؛ برای نصب دائمی باید نسخهٔ امضاشده منتشر شود.</li>
-      </ul>
-      <li><strong>Safari:</strong> در macOS بستهٔ Safari source را استخراج کنید و در Terminal اجرا کنید: <code>xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources</code>. پروژهٔ Xcode ساخته‌شده را باز کنید، Build و Run را بزنید و سپس افزونه را در Safari → Settings → Extensions فعال کنید. برای توزیع عمومی به امضای Apple نیاز است.</li>
+        <li><strong>Safari:</strong> در macOS بستهٔ Safari source را استخراج کنید و در Terminal اجرا کنید: <code>xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources</code>. پروژهٔ Xcode ساخته‌شده را باز کنید، Build و Run را بزنید و سپس افزونه را در Safari → Settings → Extensions فعال کنید. برای توزیع عمومی به امضای Apple نیاز است.</li>
       </ul>
       <p class="note">بستهٔ ZIP را در خود Safari بارگذاری نکنید. بستهٔ Firefox برای آزمایش موقت است؛ بستهٔ Safari سورس Web Extension برای ساخت برنامهٔ میزبان با Xcode را دارد.</p>
     </section>
@@ -97,8 +96,7 @@
         <li><strong>Brave:</strong> open <code>brave://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
         <li><strong>Opera:</strong> open <code>opera://extensions</code>, enable Developer Mode, then choose <strong>Load Unpacked Extension</strong>.</li>
         <li><strong>Firefox:</strong> extract the package, open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select <code>manifest.json</code>. This is temporary and is removed when Firefox closes. Permanent installation requires a signed release.</li>
-      </ul>
-      <li><strong>Safari:</strong> on macOS, extract the Safari source package and run <code>xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources</code> in Terminal. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions. Public distribution requires Apple signing.</li>
+        <li><strong>Safari:</strong> on macOS, extract the Safari source package and run <code>xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources</code> in Terminal. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions. Public distribution requires Apple signing.</li>
       </ul>
       <p class="note">Do not load the ZIP directly in Safari. The Firefox package is for temporary testing; the Safari package contains Web Extension source files to be built with Xcode.</p>
     </section>

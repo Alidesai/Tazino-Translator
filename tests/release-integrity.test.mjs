@@ -155,6 +155,12 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(pages, /safari-web-extension/);
   assert.match(pages, /moz-extension/);
   assert.match(pages, /copyOriginButton\.disabled = !origin/);
+  const persianStep2 = setup.split('<p class="card-kicker">گام ۲</p>')[1]?.split('</section>')[0] || '';
+  const englishStep2 = setup.split('<p class="card-kicker">Step 2</p>')[1]?.split('</section>')[0] || '';
+  assert.match(persianStep2, /<ul>[\s\S]*<li><strong>Safari:<\/strong>[\s\S]*<\/ul>/);
+  assert.match(englishStep2, /<ul>[\s\S]*<li><strong>Safari:<\/strong>[\s\S]*<\/ul>/);
+  assert.doesNotMatch(persianStep2, /<\/ul>\s*<li><strong>Safari:/);
+  assert.doesNotMatch(englishStep2, /<\/ul>\s*<li><strong>Safari:/);
   assert.doesNotMatch(pages, /downloadHelperButton|buildWindowsOllamaHelper|Tazino_Ollama_Access\.bat/);
 });
 
