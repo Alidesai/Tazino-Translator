@@ -195,7 +195,7 @@ test('popup source cannot be edited while a translation result is in flight', ()
 
 test('draft checkpoint scheduling is throttled and writes a captured partial result once', () => {
   const start = popup.indexOf('function scheduleDraftCheckpoint() {');
-  const end = popup.indexOf('\\n}\\n', start);
+  const end = popup.indexOf('\n}\n', start);
   assert.ok(start >= 0 && end > start);
   const scheduler = popup.slice(start, end + 2);
   const harness = vm.runInNewContext([
@@ -211,7 +211,7 @@ test('draft checkpoint scheduling is throttled and writes a captured partial res
     'scheduleDraftCheckpoint();',
     'scheduleDraftCheckpoint();',
     '({ timers, get writes() { return writes; }, fire() { timers[0].callback(); } })'
-  ].join('\\n'));
+  ].join('\n'));
 
   assert.equal(harness.timers.length, 1, 'repeated chunks must not create parallel checkpoint timers');
   assert.equal(harness.timers[0].delay, 1500);
@@ -222,7 +222,7 @@ test('draft checkpoint scheduling is throttled and writes a captured partial res
 
 test('a scheduled draft checkpoint is discarded when translation ends before the timer fires', () => {
   const start = popup.indexOf('function scheduleDraftCheckpoint() {');
-  const end = popup.indexOf('\\n}\\n', start);
+  const end = popup.indexOf('\n}\n', start);
   assert.ok(start >= 0 && end > start);
   const scheduler = popup.slice(start, end + 2);
   const harness = vm.runInNewContext([
@@ -239,7 +239,7 @@ test('a scheduled draft checkpoint is discarded when translation ends before the
     'isTranslating = false;',
     'callback();',
     '({ writes })'
-  ].join('\\n'));
+  ].join('\n'));
 
   assert.equal(harness.writes, 0);
 });
