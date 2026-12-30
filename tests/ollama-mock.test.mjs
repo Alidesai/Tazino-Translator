@@ -575,8 +575,8 @@ test('deleting one persistent history item leaves other translations intact', as
   const env = await makeEnvironment();
   env.local.values.tazinoHistory = [
     { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: Date.now() - 3000 },
-    { id: 'keep-one', text: 'keep-one', target: 'fa', translation: 'باقی بماند', ts: Date.now() - 2000 },
-    { id: 'keep-two', text: 'keep-two', target: 'en', translation: 'Keep', ts: Date.now() - 1000 }
+    { id: 'keep-one', text: 'keep-one', target: 'fa', translation: 'باقی بماند', ts: Date.now() - 1000 },
+    { id: 'keep-two', text: 'keep-two', target: 'en', translation: 'Keep', ts: Date.now() - 2000 }
   ];
   const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
   assert.equal(result.ok, true);
