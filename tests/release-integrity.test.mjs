@@ -194,10 +194,10 @@ test('popup listens for persistent local history changes rather than session cha
 test('the setup guide contains one ordered set of installation steps in both languages', async () => {
   const setup = await read('setup.html');
   for (const [label, pattern] of [
-    ['Persian step 2', /گام ۲/g],
-    ['Persian step 3', /گام ۳/g],
-    ['English step 2', /Step 2/g],
-    ['English step 3', /Step 3/g]
+    ['Persian step 2', /<p class="card-kicker">گام ۲<\/p>/g],
+    ['Persian step 3', /<p class="card-kicker">گام ۳<\/p>/g],
+    ['English step 2', /<p class="card-kicker">Step 2<\/p>/g],
+    ['English step 3', /<p class="card-kicker">Step 3<\/p>/g]
   ]) {
     assert.equal([...setup.matchAll(pattern)].length, 1, label + ' must appear exactly once.');
   }
