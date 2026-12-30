@@ -306,7 +306,7 @@ test('one shared release-files manifest drives both test and release ZIP creatio
     assert.equal(await exists(file), true, 'Package path is missing: ' + file);
     assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|update\.json|release-files\.txt)(?:\/|$)/);
   }
-  for (const required of ['LICENSE', 'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
+  for (const required of ['LICENSE', 'NOTICE', 'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
     assert.ok(lines.includes(required), 'Required end-user package path is missing: ' + required);
   }
   assert.match(await read('.github/workflows/quality.yml'), /release-files\.txt/);
@@ -317,7 +317,8 @@ test('one shared release-files manifest drives both test and release ZIP creatio
 test('both privacy pages list only data the current extension actually stores', async () => {
   for (const privacy of [await read('PRIVACY.md'), await read('privacy.html')]) {
     assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
-    assert.match(privacy, /4 MiB|۴ مگابایت/);
+    assert.match(privacy, /90 days|۹۰ روز/);
+    assert.match(privacy, /80%|۸۰٪/);
     assert.match(privacy, /GitHub may receive your IP address|GitHub ممکن است IP/);
   }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
@@ -425,24 +426,30 @@ test('incomplete length-limited translations are not saved as completed history'
   assert.equal(background.split('if (isCompleteTranslationResult(result)) await addToHistory').length - 1, 2);
 });
 
-test('the project uses the noncommercial license and retains the third-party font license', async () => {
+test('the project uses Apache 2.0 and preserves original project attribution', async () => {
   assert.equal(await exists('LICENSE'), true, 'The project license must be present at the repository root.');
+  assert.equal(await exists('NOTICE'), true, 'The original project attribution notice must be present.');
   const license = await read('LICENSE');
-  assert.match(license, /PolyForm Noncommercial License 1\.0\.0/);
-  assert.match(license, /Required Notice: Copyright \(c\) 2026 Ali\.des\.ai/);
-  assert.match(license, /SPDX-License-Identifier: PolyForm-Noncommercial-1\.0\.0/);
-  assert.match(license, /Any noncommercial purpose is a permitted purpose/);
-  assert.match(license, /No Other Rights/);
+  const notice = await read('NOTICE');
+  assert.match(license, /Apache License/);
+  assert.match(license, /Version 2\.0/);
+  assert.match(license, /SPDX-License-Identifier: Apache-2\.0/);
+  assert.match(license, /4\. Redistribution/);
+  assert.match(license, /2\. Grant of Copyright License/);
+  assert.match(notice, /Copyright 2026 Ali\.des\.ai/);
+  assert.match(notice, /https:\/\/github\.com\/lm9198810-design\/Tazino-Translator/);
   assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
 });
 
 test('public documentation stays factual, concise, and license-consistent', async () => {
   const readme = await read('README.md');
   const about = await read('about.html');
-  assert.ok(readme.includes('PolyForm Noncommercial License 1.0.0'));
-  assert.doesNotMatch(readme, /Apache License|Apache 2\.0|NOTICE/);
-  assert.ok(about.includes('PolyForm Noncommercial License 1.0.0'));
-  assert.doesNotMatch(about, /Apache License|Apache 2\.0|NOTICE/);
+  assert.ok(readme.includes('Apache License 2.0'));
+  assert.ok(readme.includes('NOTICE'));
+  assert.doesNotMatch(readme, /PolyForm Noncommercial/);
+  assert.ok(about.includes('Apache License 2.0'));
+  assert.ok(about.includes('NOTICE'));
+  assert.doesNotMatch(about, /PolyForm Noncommercial/);
   assert.doesNotMatch(readme, /Tazino_Translator/);
   assert.doesNotMatch(about, /Tazino_Translator/);
   assert.doesNotMatch(readme, /after the repository becomes public|پس از عمومی‌شدن مخزن/i);

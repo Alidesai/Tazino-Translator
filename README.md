@@ -108,7 +108,7 @@
 
 ## مجوز پروژه و اجزای شخص ثالث
 
-کد و فایل‌های اصلی پروژهٔ تازینو تحت [مجوز PolyForm Noncommercial License 1.0.0](LICENSE) ارائه می‌شوند. استفاده فقط برای اهداف غیرتجاریِ مجاز در متن مجوز امکان‌پذیر است؛ این مجوز اجازهٔ استفادهٔ تجاری نمی‌دهد. هنگام بازتوزیع باید متن مجوز و اطلاعیهٔ حق‌نشر همراه نسخه حفظ شوند. اجزای شخص ثالث مجوزهای جداگانهٔ خود را دارند؛ از جمله فونت Vazirmatn با مجوز OFL در `assets/fonts/OFL.txt`.
+کد اصلی تازینو تحت [مجوز Apache License 2.0](LICENSE) منتشر می‌شود. استفادهٔ شخصی و تجاری، تغییر کامل، بازتوزیع و انتشار نسخه‌های مشتق‌شده مجاز است. هنگام انتشار باید متن مجوز، اطلاعیه‌های حق‌نشر و فایل [NOTICE](NOTICE) با نام سازنده و پیوند مخزن اصلی حفظ شوند؛ فایل‌های تغییر‌یافته نیز باید با اعلام تغییر مشخص شوند. این مجوز حق‌نشر کد اصلی را از سازنده به استفاده‌کنندگان منتقل نمی‌کند. اجزای شخص ثالث، از جمله فونت Vazirmatn، مجوزهای جداگانهٔ خود را دارند.
 
 ## انتساب مدل پیش‌فرض
 
@@ -216,6 +216,6 @@ Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/d
 
 ## Project license and third-party components
 
-Tazino's original project code and materials are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE). Use is limited to the noncommercial purposes permitted by that license; commercial use is not granted. Redistributed copies must retain the license and its required copyright notice. Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
+Tazino's original code is provided under the [Apache License, Version 2.0](LICENSE). Personal and commercial use, unrestricted modification, redistribution, and derivative releases are permitted. Distributors must retain the license, copyright and attribution notices, and the [NOTICE](NOTICE) file identifying the original creator and source repository; modified files must carry notices describing the changes. The license does not transfer copyright in the original project to users of the code. Third-party components retain their own licenses, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
 
 The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately. The model's license and conditions are set by its publisher and are separate from Tazino's project license.

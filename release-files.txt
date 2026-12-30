@@ -1,4 +1,5 @@
 LICENSE
+NOTICE
 about.html
 background.js
 content.js

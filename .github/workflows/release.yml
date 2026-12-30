@@ -187,7 +187,7 @@ jobs:
             exit 1
           fi
 
-          for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "privacy.html" "LICENSE"; do
+          for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "privacy.html" "LICENSE" "NOTICE"; do
             unzip -Z1 "$ZIP" | grep -Fxq "$required" || { echo "Required package entry is missing: $required" >&2; exit 1; }
           done
 

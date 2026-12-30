@@ -1,0 +1,18 @@
+Tazino Translator
+Copyright 2026 Ali.des.ai
+
+Original project creator: Ali.des.ai
+Canonical original source repository:
+https://github.com/lm9198810-design/Tazino-Translator
+
+The copyright in the original Tazino Translator project remains with its original
+copyright holder. This notice identifies the origin of the original project and
+must be retained as required by the Apache License, Version 2.0.
+
+A modified or redistributed copy is not an official Tazino release and is not
+endorsed by the original project creator unless expressly stated.
+
+Third-party components retain their own licenses and notices:
+- Vazirmatn font: assets/fonts/OFL.txt
+- Tencent Hy-MT3 model weights are not included in this extension package;
+  the model publisher's separate terms and license apply.
