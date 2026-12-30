@@ -30,6 +30,7 @@ test('Firefox and Safari packages have browser-specific Manifest V3 backgrounds'
     const firefox = JSON.parse(await readFile(path.join(output, 'firefox', 'manifest.json'), 'utf8'));
     assert.equal(firefox.browser_specific_settings.gecko.id, 'tazino-translator@ali.des.ai');
     const safari = JSON.parse(await readFile(path.join(output, 'safari', 'manifest.json'), 'utf8'));
-    assert.equal(safari.browser_specific_settings.safari.strict_min_version, '16.4');
+    assert.equal(safari.browser_specific_settings, undefined);
+    assert.deepEqual(safari.background.scripts, expected);
   } finally { await rm(output, { recursive: true, force: true }); }
 });

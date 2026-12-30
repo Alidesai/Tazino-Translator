@@ -26,9 +26,14 @@ async function build(target) {
   delete manifest.minimum_chrome_version;
   manifest.description = 'Cross-browser English–Persian translator for Ollama.';
   manifest.background = { scripts: backgroundScripts, persistent: false };
-  manifest.browser_specific_settings = target === 'firefox'
-    ? { gecko: { id: 'tazino-translator@ali.des.ai', strict_min_version: '128.0' } }
-    : { safari: { strict_min_version: '16.4' } };
+  if (target === 'firefox') {
+    manifest.browser_specific_settings = {
+      gecko: { id: 'tazino-translator@ali.des.ai', strict_min_version: '128.0' }
+    };
+  } else {
+    // Safari's supported version is documented separately; omit nonstandard manifest keys.
+    delete manifest.browser_specific_settings;
+  }
   await writeFile(path.join(directory, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   return directory;
 }
