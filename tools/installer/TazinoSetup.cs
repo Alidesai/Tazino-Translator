@@ -63,8 +63,8 @@ internal sealed class SetupForm : Form
     {
         Text = "Tazino Setup";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(720, 590);
-        Size = new Size(780, 650);
+        MinimumSize = new Size(720, 740);
+        Size = new Size(780, 740);
         BackColor = Color.FromArgb(15, 20, 32);
         ForeColor = Color.FromArgb(232, 238, 248);
         Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
@@ -114,14 +114,34 @@ internal sealed class SetupForm : Form
         header.Controls.Add(title);
 
         Label caption = new Label();
-        caption.Text = "اتصال به Ollama، آماده‌سازی مدل و بررسی نهایی؛ بدون پنجرهٔ ترمینال";
+        caption.Text = "دستیار جداگانهٔ Windows برای آماده‌سازی Ollama و مدل؛ نه نصب‌کنندهٔ افزونهٔ Chrome";
         caption.ForeColor = Color.FromArgb(157, 174, 197);
         caption.TextAlign = ContentAlignment.MiddleRight;
         caption.SetBounds(24, 52, 700, 24);
         header.Controls.Add(caption);
 
+        Panel introCard = CreateCard(68);
+        introCard.SetBounds(20, 112, 724, 68);
+        introCard.BackColor = Color.FromArgb(35, 40, 53);
+        Controls.Add(introCard);
+
+        Label introTitle = new Label();
+        introTitle.Text = "این فایل افزونهٔ Chrome را نصب نمی‌کند";
+        introTitle.Font = new Font(Font, FontStyle.Bold);
+        introTitle.ForeColor = Color.FromArgb(255, 210, 145);
+        introTitle.TextAlign = ContentAlignment.MiddleRight;
+        introTitle.SetBounds(18, 8, 672, 23);
+        introCard.Controls.Add(introTitle);
+
+        Label introDetail = new Label();
+        introDetail.Text = "افزونه را جداگانه در Chrome از مسیر chrome://extensions و گزینهٔ Load unpacked بارگذاری کنید. این دستیار فقط مجوز اتصال Ollama و مدل ترجمه را آماده می‌کند.";
+        introDetail.ForeColor = Color.FromArgb(178, 194, 216);
+        introDetail.TextAlign = ContentAlignment.MiddleRight;
+        introDetail.SetBounds(18, 32, 672, 29);
+        introCard.Controls.Add(introDetail);
+
         Panel connectionCard = CreateCard(108);
-        connectionCard.SetBounds(20, 112, 724, 112);
+        connectionCard.SetBounds(20, 194, 724, 112);
         Controls.Add(connectionCard);
 
         AddCardTitle(connectionCard, "۱. بررسی اتصال Ollama", 12);
@@ -145,7 +165,7 @@ internal sealed class SetupForm : Form
         connectionCard.Controls.Add(refreshButton);
 
         Panel accessCard = CreateCard(116);
-        accessCard.SetBounds(20, 236, 724, 120);
+        accessCard.SetBounds(20, 318, 724, 120);
         Controls.Add(accessCard);
         AddCardTitle(accessCard, "۲. اجازهٔ اتصال افزونه", 12);
 
@@ -188,7 +208,7 @@ internal sealed class SetupForm : Form
         accessCard.Controls.Add(copyOriginButton);
 
         Panel modelCard = CreateCard(174);
-        modelCard.SetBounds(20, 368, 724, 178);
+        modelCard.SetBounds(20, 450, 724, 178);
         Controls.Add(modelCard);
         AddCardTitle(modelCard, "۳. نصب یا واردکردن مدل ترجمه", 12);
 
@@ -283,6 +303,13 @@ internal sealed class SetupForm : Form
             : Color.FromArgb(35, 48, 69);
         button.ForeColor = Color.FromArgb(245, 249, 255);
         button.Cursor = Cursors.Hand;
+        button.UseVisualStyleBackColor = false;
+        button.FlatAppearance.MouseOverBackColor = primary
+            ? Color.FromArgb(43, 139, 121)
+            : Color.FromArgb(48, 64, 88);
+        button.FlatAppearance.MouseDownBackColor = primary
+            ? Color.FromArgb(27, 104, 91)
+            : Color.FromArgb(29, 40, 58);
         button.Font = new Font(Font, FontStyle.Bold);
     }
 

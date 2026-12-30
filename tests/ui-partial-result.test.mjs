@@ -6,6 +6,8 @@ import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const popup = await readFile(new URL('../popup.js', import.meta.url), 'utf8');
 const panel = await readFile(new URL('../content.js', import.meta.url), 'utf8');
+const popupCss = await readFile(new URL('../popup.css', import.meta.url), 'utf8');
+
 
 test('popup error handling retains streamed text instead of clearing it', () => {
   const start = popup.indexOf("message.type === 'error'");
@@ -242,4 +244,15 @@ test('a scheduled draft checkpoint is discarded when translation ends before the
   ].join('\n'));
 
   assert.equal(harness.writes, 0);
+});
+
+
+test('popup input uses one aligned focus ring on its outer shell', () => {
+  assert.match(popupCss, /\.input-shell:focus-within\s*\{[\s\S]*?box-shadow:\s*0 0 0 4px/);
+  assert.doesNotMatch(popupCss, /textarea:focus-visible/);
+  const textareaRule = popupCss.match(/textarea\s*\{([^}]*)\}/);
+  assert.ok(textareaRule, 'the popup textarea rule must exist');
+  assert.match(textareaRule[1], /display:\s*block/);
+  assert.match(textareaRule[1], /margin:\s*0/);
+  assert.match(textareaRule[1], /outline:\s*none/);
 });

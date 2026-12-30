@@ -74,7 +74,49 @@
 
     <section class="card" data-lang="fa">
       <p class="card-kicker">گام ۲</p>
-      <h2>آماده‌سازی مدل ترجمه</h2>
+      <h2>بارگذاری افزونه در Chrome</h2>
+      <ol>
+        <li>فایل ZIP تازینو را از صفحهٔ <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases</a> دریافت و استخراج کنید.</li>
+        <li>پوشه‌ای را پیدا کنید که فایل <code>manifest.json</code> مستقیماً داخل آن است.</li>
+        <li>در Chrome آدرس <code>chrome://extensions</code> را باز و <strong>Developer mode</strong> را روشن کنید.</li>
+        <li>روی <strong>Load unpacked</strong> بزنید و همان پوشهٔ دارای <code>manifest.json</code> را انتخاب کنید؛ خود ZIP یا پوشهٔ والد را انتخاب نکنید.</li>
+        <li>آیکن تازینو را در نوار ابزار سنجاق کنید و پوشهٔ استخراج‌شده را در محل دائمی نگه دارید؛ بعداً آن را جابه‌جا یا حذف نکنید.</li>
+      </ol>
+      <p class="note">این کار افزونه را در Chrome بارگذاری می‌کند. فایل <code>Tazino Setup.exe</code> که در گام بعد اجرا می‌شود، افزونه را نصب یا بارگذاری نمی‌کند؛ آن فقط دستیار آماده‌سازی Ollama و مدل در Windows است.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 2</p>
+      <h2>Load the extension in Chrome</h2>
+      <ol>
+        <li>Download the Tazino ZIP from the <a href="https://github.com/lm9198810-design/Tazino-Translator/releases" target="_blank" rel="noopener noreferrer">Releases page</a> and extract it.</li>
+        <li>Find the folder that directly contains <code>manifest.json</code>.</li>
+        <li>In Chrome, open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
+        <li>Select <strong>Load unpacked</strong> and choose that folder containing <code>manifest.json</code>, not the ZIP or its parent folder.</li>
+        <li>Pin the Tazino icon to the toolbar and keep the extracted folder in a permanent location; do not move or delete it later.</li>
+      </ol>
+      <p class="note">This step loads the extension into Chrome. <code>Tazino Setup.exe</code>, used in the next step, does not install or load the extension; it is only a Windows assistant for preparing Ollama access and the model.</p>
+    </section>
+
+    <section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۳</p>
+      <h2>آماده‌سازی مدل و اتصال در Windows</h2>
+      <p>مدل پیش‌فرض تازینو <code>Hy-MT3-1.8B-Q8_0</code> است. فایل رسمی آن حدود ۱٫۹۱ گیگابایت حجم دارد و همراه افزونه دانلود نشده است. اگر از Windows استفاده می‌کنید، پس از بارگذاری افزونه در Chrome و بازکردن Ollama، فایل <strong dir="ltr">Tazino Setup.exe</strong> را از همان پوشهٔ استخراج‌شده با دابل‌کلیک اجرا کنید.</p>
+      <h3>دستیار گرافیکی تازینو</h3>
+      <p>این برنامه افزونهٔ Chrome یا خود Ollama را نصب نمی‌کند. اتصال Ollama را بررسی می‌کند، امکان افزودن مجوز مبدأ دقیق افزونه را می‌دهد و فهرست مدل‌ها را می‌خواند. اگر مدل پیش‌فرض نصب نباشد، می‌توانید فایل رسمی را از داخل پنجره دریافت و SHA-256 آن را بررسی کنید یا نسخهٔ موجود از همان فایل رسمی را از پنجرهٔ انتخاب فایل وارد کنید؛ فایل‌های GGUF دیگر پذیرفته نمی‌شوند. سپس دستیار مدل را در Ollama ثبت و نتیجه را دوباره بررسی می‌کند. هنگام دریافت یا ثبت مدل، دکمهٔ «لغو عملیات» برای توقف امن در دسترس است؛ فایل ناقص موقت پاک می‌شود و فایل اصلی انتخاب‌شده حذف نمی‌شود.</p>
+      <p class="note">دستیار فقط روی Windows ارائه می‌شود. خودش Ollama را نصب یا اجرا نمی‌کند. پس از افزودن مجوز اتصال، Ollama را کاملاً از System Tray ببندید و دوباره باز کنید؛ سپس اتصال را در گام آخر بررسی کنید. فایل اصلی مدل فقط پس از موفقیت و با تأیید شما حذف می‌شود.</p>
+      <p>Hy-MT3 مدل پیش‌فرض است، نه تنها گزینه. پس از نصب مدل‌های سازگار دیگر، می‌توانید آن‌ها را در <a href="options.html">تنظیمات</a> انتخاب کنید. مدل‌های ابری ممکن است متن را به سرویس‌دهندهٔ راه‌دور ارسال کنند.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 3</p>
+      <h2>Prepare the model and connection on Windows</h2>
+      <p>Tazino's default model is <code>Hy-MT3-1.8B-Q8_0</code>. Its official file is about 1.91 GB and is not bundled with the extension. On Windows, after loading the extension in Chrome and opening Ollama, double-click <strong dir="ltr">Tazino Setup.exe</strong> in the extracted package folder.</p>
+      <h3>The graphical Tazino assistant</h3>
+      <p>This program does not install the Chrome extension or Ollama. It checks the Ollama connection, can add permission for this exact extension origin, and reads the installed-model list. If the default model is missing, download the official file and verify its SHA-256, or select an existing copy of that exact official file. Other GGUF files are rejected. The assistant registers the verified model with Ollama and confirms that it appears in the installed-model list. A Cancel operation control is available during download or import; incomplete temporary downloads are removed and the original selected file is kept.</p>
+      <p class="note">The graphical assistant is Windows-only. It does not install or start Ollama. After adding connection permission, fully quit Ollama from its system tray and reopen it; then complete the final connection check. The original model file is removed only after a successful import and your confirmation.</p>
+      <p>Hy-MT3 is the default, not the only option. After installing other compatible models, you can select them in <a href="options.html">Settings</a>. Cloud-connected models may send text to a remote provider.</p>
+    </section>
+
+
       <p>مدل پیش‌فرض تازینو <code>Hy-MT3-1.8B-Q8_0</code> است. فایل رسمی آن حدود ۱٫۹۱ گیگابایت حجم دارد و همراه افزونه دانلود نشده است. ابتدا Ollama را نصب و باز کنید؛ سپس در بستهٔ استخراج‌شدهٔ تازینو، فایل <strong dir="ltr">Tazino Setup.exe</strong> را با دابل‌کلیک اجرا کنید.</p>
       <h3>دستیار گرافیکی تازینو</h3>
       <p>دستیار بدون نیاز به PowerShell، Terminal یا نوشتن دستور، اتصال Ollama را بررسی می‌کند و امکان افزودن مجوز همین افزونه را فراهم می‌کند. برای مدل، می‌توانید فایل رسمی را دریافت و SHA-256 آن را بررسی کنید یا نسخهٔ موجود از همان فایل رسمی را از پنجرهٔ انتخاب فایل وارد کنید؛ فایل‌های GGUF دیگر به‌دلیل نداشتن هش دقیق مدل رسمی پذیرفته نمی‌شوند. سپس دستیار مدل را در Ollama ثبت و نتیجه را دوباره بررسی می‌کند. هنگام دریافت یا ثبت مدل، دکمهٔ «لغو عملیات» برای توقف امن در دسترس است؛ فایل ناقص موقت پاک می‌شود و فایل اصلی انتخاب‌شده حذف نمی‌شود.</p>
@@ -90,20 +132,21 @@
       <p class="note">The graphical assistant is currently provided for Windows. It does not install or start Ollama. After adding the connection permission, fully quit Ollama from its system tray and reopen it; then return to Tazino and refresh the connection status. The original model file is removed only after a successful import and your confirmation.</p>
       <p>Hy-MT3 is the default, not the only option. After installing other compatible models, you can select them in <a href="options.html">Settings</a>. Cloud-connected models may send text to a remote provider.</p>
     </section>
-    <section class="card ollama-origin-instructions" data-lang="fa">
-      <p class="card-kicker">گام ۳ · تنظیم Ollama در macOS و Linux</p>
+<section class="card ollama-origin-instructions" data-lang="fa">
+      <p class="card-kicker">گام ۴ · فقط برای macOS و Linux</p>
       <h2>تنظیم OLLAMA_ORIGINS در macOS و Linux</h2>
-      <p>Ollama باید مبدأ دقیق افزونه را در <code>OLLAMA_ORIGINS</code> مجاز کند. کارت بعدی مبدأ دقیق همین نصب افزونه را نمایش می‌دهد.</p>
-      <p class="note" data-os="mac">در macOS، مبدأ دقیق افزونه را در تنظیمات محیطی سرویس Ollama و طبق راهنمای رسمی ثبت کنید. مقدارهای OLLAMA_ORIGINS قبلی را حفظ کنید و پس از ذخیره، Ollama را کاملاً ببندید و دوباره باز کنید.</p>
-      <p class="note" data-os="linux">در Linux، مبدأ دقیق افزونه را در تنظیمات محیطی سرویس Ollama و طبق راهنمای رسمی ثبت کنید. مقدارهای OLLAMA_ORIGINS قبلی را حفظ کنید و پس از ذخیره، سرویس Ollama را دوباره راه‌اندازی کنید.</p>
+      <p>در این دو سیستم‌عامل دستیار گرافیکی Windows وجود ندارد. مبدأ دقیق افزونه را از کارت بعدی کپی کنید و طبق <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">راهنمای رسمی Ollama</a> به <code>OLLAMA_ORIGINS</code> اضافه کنید. مقدارهای قبلی این متغیر را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید.</p>
+      <p class="note" data-os="mac">پس از ذخیره، Ollama را کاملاً ببندید و دوباره باز کنید.</p>
+      <p class="note" data-os="linux">پس از ذخیره، سرویس Ollama را دوباره راه‌اندازی کنید.</p>
     </section>
     <section class="card ollama-origin-instructions" data-lang="en">
-      <p class="card-kicker">Step 3 · Configure Ollama on macOS and Linux</p>
+      <p class="card-kicker">Step 4 · macOS and Linux only</p>
       <h2>Configure OLLAMA_ORIGINS on macOS and Linux</h2>
-      <p>Ollama must allow the extension’s exact origin in <code>OLLAMA_ORIGINS</code>. The next card displays the exact origin of this extension installation.</p>
-      <p class="note" data-os="mac">On macOS, add the exact extension origin to Ollama's service environment using the official instructions. Preserve any existing OLLAMA_ORIGINS entries, then fully quit and reopen Ollama.</p>
-      <p class="note" data-os="linux">On Linux, add the exact extension origin to Ollama's service environment using the official instructions. Preserve any existing OLLAMA_ORIGINS entries, then restart the Ollama service.</p>
+      <p>There is no Windows graphical assistant on these operating systems. Copy the exact extension origin from the next card and add it to <code>OLLAMA_ORIGINS</code> using the <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">official Ollama instructions</a>. Preserve existing values and add only this extension's exact origin.</p>
+      <p class="note" data-os="mac">After saving, fully quit and reopen Ollama.</p>
+      <p class="note" data-os="linux">After saving, restart the Ollama service.</p>
     </section>
+
     <section class="card" id="ollamaOriginCard">
       <p class="card-kicker" data-i18n="setupOriginKicker">اتصال افزونه به Ollama</p>
       <h2 data-i18n="setupOriginTitle">مبدأ دقیق این نصب</h2>
@@ -127,7 +170,28 @@
     </section>
 
     <section class="card" data-lang="fa">
-      <p class="card-kicker">به‌روزرسانی از GitHub</p>
+      <p class="card-kicker">به‌روزرسانی از GitHub</p><section class="card" data-lang="fa">
+      <p class="card-kicker">گام ۵</p>
+      <h2>بررسی نهایی اتصال</h2>
+      <ol>
+        <li>پس از تنظیم مجوز، Ollama را باز نگه دارید و مطمئن شوید مدل انتخابی در آن نصب است.</li>
+        <li>پنجرهٔ تازینو را باز کنید و وضعیت اتصال را تازه‌سازی کنید.</li>
+        <li>وقتی اتصال آماده و مدل پیدا شد، متن کوتاهی را برای آزمایش ترجمه کنید.</li>
+      </ol>
+      <p class="note">در Windows مجوز را در گام ۳ با دستیار ثبت کرده‌اید؛ در macOS یا Linux مبدأ دقیق را در گام ۴ به تنظیمات Ollama افزوده‌اید. تازینو Ollama را خودکار اجرا یا خاموش نمی‌کند.</p>
+    </section>
+    <section class="card" data-lang="en">
+      <p class="card-kicker">Step 5</p>
+      <h2>Final connection check</h2>
+      <ol>
+        <li>After configuring access, leave Ollama running and make sure the selected model is installed.</li>
+        <li>Open Tazino and refresh the connection status.</li>
+        <li>When the connection is ready and the model is found, try translating a short text.</li>
+      </ol>
+      <p class="note">On Windows, the assistant adds permission in Step 3. On macOS and Linux, you add the exact origin to Ollama in Step 4. Tazino does not start or shut down Ollama automatically.</p>
+    </section>
+
+
       <h2>اعلان نسخه و نصب دستی</h2>
       <p>تازینو هنگام بازکردن Popup، معمولاً هر هفت روز یک بار اطلاعات نسخه را از GitHub بررسی می‌کند؛ اگر درخواست ناموفق باشد، تلاش دوباره زودتر از شش ساعت انجام نمی‌شود. فقط نسخه‌ای اعلان می‌شود که با فرمان انتشار دستی منتشر شده باشد؛ کامیت‌های عادی هیچ اعلانی ایجاد نمی‌کنند. هیچ فایل یا نسخه‌ای خودکار دانلود یا جایگزین نمی‌شود.</p>
       <ol>

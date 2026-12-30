@@ -115,3 +115,41 @@ test('README, Guide, and About accurately describe popup draft recovery and the 
   assert.match(guide, /با وضعیت ناقص بازیابی/);
   assert.match(guide, /restores it as incomplete/);
 });
+
+
+test('README and Setup guide explain the same first-run order and distinguish the Chrome extension from its Windows helper', async () => {
+  const readme = await read('README.md');
+  const setup = await read('setup.html');
+  const guide = await read('guide.html');
+  const about = await read('about.html');
+  for (const [name, content] of [['README', readme], ['Setup', setup], ['Guide', guide]]) {
+    assert.match(content, /Load unpacked/, name + ' must explain how to load the extension');
+    assert.match(content, /chrome:\/\/extensions/, name + ' must give the Chrome extensions page');
+    assert.match(content, /Tazino Setup\.exe/, name + ' must explain the Windows helper');
+    assert.match(content, /does not install the Chrome extension|افزونهٔ Chrome را نصب نمی‌کند|افزونه را نصب یا بارگذاری نمی‌کند/,
+      name + ' must distinguish the Windows helper from the extension');
+  }
+  const faReadme = readme.slice(0, readme.indexOf('---\n\n# English'));
+  const enReadme = readme.slice(readme.indexOf('---\n\n# English'));
+  assert.ok(faReadme.indexOf('نصب و بازکردن Ollama') < faReadme.indexOf('Load unpacked'));
+  assert.ok(faReadme.indexOf('Load unpacked') < faReadme.indexOf('Tazino Setup.exe'));
+  assert.ok(enReadme.indexOf('Install and open Ollama') < enReadme.indexOf('Load unpacked'));
+  assert.ok(enReadme.indexOf('Load unpacked') < enReadme.indexOf('Tazino Setup.exe'));
+  assert.match(setup, /گام ۲[\s\S]*?بارگذاری افزونه در Chrome[\s\S]*?گام ۳/);
+  assert.match(setup, /Step 2[\s\S]*?Load the extension in Chrome[\s\S]*?Step 3/);
+  assert.match(guide, /برای اولین استفاده[\s\S]*?Load unpacked/);
+});
+
+test('the creator-written Persian About introduction remains intact', async () => {
+  const about = await read('about.html');
+  const expected = [
+    '<section class="card" data-lang="fa">',
+    '      <p class="card-kicker">معرفی</p>',
+    '      <h2>دربارهٔ تازینو</h2>',
+    '      <p>تازینو افزونه‌ای برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی است. می‌توانید متن را در پنجره وارد کنید یا از صفحه انتخاب کنید. پردازش پیش‌فرض با مدل Hy-MT3 در Ollama و روی دستگاه خودتان انجام می‌شود؛ فایل مدل جداگانه دریافت و نصب می‌شود.</p>',
+    '      <p><strong>سازندهٔ اصلی و تنها سازندهٔ پروژه: Ali.des.ai</strong></p>',
+    '    </section>'
+  ].join('\n');
+  assert.ok(about.includes(expected), 'the creator-written Persian introduction must not be rewritten');
+  assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install the Chrome extension or Ollama/);
+});

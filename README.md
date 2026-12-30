@@ -26,39 +26,25 @@
 
 مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت فایل رسمی و بررسی SHA-256 آن، یا واردکردن نسخهٔ موجود از همان فایل رسمی با تطبیق دقیق SHA-256 را فراهم می‌کند و سپس آن را در Ollama ثبت می‌کند. فایل GGUF دلخواه یا مدل‌های دیگر از این مسیر وارد نمی‌شوند؛ آن‌ها را جداگانه در Ollama نصب کنید. خود افزونه همچنان جداگانه در Chrome بارگذاری می‌شود و نسخه‌های جدید آن را باید دستی دریافت کنید.
 
-## دریافت، نصب و راه‌اندازی
+## دریافت و نصب افزونهٔ تازینو
 
-برای نصب اولیه می‌توانید فایل‌های تازینو را از مخزن عمومی GitHub دریافت و به‌صورت افزونهٔ محلی (Unpacked) در Chrome یا مرورگر سازگار بارگذاری کنید. نسخه‌های اعلام‌شده از صفحهٔ Releases دریافت می‌شوند. تازینو فقط وجود نسخهٔ تازه را اطلاع می‌دهد و نصب یا جایگزینی خودکار انجام نمی‌دهد.
+ابتدا ZIP نسخهٔ منتشرشده را از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) دریافت و استخراج کنید. پوشهٔ استخراج‌شده را در محل دائمی و قابل‌دسترسی نگه دارید؛ Chrome افزونه را از همان مسیر اجرا می‌کند، پس بعداً آن را جابه‌جا یا حذف نکنید.
 
-### ۱. دریافت و بارگذاری افزونه از GitHub
+### ترتیب پیشنهادی برای راه‌اندازی نخست
 
-1. برای نسخهٔ منتشرشده، صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) را باز و ZIP نسخهٔ موردنظر را دریافت کنید.
-2. ZIP را استخراج کنید. پوشه‌ای را پیدا کنید که فایل `manifest.json` مستقیماً داخل آن قرار دارد.
-3. در Chrome آدرس `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید.
-4. روی **Load unpacked** بزنید و همان پوشهٔ دارای `manifest.json` را انتخاب کنید.
-5. برای دسترسی سریع، آیکن تازینو را در نوار ابزار سنجاق کنید.
+۱. **نصب و بازکردن Ollama:** از [وب‌سایت Ollama](https://ollama.com/download) نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و برنامه را باز نگه دارید. اگر Ollama از قبل نصب است، دوباره آن را نصب نکنید.
 
-برای نصب عادی از **Code → Download ZIP** استفاده نکنید؛ آن آرشیو بستهٔ آمادهٔ کاربر نهایی نیست و فایل اجرایی دستیار گرافیکی را ندارد. بستهٔ آماده باید از مسیر انتشار یا فایل آزمایشی رسمی دریافت شود.
+۲. **بارگذاری افزونه در Chrome:** آدرس `chrome://extensions` را باز کنید، **Developer mode** را روشن کنید و روی **Load unpacked** بزنید. همان پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید. سپس آیکن تازینو را در نوار ابزار سنجاق کنید.
 
-**نکته‌های مهم:** پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً در آن است، نه پوشهٔ والد یا خود فایل ZIP. پوشهٔ استخراج‌شده را در محل دائمی و قابل‌دسترسی (مثلاً پوشه‌ای با نام `Tazino` در Documents) نگه دارید؛ آن را بعداً جابه‌جا یا حذف نکنید، چون Chrome افزونه را از همان مسیر اجرا می‌کند. چون این نصب از فروشگاه رسمی نیست، ممکن است Chrome هشدار Developer mode یا افزونهٔ بارگذاری‌شده به‌صورت دستی نشان دهد؛ این هشدار برای روش Unpacked طبیعی است. فقط فایل‌های دریافت‌شده از مخزن رسمی تازینو را نصب کنید. Chrome نسخه‌های GitHub را خودکار دریافت نمی‌کند.
+۳. **آماده‌سازی اتصال و مدل در Windows:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را با دابل‌کلیک اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ دقیق افزونه را به تنظیمات کاربر اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا از فایل رسمی موجود وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این برنامه افزونهٔ Chrome یا خود Ollama را نصب نمی‌کند؛ فقط اتصال Ollama و مدل را آماده می‌کند.
 
-### ۲. نصب و بازکردن Ollama
+۴. **اگر از macOS یا Linux استفاده می‌کنید:** فایل `Tazino Setup.exe` برای Windows است و در این دو سیستم‌عامل اجرا نمی‌شود. مبدأ دقیق افزونه را از صفحهٔ Setup داخل افزونه کپی کنید و طبق [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) به `OLLAMA_ORIGINS` اضافه کنید. مقدارهای قبلی را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید. یک مدل سازگار را نیز جداگانه در Ollama نصب کنید.
 
-از [وب‌سایت Ollama](https://ollama.com/download) نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و برنامه را خودتان باز کنید. تازینو Ollama را به‌صورت خودکار اجرا یا خاموش نمی‌کند.
+۵. **بررسی نهایی:** پس از تنظیم مجوز اتصال، Ollama را کاملاً ببندید و دوباره باز کنید (در Linux سرویس را راه‌اندازی مجدد کنید). سپس پنجرهٔ تازینو را باز کنید و وضعیت اتصال را تازه‌سازی کنید. وقتی Ollama متصل و مدل انتخاب‌شده پیدا شد، ترجمه آماده است.
 
-### ۳. راه‌اندازی مدل و اتصال افزونه
+این ترتیب پیشنهادی است تا نقش هر جزء روشن باشد. افزونهٔ Chrome و دستیار Windows دو جزء جداگانه‌اند: افزونه را با **Load unpacked** در Chrome بارگذاری می‌کنید؛ **Tazino Setup.exe** فقط برای آماده‌سازی اتصال Ollama و مدل است.
 
-Ollama را از [وب‌سایت رسمی](https://ollama.com/download) نصب و باز کنید. اگر از قبل نصب است، آن را دوباره نصب نکنید. در بستهٔ استخراج‌شدهٔ تازینو، فایل **Tazino Setup.exe** را با دابل‌کلیک اجرا کنید.
-
-دستیار گرافیکی Windows اتصال به Ollama را بررسی می‌کند، مجوز مبدأ دقیق افزونه را به تنظیمات کاربر اضافه می‌کند و فهرست مدل‌ها را می‌خواند. اگر مدل پیش‌فرض نصب نباشد، می‌توانید فایل رسمی حدود ۱٫۹۱ گیگابایتی را از داخل همان پنجره دریافت و SHA-256 آن را بررسی کنید یا نسخهٔ موجود از همان فایل رسمی را با پنجرهٔ انتخاب فایل وارد کنید؛ فایل انتخاب‌شده فقط در صورت تطبیق دقیق SHA-256 پذیرفته می‌شود. سپس دستیار مدل را در Ollama ثبت می‌کند و وجود آن را دوباره بررسی می‌کند.
-
-پس از افزودن مجوز اتصال، Ollama را کاملاً از System Tray ببندید و دوباره باز کنید؛ سپس به پنجرهٔ تازینو برگردید و اتصال را تازه‌سازی کنید. دستیار Ollama را نصب، اجرا یا خاموش نمی‌کند. فایل GGUF اصلی فقط پس از موفقیت و با تأیید شما حذف می‌شود.
-
-دستیار گرافیکی فعلاً برای Windows ارائه می‌شود. در macOS و Linux باید مبدأ دقیق نمایش‌داده‌شده در صفحهٔ Setup را طبق [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) به تنظیمات محیطی اضافه کنید و Ollama را دوباره راه‌اندازی کنید. از مجازکردن همهٔ افزونه‌ها با `chrome-extension://*` خودداری کنید، مگر اینکه عمداً چنین دسترسی گسترده‌ای می‌خواهید.
-
-### ۴. بررسی نهایی
-
-Ollama را باز نگه دارید و در پنجرهٔ تازینو وضعیت اتصال را بررسی کنید. وقتی Ollama متصل باشد و مدل انتخاب‌شده در فهرست آن دیده شود، ترجمه آماده است؛ خواندن یا تأیید راهنما قفل ترجمه را باز نمی‌کند.
+برای نصب عادی از **Code → Download ZIP** استفاده نکنید؛ آن آرشیو منبع مخزن است، نه بستهٔ آمادهٔ کاربر نهایی و دستیار گرافیکی را در خود ندارد. Chrome نسخه‌های GitHub را خودکار نصب یا جایگزین نمی‌کند؛ به‌روزرسانی افزونه دستی است.
 
 ## به‌روزرسانی تازینو از GitHub
 
@@ -147,33 +133,25 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 The model is downloaded separately; it is not bundled with the extension. Internet is needed for the initial Ollama/model downloads and for manually downloading future Tazino versions from GitHub. With the default local model installed, translation itself works offline.
 
-## Install Tazino from GitHub
+## Install the Tazino extension
 
-The Chrome extension itself is loaded locally as an unpacked extension. The separate `Tazino Setup.exe` is a Windows graphical assistant for configuring Ollama and the model; it does not install the Chrome extension. Extension updates are checked automatically, but installed manually.
+Download the published ZIP from the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and extract it. Keep the extracted folder in a permanent location; Chrome loads the extension from that path, so do not move or delete it later.
 
-1. For a published version, open the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and download that version's ZIP.
-2. Extract the ZIP and locate the folder that directly contains `manifest.json`.
-3. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-4. Select **Load unpacked** and choose the folder containing `manifest.json`.
-5. Pin Tazino to the toolbar for quick access.
+### Recommended first-time setup order
 
-Do not use **Code → Download ZIP** for normal installation; it is a source archive, not the complete end-user package, and does not include the compiled Windows graphical assistant.
+1. **Install and open Ollama:** download and install the suitable version from [Ollama's website](https://ollama.com/download), then leave the app running. Do not reinstall it if it is already installed.
 
-**Important:** select the folder that directly contains `manifest.json`, not its parent folder or the ZIP file. Keep the extracted folder in a permanent location (for example, a `Tazino` folder in Documents). Do not move or delete it later; Chrome loads the extension from that exact path. Because this is not a store installation, Chrome may show a Developer mode or manually-loaded-extension warning; that is expected for an unpacked extension. Only load files downloaded from the official Tazino repository. Chrome will not fetch new GitHub versions automatically.
+2. **Load the extension in Chrome:** open `chrome://extensions`, enable **Developer mode**, and select **Load unpacked**. Choose the folder that directly contains `manifest.json`, not the ZIP or its parent folder. Pin the Tazino icon to the toolbar.
 
-## Set up Ollama and the model
+3. **Prepare Ollama access and the model on Windows:** double-click **Tazino Setup.exe** in the same extracted folder. The graphical assistant checks the Ollama connection, adds this extension's exact origin to the user environment, and, when needed, downloads the official model or imports an existing copy of that exact official file. The file's SHA-256 is checked; arbitrary GGUF files are not accepted. This program does not install the Chrome extension or Ollama; it only prepares Ollama access and the model.
 
-Install and open [Ollama](https://ollama.com/download). If it is already installed, do not install it again. In the extracted Tazino package, double-click **Tazino Setup.exe**.
+4. **On macOS or Linux:** `Tazino Setup.exe` is for Windows and does not run on these systems. Copy the exact extension origin from Tazino's Setup page opened inside the extension, then add it to `OLLAMA_ORIGINS` using the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama). Preserve existing values and add only this extension's exact origin. Install a compatible model in Ollama separately.
 
-The Windows graphical assistant checks the local Ollama connection, adds permission for this exact extension origin to the user environment, and reads the installed-model list. When the default model is missing, choose the official download (about 1.91 GB) with SHA-256 verification, or select an existing copy of that exact official GGUF file. Other GGUF files are rejected because their SHA-256 must match the pinned official model. The assistant registers the verified model in Ollama and confirms that it appears in the model list.
+5. **Check the connection:** after configuring access, fully quit and reopen Ollama (restart the service on Linux). Open Tazino and refresh the connection status. Translation is ready when Ollama responds and the selected model is found.
 
-After adding connection permission, fully quit Ollama from its system tray and reopen it. Return to Tazino and refresh the connection. The assistant does not install, start, or shut down Ollama. The original GGUF file is removed only after a successful import and your confirmation.
+This is the recommended order so the role of each component is clear. The Chrome extension and the Windows assistant are separate: **Load unpacked** loads the extension into Chrome; **Tazino Setup.exe** only prepares Ollama access and the model.
 
-The graphical assistant is currently provided for Windows. On macOS and Linux, add the exact origin shown on Tazino's Setup page to Ollama's service environment using the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins), then restart Ollama. Avoid allowing every browser extension with `chrome-extension://*` unless you deliberately want that broad access.
-
-## Final connection check
-
-Keep Ollama open and refresh the connection status in Tazino. Translation is ready when Ollama responds and the selected model appears in its installed-model list. Reading or acknowledging the guide does not gate translation.
+Do not use **Code → Download ZIP** for normal installation; that is the repository source archive, not the end-user package, and it does not include the compiled graphical assistant. Chrome does not automatically install or replace GitHub versions; extension updates are manual.
 
 ## Update Tazino from GitHub
 
