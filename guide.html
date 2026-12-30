@@ -108,11 +108,11 @@
         <li>روی «ترجمه کن» کلیک کنید یا <kbd>Ctrl</kbd> + <kbd>Enter</kbd> را بزنید.</li>
       </ol>
       <ul>
-        <li><strong>توقف:</strong> هنگام ترجمه، همان دکمهٔ اصلی درخواست را لغو می‌کند.</li>
+        <li><strong>توقف:</strong> هنگام ترجمه، همان دکمهٔ اصلی درخواست را لغو می‌کند. تا وقتی درخواست فعال است، متن اصلی فقط‌خواندنی است؛ برای ویرایش، ابتدا ترجمه را متوقف کنید.</li>
         <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
         <li><strong>تاریخچه:</strong> حداکثر ۱۵ ترجمهٔ کامل اخیر را در فضای نشست Chrome نگه می‌دارد؛ ممکن است با پایان نشست یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شود. می‌توانید آن را از داخل تازینو هم پاک کنید.</li>
         <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
-        <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
+        <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. خروجی در حال دریافت به‌صورت دوره‌ای در پیش‌نویس Popup ذخیره و در بازکردن دوباره، با وضعیت ناقص بازیابی می‌شود. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
       </ul>
     </section>
     <section class="card" data-lang="en">
@@ -125,11 +125,11 @@
         <li>Click <strong>Translate</strong> or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</li>
       </ol>
       <ul>
-        <li><strong>Stop:</strong> the main button cancels the current request while it is running.</li>
+        <li><strong>Stop:</strong> the main button cancels the current request while it is running. The source field is read-only during translation; stop the request before editing the source.</li>
         <li><strong>Copy:</strong> copies the result to your clipboard.</li>
         <li><strong>History:</strong> keeps up to 15 completed translations in Chrome session storage; it may be cleared when the session ends or the extension is restarted or updated. You can also clear it inside Tazino.</li>
         <li><strong>Clear:</strong> removes the current text and result.</li>
-        <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. Retry starts again from the original source. Only completed translations are saved in history.</li>
+        <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. The popup periodically saves in-progress output in its draft and restores it as incomplete when reopened. Retry starts again from the original source. Only completed translations are saved in history.</li>
       </ul>
     </section>
 

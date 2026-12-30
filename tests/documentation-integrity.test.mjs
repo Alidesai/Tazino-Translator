@@ -86,3 +86,20 @@ test('the published package manifest includes every user-facing page and localiz
   }
   assert.equal(new Set(packageFiles).size, packageFiles.length, 'Release package paths must not be duplicated.');
 });
+
+
+test('README, Guide, and About accurately describe popup draft recovery and the read-only source field in both languages', async () => {
+  const readme = await read('README.md');
+  const guide = await read('guide.html');
+  const about = await read('about.html');
+  for (const [name, content] of [['README', readme], ['Guide', guide], ['About', about]]) {
+    assert.match(content, /به‌صورت دوره‌ای ذخیره|به‌صورت دوره‌ای در پیش‌نویس/ , name + ' Persian draft recovery');
+    assert.match(content, /periodically saves? (?:the )?(?:received output|in-progress output|output)/, name + ' English draft recovery');
+    assert.match(content, /فقط‌خواندنی/, name + ' Persian source lock');
+    assert.match(content, /read-only/, name + ' English source lock');
+  }
+  assert.match(readme, /به‌عنوان نتیجهٔ ناقص بازیابی/);
+  assert.match(readme, /restores it as incomplete/);
+  assert.match(guide, /با وضعیت ناقص بازیابی/);
+  assert.match(guide, /restores it as incomplete/);
+});
