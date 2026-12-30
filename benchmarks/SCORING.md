@@ -17,7 +17,7 @@ The references are review guides, not the only valid translations. They are hand
 4. The runner uses only `127.0.0.1` or `localhost`; it rejects remote and cloud endpoints, never pulls models, warms each model once, then runs the same 20 cases sequentially.
 5. The result is saved to `benchmarks/results.json`. Use `--output` to choose another path. Result files are ignored by Git so private source text is not committed accidentally.
 
-The runner loads Tazino's production prompts from `translation-prompts.js`, including Hy-MT3's existing short/detailed prompt switch. All models use the same context, output and temperature settings; Hy-MT3 retains its existing sampling options.
+The runner loads Tazino's production translation prompts from `translation-prompts.js`. These instructions ask the model to use the full supplied passage to resolve word meanings and to reflect its best-supported interpretation of sentence intent in target-language punctuation. Each benchmark case is one request; like the app, separate long-text parts do not share conversational memory. All models use the same context, output and temperature settings; Hy-MT3 retains its model-specific sampling options.
 
 ## Human review
 
