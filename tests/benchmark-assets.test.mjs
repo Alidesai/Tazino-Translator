@@ -22,15 +22,27 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
 });
 
 test('benchmark reuses Tazino production prompt selection',()=>{
-  assert.match(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500),/Examples:/);
-  assert.match(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601),/^Translate the following text into Persian/);
+  const short = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
+  const long = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601);
+  assert.match(short,/^Translate the following text into Persian/);
+  assert.match(short,/statement, question, command, fragment, heading, or lacks ending punctuation/);
+  assert.equal(short,long);
   assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
+  assert.deepEqual(
+    prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest','fa','A plain statement').map(message=>message.role),
+    ['user']
+  );
+  assert.deepEqual(
+    prompts.buildTranslationMessages('other-model','en','A plain statement').map(message=>message.role),
+    ['system','user']
+  );
 });
 
 test('benchmark is local-only and never pulls models',async()=>{
   const runner=await readFile(new URL('../benchmarks/run.mjs',import.meta.url),'utf8');
   assert.match(runner,/127\.0\.0\.1/);
   assert.match(runner,/localhost/);
+  assert.match(runner,/buildTranslationMessages/);
   assert.doesNotMatch(runner,/\/api\/pull/);
   assert.match(runner,/never (?:downloads|pulls) models/i);
 });
