@@ -1,6 +1,13 @@
 name: Build and publish Tazino
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Quality checks
+    branches:
+      - main
+    types:
+      - completed
     inputs:
       publish_release:
         description: Publish a public GitHub Release (leave unchecked for a test ZIP only)
@@ -37,6 +44,7 @@ permissions:
 
 jobs:
   build-windows-setup:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -91,7 +99,7 @@ jobs:
       - name: Validate release version and tag
         id: version
         env:
-          DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          DISPATCH_PUBLISH_RELEASE: ${{ github.event_name == 'workflow_run' || inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
           DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
         shell: bash
