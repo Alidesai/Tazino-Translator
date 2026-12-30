@@ -79,8 +79,7 @@ test('GitHub source archives exclude development-only files but retain the exten
     /^\.gitignore$/,
     /^\.gitattributes$/,
     /^README\.md$/,
-    /^PRIVACY\.md$/,
-    /^update\.json$/
+    /^PRIVACY\.md$/
   ];
   for (const name of names) {
     assert.equal(forbidden.some(pattern => pattern.test(name)), false, 'Source archive contains development-only file: ' + name);
@@ -312,12 +311,19 @@ test('Windows setup prevents closing during active network or model operations',
   assert.match(gui, /if \(busy \|\| connectionCheckInProgress\) return/);
 });
 
-test('release workflow refuses to reuse a version tag for different source code', async () => {
+test('release workflow replaces an existing same-version tag only with explicit approval', async () => {
   const workflow = await read('.github/workflows/release.yml');
+  assert.match(workflow, /replace_existing_tag:/);
+  assert.match(workflow, /DISPATCH_REPLACE_EXISTING_TAG/);
+  assert.match(workflow, /REPLACE_EXISTING_TAG/);
   assert.match(workflow, /git ls-remote --exit-code origin "refs\/tags\/\$TAG"/);
   assert.match(workflow, /git rev-list -n 1 "\$TAG"/);
   assert.match(workflow, /EXISTING_TAG_COMMIT.*GITHUB_SHA/);
-  assert.match(workflow, /Bump manifest\.json and publish a new version/);
+  assert.match(workflow, /git tag -f "\$TAG" "\$GITHUB_SHA"/);
+  assert.match(workflow, /git push --force origin "refs\/tags\/\$TAG"/);
+  assert.match(workflow, /gh release upload "\$TAG"[\s\S]*--clobber/);
+  assert.match(workflow, /gh release edit "\$TAG" --title[\s\S]*--notes/);
+  assert.doesNotMatch(workflow, /Bump manifest\.json and publish a new version/);
 });
 
 test('documentation does not refer to the deliberately removed CHANGELOG', async () => {
