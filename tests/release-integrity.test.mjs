@@ -183,6 +183,30 @@ test('the first translate click waits for Ollama and rechecks stale offline stat
   assert.match(health, /if \(healthCheckPromise === request\) healthCheckPromise = null/);
 });
 
+test('popup listens for persistent local history changes rather than session changes', async () => {
+  const popup = await read('popup.js');
+  assert.match(popup, /if \(area === 'local' && changes\[HISTORY_KEY\]\)/);
+  assert.doesNotMatch(popup, /if \(area === 'session' && changes\[HISTORY_KEY\]\)/);
+  assert.match(popup, /const HISTORY_PAGE_SIZE = 100/);
+  assert.match(popup, /historyDisplayLimit \+= HISTORY_PAGE_SIZE/);
+});
+
+test('the setup guide contains one ordered set of installation steps in both languages', async () => {
+  const setup = await read('setup.html');
+  for (const [label, pattern] of [
+    ['Persian step 2', /گام ۲/g],
+    ['Persian step 3', /گام ۳/g],
+    ['English step 2', /Step 2/g],
+    ['English step 3', /Step 3/g]
+  ]) {
+    assert.equal([...setup.matchAll(pattern)].length, 1, label + ' must appear exactly once.');
+  }
+  assert.ok(setup.indexOf('گام ۱') < setup.indexOf('گام ۲'));
+  assert.ok(setup.indexOf('گام ۲') < setup.indexOf('گام ۳'));
+  assert.ok(setup.indexOf('Step 1') < setup.indexOf('Step 2'));
+  assert.ok(setup.indexOf('Step 2') < setup.indexOf('Step 3'));
+});
+
 test('popup and settings scripts reference only existing static element IDs', async () => {
   for (const [htmlFile, scriptFile] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
     const html = await read(htmlFile);
