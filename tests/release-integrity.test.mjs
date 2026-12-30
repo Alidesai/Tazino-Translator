@@ -49,8 +49,8 @@ test('Chromium Manifest V3 uses a dedicated worker bootstrap that imports all de
   const manifest = JSON.parse(await read('manifest.json'));
   const worker = await read('background-worker.js');
   assert.equal(manifest.background.service_worker, 'background-worker.js');
-  assert.match(worker, /importScripts\\('migration\\.js', 'text-utils\\.js', 'translation-prompts\\.js', 'background\\.js'\\)/);
-  assert.doesNotMatch(await read('background.js'), /importScripts\\(/);
+  assert.ok(worker.includes("importScripts('migration.js', 'text-utils.js', 'translation-prompts.js', 'background.js')"));
+  assert.ok(!(await read('background.js')).includes('importScripts('));
 });
 
 test('Manifest V3 metadata is valid and matches the README release version', async () => {

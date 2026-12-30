@@ -145,6 +145,10 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
     }
   };
   vm.createContext(context);
+  // Firefox and Safari load these classic background scripts in manifest order.
+  for (const name of ['migration.js', 'text-utils.js', 'translation-prompts.js']) {
+    vm.runInContext(moduleSources[name], context, { filename: name });
+  }
   vm.runInContext(
     originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
