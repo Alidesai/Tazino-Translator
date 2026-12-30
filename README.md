@@ -1,4 +1,4 @@
-# تازینو | Tazino Translator 1.0.4
+# تازینو | Tazino Translator 1.0.5
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -32,9 +32,9 @@
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.4.zip`.
-- **Firefox:** بستهٔ `Tazino-Translator-1.0.4-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
-- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.4-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
+- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.5.zip`.
+- **Firefox:** بستهٔ `Tazino-Translator-1.0.5-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
+- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.5-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
 
 ### ترتیب راه‌اندازی
 
@@ -150,9 +150,9 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.4.zip`.
-- **Firefox:** `Tazino-Translator-1.0.4-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
-- **Safari on macOS:** `Tazino-Translator-1.0.4-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
+- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.5.zip`.
+- **Firefox:** `Tazino-Translator-1.0.5-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
+- **Safari on macOS:** `Tazino-Translator-1.0.5-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
 
 ### First-time setup
 
