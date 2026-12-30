@@ -26,7 +26,8 @@ test('published version metadata remains synchronized without advertising unrele
   assert.ok(/^\d+\.\d+\.\d+$/.test(update.version));
   assert.ok(compareVersions(update.version, manifest.version) <= 0,
     'Published update metadata must never advertise a version newer than the checked-out extension.');
-  assert.equal(releaseRequest.version, manifest.version);
+  assert.equal(releaseRequest.version, update.version,
+    'The retained release request must stay tied to the already-published version until a new release is explicitly approved.');
   assert.equal(update.release_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/tag/v' + update.version);
   assert.equal(update.download_url, 'https://github.com/lm9198810-design/Tazino-Translator/releases/download/v' + update.version + '/Tazino-Translator-' + update.version + '.zip');
   assert.match(update.sha256, /^[a-f0-9]{64}$/i);
