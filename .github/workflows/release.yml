@@ -68,8 +68,10 @@ jobs:
           name: TazinoSetup-Windows
           path: ${{ runner.temp }}/tazino-setup
 
-      - name: Run regression tests
-        run: node --test tests/*.test.mjs
+      - name: Run regression tests and build browser variants
+        run: |
+          node --test tests/*.test.mjs
+          node scripts/build-browser-packages.mjs "$RUNNER_TEMP/tazino-browser-packages"
 
       - name: Validate release version and tag
         id: version
@@ -168,6 +170,14 @@ jobs:
           done
 
           mkdir -p dist
+          BROWSER_DIR="$RUNNER_TEMP/tazino-browser-packages"
+          FIREFOX_ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-firefox.zip"
+          SAFARI_ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-safari-source.zip"
+          (cd "$BROWSER_DIR/firefox" && zip -qr "$FIREFOX_ZIP" .)
+          (cd "$BROWSER_DIR/safari" && zip -qr "$SAFARI_ZIP" .)
+          unzip -t "$FIREFOX_ZIP"
+          unzip -t "$SAFARI_ZIP"
+
           ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip"
           (cd "$PACKAGE" && zip -qr "$ZIP" *)
           unzip -t "$ZIP"
@@ -192,6 +202,8 @@ jobs:
           path: |
             dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip
             dist/Tazino-Translator-${{ steps.version.outputs.version }}.zip.sha256
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}-firefox.zip
+            dist/Tazino-Translator-${{ steps.version.outputs.version }}-safari-source.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -214,10 +226,10 @@ jobs:
           ZIP="dist/Tazino-Translator-$VERSION.zip"
           CHECKSUM="$ZIP.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" "$CHECKSUM" --clobber
+            gh release upload "$TAG" "$ZIP" "$CHECKSUM" "dist/Tazino-Translator-$VERSION-firefox.zip" "dist/Tazino-Translator-$VERSION-safari-source.zip" --clobber
             gh release edit "$TAG" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES"
           else
-            gh release create "$TAG" "$ZIP" "$CHECKSUM" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
+            gh release create "$TAG" "$ZIP" "$CHECKSUM" "dist/Tazino-Translator-$VERSION-firefox.zip" "dist/Tazino-Translator-$VERSION-safari-source.zip" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
           fi
 
       - name: Remove superseded public releases

@@ -26,14 +26,14 @@
         setupLead: 'نصب و آماده‌سازی تازینو، قدم‌به‌قدم.',
         setupOriginKicker: 'اتصال افزونه به Ollama',
         setupOriginTitle: 'مبدأ دقیق این نصب',
-        setupOriginBody: 'Ollama باید مبدأ دقیق این افزونه را در OLLAMA_ORIGINS مجاز کند. فقط همین مبدأ را اضافه کنید و از مجاز کردن همهٔ افزونه‌ها خودداری کنید.',
-        setupWindowsHelper: 'در ویندوز، فایل Tazino Setup.exe را از پوشهٔ اصلی بستهٔ تازینو با دابل‌کلیک اجرا کنید. دستیار گرافیکی مجوز اتصال و وضعیت مدل را بررسی و آماده‌سازی می‌کند؛ پس از افزودن مجوز باید Ollama را کاملاً ببندید و دوباره باز کنید.',
-        setupMacLinuxHelper: 'در macOS و Linux، مبدأ زیر را کپی کنید و طبق راهنمای رسمی Ollama به OLLAMA_ORIGINS اضافه کنید. از الگوی عمومی chrome-extension://* استفاده نکنید، مگر اینکه عمداً بخواهید همهٔ افزونه‌ها دسترسی داشته باشند.',
+        setupOriginBody: 'Ollama باید مبدأ افزونه را در OLLAMA_ORIGINS مجاز کند. فقط الگوی لازم برای مرورگر خود را اضافه کنید.',
+        setupWindowsHelper: 'در Windows و مرورگرهای Chromium، فایل Tazino Setup.exe را اجرا کنید. برای Firefox و Safari از دستورالعمل دستی همین صفحه استفاده کنید.',
+        setupMacLinuxHelper: 'مبدأ این نصب را کپی کنید و طبق راهنمای رسمی Ollama به OLLAMA_ORIGINS اضافه کنید. Safari از الگوی safari-web-extension://* استفاده می‌کند که به همهٔ افزونه‌های Safari دسترسی می‌دهد.',
         setupCurrentOriginLabel: 'مبدأ دقیق این نصب:',
         setupCopyOrigin: 'کپی مبدأ',
         setupOriginCopied: 'مبدأ افزونه کپی شد.',
         setupOriginCopyFailed: 'کپی خودکار انجام نشد؛ مبدأ را از کادر بالا دستی کپی کنید.',
-        setupOriginUnavailable: 'شناسهٔ این افزونه در دسترس نیست؛ نصب Chrome را دوباره بررسی کنید.',
+        setupOriginUnavailable: 'مبدأ افزونه در دسترس نیست؛ نصب افزونه را دوباره بررسی کنید.',
         language: 'زبان صفحه'
       },
       en: {
@@ -42,14 +42,14 @@
         setupLead: 'Set up Tazino step by step.',
         setupOriginKicker: 'Connect Tazino to Ollama',
         setupOriginTitle: 'Exact origin for this installation',
-        setupOriginBody: 'Ollama must allow this extension’s exact origin in OLLAMA_ORIGINS. Add only this origin; avoid allowing every browser extension.',
-        setupWindowsHelper: 'On Windows, double-click Tazino Setup.exe in the extracted Tazino package folder. The graphical assistant checks the extension permission and model setup. After adding permission, fully quit and reopen Ollama.',
-        setupMacLinuxHelper: 'On macOS and Linux, copy the origin below and add it to OLLAMA_ORIGINS using Ollama’s official guide. Avoid the broad chrome-extension://* pattern unless you intentionally want every Chrome extension to access Ollama.',
+        setupOriginBody: 'Ollama must allow this extension origin in OLLAMA_ORIGINS. Add only the pattern required by your browser.',
+        setupWindowsHelper: 'On Windows with Chromium browsers, run Tazino Setup.exe. For Firefox and Safari, follow the manual instructions on this page.',
+        setupMacLinuxHelper: 'Copy this installation’s origin and add it to OLLAMA_ORIGINS using Ollama’s official guide. Safari requires safari-web-extension://*, which allows all Safari extensions to access Ollama.',
         setupCurrentOriginLabel: 'Exact origin for this installation:',
         setupCopyOrigin: 'Copy origin',
         setupOriginCopied: 'The extension origin was copied.',
         setupOriginCopyFailed: 'Automatic copy failed. Copy the origin shown above manually.',
-        setupOriginUnavailable: 'The extension ID is unavailable. Check the Chrome extension installation.',
+        setupOriginUnavailable: 'The extension origin is unavailable. Check the extension installation.',
         language: 'Page language'
       }
     }
@@ -124,9 +124,12 @@
       try {
         const extensionBase = global.chrome?.runtime?.getURL?.('/');
         const parsedOrigin = extensionBase ? new URL(extensionBase).origin : '';
-        if (/^(?:chrome-extension|moz-extension):\/\//i.test(parsedOrigin)) origin = parsedOrigin;
+        if (/^(?:chrome-extension|moz-extension|safari-web-extension):\/\//i.test(parsedOrigin)) origin = parsedOrigin;
       } catch { /* browser does not expose a supported extension origin */ }
-      const browserName = /Firefox\//i.test(global.navigator?.userAgent || '') ? 'firefox' : 'chromium';
+      const browserName = /^moz-extension:\/\//i.test(origin) ? 'firefox'
+        : /^safari-web-extension:\/\//i.test(origin) ? 'safari'
+        : 'chromium';
+      const originToAllow = browserName === 'safari' ? 'safari-web-extension://*' : origin;
       const platformInfo = [
         global.navigator?.userAgentData?.platform,
         global.navigator?.platform,
@@ -143,10 +146,10 @@
         note.hidden = !note.dataset.browser.split(/\s+/).includes(browserName);
       }
       for (const card of document.querySelectorAll('.ollama-origin-instructions')) {
-        card.hidden = platform === 'windows' && browserName !== 'firefox';
+        card.hidden = platform === 'windows' && browserName === 'chromium';
       }
-      if (originNode) originNode.textContent = origin || 'Unavailable';
-      if (copyOriginButton) copyOriginButton.disabled = !origin;
+      if (originNode) originNode.textContent = originToAllow || 'Unavailable';
+      if (copyOriginButton) copyOriginButton.disabled = !originToAllow;
       const setHelperStatus = key => {
         if (!helperStatus) return;
         helperStatus.dataset.messageKey = key;
@@ -155,12 +158,12 @@
       };
 
       copyOriginButton?.addEventListener('click', async () => {
-        if (!origin) {
+        if (!originToAllow) {
           setHelperStatus('setupOriginUnavailable');
           return;
         }
         try {
-          await global.navigator.clipboard.writeText(origin);
+          await global.navigator.clipboard.writeText(originToAllow);
           setHelperStatus('setupOriginCopied');
         } catch {
           setHelperStatus('setupOriginCopyFailed');

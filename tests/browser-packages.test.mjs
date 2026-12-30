@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('Firefox and Safari packages have browser-specific Manifest V3 backgrounds', async () => {
+  const output = await mkdtemp(path.join(os.tmpdir(), 'tazino-browser-build-'));
+  try {
+    const build = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-browser-packages.mjs'), output], { encoding: 'utf8' });
+    assert.equal(build.status, 0, build.stderr || build.stdout);
+    const expected = ['migration.js', 'text-utils.js', 'translation-prompts.js', 'background.js'];
+    for (const browser of ['firefox', 'safari']) {
+      const folder = path.join(output, browser);
+      const manifest = JSON.parse(await readFile(path.join(folder, 'manifest.json'), 'utf8'));
+      assert.equal(manifest.manifest_version, 3);
+      assert.deepEqual(manifest.background.scripts, expected);
+      assert.equal(manifest.background.persistent, false);
+      assert.equal(manifest.background.service_worker, undefined);
+      assert.equal(manifest.key, undefined);
+      assert.equal(manifest.minimum_chrome_version, undefined);
+      assert.ok((await readFile(path.join(folder, 'background.js'), 'utf8')).length > 0);
+    }
+    const firefox = JSON.parse(await readFile(path.join(output, 'firefox', 'manifest.json'), 'utf8'));
+    assert.equal(firefox.browser_specific_settings.gecko.id, 'tazino-translator@ali.des.ai');
+    const safari = JSON.parse(await readFile(path.join(output, 'safari', 'manifest.json'), 'utf8'));
+    assert.equal(safari.browser_specific_settings.safari.strict_min_version, '16.4');
+  } finally { await rm(output, { recursive: true, force: true }); }
+});

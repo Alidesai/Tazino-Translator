@@ -151,7 +151,9 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(setup, /data-os="mac"/);
   assert.match(setup, /data-os="linux"/);
   assert.match(pages, /note\.hidden = !note\.dataset\.os\.split/);
-  assert.match(pages, /card\.hidden = platform === 'windows' && browserName !== 'firefox'/);
+  assert.match(pages, /card\.hidden = platform === 'windows' && browserName === 'chromium'/);
+  assert.match(pages, /safari-web-extension/);
+  assert.match(pages, /moz-extension/);
   assert.match(pages, /copyOriginButton\.disabled = !origin/);
   assert.doesNotMatch(pages, /downloadHelperButton|buildWindowsOllamaHelper|Tazino_Ollama_Access\.bat/);
 });
