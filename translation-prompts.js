@@ -54,7 +54,6 @@ const HY_MT3_INSTRUCTIONS = Object.freeze({
   global.TAZINO_PROMPTS = Object.freeze({
     SYSTEM_PROMPTS,
     HY_MT3_INSTRUCTIONS,
-    SHORT_INSTRUCTIONS,
     getTranslationInstruction
   });
 })(globalThis);
