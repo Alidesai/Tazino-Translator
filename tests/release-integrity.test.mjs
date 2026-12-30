@@ -525,3 +525,17 @@ test('Windows setup assistant visibly distinguishes itself from the Chrome exten
   assert.match(gui, /FlatAppearance\.MouseOverBackColor/);
   assert.match(gui, /FlatAppearance\.MouseDownBackColor/);
 });
+
+
+test('publishing a new version removes older public releases but preserves their Git tags', async () => {
+  const workflow = await read('.github/workflows/release.yml');
+  const cleanupStart = workflow.indexOf('      - name: Remove superseded public releases');
+  const metadataStart = workflow.indexOf('      - name: Publish update metadata after the release is available', cleanupStart);
+  assert.ok(cleanupStart >= 0 && metadataStart > cleanupStart, 'release cleanup must run after publishing and before update metadata');
+  const cleanup = workflow.slice(cleanupStart, metadataStart);
+  assert.ok(cleanup.includes("if: ${{ steps.version.outputs.publish_release == \'true\' }}"));
+  assert.ok(cleanup.includes('gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq \'.[].tagName\''));
+  assert.ok(cleanup.includes('[[ -z "$old_tag" || "$old_tag" == "$TAG" ]] '));
+  assert.ok(cleanup.includes('gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes'));
+  assert.doesNotMatch(cleanup, /--cleanup-tag/, 'historical Git tags must not be deleted');
+});

@@ -157,3 +157,12 @@ test('the creator-written Persian About introduction remains intact', async () =
   assert.ok(about.includes(expected), 'the creator-written Persian introduction must not be rewritten');
   assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install the Chrome extension or Ollama/);
 });
+
+
+test('release links consistently describe that only the newest public release is retained', async () => {
+  for (const file of ['README.md', 'guide.html', 'setup.html', 'about.html']) {
+    const source = await read(file);
+    assert.match(source, /فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود/, file + ' Persian release-retention statement');
+    assert.match(source, /Only the latest published version is retained/, file + ' English release-retention statement');
+  }
+});

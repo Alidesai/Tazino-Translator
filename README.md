@@ -1,4 +1,4 @@
-# تازینو | Tazino Translator 1.0.3
+# تازینو | Tazino Translator 1.0.4
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -59,7 +59,7 @@
 5. Chrome را باز کنید، به `chrome://extensions` بروید و روی **Reload** کارت تازینو بزنید.
 6. نسخهٔ نمایش‌داده‌شده را بررسی کنید.
 
-نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. می‌توانید نسخه‌های منتشرشده را از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) نیز ببینید.
+نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. در صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود.
 
 ## استفادهٔ روزمره
 
@@ -166,7 +166,7 @@ When a new-version notice appears:
 5. Reopen Chrome, open `chrome://extensions`, and click **Reload** on the Tazino card.
 6. Check the displayed version.
 
-Installation is not automatic. If the internet is unavailable or the GitHub check fails, translation and other local features continue to work. You can also visit the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) to view published versions.
+Installation is not automatic. If the internet is unavailable or the GitHub check fails, translation and other local features continue to work. Only the latest published version is retained on the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases).
 
 ## Local connection architecture
 
