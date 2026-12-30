@@ -110,7 +110,7 @@
       <ul>
         <li><strong>توقف:</strong> هنگام ترجمه، همان دکمهٔ اصلی درخواست را لغو می‌کند. تا وقتی درخواست فعال است، متن اصلی فقط‌خواندنی است؛ برای ویرایش، ابتدا ترجمه را متوقف کنید.</li>
         <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
-        <li><strong>تاریخچه:</strong> ترجمه‌های کامل در فضای محلی و پایدار مرورگر ذخیره می‌شوند؛ با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شوند. سقف حجمی آن حدود ۴ مگابایت است تا فضای ذخیره‌سازی مرورگر بیش از حد مصرف نشود. می‌توانید تاریخچه را از داخل تازینو پاک کنید.</li>
+        <li><strong>تاریخچه:</strong> ترجمه‌های کامل در فضای محلی و پایدار مرورگر ذخیره می‌شوند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز باقی می‌مانند. سقف تاریخچه تا ۸۰٪ سهمیهٔ محلی اعلام‌شدهٔ همان مرورگر است؛ موارد منقضی‌شده هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند. پاک‌کردن دستی هم در دسترس است.</li>
         <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
         <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. خروجی در حال دریافت به‌صورت دوره‌ای در پیش‌نویس Popup ذخیره و در بازکردن دوباره، با وضعیت ناقص بازیابی می‌شود. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
       </ul>
@@ -127,7 +127,7 @@
       <ul>
         <li><strong>Stop:</strong> the main button cancels the current request while it is running. The source field is read-only during translation; stop the request before editing the source.</li>
         <li><strong>Copy:</strong> copies the result to your clipboard.</li>
-        <li><strong>History:</strong> completed translations are stored in persistent local extension storage and survive browser restarts and extension updates. A conservative 4 MiB budget prevents history from consuming excessive browser storage. You can clear it inside Tazino.</li>
+        <li><strong>History:</strong> completed translations are stored in persistent local extension storage, survive browser restarts, and expire after 90 days. The history budget uses up to 80% of the browser-reported local quota; expired entries are removed when the extension or history is opened. You can also clear history manually.</li>
         <li><strong>Clear:</strong> removes the current text and result.</li>
         <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. The popup periodically saves in-progress output in its draft and restores it as incomplete when reopened. Retry starts again from the original source. Only completed translations are saved in history.</li>
       </ul>

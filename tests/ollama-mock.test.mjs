@@ -146,7 +146,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
   };
   vm.createContext(context);
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, fitHistoryToStorageBudget, HISTORY_STORAGE_LIMIT_BYTES };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -495,13 +495,13 @@ test('a replaced page-selection request cannot publish a stale completion while 
 test('clearing history removes persistent history and old session copies', async () => {
   const env = await makeEnvironment();
   env.session.values.tazinoHistory = [
-    { id: 'session-entry', text: 'Current history', target: 'fa', translation: 'سابقهٔ فعلی', ts: 1 }
+    { id: 'session-entry', text: 'Current history', target: 'fa', translation: 'سابقهٔ فعلی', ts: Date.now() - 1000 }
   ];
   env.local.values.tazinoHistory = [
-    { id: 'current-backup', text: 'Current backup', target: 'fa', translation: 'پشتیبان فعلی', ts: 2 }
+    { id: 'current-backup', text: 'Current backup', target: 'fa', translation: 'پشتیبان فعلی', ts: Date.now() - 2000 }
   ];
   env.local.values.tarjomanHistory = [
-    { id: 'legacy-backup', text: 'Legacy backup', target: 'en', translation: 'Old history', ts: 3 }
+    { id: 'legacy-backup', text: 'Legacy backup', target: 'en', translation: 'Old history', ts: Date.now() - 3000 }
   ];
   const result = await env.send({ type: 'TAZINO_CLEAR_HISTORY' });
   assert.equal(result.ok, true);
@@ -514,11 +514,11 @@ test('legacy history migrates to persistent storage and is not limited to 15 ent
   const env = await makeEnvironment();
   env.session.values.tazinoHistory = Array.from({ length: 20 }, (_, index) => ({
     id: 'session-' + index, text: 'Session source ' + index, target: 'fa',
-    translation: 'Session result ' + index, ts: 1000 - index
+    translation: 'Session result ' + index, ts: Date.now() - index * 1000
   }));
   env.local.values.tarjomanHistory = [
-    { id: 'legacy-duplicate', text: 'Session source 0', target: 'fa', translation: 'Duplicate', ts: 1000 },
-    { id: 'legacy-older', text: 'Legacy only', target: 'en', translation: 'Older result', ts: 1 }
+    { id: 'legacy-duplicate', text: 'Session source 0', target: 'fa', translation: 'Duplicate', ts: Date.now() - 1000 },
+    { id: 'legacy-older', text: 'Legacy only', target: 'en', translation: 'Older result', ts: Date.now() - 2000 }
   ];
   const first = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(first.ok, true);
@@ -534,7 +534,7 @@ test('legacy history migrates to persistent storage and is not limited to 15 ent
 test('history still loads when the browser does not expose storage.session', async () => {
   const env = await makeEnvironment({ sessionStorage: false });
   env.local.values.tazinoHistory = [
-    { id: 'persistent', text: 'Survives', target: 'fa', translation: 'ماندگار', ts: 10 }
+    { id: 'persistent', text: 'Survives', target: 'fa', translation: 'ماندگار', ts: Date.now() - 1000 }
   ];
   const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(result.ok, true);
@@ -547,19 +547,36 @@ test('history uses a storage-size budget instead of a fixed item count', async (
   const largeText = 'x'.repeat(900000);
   const items = [0, 1, 2].map(index => ({
     id: 'large-' + index, text: largeText + index, target: 'fa',
-    translation: 'result', ts: 100 - index
+    translation: 'result', ts: Date.now() - index * 1000
   }));
   const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(items);
   assert.equal(kept.length, 2);
   assert.ok(env.context.__tazinoTest.HISTORY_STORAGE_LIMIT_BYTES <= 4 * 1024 * 1024);
 });
 
+
+test('history entries expire after 90 days and cleanup is persisted', async () => {
+  const env = await makeEnvironment();
+  const now = Date.now();
+  env.local.values.tazinoHistory = [
+    { id: 'fresh', text: 'recent source', target: 'fa', translation: 'تازه', ts: now - 89 * 24 * 60 * 60 * 1000 },
+    { id: 'expired', text: 'old source', target: 'fa', translation: 'قدیمی', ts: now - 91 * 24 * 60 * 60 * 1000 },
+    { id: 'future', text: 'future source', target: 'fa', translation: 'آینده', ts: now + 60 * 60 * 1000 }
+  ];
+
+  const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.history.map(item => item.id))), ['fresh']);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['fresh']);
+  assert.equal(env.context.__tazinoTest.HISTORY_RETENTION_MS, 90 * 24 * 60 * 60 * 1000);
+});
+
 test('deleting one persistent history item leaves other translations intact', async () => {
   const env = await makeEnvironment();
   env.local.values.tazinoHistory = [
-    { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 3 },
-    { id: 'keep-one', text: 'keep-one', target: 'fa', translation: 'باقی بماند', ts: 2 },
-    { id: 'keep-two', text: 'keep-two', target: 'en', translation: 'Keep', ts: 1 }
+    { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: Date.now() - 3000 },
+    { id: 'keep-one', text: 'keep-one', target: 'fa', translation: 'باقی بماند', ts: Date.now() - 2000 },
+    { id: 'keep-two', text: 'keep-two', target: 'en', translation: 'Keep', ts: Date.now() - 1000 }
   ];
   const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
   assert.equal(result.ok, true);
@@ -570,8 +587,8 @@ test('deleting one persistent history item leaves other translations intact', as
 test('failed history deletion preserves the saved list', async () => {
   const env = await makeEnvironment();
   env.local.values.tazinoHistory = [
-    { id: 'keep-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: 1 },
-    { id: 'keep-other', text: 'keep-me', target: 'en', translation: 'Keep', ts: 2 }
+    { id: 'keep-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: Date.now() - 1000 },
+    { id: 'keep-other', text: 'keep-me', target: 'en', translation: 'Keep', ts: Date.now() - 2000 }
   ];
   const originalLocalSet = env.local.set.bind(env.local);
   env.local.set = async () => { throw new Error('Injected history storage failure.'); };

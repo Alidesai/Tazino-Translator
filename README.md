@@ -12,7 +12,7 @@
 - **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
 - **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است.
 - **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
-- **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه خودتان ذخیره می‌شوند و با بستن مرورگر یا راه‌اندازی دوبارهٔ افزونه پاک نمی‌شوند؛ فضای تاریخچه تا حدود ۴ مگابایت محدود است تا سهمیهٔ ذخیره‌سازی مرورگر حفظ شود.
+- **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما باقی می‌مانند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز نگهداری می‌شوند. سقف تاریخچه متناسب با سهمیهٔ همان مرورگر است و تا ۸۰٪ فضای محلی اعلام‌شده را مصرف می‌کند؛ موارد منقضی هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند.
 
 اگر جریان ترجمه با خطا قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. هنگام ترجمه در پنجرهٔ افزونه، متن اصلی موقتاً فقط‌خواندنی می‌شود تا با تغییر آن، خروجی درخواست قبلی با متن تازه اشتباه نشود؛ برای ویرایش، ابتدا ترجمه را متوقف کنید. خروجی دریافتی در پیش‌نویس پنجره به‌صورت دوره‌ای ذخیره می‌شود و اگر Popup دوباره باز شود، به‌عنوان نتیجهٔ ناقص بازیابی خواهد شد. دکمهٔ تلاش دوباره ترجمه را از متن اصلی آغاز می‌کند و ادامهٔ خودکار از نقطهٔ قطع‌شده نیست. فقط ترجمه‌های کامل وارد تاریخچه می‌شوند.
 
@@ -129,7 +129,7 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
 - **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English.
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
-- **Persistent history:** completed translations stay in local extension storage across browser restarts and extension updates, with a conservative 4 MiB history budget to protect browser storage.
+- **Persistent history:** completed translations survive browser restarts and are retained for up to 90 days. The history budget adapts to the browser's reported local-storage quota and uses up to 80% of it; expired entries are pruned when the extension or history is opened.
 
 If a stream is interrupted by an error, the received portion is preserved and can be copied. While the popup is translating, the source field is temporarily read-only so the streamed result cannot become detached from its original text; stop the request before editing. The popup periodically saves the received output in its draft and restores it as incomplete if the popup is reopened. Retry starts a fresh translation from the original source; it does not resume from the interruption point. Only completed translations are added to history.
 

@@ -18,8 +18,13 @@ const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 const MENU_ID = 'tazino-translate-selection';
 const MAX_INPUT_CHARS = 60000;
 const HISTORY_KEY = 'tazinoHistory';
-// Leave most of the browser's local extension-storage quota available for settings and metadata.
-const HISTORY_STORAGE_LIMIT_BYTES = 4 * 1024 * 1024;
+const HISTORY_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+const HISTORY_STORAGE_QUOTA_BYTES = Number(chrome.storage?.local?.QUOTA_BYTES);
+const HISTORY_STORAGE_LIMIT_BYTES = Math.floor(
+  (Number.isFinite(HISTORY_STORAGE_QUOTA_BYTES) && HISTORY_STORAGE_QUOTA_BYTES > 0
+    ? HISTORY_STORAGE_QUOTA_BYTES
+    : 5 * 1024 * 1024) * 0.8
+);
 const DEFAULT_SETTINGS = Object.freeze({
   endpoint: 'http://127.0.0.1:11434',
   model: 'Hy-MT3-1.8B-Q8_0:latest',
@@ -1011,6 +1016,17 @@ function fitHistoryToStorageBudget(history) {
   return kept;
 }
 
+function isRecentHistoryEntry(item, now = Date.now()) {
+  const timestamp = Number(item?.ts);
+  return Number.isFinite(timestamp) && timestamp > 0 &&
+    timestamp >= now - HISTORY_RETENTION_MS &&
+    timestamp <= now + 5 * 60 * 1000;
+}
+
+function pruneExpiredHistory(history, now = Date.now()) {
+  return history.filter(item => isRecentHistoryEntry(item, now));
+}
+
 function normalizeHistoryEntry(item, index) {
   const text = typeof item?.text === 'string' ? item.text : '';
   if (!text) return null;
@@ -1039,7 +1055,7 @@ async function readHistoryRaw() {
     const data = await store.get(HISTORY_KEY);
     const raw = data?.[HISTORY_KEY];
     if (!Array.isArray(raw)) return [];
-    const normalized = raw.map(normalizeHistoryEntry).filter(Boolean);
+    const normalized = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean));
     const seen = new Set();
     const unique = normalized.filter(item => {
       const identity = JSON.stringify([item.target, item.text]);

@@ -16,7 +16,7 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های مربوط به نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود و سقف حجمی آن حدود ۴ مگابایت است؛ با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل افزونه پاک کرد.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود، با بستن مرورگر پاک نمی‌شود و پس از ۹۰ روز منقضی می‌شود. سقف آن تا ۸۰٪ سهمیهٔ محلی اعلام‌شدهٔ مرورگر است؛ موارد منقضی هنگام راه‌اندازی افزونه یا بازکردن تاریخچه حذف می‌شوند. کاربر می‌تواند تاریخچه را زودتر هم پاک کند.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### بررسی نسخهٔ جدید
@@ -25,7 +25,7 @@
 این داده‌ها در فضای ذخیره‌سازی مرورگر روی دستگاه شما قرار دارند و به سازندهٔ تازینو ارسال نمی‌شوند.
 
 ### پاک کردن اطلاعات
-متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار فقط با اقدام کاربر یا حذف داده‌های افزونه پاک می‌شود. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
+متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار پس از ۹۰ روز منقضی می‌شود و می‌توان آن را زودتر هم به‌صورت دستی پاک کرد. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
 
 ## English
 
@@ -41,7 +41,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage with a conservative 4 MiB budget; it survives browser restarts and extension updates. You can clear history inside the extension.
+- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage, survives browser restarts, and expires after 90 days. Its budget uses up to 80% of the local quota reported by the current browser; expired entries are removed when the extension starts or history is opened. You can also clear history earlier inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Update checks
@@ -50,4 +50,4 @@ When the popup opens, Tazino checks a public GitHub update-metadata file normall
 This information stays in the browser's storage on your device and is not sent to the Tazino developer.
 
 ### Deleting information
-Use the Clear button to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. You can remove saved settings by clearing the extension's data in your browser.
+Use the Clear button to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. Completed history expires after 90 days and can also be cleared manually. You can remove saved settings by clearing the extension's data in your browser.
