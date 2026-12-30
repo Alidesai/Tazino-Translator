@@ -1,8 +1,8 @@
-# تازینو | Tazino Translator 1.0.5
+# تازینو | Tazino Translator 1.0.4
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
-تازینو افزونه‌ای برای مرورگرهای سازگار با WebExtensions است تا متن‌های انگلیسی و فارسی را راحت‌تر بخوانید، داستان و رمان دنبال کنید یا با چت‌بات‌هایی گفتگو کنید که فارسی را خوب پشتیبانی نمی‌کنند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
+تازینو افزونه‌ای برای مرورگرهای مبتنی بر Chromium است تا متن‌های انگلیسی و فارسی را راحت‌تر بخوانید، داستان و رمان دنبال کنید یا با چت‌بات‌هایی گفتگو کنید که فارسی را خوب پشتیبانی نمی‌کنند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
 
 با مدل محلی پیش‌فرض، ترجمه روی دستگاه خودتان انجام می‌شود. بعد از نصب Ollama و مدل، برای ترجمه به اینترنت نیاز ندارید.
 
@@ -20,7 +20,7 @@
 
 ## چه چیزهایی لازم دارید؟
 
-- Chrome 119+، Microsoft Edge، Brave، Opera یا مرورگر Chromium سازگار؛ برای Firefox از بستهٔ مخصوص Firefox استفاده کنید.
+- Chrome 119+، Microsoft Edge، Brave، Opera یا مرورگر سازگار با Chromium. بستهٔ Firefox در این نسخه ارائه نمی‌شود.
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
@@ -33,7 +33,7 @@
 ### کدام فایل را دریافت کنم؟
 
 - **Chrome، Edge، Brave، Opera و مرورگرهای Chromium:** فایل اصلی با نام `Tazino-Translator-1.0.5.zip`.
-- **Firefox:** فایل جداگانه با پسوند `-Firefox.zip`؛ این بسته Manifest مخصوص Firefox دارد.
+- **Firefox:** در این نسخه بستهٔ نصب Firefox ارائه نمی‌شود.
 - **Safari:** در این نسخه بستهٔ نصب Safari ارائه نمی‌شود. Safari به برنامهٔ میزبان ساخته‌شده با Xcode و فرایند امضای اپل نیاز دارد.
 
 ### ترتیب راه‌اندازی
@@ -45,11 +45,11 @@
    - Edge: آدرس `edge://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
    - Brave: آدرس `brave://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
    - Opera: آدرس `opera://extensions` را باز کنید، Developer Mode را روشن و **Load Unpacked Extension** را انتخاب کنید.
-   - Firefox: آدرس `about:debugging#/runtime/this-firefox` را باز کنید، **Load Temporary Add-on** را بزنید و فایل `manifest.json` داخل پوشهٔ بستهٔ Firefox را انتخاب کنید. این روش موقت است و با بستن و بازکردن Firefox افزونه حذف می‌شود. نصب دائمی در Firefox به بستهٔ XPI امضاشده توسط Mozilla نیاز دارد؛ این XPI هنوز منتشر نشده است.
+   - Firefox: بستهٔ سازگار با Firefox در این نسخه ارائه نشده است؛ بستهٔ Chromium را در Firefox بارگذاری نکنید.
 
-برای مرورگرهای Chromium، پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید. برای Firefox نیز حتماً از بستهٔ Firefox استفاده کنید، نه بستهٔ اصلی Chromium.
+پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید.
 
-۳. **آماده‌سازی اتصال و مدل در Windows برای مرورگرهای Chromium:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ ثابت این نسخه را اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این ابزار افزونه یا Ollama را نصب نمی‌کند و برای Firefox کاربرد ندارد.
+۳. **آماده‌سازی اتصال و مدل در Windows برای مرورگرهای Chromium:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ ثابت این نسخه را اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این ابزار افزونهٔ Chrome را نصب نمی‌کند و Ollama را هم نصب نمی‌کند و برای Firefox کاربرد ندارد.
 
 ۴. **Firefox در هر سیستم‌عامل، یا Chromium در macOS/Linux:** صفحهٔ راه‌اندازی را از داخل افزونه باز کنید و مبدأ دقیق نمایش‌داده‌شده را به `OLLAMA_ORIGINS` اضافه کنید. مقدارهای قبلی را حفظ کنید و از wildcard عمومی استفاده نکنید. راهنمای رسمی در [Ollama FAQ](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) است.
 
@@ -66,7 +66,7 @@
 2. ZIP همان نسخه را دریافت و در یک پوشهٔ موقت استخراج کنید.
 3. Chrome را کاملاً ببندید و از پوشهٔ فعلی نصب تازینو نسخهٔ پشتیبان بسازید.
 4. محتویات پوشهٔ نسخهٔ جدید را در همان پوشهٔ اصلی نصب جایگزین کنید؛ خود پوشه را جابه‌جا یا حذف نکنید و `manifest.json` باید مستقیماً در ریشهٔ آن باشد.
-5. صفحهٔ مدیریت افزونه‌های همان مرورگر را باز کنید و روی **Reload** کارت تازینو بزنید. در Firefox باید بستهٔ موقت را دوباره از صفحهٔ `about:debugging` بارگذاری کنید.
+5. صفحهٔ مدیریت افزونه‌های همان مرورگر را باز کنید و روی **Reload** کارت تازینو بزنید. Firefox در این نسخه بستهٔ نصب ندارد.
 6. نسخهٔ نمایش‌داده‌شده را بررسی کنید.
 
 نصب خودکار انجام نمی‌شود. اگر اینترنت در دسترس نباشد یا بررسی GitHub شکست بخورد، ترجمه و سایر قابلیت‌های محلی مختل نمی‌شوند. در صفحهٔ [Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) فقط آخرین نسخهٔ منتشرشده نگه داشته می‌شود.
@@ -77,7 +77,7 @@
 - **پنجرهٔ افزونه:** روی آیکن تازینو کلیک کنید، متن را وارد کنید و جهت ترجمه را انتخاب کنید.
 - **میانبر پنجره:** `Ctrl + Enter` ترجمه را شروع می‌کند؛ هنگام ترجمه دوباره آن را بزنید تا متوقف شود.
 - **متن بلند:** سقف ورودی ۶۰ هزار نویسه است. اندازهٔ هر بخش حداکثر ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است. اگر مدل به سقف خروجی برسد، ممکن است نتیجه ناقص باشد.
-- **تاریخچه:** حداکثر ۱۵ ترجمهٔ کامل اخیر در نشست فعلی Chrome نگهداری می‌شود.
+- **تاریخچه:** ترجمه‌های کامل در فضای ذخیره‌سازی محلی و ماندگار افزونه نگهداری می‌شوند؛ سقف حجمی محافظه‌کارانه حدود ۴ مگابایت است و نمایش تاریخچه در پنجره به‌صورت صفحه‌ای انجام می‌شود.
 
 ## اتصال محلی و سازوکار فنی
 
@@ -95,7 +95,7 @@
 
 با مدل محلی پیش‌فرض، متن برای پردازش به Ollama روی همان دستگاه فرستاده می‌شود و سرور تازینو آن را دریافت نمی‌کند. اگر در Ollama یک مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، متن ممکن است برای پردازش به آن سرویس‌دهنده ارسال شود؛ سیاست حریم خصوصی همان سرویس اعمال می‌شود.
 
-تنظیمات در فضای ذخیره‌سازی محلی افزونه و پیش‌نویس (شامل وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی) و حداکثر ۱۵ ترجمهٔ اخیر در فضای نشست Chrome نگهداری می‌شوند. این داده‌ها ممکن است با پایان نشست Chrome یا راه‌اندازی دوباره/به‌روزرسانی افزونه پاک شوند؛ تاریخچه را هم می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
+تنظیمات در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند. پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ جاری در فضای نشست مرورگر ذخیره می‌شود و ممکن است با پایان نشست پاک شود؛ اما تاریخچهٔ ترجمه‌های کامل در فضای محلی و ماندگار افزونه با سقف حجمی حدود ۴ مگابایت ذخیره می‌شود و با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
 
 ## تماس و پشتیبانی
 
@@ -107,7 +107,7 @@
 
 ## مجوز پروژه و اجزای شخص ثالث
 
-کد و فایل‌های اصلی پروژهٔ تازینو تحت [مجوز Apache 2.0](LICENSE) ارائه می‌شوند. استفادهٔ تجاری و غیرتجاری، تغییر و بازنشر مجاز است؛ در نسخه‌های توزیع‌شده باید متن مجوز و اطلاعیهٔ انتساب پروژه حفظ شوند. جزئیات انتساب در [NOTICE](NOTICE) آمده است. اجزای شخص ثالث مجوزهای جداگانهٔ خود را دارند؛ از جمله فونت Vazirmatn با مجوز OFL در `assets/fonts/OFL.txt`.
+کد و فایل‌های اصلی پروژهٔ تازینو تحت [مجوز PolyForm Noncommercial License 1.0.0](LICENSE) ارائه می‌شوند. استفاده فقط برای اهداف غیرتجاریِ مجاز در متن مجوز امکان‌پذیر است؛ این مجوز اجازهٔ استفادهٔ تجاری نمی‌دهد. هنگام بازتوزیع باید متن مجوز و اطلاعیهٔ حق‌نشر همراه نسخه حفظ شوند. اجزای شخص ثالث مجوزهای جداگانهٔ خود را دارند؛ از جمله فونت Vazirmatn با مجوز OFL در `assets/fonts/OFL.txt`.
 
 ## انتساب مدل پیش‌فرض
 
@@ -119,7 +119,7 @@
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
-Tazino is a cross-browser WebExtensions add-on for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
+Tazino is a Chromium-based browser extension for reading English and Persian more comfortably. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
 
 With the default local model, translation runs on your own computer. After Ollama and the model are installed, you can translate offline.
 
@@ -137,7 +137,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 ## Requirements
 
-- Chrome 119+, Microsoft Edge, Brave, Opera, or another compatible Chromium browser. Firefox uses the separate Firefox package.
+- Chrome 119+, Microsoft Edge, Brave, Opera, or another compatible Chromium browser. A Firefox package is not provided in this version.
 - [Ollama](https://ollama.com/download), installed and running on your computer.
 - The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
 
@@ -150,7 +150,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 ### Which package should I download?
 
 - **Chrome, Edge, Brave, Opera, and compatible Chromium browsers:** `Tazino-Translator-1.0.5.zip`.
-- **Firefox:** the separate `-Firefox.zip` package, which contains a Firefox-specific Manifest V3 file.
+- **Firefox:** no Firefox installation package is provided in this version.
 - **Safari:** a Safari installable package is not included in this release. Safari requires a containing Xcode app and Apple's signing/distribution process.
 
 ### First-time setup
@@ -162,13 +162,13 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
    - Edge: open `edge://extensions`, enable Developer mode, and choose **Load unpacked**.
    - Brave: open `brave://extensions`, enable Developer mode, and choose **Load unpacked**.
    - Opera: open `opera://extensions`, enable Developer Mode, and choose **Load Unpacked Extension**.
-   - Firefox: open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the `manifest.json` file from the extracted Firefox package. This is temporary and the add-on is removed when Firefox restarts. Permanent Firefox installation requires an XPI signed by Mozilla; one is not published yet.
+   - Firefox: a Firefox-compatible package is not provided in this version. Do not load the Chromium package in Firefox.
 
-For Chromium browsers, choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder. Firefox must use the Firefox-specific package, not the Chromium ZIP.
+Choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder.
 
 3. **Prepare Ollama access and the model on Windows (Chromium browsers only):** run **Tazino Setup.exe** from the extracted folder. The assistant configures this build's fixed Chromium extension origin and can prepare the official model. It does not install the extension or Ollama and does not configure Firefox.
 
-4. **Firefox on any OS, or Chromium on macOS/Linux:** open Tazino's Setup page inside the extension and add the exact origin shown there to `OLLAMA_ORIGINS`. Preserve existing values and do not use a broad wildcard. See the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
+4. **Chromium on macOS/Linux:** open Tazino's Setup page inside the extension and add the exact origin shown there to `OLLAMA_ORIGINS`. Preserve existing values and do not use a broad wildcard. See the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
 
 5. **Check the connection:** fully quit and reopen Ollama, then refresh Tazino's connection status. Translation is ready when Ollama responds and the selected model is found.
 
@@ -214,6 +214,6 @@ Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/d
 
 ## Project license and third-party components
 
-Tazino's original project code and materials are provided under the [Apache License 2.0](LICENSE). Commercial and noncommercial use, modification, redistribution, and inclusion in other software are permitted under its terms. Preserve the license and the project's attribution notice in distributed copies; see [NOTICE](NOTICE). Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
+Tazino's original project code and materials are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE). Use is limited to the noncommercial purposes permitted by that license; commercial use is not granted. Redistributed copies must retain the license and its required copyright notice. Third-party components retain their own separate terms, including the Vazirmatn font under the OFL license in `assets/fonts/OFL.txt`.
 
 The default model is Tencent [Hy-MT3-1.8B-Q8_0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Model weights are not bundled with Tazino; users download and register them in Ollama separately. The model's license and conditions are set by its publisher and are separate from Tazino's project license.

@@ -151,7 +151,7 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(setup, /data-os="mac"/);
   assert.match(setup, /data-os="linux"/);
   assert.match(pages, /note\.hidden = !note\.dataset\.os\.split/);
-  assert.match(pages, /card\.hidden = platform === 'windows' \|\| platform === 'other'/);
+  assert.match(pages, /card\.hidden = platform === 'windows' && browserName !== 'firefox'/);
   assert.match(pages, /copyOriginButton\.disabled = !origin/);
   assert.doesNotMatch(pages, /downloadHelperButton|buildWindowsOllamaHelper|Tazino_Ollama_Access\.bat/);
 });
@@ -291,7 +291,7 @@ test('one shared release-files manifest drives both test and release ZIP creatio
 test('both privacy pages list only data the current extension actually stores', async () => {
   for (const privacy of [await read('PRIVACY.md'), await read('privacy.html')]) {
     assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
-    assert.match(privacy, /15 recent translations|۱۵ ترجمهٔ اخیر/);
+    assert.match(privacy, /4 MiB|۴ مگابایت/);
     assert.match(privacy, /GitHub may receive your IP address|GitHub ممکن است IP/);
   }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
@@ -414,7 +414,9 @@ test('public documentation stays factual, concise, and license-consistent', asyn
   const readme = await read('README.md');
   const about = await read('about.html');
   assert.ok(readme.includes('PolyForm Noncommercial License 1.0.0'));
+  assert.doesNotMatch(readme, /Apache License|Apache 2\.0|NOTICE/);
   assert.ok(about.includes('PolyForm Noncommercial License 1.0.0'));
+  assert.doesNotMatch(about, /Apache License|Apache 2\.0|NOTICE/);
   assert.doesNotMatch(readme, /Tazino_Translator/);
   assert.doesNotMatch(about, /Tazino_Translator/);
   assert.doesNotMatch(readme, /after the repository becomes public|پس از عمومی‌شدن مخزن/i);

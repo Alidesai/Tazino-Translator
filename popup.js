@@ -1206,7 +1206,7 @@ function bindEvents() {
 
   if (chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'session' && changes[HISTORY_KEY]) {
+      if (area === 'local' && changes[HISTORY_KEY]) {
         const next = changes[HISTORY_KEY].newValue;
         renderHistory(Array.isArray(next) ? next : []);
       }

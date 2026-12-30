@@ -16,7 +16,7 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های مربوط به نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود و سقف حجمی آن حدود ۴ مگابایت است؛ با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل افزونه پاک کرد.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود و سقف حجمی آن حدود ۴ مگابایت است؛ با بستن مرورگر یا به‌روزرسانی افزونه پاک نمی‌شود. تاریخچه را می‌توان از داخل افزونه پاک کرد.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### بررسی نسخهٔ جدید
@@ -41,7 +41,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft and the completeness status of its current result are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage with a conservative 4 MiB budget; it survives browser restarts and extension updates. You can clear history inside the extension.
+- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage with a conservative 4 MiB budget; it survives browser restarts and extension updates. You can clear history inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Update checks
@@ -50,4 +50,4 @@ When the popup opens, Tazino checks a public GitHub update-metadata file normall
 This information stays in the browser's storage on your device and is not sent to the Tazino developer.
 
 ### Deleting information
-Use the Clear button to remove the current text and result; history has its own clear action. Session data may be cleared when the Chrome session ends or the extension is restarted or updated. You can remove saved settings by clearing the extension's data in your browser.
+Use the Clear button to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. You can remove saved settings by clearing the extension's data in your browser.

@@ -563,8 +563,8 @@ test('deleting one persistent history item leaves other translations intact', as
   ];
   const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
   assert.equal(result.ok, true);
-  assert.deepEqual(result.history.map(item => item.id), ['keep-one', 'keep-two']);
-  assert.deepEqual(env.local.values.tazinoHistory.map(item => item.id), ['keep-one', 'keep-two']);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.history.map(item => item.id))), ['keep-one', 'keep-two']);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['keep-one', 'keep-two']);
 });
 
 test('failed history deletion preserves the saved list', async () => {

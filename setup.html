@@ -81,9 +81,9 @@
         <li><strong>Edge:</strong> <code>edge://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
         <li><strong>Brave:</strong> <code>brave://extensions</code> ← روشن‌کردن Developer mode ← <strong>Load unpacked</strong>.</li>
         <li><strong>Opera:</strong> <code>opera://extensions</code> ← روشن‌کردن Developer Mode ← <strong>Load Unpacked Extension</strong>.</li>
-        <li><strong>Firefox:</strong> بستهٔ مخصوص Firefox را بگیرید، به <code>about:debugging#/runtime/this-firefox</code> بروید، <strong>Load Temporary Add-on</strong> را بزنید و `manifest.json` همان بسته را انتخاب کنید. این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود؛ نصب دائمی نیازمند XPI امضاشده توسط Mozilla است که هنوز منتشر نشده است.</li>
+        <li><strong>Firefox:</strong> در این نسخه بستهٔ نصب سازگار با Firefox ارائه نمی‌شود؛ بستهٔ Chromium را در Firefox بارگذاری نکنید.</li>
       </ul>
-      <p class="note">بستهٔ اصلی برای مرورگرهای Chromium است و بستهٔ Firefox Manifest جداگانه دارد. فایل ZIP یا پوشهٔ والد را انتخاب نکنید. Safari در این نسخه بستهٔ نصب ندارد و به برنامهٔ میزبان Xcode و امضای Apple نیاز دارد.</p>
+      <p class="note">این نسخه فقط بستهٔ Chromium را ارائه می‌کند؛ بستهٔ Firefox در دسترس نیست. فایل ZIP یا پوشهٔ والد را انتخاب نکنید. Safari در این نسخه بستهٔ نصب ندارد و به برنامهٔ میزبان Xcode و امضای Apple نیاز دارد.</p>
     </section>
         <section class="card" data-lang="en">
       <p class="card-kicker">Step 2</p>
@@ -94,9 +94,9 @@
         <li><strong>Edge:</strong> open <code>edge://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
         <li><strong>Brave:</strong> open <code>brave://extensions</code>, enable Developer mode, then choose <strong>Load unpacked</strong>.</li>
         <li><strong>Opera:</strong> open <code>opera://extensions</code>, enable Developer Mode, then choose <strong>Load Unpacked Extension</strong>.</li>
-        <li><strong>Firefox:</strong> use the Firefox-specific package, open <code>about:debugging#/runtime/this-firefox</code>, choose <strong>Load Temporary Add-on</strong>, and select that package's `manifest.json`. This is temporary and Firefox removes it when restarted. Permanent installation requires an XPI signed by Mozilla; one is not published yet.</li>
+        <li><strong>Firefox:</strong> no Firefox-compatible installation package is provided in this version. Do not load the Chromium package in Firefox.</li>
       </ul>
-      <p class="note">The main ZIP is for Chromium browsers; Firefox has its own Manifest. Do not select the ZIP or its parent folder. Safari is not packaged in this release and needs an Xcode host app and Apple's signing process.</p>
+      <p class="note">This version provides only the Chromium package; no Firefox package is available. Do not select the ZIP or its parent folder. Safari is not packaged in this release and needs an Xcode host app and Apple's signing process.</p>
     </section>
 
     <section class="card" data-lang="fa">
@@ -135,16 +135,16 @@
       <p>Hy-MT3 is the default, not the only option. After installing other compatible models, you can select them in <a href="options.html">Settings</a>. Cloud-connected models may send text to a remote provider.</p>
     </section>
 <section class="card ollama-origin-instructions" data-lang="fa">
-      <p class="card-kicker">گام ۴ · Firefox در همهٔ سیستم‌عامل‌ها، یا Chromium در macOS و Linux</p>
-      <h2>تنظیم دستی OLLAMA_ORIGINS برای Firefox، macOS و Linux</h2>
-      <p>برای Firefox در همهٔ سیستم‌عامل‌ها، و برای مرورگرهای Chromium در macOS و Linux، دستیار Windows کاربرد ندارد. مبدأ دقیق نمایش‌داده‌شده در کارت بعدی را کپی کنید و طبق <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">راهنمای رسمی Ollama</a> به <code>OLLAMA_ORIGINS</code> اضافه کنید. مقدارهای قبلی این متغیر را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید.</p>
+      <p class="card-kicker">گام ۴ · Chromium در macOS و Linux</p>
+      <h2>تنظیم دستی OLLAMA_ORIGINS برای macOS و Linux</h2>
+      <p>برای مرورگرهای Chromium در macOS و Linux، دستیار Windows کاربرد ندارد. مبدأ دقیق نمایش‌داده‌شده در کارت بعدی را کپی کنید و طبق <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">راهنمای رسمی Ollama</a> به <code>OLLAMA_ORIGINS</code> اضافه کنید. مقدارهای قبلی این متغیر را حفظ کنید و فقط مبدأ دقیق همین افزونه را اضافه کنید.</p>
       <p class="note" data-os="mac">پس از ذخیره، Ollama را کاملاً ببندید و دوباره باز کنید.</p>
       <p class="note" data-os="linux">پس از ذخیره، سرویس Ollama را دوباره راه‌اندازی کنید.</p>
     </section>
     <section class="card ollama-origin-instructions" data-lang="en">
-      <p class="card-kicker">Step 4 · Firefox on any OS, or Chromium in macOS and Linux</p>
-      <h2>Configure OLLAMA_ORIGINS manually for Firefox, macOS, and Linux</h2>
-      <p>The Windows helper does not configure Firefox. For Firefox on any operating system, and Chromium browsers on macOS/Linux, copy the exact extension origin shown in the next card and add it to <code>OLLAMA_ORIGINS</code> using the <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">official Ollama instructions</a>. Preserve existing values and add only this extension's exact origin.</p>
+      <p class="card-kicker">Step 4 · Chromium on macOS and Linux</p>
+      <h2>Configure OLLAMA_ORIGINS manually for macOS and Linux</h2>
+      <p>For Chromium browsers on macOS/Linux, copy the exact extension origin shown in the next card and add it to <code>OLLAMA_ORIGINS</code> using the <a href="https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama" target="_blank" rel="noopener noreferrer">official Ollama instructions</a>. Preserve existing values and add only this extension's exact origin.</p>
       <p class="note" data-os="mac">After saving, fully quit and reopen Ollama.</p>
       <p class="note" data-os="linux">After saving, restart the Ollama service.</p>
     </section>
