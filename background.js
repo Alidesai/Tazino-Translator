@@ -425,17 +425,18 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const thoughtSink = thinkEnabled && typeof onThinking === 'function' ? onThinking : null;
   const hyMt = isHyMtModel(settings.model);
   const mayUseThinkField = settings.thinkSupported !== false && !hyMt;
-  // The detailed few-shot prompt gives noticeably better idiom/literary quality
-  // on short selections, but Hy-MT3 stops early on longer or repetitive text.
-  // Keep the reliable short instruction for anything longer than a quick selection.
-  const instruction = getTranslationInstruction(settings.model, target, text.length);
+  // Hy-MT3 gets its task instruction and source in one user message, matching
+  // Tencent's documented inference format. Other models keep the system prompt.
+  const instruction = getTranslationInstruction(settings.model, target);
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
-      messages: [
-        { role: 'system', content: instruction },
-        { role: 'user', content: text }
-      ],
+      messages: hyMt
+        ? [{ role: 'user', content: `${instruction}\n${text}` }]
+        : [
+            { role: 'system', content: instruction },
+            { role: 'user', content: text }
+          ],
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
