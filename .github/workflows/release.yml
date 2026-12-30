@@ -101,7 +101,7 @@ jobs:
         env:
           DISPATCH_PUBLISH_RELEASE: ${{ github.event_name == 'workflow_run' || inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
-          DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
+          DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes || '## فارسی: نسخهٔ ۱.۰.۶؛ اصلاح پرامت Hy-MT3 برای ترجمهٔ درست جمله‌های خبری، امری، تکه‌جمله‌ها و متن بدون نشانهٔ پایانی. | English: Version 1.0.6 improves the Hy-MT3 prompt for statements, commands, fragments, and text without terminal punctuation.' }}
         shell: bash
         run: |
           set -Eeuo pipefail
