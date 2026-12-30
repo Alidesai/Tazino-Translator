@@ -29,7 +29,7 @@ test('benchmark reuses Tazino production prompt selection',()=>{
   assert.match(short,/Read the entire provided passage/i);
   assert.match(short,/resolve word senses, idioms, pronouns, references, tone, and register/i);
   assert.match(short,/Infer whether each utterance is a statement, a genuine question/i);
-  assert.match(short,/question mark \(Persian "؟" or English "\?"\) only when the intended meaning is interrogative/i);
+  assert.match(short,/question mark \((?:؟|\?)\) only when the intended meaning is interrogative/i);
   assert.match(prompts.getTranslationInstruction('other-model','fa',500),/Make that interpretation visible in the translated wording and punctuation/i);
   assert.equal(short,long);
   assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
