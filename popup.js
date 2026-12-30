@@ -114,6 +114,9 @@ let copyResetTimer = 0;
 const DRAFT_CHECKPOINT_INTERVAL = 1500;
 let draftCheckpointTimer = 0;
 let draftWriteQueue = Promise.resolve();
+const HISTORY_PAGE_SIZE = 100;
+let historyDisplayLimit = HISTORY_PAGE_SIZE;
+let renderedHistoryEntries = [];
 
 function t(key, fallback) {
   return TAZINO_I18N.t(uiLang, key, fallback);
@@ -373,17 +376,21 @@ function renderHistory(history) {
   const list = $('historyList');
   const count = $('historyCount');
   const clearBtn = $('clearHistory');
+  const moreButton = $('historyLoadMore');
+  renderedHistoryEntries = Array.isArray(history) ? history : [];
+  const visibleHistory = renderedHistoryEntries.slice(0, historyDisplayLimit);
   list.replaceChildren();
-  count.textContent = String(history.length);
-  clearBtn.disabled = history.length === 0;
-  if (!history.length) {
+  count.textContent = String(renderedHistoryEntries.length);
+  clearBtn.disabled = renderedHistoryEntries.length === 0;
+  if (moreButton) moreButton.hidden = visibleHistory.length >= renderedHistoryEntries.length;
+  if (!renderedHistoryEntries.length) {
     const li = document.createElement('li');
     li.className = 'history-empty';
     li.textContent = t('historyEmpty');
     list.appendChild(li);
     return;
   }
-  for (const entry of history) {
+  for (const entry of visibleHistory) {
     const li = document.createElement('li');
     li.className = 'history-row';
 
@@ -423,6 +430,7 @@ function renderHistory(history) {
 }
 
 async function refreshHistory() {
+  historyDisplayLimit = HISTORY_PAGE_SIZE;
   renderHistory(await fetchHistory());
 }
 
@@ -1160,6 +1168,10 @@ function bindEvents() {
   $('clear').addEventListener('click', clearAll);
   $('copy').addEventListener('click', copyResult);
   $('historyToggle').addEventListener('click', toggleHistoryPanel);
+  $('historyLoadMore')?.addEventListener('click', () => {
+    historyDisplayLimit += HISTORY_PAGE_SIZE;
+    renderHistory(renderedHistoryEntries);
+  });
   $('clearHistory').addEventListener('click', () => { void clearHistory(); });
   $('refreshConnection').addEventListener('click', checkConnection);
   $('connectionPill').addEventListener('click', checkConnection);
