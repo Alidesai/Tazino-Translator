@@ -1,6 +1,6 @@
 # Tazino Translator — Privacy Policy
 
-**Last updated: December 30, 2026**
+**Last updated: December 31, 2026**
 
 ## Persian
 
@@ -16,7 +16,7 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think و ترجیح‌های مربوط به نمایش/اندازهٔ متن در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود، با بستن مرورگر پاک نمی‌شود و پس از ۹۰ روز منقضی می‌شود. سقف آن تا ۸۰٪ سهمیهٔ محلی اعلام‌شدهٔ مرورگر است؛ موارد منقضی هنگام راه‌اندازی افزونه یا بازکردن تاریخچه حذف می‌شوند. کاربر می‌تواند تاریخچه را زودتر هم پاک کند.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود، با بستن مرورگر پاک نمی‌شود و پس از ۹۰ روز منقضی می‌شود. اگر مرورگر سهمیهٔ ثابت فضای محلی افزونه را گزارش کند، تازینو تا ۸۰٪ آن را به تاریخچه اختصاص می‌دهد؛ در مرورگرهایی که سهمیهٔ ثابتی گزارش نمی‌کنند، سقف محافظه‌کارانهٔ ۴ مگابایت به کار می‌رود. موارد منقضی هنگام راه‌اندازی افزونه یا بازکردن تاریخچه حذف می‌شوند. کاربر می‌تواند تاریخچه را زودتر هم پاک کند.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### بررسی نسخهٔ جدید
@@ -41,7 +41,7 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, and reading/display preferences are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage, survives browser restarts, and expires after 90 days. Its budget uses up to 80% of the local quota reported by the current browser; expired entries are removed when the extension starts or history is opened. You can also clear history earlier inside the extension.
+- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage, survives browser restarts, and expires after 90 days. If the browser exposes a fixed local-extension quota, Tazino uses up to 80% of it for history. Browsers that do not expose a fixed quota use a conservative 4 MiB cap. Expired entries are removed when the extension starts or history is opened. You can also clear history earlier inside the extension.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Update checks

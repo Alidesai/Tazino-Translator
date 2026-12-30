@@ -12,7 +12,7 @@
 - **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
 - **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است.
 - **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
-- **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما باقی می‌مانند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز نگهداری می‌شوند. سقف تاریخچه متناسب با سهمیهٔ همان مرورگر است و تا ۸۰٪ فضای محلی اعلام‌شده را مصرف می‌کند؛ موارد منقضی هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند.
+- **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما باقی می‌مانند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز نگهداری می‌شوند. در مرورگرهایی که سهمیهٔ ثابت فضای افزونه را گزارش می‌کنند، تا ۸۰٪ آن برای تاریخچه قابل استفاده است؛ در مرورگرهای بدون سهمیهٔ ثابتِ قابل گزارش، سقف محافظه‌کارانهٔ ۴ مگابایت اعمال می‌شود. موارد منقضی هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند.
 
 اگر جریان ترجمه با خطا قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. هنگام ترجمه در پنجرهٔ افزونه، متن اصلی موقتاً فقط‌خواندنی می‌شود تا با تغییر آن، خروجی درخواست قبلی با متن تازه اشتباه نشود؛ برای ویرایش، ابتدا ترجمه را متوقف کنید. خروجی دریافتی در پیش‌نویس پنجره به‌صورت دوره‌ای ذخیره می‌شود و اگر Popup دوباره باز شود، به‌عنوان نتیجهٔ ناقص بازیابی خواهد شد. دکمهٔ تلاش دوباره ترجمه را از متن اصلی آغاز می‌کند و ادامهٔ خودکار از نقطهٔ قطع‌شده نیست. فقط ترجمه‌های کامل وارد تاریخچه می‌شوند.
 
@@ -46,7 +46,7 @@
    - Brave: آدرس `brave://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
    - Opera: آدرس `opera://extensions` را باز کنید، Developer Mode را روشن و **Load Unpacked Extension** را انتخاب کنید.
    - Firefox: بسته را استخراج کنید، `about:debugging#/runtime/this-firefox` را باز کنید، **Load Temporary Add-on** را بزنید و `manifest.json` را انتخاب کنید. نصب موقت است و با بستن Firefox حذف می‌شود.
-   - Safari: در macOS بستهٔ Safari source را استخراج کنید و دستور `xcrun safari-web-extension-packager --macos-only --copy-resources /path/to/extracted-extension` را اجرا کنید؛ سپس پروژهٔ Xcode را Build/Run کنید و افزونه را از Safari → Settings → Extensions فعال کنید.
+   - Safari: در macOS بستهٔ Safari source را استخراج کنید و دستور `xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources` را اجرا کنید؛ سپس پروژهٔ Xcode را Build/Run کنید و افزونه را از Safari → Settings → Extensions فعال کنید.
 
 پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید.
 
@@ -130,7 +130,7 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
 - **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English.
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
-- **Persistent history:** completed translations survive browser restarts and are retained for up to 90 days. The history budget adapts to the browser's reported local-storage quota and uses up to 80% of it; expired entries are pruned when the extension or history is opened.
+- **Persistent history:** completed translations survive browser restarts and are retained for up to 90 days. The history budget uses up to 80% of a fixed extension-storage quota when the browser exposes one; browsers without an exposed fixed quota use a conservative 4 MiB cap. Expired entries are pruned when the extension or history is opened.
 
 If a stream is interrupted by an error, the received portion is preserved and can be copied. While the popup is translating, the source field is temporarily read-only so the streamed result cannot become detached from its original text; stop the request before editing. The popup periodically saves the received output in its draft and restores it as incomplete if the popup is reopened. Retry starts a fresh translation from the original source; it does not resume from the interruption point. Only completed translations are added to history.
 
@@ -164,7 +164,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
    - Brave: open `brave://extensions`, enable Developer mode, and choose **Load unpacked**.
    - Opera: open `opera://extensions`, enable Developer Mode, and choose **Load Unpacked Extension**.
    - Firefox: extract the package, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. This is removed when Firefox closes; permanent public installation requires a signed package.
-   - Safari: on macOS, extract the Safari source package and run `xcrun safari-web-extension-packager --macos-only --copy-resources /path/to/extracted-extension`. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions.
+   - Safari: on macOS, extract the Safari source package and run `xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources`. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions.
 
 Choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder.
 
@@ -204,7 +204,7 @@ The default Hy-MT3 model runs on your device. If you choose a cloud-connected or
 
 ## Privacy
 
-Tazino's developer does not collect, receive, store, sell, or share your translation text. The extension has no Tazino account system, analytics, advertising, tracking, or data-receiving server. This does not mean that no information is stored on your device: settings are saved in the browser's local extension storage, and the popup draft (including whether its current result is complete or partial) is kept in session storage, while completed translation history is kept in persistent local extension storage for up to 90 days. The history budget follows the browser's reported storage quota and keeps 20% free for other extension data. History survives browser restarts and is automatically pruned when the extension or history is opened. The extension writes to the clipboard only when you click Copy and does not read clipboard contents. If you choose a cloud-connected Ollama model, its provider may receive the text. Read the [Privacy Policy](PRIVACY.md) for the full details.
+Tazino's developer does not collect, receive, store, sell, or share your translation text. The extension has no Tazino account system, analytics, advertising, tracking, or data-receiving server. This does not mean that no information is stored on your device: settings are saved in the browser's local extension storage, and the popup draft (including whether its current result is complete or partial) is kept in session storage, while completed translation history is kept in persistent local extension storage for up to 90 days. The history budget uses up to 80% of the browser's exposed fixed quota; where no fixed quota is exposed, it uses a conservative 4 MiB cap. History survives browser restarts and is automatically pruned when the extension or history is opened. The extension writes to the clipboard only when you click Copy and does not read clipboard contents. If you choose a cloud-connected Ollama model, its provider may receive the text. Read the [Privacy Policy](PRIVACY.md) for the full details.
 
 ## Contact and support
 
