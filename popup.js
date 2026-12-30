@@ -111,8 +111,8 @@ let healthRequestId = 0;
 let sourceTouched = false;
 let draftTimer = 0;
 let copyResetTimer = 0;
-const DRAFT_SAVE_CHUNK_INTERVAL = 24;
-let draftChunksSinceLastSave = 0;
+const DRAFT_CHECKPOINT_INTERVAL = 1500;
+let draftCheckpointTimer = 0;
 let draftWriteQueue = Promise.resolve();
 
 function t(key, fallback) {
@@ -323,6 +323,8 @@ async function readDraft() {
 function writeDraft() {
   clearTimeout(draftTimer);
   draftTimer = 0;
+  clearTimeout(draftCheckpointTimer);
+  draftCheckpointTimer = 0;
   const snapshot = buildDraftSnapshot({
     text: $('source').value,
     translation: fullResult,
@@ -340,7 +342,17 @@ function writeDraft() {
 function clearDraft() {
   clearTimeout(draftTimer);
   draftTimer = 0;
+  clearTimeout(draftCheckpointTimer);
+  draftCheckpointTimer = 0;
   return enqueueDraftWrite(() => chrome.storage.session.remove(DRAFT_KEY)).catch(() => {});
+}
+
+function scheduleDraftCheckpoint() {
+  if (draftCheckpointTimer || !isTranslating) return;
+  draftCheckpointTimer = setTimeout(() => {
+    draftCheckpointTimer = 0;
+    if (isTranslating && fullResult.trim()) void writeDraft();
+  }, DRAFT_CHECKPOINT_INTERVAL);
 }
 
 function scheduleDraftSave() {
@@ -636,6 +648,7 @@ function applyDirection(resetResult) {
 
 function setTranslating(active) {
   isTranslating = active;
+  $('source').readOnly = active;
   const button = $('translate');
   button.classList.toggle('cancel', active);
   $('translateLabel').textContent = active ? t('cancel') : t('translate');
@@ -844,7 +857,6 @@ async function beginTranslation() {
   fullResult = '';
   resultIsPartial = false;
   resultPartialReason = '';
-  draftChunksSinceLastSave = 0;
   latestRequestNumber = null;
   actualTarget = targetLanguage;
   resetThinkingView();
@@ -872,7 +884,6 @@ async function beginTranslation() {
         fullResult = '';
         resultIsPartial = false;
         resultPartialReason = '';
-        draftChunksSinceLastSave = 0;
         box.textContent = '';
         box.className = 'result-content loading';
         setResultLanguage(actualTarget);
@@ -892,11 +903,7 @@ async function beginTranslation() {
         const chunk = message.chunk || '';
         if (chunk) {
           fullResult += chunk;
-          draftChunksSinceLastSave += 1;
-          if (draftChunksSinceLastSave >= DRAFT_SAVE_CHUNK_INTERVAL) {
-            draftChunksSinceLastSave = 0;
-            void writeDraft();
-          }
+          scheduleDraftCheckpoint();
         }
         scheduleResultRender();
       } else if (message.requestNumber === latestRequestNumber && message.type === 'done') {

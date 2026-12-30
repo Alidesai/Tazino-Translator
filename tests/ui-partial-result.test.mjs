@@ -168,14 +168,26 @@ test('serialized draft operations cannot let an old write resurrect a cleared dr
   assert.deepEqual(operations, ['write-start', 'write-finish', 'clear']);
 });
 
-test('streamed popup output is checkpointed periodically while a request is active', () => {
-  assert.match(popup, /DRAFT_SAVE_CHUNK_INTERVAL = 24/);
+test('streamed popup output is checkpointed at a bounded interval while a request is active', () => {
+  assert.match(popup, /DRAFT_CHECKPOINT_INTERVAL = 1500/);
+  const schedulerStart = popup.indexOf('function scheduleDraftCheckpoint() {');
+  const schedulerEnd = popup.indexOf('\n}\n', schedulerStart);
+  assert.ok(schedulerStart >= 0 && schedulerEnd > schedulerStart);
+  const scheduler = popup.slice(schedulerStart, schedulerEnd + 2);
+  assert.match(scheduler, /if \(draftCheckpointTimer \|\| !isTranslating\) return/);
+  assert.match(scheduler, /setTimeout\([\s\S]*?DRAFT_CHECKPOINT_INTERVAL\)/);
+  assert.match(scheduler, /if \(isTranslating && fullResult\.trim\(\)\) void writeDraft\(\)/);
   const chunkStart = popup.indexOf("message.type === 'chunk'");
   const chunkEnd = popup.indexOf("message.type === 'done'", chunkStart);
   assert.ok(chunkStart >= 0 && chunkEnd > chunkStart);
-  const handler = popup.slice(chunkStart, chunkEnd);
-  assert.match(handler, /draftChunksSinceLastSave \+= 1/);
-  assert.match(handler, /draftChunksSinceLastSave >= DRAFT_SAVE_CHUNK_INTERVAL/);
-  assert.match(handler, /void writeDraft\(\)/);
+  assert.match(popup.slice(chunkStart, chunkEnd), /scheduleDraftCheckpoint\(\)/);
   assert.match(popup, /enqueueDraftWrite\(\(\) => chrome\.storage\.session\.remove\(DRAFT_KEY\)\)/);
+});
+
+test('popup source cannot be edited while a translation result is in flight', () => {
+  const start = popup.indexOf('function setTranslating(active) {');
+  const end = popup.indexOf('\n}\n', start);
+  assert.ok(start >= 0 && end > start);
+  const handler = popup.slice(start, end + 2);
+  assert.match(handler, /\$\('source'\)\.readOnly = active/);
 });
