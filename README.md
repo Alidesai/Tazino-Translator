@@ -51,7 +51,7 @@
 
 ۳. **آماده‌سازی اتصال و مدل در Windows برای مرورگرهای Chromium:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ ثابت این نسخه را اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این ابزار افزونهٔ Chrome را نصب نمی‌کند و Ollama را هم نصب نمی‌کند و برای Firefox کاربرد ندارد.
 
-۴. **Firefox در هر سیستم‌عامل، یا Chromium در macOS/Linux:** صفحهٔ راه‌اندازی را از داخل افزونه باز کنید و مبدأ دقیق نمایش‌داده‌شده را به `OLLAMA_ORIGINS` اضافه کنید. مقدارهای قبلی را حفظ کنید و از wildcard عمومی استفاده نکنید. راهنمای رسمی در [Ollama FAQ](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) است.
+۴. **مرورگرهای Chromium در macOS/Linux:** صفحهٔ راه‌اندازی را از داخل افزونه باز کنید و مبدأ دقیق نمایش‌داده‌شده را به `OLLAMA_ORIGINS` اضافه کنید. مقدارهای قبلی را حفظ کنید و از wildcard عمومی استفاده نکنید. راهنمای رسمی در [Ollama FAQ](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) است.
 
 ۵. **بررسی اتصال:** Ollama را کاملاً ببندید و دوباره باز کنید، سپس وضعیت اتصال را در تازینو تازه‌سازی کنید. ترجمه زمانی آماده است که Ollama پاسخ دهد و مدل انتخابی پیدا شود.
 
@@ -166,7 +166,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 Choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder.
 
-3. **Prepare Ollama access and the model on Windows (Chromium browsers only):** run **Tazino Setup.exe** from the extracted folder. The assistant configures this build's fixed Chromium extension origin and can prepare the official model. It does not install the extension or Ollama and does not configure Firefox.
+3. **Prepare Ollama access and the model on Windows (Chromium browsers only):** run **Tazino Setup.exe** from the extracted folder. The assistant configures this build's fixed Chromium extension origin and can prepare the official model. It does not install the Chrome extension or Ollama.
 
 4. **Chromium on macOS/Linux:** open Tazino's Setup page inside the extension and add the exact origin shown there to `OLLAMA_ORIGINS`. Preserve existing values and do not use a broad wildcard. See the [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
 

@@ -65,7 +65,7 @@ test('README, About, and Guide document partial-result preservation and restart-
 
 test('privacy documentation discloses the saved completeness status of the popup draft', async () => {
   for (const [path, fa, en] of [
-    ['PRIVACY.md', /وضعیت (?:صریح )?کامل یا ناقص‌بودن نتیجهٔ فعلی/, /(?:explicit flag indicating whether its current result is complete or incomplete|completeness status of its current result)/],
+    ['PRIVACY.md', /وضعیت (?:صریح )?کامل یا ناقص‌بودن نتیجهٔ فعلی/, /(?:explicit flag indicating whether its current result is complete or incomplete|explicit complete/incomplete status for its current result|completeness status of its current result)/],
     ['privacy.html', /وضعیت کامل یا ناقص‌بودن نتیجهٔ فعلی/, /completeness status of its current result/]
   ]) {
     const content = await read(path);
