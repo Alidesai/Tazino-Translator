@@ -26,6 +26,11 @@ test('benchmark reuses Tazino production prompt selection',()=>{
   const long = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601);
   assert.match(short,/^Translate the following text into Persian/);
   assert.match(short,/statement, question, command, fragment, heading, or lacks ending punctuation/);
+  assert.match(short,/Read the entire provided passage/i);
+  assert.match(short,/resolve word senses, idioms, pronouns, references, tone, and register/i);
+  assert.match(short,/Infer whether each utterance is a statement, a genuine question/i);
+  assert.match(short,/question mark \(Persian "؟" or English "\?"\) only when the intended meaning is interrogative/i);
+  assert.match(prompts.getTranslationInstruction('other-model','fa',500),/Make that interpretation visible in the translated wording and punctuation/i);
   assert.equal(short,long);
   assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
   assert.deepEqual(
