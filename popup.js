@@ -111,6 +111,9 @@ let healthRequestId = 0;
 let sourceTouched = false;
 let draftTimer = 0;
 let copyResetTimer = 0;
+const DRAFT_SAVE_CHUNK_INTERVAL = 24;
+let draftChunksSinceLastSave = 0;
+let draftWriteQueue = Promise.resolve();
 
 function t(key, fallback) {
   return TAZINO_I18N.t(uiLang, key, fallback);
@@ -284,6 +287,30 @@ function setResultStatus(value, tone) {
   node.className = `result-status ${tone || ''}`.trim();
 }
 
+function buildDraftSnapshot(state) {
+  const hasInFlightPartial = state.isTranslating === true &&
+    typeof state.translation === 'string' &&
+    Boolean(state.translation.trim());
+  const requestedReason = ['output-limit', 'interrupted', 'cancelled'].includes(state.resultPartialReason)
+    ? state.resultPartialReason
+    : '';
+  const incomplete = state.resultIsPartial === true || Boolean(requestedReason) || hasInFlightPartial;
+  return {
+    text: state.text,
+    translation: state.translation,
+    resultIncomplete: incomplete,
+    resultPartialReason: incomplete ? (requestedReason || 'interrupted') : '',
+    resultTarget: state.resultTarget,
+    targetLanguage: state.targetLanguage
+  };
+}
+
+function enqueueDraftWrite(operation) {
+  const next = draftWriteQueue.then(operation, operation);
+  draftWriteQueue = next.catch(() => {});
+  return next;
+}
+
 async function readDraft() {
   try {
     const data = await chrome.storage.session.get(DRAFT_KEY);
@@ -293,27 +320,27 @@ async function readDraft() {
   }
 }
 
-async function writeDraft() {
+function writeDraft() {
   clearTimeout(draftTimer);
   draftTimer = 0;
-  try {
-    await chrome.storage.session.set({
-      [DRAFT_KEY]: {
-        text: $('source').value,
-        translation: fullResult,
-        resultIncomplete: resultIsPartial,
-        resultPartialReason,
-        resultTarget: actualTarget,
-        targetLanguage
-      }
-    });
-  } catch { /* ignore */ }
+  const snapshot = buildDraftSnapshot({
+    text: $('source').value,
+    translation: fullResult,
+    isTranslating,
+    resultIsPartial,
+    resultPartialReason,
+    resultTarget: actualTarget,
+    targetLanguage
+  });
+  return enqueueDraftWrite(() =>
+    chrome.storage.session.set({ [DRAFT_KEY]: snapshot })
+  ).catch(() => {});
 }
 
-async function clearDraft() {
+function clearDraft() {
   clearTimeout(draftTimer);
   draftTimer = 0;
-  try { await chrome.storage.session.remove(DRAFT_KEY); } catch { /* ignore */ }
+  return enqueueDraftWrite(() => chrome.storage.session.remove(DRAFT_KEY)).catch(() => {});
 }
 
 function scheduleDraftSave() {
@@ -817,6 +844,7 @@ async function beginTranslation() {
   fullResult = '';
   resultIsPartial = false;
   resultPartialReason = '';
+  draftChunksSinceLastSave = 0;
   latestRequestNumber = null;
   actualTarget = targetLanguage;
   resetThinkingView();
@@ -844,6 +872,7 @@ async function beginTranslation() {
         fullResult = '';
         resultIsPartial = false;
         resultPartialReason = '';
+        draftChunksSinceLastSave = 0;
         box.textContent = '';
         box.className = 'result-content loading';
         setResultLanguage(actualTarget);
@@ -860,7 +889,15 @@ async function beginTranslation() {
         appendThinking(message.chunk || '');
       } else if (message.requestNumber === latestRequestNumber && message.type === 'chunk') {
         collapseThinking();
-        fullResult += message.chunk || '';
+        const chunk = message.chunk || '';
+        if (chunk) {
+          fullResult += chunk;
+          draftChunksSinceLastSave += 1;
+          if (draftChunksSinceLastSave >= DRAFT_SAVE_CHUNK_INTERVAL) {
+            draftChunksSinceLastSave = 0;
+            void writeDraft();
+          }
+        }
         scheduleResultRender();
       } else if (message.requestNumber === latestRequestNumber && message.type === 'done') {
         clearPendingRender();

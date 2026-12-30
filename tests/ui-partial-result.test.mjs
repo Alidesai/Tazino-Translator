@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const popup = await readFile(new URL('../popup.js', import.meta.url), 'utf8');
@@ -79,4 +80,95 @@ test('popup persists the reason for an incomplete result and restores retry only
   assert.match(popup, /resultPartialReason === 'output-limit'[\s\S]*?'outputLimit'/);
   assert.match(popup, /resultPartialReason = resultIsPartial \? 'cancelled' : ''/);
   assert.match(popup, /resultPartialReason = resultIsPartial \? 'interrupted' : ''/);
+});
+
+
+test('an in-flight popup draft is restored as interrupted instead of complete', () => {
+  const match = popup.match(/function buildDraftSnapshot\\(state\\) \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'draft snapshot builder must be available for direct regression testing');
+  const buildDraftSnapshot = vm.runInNewContext(match[0] + '; buildDraftSnapshot');
+
+  const snapshot = buildDraftSnapshot({
+    text: 'Source text',
+    translation: 'Received partial translation',
+    isTranslating: true,
+    resultIsPartial: false,
+    resultPartialReason: '',
+    resultTarget: 'fa',
+    targetLanguage: 'fa'
+  });
+
+  assert.equal(snapshot.resultIncomplete, true);
+  assert.equal(snapshot.resultPartialReason, 'interrupted');
+  assert.equal(snapshot.translation, 'Received partial translation');
+  assert.equal(snapshot.resultTarget, 'fa');
+});
+
+test('draft snapshot preserves the explicit output-limit and cancelled states', () => {
+  const match = popup.match(/function buildDraftSnapshot\\(state\\) \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match);
+  const buildDraftSnapshot = vm.runInNewContext(match[0] + '; buildDraftSnapshot');
+
+  const outputLimited = buildDraftSnapshot({
+    text: 'Source',
+    translation: 'Limited output',
+    isTranslating: false,
+    resultIsPartial: true,
+    resultPartialReason: 'output-limit',
+    resultTarget: 'fa',
+    targetLanguage: 'fa'
+  });
+  assert.equal(outputLimited.resultIncomplete, true);
+  assert.equal(outputLimited.resultPartialReason, 'output-limit');
+
+  const cancelled = buildDraftSnapshot({
+    text: 'Source',
+    translation: 'Cancelled output',
+    isTranslating: false,
+    resultIsPartial: true,
+    resultPartialReason: 'cancelled',
+    resultTarget: 'en',
+    targetLanguage: 'en'
+  });
+  assert.equal(cancelled.resultIncomplete, true);
+  assert.equal(cancelled.resultPartialReason, 'cancelled');
+});
+
+test('serialized draft operations cannot let an old write resurrect a cleared draft', async () => {
+  const declaration = popup.match(/let draftWriteQueue = Promise\\.resolve\\(\\);/);
+  const helper = popup.match(/function enqueueDraftWrite\\(operation\\) \\{[\\s\\S]*?\\n\\}/);
+  assert.ok(declaration && helper, 'draft writes must share a serialized queue');
+  const queue = vm.runInNewContext(
+    declaration[0] + '\\n' + helper[0] + '\\n({ enqueueDraftWrite, wait: () => draftWriteQueue })'
+  );
+
+  const operations = [];
+  let releaseFirst;
+  const firstGate = new Promise(resolve => { releaseFirst = resolve; });
+  const first = queue.enqueueDraftWrite(async () => {
+    operations.push('write-start');
+    await firstGate;
+    operations.push('write-finish');
+  });
+  const clear = queue.enqueueDraftWrite(async () => {
+    operations.push('clear');
+  });
+
+  await Promise.resolve();
+  assert.deepEqual(operations, ['write-start']);
+  releaseFirst();
+  await Promise.all([first, clear]);
+  assert.deepEqual(operations, ['write-start', 'write-finish', 'clear']);
+});
+
+test('streamed popup output is checkpointed periodically while a request is active', () => {
+  assert.match(popup, /DRAFT_SAVE_CHUNK_INTERVAL = 24/);
+  const chunkStart = popup.indexOf("message.type === 'chunk'");
+  const chunkEnd = popup.indexOf("message.type === 'done'", chunkStart);
+  assert.ok(chunkStart >= 0 && chunkEnd > chunkStart);
+  const handler = popup.slice(chunkStart, chunkEnd);
+  assert.match(handler, /draftChunksSinceLastSave \+= 1/);
+  assert.match(handler, /draftChunksSinceLastSave >= DRAFT_SAVE_CHUNK_INTERVAL/);
+  assert.match(handler, /void writeDraft\(\)/);
+  assert.match(popup, /enqueueDraftWrite\(\(\) => chrome\.storage\.session\.remove\(DRAFT_KEY\)\)/);
 });
