@@ -26,46 +26,65 @@
     }
   }
 
-  async function migrateLegacyLocalHistory(localStore, sessionStore) {
-    if (!localStore?.get || !localStore?.remove || !sessionStore?.get || !sessionStore?.set) return;
+  const HISTORY_KEY = 'tazinoHistory';
+  const HISTORY_STORAGE_LIMIT_BYTES = 4 * 1024 * 1024;
+
+  function normalizeHistoryEntry(item, index) {
+    if (!item || typeof item !== 'object' || typeof item.text !== 'string' || !item.text ||
+        typeof item.translation !== 'string' || !item.translation) return null;
+    return {
+      id: typeof item.id === 'string' && item.id ? item.id : `legacy-${Number(item.ts) || 0}-${index}`,
+      text: item.text,
+      target: item.target === 'en' ? 'en' : 'fa',
+      translation: item.translation,
+      ts: Number(item.ts) || 0
+    };
+  }
+
+  function fitHistoryToBudget(entries) {
+    const kept = [];
+    let usedBytes = 2;
+    for (const entry of entries) {
+      const entryBytes = JSON.stringify(entry).length * 2 + (kept.length ? 1 : 0);
+      if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) continue;
+      kept.push(entry);
+      usedBytes += entryBytes;
+    }
+    return kept;
+  }
+
+  async function migrateHistoryToLocal(localStore, sessionStore) {
+    if (!localStore?.get || !localStore?.set) return;
     try {
       const [localData, sessionData] = await Promise.all([
         localStore.get(['tazinoHistory', 'tarjomanHistory']),
-        sessionStore.get('tazinoHistory')
+        sessionStore?.get ? sessionStore.get(HISTORY_KEY) : Promise.resolve({})
       ]);
-      const hasLocalCurrent = Array.isArray(localData.tazinoHistory);
-      const hasLocalLegacy = Array.isArray(localData.tarjomanHistory);
-      if (!hasLocalCurrent && !hasLocalLegacy) return;
-
-      const currentHistory = Array.isArray(sessionData.tazinoHistory)
-        ? sessionData.tazinoHistory
-        : [];
-      const legacyHistory = [
-        ...(hasLocalCurrent ? localData.tazinoHistory : []),
-        ...(hasLocalLegacy ? localData.tarjomanHistory : [])
+      const candidates = [
+        ...(Array.isArray(sessionData?.[HISTORY_KEY]) ? sessionData[HISTORY_KEY] : []),
+        ...(Array.isArray(localData?.[HISTORY_KEY]) ? localData[HISTORY_KEY] : []),
+        ...(Array.isArray(localData?.tarjomanHistory) ? localData.tarjomanHistory : [])
       ];
-
-      // Chrome clears storage.session on extension reload/update and browser restart.
-      // Older builds may have stored history in storage.local, which survives updates.
-      // Keep current session entries first, then append older unique entries.
-      const merged = [];
       const seen = new Set();
-      for (const entry of [...currentHistory, ...legacyHistory]) {
-        if (!entry || typeof entry !== 'object') continue;
-        const identity = typeof entry.text === 'string'
-          ? JSON.stringify([entry.target === 'en' ? 'en' : 'fa', entry.text])
-          : (typeof entry.id === 'string' ? entry.id : '');
-        if (!identity || seen.has(identity)) continue;
+      const normalized = candidates.map(normalizeHistoryEntry).filter(Boolean).filter(entry => {
+        const identity = JSON.stringify([entry.target, entry.text]);
+        if (seen.has(identity)) return false;
         seen.add(identity);
-        merged.push(entry);
-        if (merged.length >= 15) break;
+        return true;
+      }).sort((a, b) => b.ts - a.ts);
+      const merged = fitHistoryToBudget(normalized);
+      const stored = Array.isArray(localData?.[HISTORY_KEY]) ? localData[HISTORY_KEY] : [];
+      if (JSON.stringify(stored) !== JSON.stringify(merged)) {
+        await localStore.set({ [HISTORY_KEY]: merged });
       }
 
-      // Remove the persistent copy only after the combined session write succeeds.
-      await sessionStore.set({ tazinoHistory: merged });
-      await localStore.remove(['tazinoHistory', 'tarjomanHistory']);
+      // Remove old copies only after the persistent replacement has succeeded.
+      if (Array.isArray(localData?.tarjomanHistory)) await localStore.remove(['tarjomanHistory']);
+      if (sessionStore?.remove && Array.isArray(sessionData?.[HISTORY_KEY])) {
+        await sessionStore.remove(HISTORY_KEY);
+      }
     } catch (error) {
-      // Do not delete the persistent copy unless the session transfer completed.
+      // Preserve source copies if the persistent migration cannot be completed.
       console.warn('Tazino history migration could not be completed.', error);
     }
   }
@@ -77,7 +96,7 @@
         const localStore = global.chrome?.storage?.local;
         const sessionStore = global.chrome?.storage?.session;
         await migrateStore(localStore, LOCAL_KEYS);
-        await migrateLegacyLocalHistory(localStore, sessionStore);
+        await migrateHistoryToLocal(localStore, sessionStore);
       })();
     }
     return storagePromise;

@@ -48,7 +48,7 @@ function makeJsonResponse(data, status = 200) {
   });
 }
 
-async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'], streamCompleted = true } = {}) {
+async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'], streamCompleted = true, sessionStorage = true } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
     endpoint: 'http://127.0.0.1:11434',
@@ -61,7 +61,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
   const runtimeMessages = makeEvent();
   const calls = [];
   const chrome = {
-    storage: { local, session, onChanged: makeEvent() },
+    storage: { local, ...(sessionStorage ? { session } : {}), onChanged: makeEvent() },
     runtime: {
       onMessage: runtimeMessages,
       onInstalled: makeEvent(),
@@ -146,7 +146,7 @@ async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', '
   };
   vm.createContext(context);
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, fitHistoryToStorageBudget, HISTORY_STORAGE_LIMIT_BYTES };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -302,18 +302,18 @@ test('a replaced request cannot send a stale completion while history storage is
   const historyWriteEntered = new Promise(resolve => { enteredHistoryWriteResolve = resolve; });
   const historyWriteFinished = new Promise(resolve => { finishedHistoryWriteResolve = resolve; });
   const historyWriteGate = new Promise(resolve => { releaseHistoryWrite = resolve; });
-  const originalSessionSet = env.session.set.bind(env.session);
+  const originalLocalSet = env.local.set.bind(env.local);
   let holdFirstHistoryWrite = true;
-  env.session.set = async items => {
+  env.local.set = async items => {
     if (holdFirstHistoryWrite && Object.hasOwn(items, 'tazinoHistory')) {
       holdFirstHistoryWrite = false;
       enteredHistoryWriteResolve();
       await historyWriteGate;
-      const result = await originalSessionSet(items);
+      const result = await originalLocalSet(items);
       finishedHistoryWriteResolve();
       return result;
     }
-    return originalSessionSet(items);
+    return originalLocalSet(items);
   };
 
   let releaseSecondSettingsRead;
@@ -420,18 +420,18 @@ test('a replaced page-selection request cannot publish a stale completion while 
   const historyWriteEntered = new Promise(resolve => { enteredHistoryWriteResolve = resolve; });
   const historyWriteFinished = new Promise(resolve => { finishedHistoryWriteResolve = resolve; });
   const historyWriteGate = new Promise(resolve => { releaseHistoryWrite = resolve; });
-  const originalSessionSet = env.session.set.bind(env.session);
+  const originalLocalSet = env.local.set.bind(env.local);
   let holdFirstHistoryWrite = true;
-  env.session.set = async items => {
+  env.local.set = async items => {
     if (holdFirstHistoryWrite && Object.hasOwn(items, 'tazinoHistory')) {
       holdFirstHistoryWrite = false;
       enteredHistoryWriteResolve();
       await historyWriteGate;
-      const result = await originalSessionSet(items);
+      const result = await originalLocalSet(items);
       finishedHistoryWriteResolve();
       return result;
     }
-    return originalSessionSet(items);
+    return originalLocalSet(items);
   };
 
   let releaseSecondSettingsRead;
@@ -492,7 +492,7 @@ test('a replaced page-selection request cannot publish a stale completion while 
 });
 
 
-test('clearing history also removes the legacy persistent backup so deleted entries cannot return', async () => {
+test('clearing history removes persistent history and old session copies', async () => {
   const env = await makeEnvironment();
   env.session.values.tazinoHistory = [
     { id: 'session-entry', text: 'Current history', target: 'fa', translation: 'سابقهٔ فعلی', ts: 1 }
@@ -503,7 +503,6 @@ test('clearing history also removes the legacy persistent backup so deleted entr
   env.local.values.tarjomanHistory = [
     { id: 'legacy-backup', text: 'Legacy backup', target: 'en', translation: 'Old history', ts: 3 }
   ];
-
   const result = await env.send({ type: 'TAZINO_CLEAR_HISTORY' });
   assert.equal(result.ok, true);
   assert.equal(env.session.values.tazinoHistory, undefined);
@@ -511,57 +510,77 @@ test('clearing history also removes the legacy persistent backup so deleted entr
   assert.equal(env.local.values.tarjomanHistory, undefined);
 });
 
-
-test('deleting one history item also removes its copies from legacy backups', async () => {
+test('legacy history migrates to persistent storage and is not limited to 15 entries', async () => {
   const env = await makeEnvironment();
-  await env.send({ type: 'TAZINO_GET_HISTORY' }); // Wait for the one-time migration before seeding test state.
-  env.session.values.tazinoHistory = [
-    { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
-    { id: 'keep-session', text: 'keep-session', target: 'en', translation: 'Keep', ts: 2 }
-  ];
-  env.local.values.tazinoHistory = [
-    { id: 'backup-delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
-    { id: 'keep-current-backup', text: 'keep-current', target: 'fa', translation: 'باقی بماند', ts: 3 }
-  ];
+  env.session.values.tazinoHistory = Array.from({ length: 20 }, (_, index) => ({
+    id: 'session-' + index, text: 'Session source ' + index, target: 'fa',
+    translation: 'Session result ' + index, ts: 1000 - index
+  }));
   env.local.values.tarjomanHistory = [
-    { id: 'legacy-delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 1 },
-    { id: 'keep-legacy-backup', text: 'keep-legacy', target: 'en', translation: 'Keep legacy', ts: 4 }
+    { id: 'legacy-duplicate', text: 'Session source 0', target: 'fa', translation: 'Duplicate', ts: 1000 },
+    { id: 'legacy-older', text: 'Legacy only', target: 'en', translation: 'Older result', ts: 1 }
   ];
-
-  const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
-  assert.equal(result.ok, true);
-  assert.equal(env.session.values.tazinoHistory.length, 1);
-  assert.equal(env.session.values.tazinoHistory[0].id, 'keep-session');
-  assert.equal(env.local.values.tazinoHistory.length, 1);
-  assert.equal(env.local.values.tazinoHistory[0].id, 'keep-current-backup');
-  assert.equal(env.local.values.tarjomanHistory.length, 1);
-  assert.equal(env.local.values.tarjomanHistory[0].id, 'keep-legacy-backup');
+  const first = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(first.ok, true);
+  assert.equal(first.history.length, 21);
+  assert.equal(env.local.values.tazinoHistory.length, 21);
+  assert.equal(env.local.values.tarjomanHistory, undefined);
+  assert.equal(env.session.values.tazinoHistory, undefined);
+  const second = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(second.history.length, 21);
+  assert.equal(second.history[0].text, 'Session source 0');
 });
 
+test('history still loads when the browser does not expose storage.session', async () => {
+  const env = await makeEnvironment({ sessionStorage: false });
+  env.local.values.tazinoHistory = [
+    { id: 'persistent', text: 'Survives', target: 'fa', translation: 'ماندگار', ts: 10 }
+  ];
+  const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(result.ok, true);
+  assert.equal(result.history.length, 1);
+  assert.equal(result.history[0].id, 'persistent');
+});
 
-test('single-item history deletion rolls back session data when legacy backup cleanup fails', async () => {
+test('history uses a storage-size budget instead of a fixed item count', async () => {
   const env = await makeEnvironment();
-  await env.send({ type: 'TAZINO_GET_HISTORY' });
-  env.session.values.tazinoHistory = [
+  const largeText = 'x'.repeat(900000);
+  const items = [0, 1, 2].map(index => ({
+    id: 'large-' + index, text: largeText + index, target: 'fa',
+    translation: 'result', ts: 100 - index
+  }));
+  const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(items);
+  assert.equal(kept.length, 2);
+  assert.ok(env.context.__tazinoTest.HISTORY_STORAGE_LIMIT_BYTES <= 4 * 1024 * 1024);
+});
+
+test('deleting one persistent history item leaves other translations intact', async () => {
+  const env = await makeEnvironment();
+  env.local.values.tazinoHistory = [
+    { id: 'delete-me', text: 'remove-me', target: 'fa', translation: 'حذف شود', ts: 3 },
+    { id: 'keep-one', text: 'keep-one', target: 'fa', translation: 'باقی بماند', ts: 2 },
+    { id: 'keep-two', text: 'keep-two', target: 'en', translation: 'Keep', ts: 1 }
+  ];
+  const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'delete-me' });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.history.map(item => item.id), ['keep-one', 'keep-two']);
+  assert.deepEqual(env.local.values.tazinoHistory.map(item => item.id), ['keep-one', 'keep-two']);
+});
+
+test('failed history deletion preserves the saved list', async () => {
+  const env = await makeEnvironment();
+  env.local.values.tazinoHistory = [
     { id: 'keep-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: 1 },
     { id: 'keep-other', text: 'keep-me', target: 'en', translation: 'Keep', ts: 2 }
   ];
-  env.local.values.tazinoHistory = [
-    { id: 'backup-delete', text: 'delete-me', target: 'fa', translation: 'حذف نشود', ts: 1 }
-  ];
   const originalLocalSet = env.local.set.bind(env.local);
-  env.local.set = async () => { throw new Error('Injected backup storage failure.'); };
-
+  env.local.set = async () => { throw new Error('Injected history storage failure.'); };
   const result = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'keep-delete' });
   assert.equal(result.ok, false);
-  assert.equal(env.session.values.tazinoHistory.length, 2);
-  assert.equal(env.session.values.tazinoHistory[0].id, 'keep-delete');
-  assert.equal(env.local.values.tazinoHistory.length, 1);
-  assert.equal(env.local.values.tazinoHistory[0].id, 'backup-delete');
-
+  assert.equal(env.local.values.tazinoHistory.length, 2);
+  assert.equal(env.local.values.tazinoHistory[0].id, 'keep-delete');
   env.local.set = originalLocalSet;
 });
-
 
 test('parses complete NDJSON records with CRLF and ignores blank records', async () => {
   const env = await makeEnvironment();

@@ -1,6 +1,8 @@
 'use strict';
 
-importScripts('migration.js', 'text-utils.js', 'translation-prompts.js');
+if (typeof importScripts === 'function') {
+  importScripts('migration.js', 'text-utils.js', 'translation-prompts.js');
+}
 
 const {
   normalizeTarget,
@@ -16,7 +18,8 @@ const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 const MENU_ID = 'tazino-translate-selection';
 const MAX_INPUT_CHARS = 60000;
 const HISTORY_KEY = 'tazinoHistory';
-const HISTORY_LIMIT = 15;
+// Leave most of the browser's local extension-storage quota available for settings and metadata.
+const HISTORY_STORAGE_LIMIT_BYTES = 4 * 1024 * 1024;
 const DEFAULT_SETTINGS = Object.freeze({
   endpoint: 'http://127.0.0.1:11434',
   model: 'Hy-MT3-1.8B-Q8_0:latest',
@@ -765,12 +768,11 @@ function createContextMenu() {
 function clearPersistedHistory() {
   return queueHistoryOp(async () => {
     await storageMigrationReady;
-    const operations = [];
-    const sessionStore = getHistoryStore();
-    if (sessionStore?.remove) operations.push(sessionStore.remove(HISTORY_KEY));
-    if (chrome.storage?.local?.remove) operations.push(chrome.storage.local.remove([HISTORY_KEY, 'tarjomanHistory']));
-    if (!operations.length) throw new Error('History storage is unavailable.');
-    await Promise.all(operations);
+    const store = getHistoryStore();
+    if (!store?.remove) throw new Error('History storage is unavailable.');
+    await store.remove([HISTORY_KEY, 'tarjomanHistory']);
+    // Remove any leftover copy from builds that stored history in session storage.
+    if (chrome.storage?.session?.remove) await chrome.storage.session.remove(HISTORY_KEY).catch(() => {});
   });
 }
 
@@ -989,7 +991,24 @@ chrome.runtime.onConnect.addListener(port => {
 });
 
 function getHistoryStore() {
-  return chrome.storage?.session || null;
+  return chrome.storage?.local || null;
+}
+
+function estimateHistoryEntryBytes(entry) {
+  // UTF-16 length multiplied by two is a conservative budget estimate.
+  return JSON.stringify(entry).length * 2;
+}
+
+function fitHistoryToStorageBudget(history) {
+  const kept = [];
+  let usedBytes = 2;
+  for (const entry of history) {
+    const entryBytes = estimateHistoryEntryBytes(entry) + (kept.length ? 1 : 0);
+    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) continue;
+    kept.push(entry);
+    usedBytes += entryBytes;
+  }
+  return kept;
 }
 
 function normalizeHistoryEntry(item, index) {
@@ -1020,8 +1039,19 @@ async function readHistoryRaw() {
     const data = await store.get(HISTORY_KEY);
     const raw = data?.[HISTORY_KEY];
     if (!Array.isArray(raw)) return [];
-    const history = raw.map(normalizeHistoryEntry).filter(Boolean).slice(0, HISTORY_LIMIT);
-    const needsMigration = history.some((item, i) => item.id !== raw[i]?.id);
+    const normalized = raw.map(normalizeHistoryEntry).filter(Boolean);
+    const seen = new Set();
+    const unique = normalized.filter(item => {
+      const identity = JSON.stringify([item.target, item.text]);
+      if (seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    }).sort((a, b) => b.ts - a.ts);
+    const history = fitHistoryToStorageBudget(unique);
+    const needsMigration = history.length !== raw.length || history.some((item, i) =>
+      item.id !== raw[i]?.id || item.text !== raw[i]?.text || item.target !== raw[i]?.target ||
+      item.translation !== raw[i]?.translation || item.ts !== raw[i]?.ts
+    );
     if (needsMigration) await store.set({ [HISTORY_KEY]: history }).catch(() => {});
     return history;
   } catch {
@@ -1048,35 +1078,9 @@ function addToHistory(text, target, translation) {
         translation,
         ts: Date.now()
       });
-      await store.set({ [HISTORY_KEY]: filtered.slice(0, HISTORY_LIMIT) });
+      await store.set({ [HISTORY_KEY]: fitHistoryToStorageBudget(filtered) });
     } catch { /* ignore */ }
   });
-}
-
-async function prepareHistoryBackupRemoval(id, removedEntry) {
-  const store = chrome.storage?.local;
-  if (!store?.get || !store?.set) return null;
-
-  const keys = [HISTORY_KEY, 'tarjomanHistory'];
-  const data = await store.get(keys);
-  const original = {};
-  const filtered = {};
-
-  for (const key of keys) {
-    if (!Array.isArray(data?.[key])) continue;
-    original[key] = data[key];
-    filtered[key] = data[key].filter((item, index) => {
-      const normalized = normalizeHistoryEntry(item, index);
-      if (!normalized) return true;
-      const sameEntry = removedEntry &&
-        normalized.text === removedEntry.text &&
-        normalized.target === removedEntry.target;
-      return normalized.id !== id && !sameEntry;
-    });
-  }
-
-  const changed = Object.keys(original).some(key => filtered[key].length !== original[key].length);
-  return changed ? { store, original, filtered } : null;
 }
 
 function removeHistoryItem(id) {
@@ -1084,26 +1088,10 @@ function removeHistoryItem(id) {
     await storageMigrationReady;
     const store = getHistoryStore();
     if (!store?.get || !store?.set) throw new Error('History storage is unavailable.');
-    const data = await store.get(HISTORY_KEY);
-    const raw = Array.isArray(data?.[HISTORY_KEY]) ? data[HISTORY_KEY] : [];
-    const history = raw.map(normalizeHistoryEntry).filter(Boolean).slice(0, HISTORY_LIMIT);
+    const history = await readHistoryRaw();
     if (!id) return history;
-
-    const removedEntry = history.find(item => item.id === id) || null;
     const next = history.filter(item => item.id !== id);
-    const sessionChanged = next.length !== history.length;
-    const backup = await prepareHistoryBackupRemoval(id, removedEntry);
-
-    try {
-      if (sessionChanged) await store.set({ [HISTORY_KEY]: next });
-      if (backup) await backup.store.set(backup.filtered);
-    } catch (error) {
-      // Keep at least one usable copy if either side of the cleanup fails.
-      if (sessionChanged) {
-        try { await store.set({ [HISTORY_KEY]: history }); } catch { /* legacy backup remains available */ }
-      }
-      throw error;
-    }
+    if (next.length !== history.length) await store.set({ [HISTORY_KEY]: next });
     return next;
   });
 }
