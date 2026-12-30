@@ -129,12 +129,16 @@ test('README and Setup guide explain the same first-run order and distinguish th
     assert.match(content, /does not install the Chrome extension|افزونهٔ Chrome را نصب نمی‌کند|افزونه را نصب یا بارگذاری نمی‌کند/,
       name + ' must distinguish the Windows helper from the extension');
   }
-  const faReadme = readme.slice(0, readme.indexOf('---\n\n# English'));
-  const enReadme = readme.slice(readme.indexOf('---\n\n# English'));
-  assert.ok(faReadme.indexOf('نصب و بازکردن Ollama') < faReadme.indexOf('Load unpacked'));
-  assert.ok(faReadme.indexOf('Load unpacked') < faReadme.indexOf('Tazino Setup.exe'));
-  assert.ok(enReadme.indexOf('Install and open Ollama') < enReadme.indexOf('Load unpacked'));
-  assert.ok(enReadme.indexOf('Load unpacked') < enReadme.indexOf('Tazino Setup.exe'));
+  const englishMarker = readme.indexOf('---\n\n# English');
+  assert.ok(englishMarker > 0, 'README must retain its bilingual section divider');
+  const faReadme = readme.slice(0, englishMarker);
+  const enReadme = readme.slice(englishMarker);
+  const faInstall = faReadme.slice(faReadme.indexOf('## دریافت و نصب افزونهٔ تازینو'), faReadme.indexOf('## به‌روزرسانی تازینو از GitHub'));
+  const enInstall = enReadme.slice(enReadme.indexOf('## Install the Tazino extension'), enReadme.indexOf('## Update Tazino from GitHub'));
+  assert.ok(faInstall.indexOf('نصب و بازکردن Ollama') < faInstall.indexOf('Load unpacked'));
+  assert.ok(faInstall.indexOf('Load unpacked') < faInstall.indexOf('Tazino Setup.exe'));
+  assert.ok(enInstall.indexOf('Install and open Ollama') < enInstall.indexOf('Load unpacked'));
+  assert.ok(enInstall.indexOf('Load unpacked') < enInstall.indexOf('Tazino Setup.exe'));
   assert.match(setup, /گام ۲[\s\S]*?بارگذاری افزونه در Chrome[\s\S]*?گام ۳/);
   assert.match(setup, /Step 2[\s\S]*?Load the extension in Chrome[\s\S]*?Step 3/);
   assert.match(guide, /برای اولین استفاده[\s\S]*?Load unpacked/);

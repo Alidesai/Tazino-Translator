@@ -508,3 +508,20 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
   assert.match(gui, /فایل موقت حذف می‌شود و فایل اصلی دست‌نخورده می‌ماند/);
   assert.match(gui, /ثبت مدل لغو شد؛ فایل اصلی شما حفظ شده است/);
 });
+
+
+test('Windows setup assistant visibly distinguishes itself from the Chrome extension and has room for the notice', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  assert.match(gui, /این فایل افزونهٔ Chrome را نصب نمی‌کند/);
+  assert.match(gui, /chrome:\/\/extensions/);
+  assert.match(gui, /Load unpacked/);
+  assert.match(gui, /دستیار جداگانهٔ Windows/);
+  assert.match(gui, /MinimumSize = new Size\(720, 740\)/);
+  assert.match(gui, /Size = new Size\(780, 740\)/);
+  assert.match(gui, /introCard\.SetBounds\(20, 112, 724, 68\)/);
+  assert.match(gui, /connectionCard\.SetBounds\(20, 194, 724, 112\)/);
+  assert.match(gui, /accessCard\.SetBounds\(20, 318, 724, 120\)/);
+  assert.match(gui, /modelCard\.SetBounds\(20, 450, 724, 178\)/);
+  assert.match(gui, /FlatAppearance\.MouseOverBackColor/);
+  assert.match(gui, /FlatAppearance\.MouseDownBackColor/);
+});

@@ -250,7 +250,7 @@ test('a scheduled draft checkpoint is discarded when translation ends before the
 test('popup input uses one aligned focus ring on its outer shell', () => {
   assert.match(popupCss, /\.input-shell:focus-within\s*\{[\s\S]*?box-shadow:\s*0 0 0 4px/);
   assert.doesNotMatch(popupCss, /textarea:focus-visible/);
-  const textareaRule = popupCss.match(/textarea\s*\{([^}]*)\}/);
+  const textareaRule = popupCss.match(/(?:^|\n)textarea\s*\{([^}]*)\}/m);
   assert.ok(textareaRule, 'the popup textarea rule must exist');
   assert.match(textareaRule[1], /display:\s*block/);
   assert.match(textareaRule[1], /margin:\s*0/);
