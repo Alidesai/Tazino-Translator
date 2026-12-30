@@ -2,6 +2,7 @@ LICENSE
 NOTICE
 about.html
 background.js
+background-worker.js
 content.js
 guide.html
 lang-init.js

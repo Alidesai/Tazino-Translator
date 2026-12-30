@@ -102,7 +102,7 @@ jobs:
           foreach ($name in $forbiddenNames) {
             if (Test-Path -LiteralPath (Join-Path $packageRoot $name)) { throw "Development-only file or folder entered the package: $name" }
           }
-          foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'privacy.html', 'assets')) {
+          foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html', 'assets')) {
             if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $required))) { throw "Required end-user package entry is missing: $required" }
           }
 
@@ -120,7 +120,7 @@ jobs:
             foreach ($forbidden in @('.github/', 'tests/', 'benchmarks/', 'scripts/', 'tools/', 'README.md', 'PRIVACY.md', '.gitignore', 'update.json', 'release-files.txt')) {
               if ($entries | Where-Object { $_ -like "$forbidden*" }) { throw "Forbidden package entry found in ZIP: $forbidden" }
             }
-            foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'privacy.html')) {
+            foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html')) {
               if ($entries -notcontains $required) { throw "ZIP is missing required entry: $required" }
             }
           }

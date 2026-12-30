@@ -23,6 +23,7 @@ test('Firefox and Safari packages have browser-specific Manifest V3 backgrounds'
       assert.equal(manifest.key, undefined);
       assert.equal(manifest.minimum_chrome_version, undefined);
       assert.ok((await readFile(path.join(folder, 'background.js'), 'utf8')).length > 0);
+      await assert.rejects(readFile(path.join(folder, 'background-worker.js')));
       assert.ok((await readFile(path.join(folder, 'LICENSE'), 'utf8')).includes('Apache License'));
       assert.ok((await readFile(path.join(folder, 'NOTICE'), 'utf8')).includes('Ali.des.ai'));
     }

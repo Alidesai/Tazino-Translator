@@ -1,9 +1,5 @@
 'use strict';
 
-if (typeof importScripts === 'function') {
-  importScripts('migration.js', 'text-utils.js', 'translation-prompts.js');
-}
-
 const {
   normalizeTarget,
   normalizeSourceText,

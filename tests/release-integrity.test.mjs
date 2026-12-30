@@ -45,6 +45,14 @@ test('update checks retry failures safely, time out through body parsing, and ca
   assert.ok(check.includes('if (compareVersions(version, current) <= 0)'));
 });
 
+test('Chromium Manifest V3 uses a dedicated worker bootstrap that imports all dependencies', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const worker = await read('background-worker.js');
+  assert.equal(manifest.background.service_worker, 'background-worker.js');
+  assert.match(worker, /importScripts\\('migration\\.js', 'text-utils\\.js', 'translation-prompts\\.js', 'background\\.js'\\)/);
+  assert.doesNotMatch(await read('background.js'), /importScripts\\(/);
+});
+
 test('Manifest V3 metadata is valid and matches the README release version', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
@@ -312,7 +320,7 @@ test('one shared release-files manifest drives both test and release ZIP creatio
     assert.equal(await exists(file), true, 'Package path is missing: ' + file);
     assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|update\.json|release-files\.txt)(?:\/|$)/);
   }
-  for (const required of ['LICENSE', 'NOTICE', 'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
+  for (const required of ['LICENSE', 'NOTICE', 'manifest.json', 'background.js', 'background-worker.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
     assert.ok(lines.includes(required), 'Required end-user package path is missing: ' + required);
   }
   assert.match(await read('.github/workflows/quality.yml'), /release-files\.txt/);

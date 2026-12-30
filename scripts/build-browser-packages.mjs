@@ -15,7 +15,7 @@ async function build(target) {
   const directory = path.join(outputRoot, target);
   await mkdir(directory, { recursive: true });
   for (const relativePath of packageFiles) {
-    if (relativePath === 'manifest.json') continue;
+    if (relativePath === 'manifest.json' || relativePath === 'background-worker.js') continue;
     const source = path.join(root, relativePath);
     const destination = path.join(directory, relativePath);
     await mkdir(path.dirname(destination), { recursive: true });

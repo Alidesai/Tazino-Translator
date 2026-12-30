@@ -28,7 +28,7 @@
     }
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background-worker.js"
   },
   "action": {
     "default_title": "Tazino Translator",
