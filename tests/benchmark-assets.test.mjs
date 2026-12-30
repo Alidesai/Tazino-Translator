@@ -29,11 +29,11 @@ test('benchmark reuses Tazino production prompt selection',()=>{
   assert.equal(short,long);
   assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
   assert.deepEqual(
-    prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest','fa','A plain statement').map(message=>message.role),
+    Array.from(prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest','fa','A plain statement'), message=>message.role),
     ['user']
   );
   assert.deepEqual(
-    prompts.buildTranslationMessages('other-model','en','A plain statement').map(message=>message.role),
+    Array.from(prompts.buildTranslationMessages('other-model','en','A plain statement'), message=>message.role),
     ['system','user']
   );
 });
