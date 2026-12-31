@@ -186,6 +186,23 @@ test('streamed popup output is checkpointed at a bounded interval while a reques
   assert.match(popup, /enqueueDraftWrite\(\(\) => chrome\.storage\.session\.remove\(DRAFT_KEY\)\)/);
 });
 
+test('popup distinguishes temporarily unavailable history from a genuinely empty history', () => {
+  const fetchStart = popup.indexOf('async function fetchHistory() {');
+  const fetchEnd = popup.indexOf('\n}\n', fetchStart);
+  assert.ok(fetchStart >= 0 && fetchEnd > fetchStart);
+  const fetcher = popup.slice(fetchStart, fetchEnd + 2);
+  assert.match(fetcher, /if \(!res\?\.ok \|\| !Array\.isArray\(res\.history\)\)/);
+  assert.match(fetcher, /throw new Error/);
+  const unavailableStart = popup.indexOf('function renderHistoryUnavailable(');
+  const unavailableEnd = popup.indexOf('\n}\n', unavailableStart);
+  assert.ok(unavailableStart >= 0 && unavailableEnd > unavailableStart);
+  const renderer = popup.slice(unavailableStart, unavailableEnd + 2);
+  assert.match(renderer, /renderHistory\(previous\)/);
+  assert.match(renderer, /historyUnavailable/);
+  assert.match(renderer, /list\.prepend\(notice\)/);
+  assert.match(popupCss, /\.history-error/);
+});
+
 test('popup source cannot be edited while a translation result is in flight', () => {
   const start = popup.indexOf('function setTranslating(active) {');
   const end = popup.indexOf('\n}\n', start);
