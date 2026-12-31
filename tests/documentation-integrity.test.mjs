@@ -194,7 +194,7 @@ test('release workflow embeds the current bilingual release notes and links to c
   assert.ok(notes.includes('Tazino 1.1.5 improves browser detection'));
   assert.ok(notes.includes("the active browser and profile are detected"));
   assert.ok(notes.includes('Setup never opens File Explorer or a package folder'));
-  assert.ok(notes.includes('the user selects the extension folder or manifest in the browser's own loading dialog'));
+  assert.ok(notes.includes(`the user selects the extension folder or manifest in the browser's own loading dialog`));
   assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
   assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
 });
