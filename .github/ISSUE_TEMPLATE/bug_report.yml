@@ -12,7 +12,7 @@ body:
     id: tazino_version
     attributes:
       label: Tazino version
-      placeholder: 1.0.9
+      placeholder: Version shown on the extension details page
     validations:
       required: true
   - type: input
