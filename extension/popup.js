@@ -1101,6 +1101,8 @@ async function initLanguage() {
 function bindEvents() {
   $('source').addEventListener('input', () => {
     sourceTouched = true;
+    // A changed source invalidates the previous result immediately; never leave a stale translation beside new text.
+    if (!isTranslating && (fullResult || $('result').classList.contains('error'))) resetResultView();
     updateCharCount();
     updateDirectionHint();
     updateClearButton();

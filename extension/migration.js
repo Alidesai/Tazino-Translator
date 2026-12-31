@@ -27,19 +27,13 @@
   }
 
   const HISTORY_KEY = 'tazinoHistory';
-  const HISTORY_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+  const HISTORY_LIMIT_BYTES = 5 * 1024 * 1024;
 
-  function historyBudgetBytes(store) {
-    const quota = Number(store?.QUOTA_BYTES);
-    const total = Number.isFinite(quota) && quota > 0 ? quota : 5 * 1024 * 1024;
-    return Math.floor(total * 0.8);
-  }
-
-  function isRecentHistoryEntry(entry, now = Date.now()) {
-    const timestamp = Number(entry?.ts);
-    return Number.isFinite(timestamp) && timestamp > 0 &&
-      timestamp >= now - HISTORY_RETENTION_MS &&
-      timestamp <= now + 5 * 60 * 1000;
+  function historyEntryBytes(entry) {
+    const serialized = JSON.stringify(entry);
+    return typeof TextEncoder === 'function'
+      ? new TextEncoder().encode(serialized).length
+      : serialized.length * 2;
   }
 
   function normalizeHistoryEntry(item, index) {
@@ -55,13 +49,12 @@
     };
   }
 
-  function fitHistoryToBudget(entries, store) {
+  function fitHistoryToBudget(entries) {
     const kept = [];
-    const limitBytes = historyBudgetBytes(store);
     let usedBytes = 2;
     for (const entry of entries) {
-      const entryBytes = JSON.stringify(entry).length * 2 + (kept.length ? 1 : 0);
-      if (usedBytes + entryBytes > limitBytes) continue;
+      const entryBytes = historyEntryBytes(entry) + (kept.length ? 1 : 0);
+      if (usedBytes + entryBytes > HISTORY_LIMIT_BYTES) break;
       kept.push(entry);
       usedBytes += entryBytes;
     }
@@ -81,9 +74,7 @@
         ...(Array.isArray(localData?.tarjomanHistory) ? localData.tarjomanHistory : [])
       ];
       const seen = new Set();
-      const now = Date.now();
       const newestFirst = candidates.map(normalizeHistoryEntry).filter(Boolean)
-        .filter(entry => isRecentHistoryEntry(entry, now))
         .sort((a, b) => b.ts - a.ts);
       const normalized = newestFirst.filter(entry => {
         const identity = JSON.stringify([entry.target, entry.text]);
@@ -91,7 +82,7 @@
         seen.add(identity);
         return true;
       });
-      const merged = fitHistoryToBudget(normalized, localStore);
+      const merged = fitHistoryToBudget(normalized);
       const stored = Array.isArray(localData?.[HISTORY_KEY]) ? localData[HISTORY_KEY] : [];
       if (JSON.stringify(stored) !== JSON.stringify(merged)) {
         await localStore.set({ [HISTORY_KEY]: merged });

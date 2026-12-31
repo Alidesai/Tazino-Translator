@@ -13,13 +13,7 @@ const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 
 const MENU_ID = 'tazino-translate-selection';
 const HISTORY_KEY = 'tazinoHistory';
-const HISTORY_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-const HISTORY_STORAGE_QUOTA_BYTES = Number(chrome.storage?.local?.QUOTA_BYTES);
-const HISTORY_STORAGE_LIMIT_BYTES = Math.floor(
-  (Number.isFinite(HISTORY_STORAGE_QUOTA_BYTES) && HISTORY_STORAGE_QUOTA_BYTES > 0
-    ? HISTORY_STORAGE_QUOTA_BYTES
-    : 5 * 1024 * 1024) * 0.8
-);
+const HISTORY_STORAGE_LIMIT_BYTES = 5 * 1024 * 1024;
 const DEFAULT_SETTINGS = Object.freeze({
   endpoint: 'http://127.0.0.1:11434',
   model: 'Hy-MT3-1.8B-Q8_0:latest',
@@ -30,13 +24,13 @@ const DEFAULT_SETTINGS = Object.freeze({
   timeoutSeconds: 600,
   think: false,
   inputLimitMode: 'recommended',
-  maxInputChars: 60000,
+  maxInputChars: 0,
   maxChunkChars: 10000,
   customNumCtx: 8192,
   customMaxTokens: 4096
 });
 
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 3;
 const HEALTH_TIMEOUT_MS = 7000;
 const NUM_CTX = 8192;
 const CUSTOM_TOTAL_LIMITS = new Set([0, 60000, 120000, 300000, 600000]);
@@ -77,14 +71,14 @@ function userError(message, code = null) {
   return error;
 }
 
-function getMaxInputChars(settings = DEFAULT_SETTINGS) {
-  if (settings.inputLimitMode !== 'custom') return DEFAULT_SETTINGS.maxInputChars;
-  const value = Number(settings.maxInputChars);
-  return Number.isSafeInteger(value) && value >= 0 ? value : DEFAULT_SETTINGS.maxInputChars;
+function getMaxInputChars() {
+  // Total input size is not capped. Requests are split and adapted to model limits.
+  return 0;
 }
 
 function getMaxChunkChars(settings = DEFAULT_SETTINGS, target = 'fa') {
-  return settings.inputLimitMode === 'custom' ? getInputLimit(target, settings.maxChunkChars) : getInputLimit(target);
+  // Keep stable, language-aware defaults; model limits are handled adaptively.
+  return getInputLimit(target);
 }
 
 function getNumCtx(settings = DEFAULT_SETTINGS) {
@@ -136,7 +130,7 @@ async function getSettings() {
       ...stored,
       model: typeof stored.model === 'string' && stored.model.trim() ? stored.model : DEFAULT_SETTINGS.model,
       inputLimitMode: 'recommended',
-      maxInputChars: DEFAULT_SETTINGS.maxInputChars,
+      maxInputChars: 0,
       maxChunkChars: DEFAULT_SETTINGS.maxChunkChars,
       customNumCtx: DEFAULT_SETTINGS.customNumCtx,
       customMaxTokens: DEFAULT_SETTINGS.customMaxTokens,
@@ -604,7 +598,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
     }
 
     if (!fullText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
-    return { text: fullText.trim(), doneReason };
+    return { text: fullText, doneReason };
   } catch (error) {
     // Preserve visible text held back for split-tag detection without exposing
     // an unfinished or partially received <think> block.
@@ -629,52 +623,76 @@ function isCompleteTranslationResult(result) {
   );
 }
 
+function shouldRetrySmaller(error, text, depth) {
+  if (depth >= 8 || text.length < 128) return false;
+  if (error?.name === 'AbortError') return false;
+  if (error?.code === 'input-limit') return false;
+  return error?.message === 'The model output reached its limit.' ||
+    /text is longer than the model.?s context window|too little room for a complete translation|context length|maximum context|too many tokens|exceeds the available context|context window|prompt input length/i.test(String(error?.message || ''));
+}
+
+async function translatePartAdaptively(text, context, signal, onThinking, depth = 0) {
+  if (signal?.aborted) throw abortError();
+  let buffered = '';
+  let result;
+  try {
+    result = await streamSinglePart(text, context, signal, chunk => { buffered += chunk; }, onThinking);
+    if (result.doneReason === 'length') {
+      const limited = userError('The model output reached its limit.');
+      if (!shouldRetrySmaller(limited, text, depth)) {
+        throw userError('The model repeatedly reached its output limit. The translation could not be completed safely.');
+      }
+      throw limited;
+    }
+    if (!buffered.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
+    return buffered;
+  } catch (error) {
+    if (!shouldRetrySmaller(error, text, depth)) throw error;
+    const nextLimit = Math.max(64, Math.floor(text.length / 2));
+    const smaller = buildTranslationParts(text, nextLimit);
+    if (smaller.length < 2 || smaller.some(part => part.text.length >= text.length)) {
+      throw userError('The model cannot fit even a smaller part of this text in its context. No incomplete translation was added.');
+    }
+    let combined = '';
+    for (let index = 0; index < smaller.length; index++) {
+      if (signal?.aborted) throw abortError();
+      if (index > 0) combined += smaller[index].joiner;
+      combined += await translatePartAdaptively(smaller[index].text, context, signal, onThinking, depth + 1);
+    }
+    return combined;
+  }
+}
+
 async function streamTranslation(text, settings, targetLanguage, externalSignal, onChunk, events = {}) {
   const target = normalizeTarget(targetLanguage);
-  const source = normalizeSourceText(text).trim();
-  if (!source) throw userError('No text to translate.');
-  const maxInputChars = getMaxInputChars(settings);
-  if (maxInputChars > 0 && source.length > maxInputChars) throw textLimitError(source, maxInputChars);
+  const source = normalizeSourceText(text);
+  if (!source.trim()) throw userError('No text to translate.');
 
   const endpoint = cleanEndpoint(settings.endpoint);
   const parts = buildTranslationParts(source, getMaxChunkChars(settings, target));
+  if (!parts.length) throw userError('No text to translate.');
   const total = parts.length;
-  if (typeof events.onProgress === 'function') events.onProgress(1, total);
-
   const translatedParts = [];
-  let anyLimited = false;
-  let lastDoneReason = null;
 
   for (let index = 0; index < parts.length; index++) {
     if (externalSignal?.aborted) throw abortError();
-    const partNumber = index + 1;
-    if (index > 0 && typeof events.onProgress === 'function') events.onProgress(partNumber, total);
-
-    let partStarted = false;
-    const result = await streamSinglePart(parts[index].text, { endpoint, settings, target }, externalSignal, chunk => {
-      if (!partStarted) {
-        partStarted = true;
-        if (index > 0) onChunk(parts[index].joiner);
-      }
-      onChunk(chunk);
-    }, events.onThinking || null);
-    translatedParts.push(result.text);
-    if (result.doneReason === 'length') anyLimited = true;
-    if (result.doneReason) lastDoneReason = result.doneReason;
+    if (typeof events.onProgress === 'function') events.onProgress(index + 1, total);
+    const translated = await translatePartAdaptively(
+      parts[index].text,
+      { endpoint, settings, target },
+      externalSignal,
+      events.onThinking || null
+    );
+    translatedParts.push(translated);
+    // Publish only verified-complete chunks. Failed/limited partial output is never exposed.
+    if (index > 0) onChunk(parts[index].joiner);
+    onChunk(translated);
   }
 
-  let finalText = '';
-  translatedParts.forEach((partText, index) => {
-    if (index > 0) finalText += parts[index].joiner;
-    finalText += partText;
-  });
-  finalText = finalText.trim();
-  if (!finalText) throw userError('The model returned an empty response. Check the model and Ollama status.');
-  return {
-    text: finalText,
-    doneReason: anyLimited ? 'length' : lastDoneReason,
-    parts: total
-  };
+  const finalText = translatedParts.reduce((output, partText, index) =>
+    output + (index > 0 ? parts[index].joiner : '') + partText, '');
+  if (!finalText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
+  return { text: finalText, doneReason: 'stop', parts: total };
 }
 
 async function sendToFrame(tabId, frameId, message) {
@@ -683,7 +701,7 @@ async function sendToFrame(tabId, frameId, message) {
 
 async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   await storageMigrationReady;
-  const cleanSource = normalizeSourceText(text).trim();
+  const cleanSource = normalizeSourceText(text);
   if (!cleanSource) return;
   // Render in the top document so the panel is never clipped by a small iframe.
   const displayFrameId = 0;
@@ -703,15 +721,11 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   try {
     settings = await getSettings();
     if (!isCurrent()) return;
-    const maxInputChars = getMaxInputChars(settings);
-    const overLimit = maxInputChars > 0 && cleanSource.length > maxInputChars;
-    const endpoint = !overLimit ? cleanEndpoint(settings.endpoint) : null;
+    const endpoint = cleanEndpoint(settings.endpoint);
     const requested = normalizeTarget(targetLanguage || settings.targetLanguage);
     const target = resolveTargetLanguage(cleanSource, requested, auto !== false);
-    const parts = overLimit ? 1 : countParts(cleanSource, target, settings.inputLimitMode === 'custom' ? settings.maxChunkChars : undefined);
-    const thinking = !overLimit
-      ? await getThinkingState(endpoint, settings.model, settings.think)
-      : { supported: false, enabled: false };
+    const parts = countParts(cleanSource, target);
+    const thinking = await getThinkingState(endpoint, settings.model, settings.think);
     if (!isCurrent()) return;
     const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
     const startMessage = {
@@ -744,10 +758,6 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       frameSendQueue = queued.catch(() => {});
       return frameSendQueue;
     };
-    if (maxInputChars > 0 && cleanSource.length > maxInputChars) {
-      await sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource, maxInputChars).message, code: 'input-limit' });
-      return;
-    }
     const loaded = await isSelectedModelLoaded(effectiveSettings);
     if (!isCurrent()) return;
     if (loaded === false) await sendFrame({ type: 'TAZINO_TRANSLATE_STATUS', requestId, status: 'warming' });
@@ -764,7 +774,11 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     await frameSendQueue;
     if (!isCurrent()) return;
 
-    if (isCompleteTranslationResult(result)) await addToHistory(cleanSource, target, result.text);
+    let historySaved = false;
+    if (isCompleteTranslationResult(result)) {
+      try { await addToHistory(cleanSource, target, result.text); historySaved = true; }
+      catch (historyError) { console.warn('Tazino translation completed but history could not be saved.', historyError); }
+    }
     if (!isCurrent()) return;
 
     await sendFrame({
@@ -773,7 +787,8 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       translation: result.text,
       doneReason: result.doneReason,
       target,
-      parts: result.parts
+      parts: result.parts,
+      historySaved
     });
   } catch (error) {
     if (error?.name !== 'AbortError' && isCurrent()) {
@@ -1005,17 +1020,11 @@ chrome.runtime.onConnect.addListener(port => {
       settings = await getSettings();
       if (controller !== thisController || disconnected) return;
       const endpoint = cleanEndpoint(settings.endpoint);
-      const source = normalizeSourceText(message.text).trim();
+      const source = normalizeSourceText(message.text);
       if (!source) return;
       const requested = message.target || settings.targetLanguage;
       const target = resolveTargetLanguage(source, requested, message.auto !== false);
-      const maxInputChars = getMaxInputChars(settings);
-      if (maxInputChars > 0 && source.length > maxInputChars) {
-        safePost({ type: 'start', requestNumber: currentRequest, target, parts: 1 });
-        safePost({ type: 'error', requestNumber: currentRequest, error: textLimitError(source, maxInputChars).message, code: 'input-limit' });
-        return;
-      }
-      const parts = countParts(source, target, settings.inputLimitMode === 'custom' ? settings.maxChunkChars : undefined);
+      const parts = countParts(source, target);
       const thinking = await getThinkingState(endpoint, settings.model, settings.think);
       if (controller !== thisController || disconnected) return;
       const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
@@ -1034,7 +1043,11 @@ chrome.runtime.onConnect.addListener(port => {
         }
       });
       if (controller === thisController) {
-        if (isCompleteTranslationResult(result)) await addToHistory(source, target, result.text);
+        let historySaved = false;
+        if (isCompleteTranslationResult(result)) {
+          try { await addToHistory(source, target, result.text); historySaved = true; }
+          catch (historyError) { console.warn('Tazino translation completed but history could not be saved.', historyError); }
+        }
         // A newer message can replace this request while history storage is pending.
         if (controller !== thisController || disconnected) return;
         safePost({
@@ -1043,7 +1056,8 @@ chrome.runtime.onConnect.addListener(port => {
           translation: result.text,
           doneReason: result.doneReason,
           target,
-          parts: result.parts
+          parts: result.parts,
+          historySaved
         });
       }
     } catch (error) {
@@ -1064,31 +1078,23 @@ function getHistoryStore() {
 }
 
 function estimateHistoryEntryBytes(entry) {
-  // UTF-16 length multiplied by two is a conservative budget estimate.
-  return JSON.stringify(entry).length * 2;
+  const serialized = JSON.stringify(entry);
+  return typeof TextEncoder === 'function'
+    ? new TextEncoder().encode(serialized).length
+    : serialized.length * 2;
 }
 
 function fitHistoryToStorageBudget(history) {
+  const newestFirst = [...history].sort((a, b) => Number(b.ts) - Number(a.ts));
   const kept = [];
   let usedBytes = 2;
-  for (const entry of history) {
+  for (const entry of newestFirst) {
     const entryBytes = estimateHistoryEntryBytes(entry) + (kept.length ? 1 : 0);
-    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) continue;
+    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) break;
     kept.push(entry);
     usedBytes += entryBytes;
   }
   return kept;
-}
-
-function isRecentHistoryEntry(item, now = Date.now()) {
-  const timestamp = Number(item?.ts);
-  return Number.isFinite(timestamp) && timestamp > 0 &&
-    timestamp >= now - HISTORY_RETENTION_MS &&
-    timestamp <= now + 5 * 60 * 1000;
-}
-
-function pruneExpiredHistory(history, now = Date.now()) {
-  return history.filter(item => isRecentHistoryEntry(item, now));
 }
 
 function normalizeHistoryEntry(item, index) {
@@ -1126,7 +1132,7 @@ async function readHistoryRaw() {
 
   const raw = data?.[HISTORY_KEY];
   if (!Array.isArray(raw)) return [];
-  const newestFirst = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean))
+  const newestFirst = raw.map(normalizeHistoryEntry).filter(Boolean)
     .sort((a, b) => b.ts - a.ts);
   const seen = new Set();
   const unique = newestFirst.filter(item => {
@@ -1151,20 +1157,32 @@ function getHistory() {
 function addToHistory(text, target, translation) {
   return queueHistoryOp(async () => {
     const store = getHistoryStore();
-    if (!store || !text || !translation) return;
-    try {
-      const normalizedTarget = normalizeTarget(target);
-      const existing = await readHistoryRaw();
-      const filtered = existing.filter(item => !(item.text === text && item.target === normalizedTarget));
-      filtered.unshift({
-        id: createHistoryId(),
-        text,
-        target: normalizedTarget,
-        translation,
-        ts: Date.now()
-      });
-      await store.set({ [HISTORY_KEY]: fitHistoryToStorageBudget(filtered) });
-    } catch { /* ignore */ }
+    if (!store?.set || !text || !translation) throw new Error('Translation history storage is unavailable.');
+    const normalizedTarget = normalizeTarget(target);
+    const existing = await readHistoryRaw();
+    const entry = {
+      id: createHistoryId(),
+      text,
+      target: normalizedTarget,
+      translation,
+      ts: Date.now()
+    };
+    const filtered = existing.filter(item => !(item.text === text && item.target === normalizedTarget));
+    filtered.unshift(entry);
+    let next = fitHistoryToStorageBudget(filtered);
+    if (next[0]?.id !== entry.id) {
+      throw userError('This translation is larger than the 5 MB history limit, so it cannot be stored as one history item.', 'history-entry-too-large');
+    }
+    while (true) {
+      try {
+        await store.set({ [HISTORY_KEY]: next });
+        return { saved: true, removedOldEntries: Math.max(0, filtered.length - next.length) };
+      } catch (error) {
+        if (!/quota|exceed.*storage|storage.*full|bytes/i.test(String(error?.message || error))) throw error;
+        if (next.length <= 1) throw new Error('The browser storage quota is full; Tazino could not save this translation even after clearing older history.');
+        next = next.slice(0, -1);
+      }
+    }
   });
 }
 

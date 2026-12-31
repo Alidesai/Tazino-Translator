@@ -212,9 +212,9 @@
   }
 
   function splitTextParts(text, maxChars) {
-    const normalized = normalizeSourceText(text).trim();
-    if (!normalized) return [];
-    const limit = Math.max(200, Number(maxChars) || 8000);
+    const normalized = normalizeSourceText(text);
+    if (!normalized.trim()) return [];
+    const limit = Math.max(64, Number(maxChars) || 8000);
     return packUnits(toUnits(normalized, limit), limit);
   }
 
