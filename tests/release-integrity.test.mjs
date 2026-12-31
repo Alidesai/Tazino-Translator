@@ -603,7 +603,7 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(setup, /Load unpacked/);
   assert.match(setup, /Load Temporary Add-on/);
   assert.match(setup, /Add Temporary Extension/);
-  assert.match(setup, /چند مرورگر، پروفایل/);
+  assert.match(setup, /چند مرورگر، چند پروفایل/);
   assert.match(workflow, /cp -R "\$BROWSER_DIR\/firefox" "\$PACKAGE\/firefox"/);
   assert.match(workflow, /firefox\/manifest\.json/);
 });
