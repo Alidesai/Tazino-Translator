@@ -495,8 +495,8 @@ test('history evicts the oldest records to make room for a new complete translat
   const env = await makeEnvironment();
   const now = Date.now();
   env.local.values.tazinoHistory = [
-    { id: 'oldest', text: 'a'.repeat(1100000), target: 'fa', translation: 'b'.repeat(1100000), ts: now - 2000 },
-    { id: 'newer', text: 'c'.repeat(1100000), target: 'fa', translation: 'd'.repeat(1100000), ts: now - 1000 }
+    { id: 'oldest', text: 'a'.repeat(1250000), target: 'fa', translation: 'b'.repeat(1250000), ts: now - 2000 },
+    { id: 'newer', text: 'c'.repeat(1250000), target: 'fa', translation: 'd'.repeat(1250000), ts: now - 1000 }
   ];
   await env.context.__tazinoTest.addToHistory('new source', 'fa', 'new translation');
   const ids = env.local.values.tazinoHistory.map(item => item.id);
