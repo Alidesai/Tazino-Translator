@@ -597,6 +597,11 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /openBrowserSetupButton\.Text = "بارگذاری افزونه در مرورگر"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
   assert.match(gui, /manualGuideButton\.Text = "راهنمای نصب دستی"/);
+  assert.match(gui, /class LanguageSelectionDialog : Form/);
+  assert.match(gui, /new SetupForm\(language.UseEnglish\)/);
+  assert.match(gui, /EnglishStrings/);
+  assert.match(gui, /private DialogResult ShowMessage\(/);
+  assert.doesNotMatch(gui, /refreshModelButton|copyOriginButton/);
   assert.match(gui, /private void OpenManualGuide\(\)/);
   assert.match(gui, /private bool IsFolderAlreadyOpenInExplorer\(string directory\)/);
   assert.match(gui, /LocationURL/);

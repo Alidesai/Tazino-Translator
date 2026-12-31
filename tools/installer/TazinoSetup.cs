@@ -26,7 +26,70 @@ internal static class Program
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new SetupForm());
+        using (LanguageSelectionDialog language = new LanguageSelectionDialog())
+            {
+                if (language.ShowDialog() != DialogResult.OK) return;
+                Application.Run(new SetupForm(language.UseEnglish));
+            }
+    }
+}
+
+internal sealed class LanguageSelectionDialog : Form
+{
+    public bool UseEnglish { get; private set; }
+
+    public LanguageSelectionDialog()
+    {
+        Text = "Tazino Setup | Language";
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ClientSize = new Size(480, 270);
+        BackColor = Color.FromArgb(15, 20, 32);
+        ForeColor = Color.FromArgb(238, 243, 250);
+        Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+        Label title = new Label();
+        title.Text = "زبان راه‌اندازی را انتخاب کنید  /  Choose your setup language";
+        title.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+        title.ForeColor = Color.FromArgb(245, 248, 255);
+        title.TextAlign = ContentAlignment.MiddleCenter;
+        title.SetBounds(24, 34, 432, 46);
+        Controls.Add(title);
+
+        Label detail = new Label();
+        detail.Text = "زبان همهٔ بخش‌ها و پیام‌های Setup با انتخاب شما تنظیم می‌شود.\r\nThe full setup interface and its messages will use your choice.";
+        detail.ForeColor = Color.FromArgb(164, 180, 203);
+        detail.TextAlign = ContentAlignment.MiddleCenter;
+        detail.SetBounds(30, 92, 420, 58);
+        Controls.Add(detail);
+
+        Button persian = MakeLanguageButton("فارسی", 38);
+        persian.Click += delegate { UseEnglish = false; DialogResult = DialogResult.OK; Close(); };
+        Controls.Add(persian);
+
+        Button english = MakeLanguageButton("English", 250);
+        english.Click += delegate { UseEnglish = true; DialogResult = DialogResult.OK; Close(); };
+        Controls.Add(english);
+        AcceptButton = english;
+    }
+
+    private Button MakeLanguageButton(string text, int left)
+    {
+        Button button = new Button();
+        button.Text = text;
+        button.SetBounds(left, 184, 192, 48);
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 1;
+        button.FlatAppearance.BorderColor = Color.FromArgb(62, 177, 154);
+        button.BackColor = Color.FromArgb(33, 121, 106);
+        button.ForeColor = Color.White;
+        button.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        button.Cursor = Cursors.Hand;
+        button.UseVisualStyleBackColor = false;
+        button.FlatAppearance.MouseOverBackColor = Color.FromArgb(43, 139, 121);
+        return button;
     }
 }
 
@@ -41,6 +104,7 @@ internal sealed class SetupForm : Form
     private const string ExtensionOrigin = "chrome-extension://dldampaeegconaepckacncgffjngkpmp";
     private const string FirefoxAddonId = "tazino-translator@ali.des.ai";
 
+    private readonly bool useEnglish;
     private readonly HttpClient http = new HttpClient();
     private readonly JavaScriptSerializer json = new JavaScriptSerializer();
     private readonly Label connectionValue = new Label();
@@ -53,7 +117,6 @@ internal sealed class SetupForm : Form
     private readonly Button allowOriginButton = new Button();
     private readonly Button downloadButton = new Button();
     private readonly Button importButton = new Button();
-    private readonly Button copyOriginButton = new Button();
     private readonly Button cancelOperationButton = new Button();
     private readonly Button quickSetupButton = new Button();
     private readonly Button installOllamaButton = new Button();
@@ -70,7 +133,6 @@ internal sealed class SetupForm : Form
     private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
     private string browserSelectionReason = "";
     private CancellationTokenSource operationCancellation;
-    private Button refreshModelButton;
     private bool busy;
     private bool connectionCheckInProgress;
     private bool ollamaOnline;
@@ -86,8 +148,123 @@ internal sealed class SetupForm : Form
         public override string ToString() { return Name; }
     }
 
-    public SetupForm()
+    private static readonly string[,] EnglishStrings = new string[,]
     {
+        { "Ollama نصب است اما اجرا نشده؛ برای شروع، دکمهٔ «باز کردن Ollama» را بزنید و پس از آماده‌شدن دوباره راه‌اندازی پیشنهادی را اجرا کنید.", "Ollama is installed but not running. Choose Open Ollama, wait for it to be ready, then run Recommended setup again." },
+        { "در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل زیرپوشهٔ firefox را انتخاب کنید؛ بارگذاری موقت است.", "In This Firefox, choose Load Temporary Add-on and select manifest.json in the firefox folder. This installation is temporary." },
+        { "مرورگر به‌طور خودکار پیدا نشد؛ اگر از نسخهٔ قابل‌حمل یا مسیر سفارشی استفاده می‌کنید، «انتخاب دستی مرورگر» را بزنید.", "No supported browser was detected. Choose another browser to locate a portable or custom installation." },
+        { "مدل رسمی Hy-MT3 حدود ۱٫۹۱ گیگابایت دانلود می‌شود و SHA-256 آن پیش از ثبت بررسی خواهد شد. ادامه می‌دهید؟", "The official Hy-MT3 model (about 1.91 GB) will be downloaded and its SHA-256 verified before registration. Continue?" },
+        { "پس از Load، مقدار moz-extension:// همین پروفایل را از صفحهٔ راه‌اندازی کپی کنید.", "After loading Tazino, copy this profile's moz-extension:// value from the extension setup page." },
+        { "برنامهٔ خط فرمان Ollama پیدا نشد. نصب رسمی Ollama را بررسی و دوباره تلاش کنید.", "The Ollama command-line application was not found. Check the official Ollama installation and try again." },
+        { "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ استخراج‌شدهٔ «", "Enable Developer mode, choose Load unpacked, and select the extracted folder \"" },
+        { "فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید", "Select the Chrome, Edge, Brave, Opera, Vivaldi, or Firefox executable" },
+        { "Firefox: پس از بارگذاری، مبدأ را از صفحهٔ راه‌اندازی افزونه کپی کنید.", "Firefox: after loading, copy the origin from the extension's setup page." },
+        { "نام مدل در فهرست Ollama ثبت شده است؛ اجرای آزمایشی مدل انجام نمی‌شود.", "The model name is present in Ollama's model list. Setup does not run a test generation." },
+        { "اندازهٔ فایل کمتر از مقدار مورد انتظار است؛ احتمالاً دانلود ناقص است.", "The file is smaller than expected and may be incomplete." },
+        { "هر مرحله جداگانه قابل اجراست؛ یا راه‌اندازی پیشنهادی را انتخاب کنید.", "Each step is independent. Run recommended setup or handle only what you need." },
+        { "وضعیت را بررسی می‌کند و فقط کارهای لازم را به‌ترتیب پیشنهاد می‌دهد.", "Checks the setup status and guides you through only the steps you need." },
+        { "مدل پیش‌فرض Hy-MT3 1.8B · دانلود حدود ۱٫۹۱ گیگابایت · بررسی SHA-256", "Default Hy-MT3 1.8B · about 1.91 GB · SHA-256 verified" },
+        { "برای نصب، فایل رسمی را دانلود یا نسخهٔ معتبر موجود را انتخاب کنید.", "Download the official model file or import a verified existing copy." },
+        { "SHA-256 فایل با مدل رسمی تطبیق ندارد. فایل تغییر داده نشده است.", "The file's SHA-256 does not match the official model. The file was not modified." },
+        { "در حال دریافت فایل رسمی مدل؛ این فایل حدود ۱٫۹۱ گیگابایت است.", "Downloading the official model file (about 1.91 GB)." },
+        { "فایل دریافت و تأیید شد؛ اکنون آن را در Ollama ثبت می‌کنیم.", "The file was downloaded and verified. Registering it with Ollama now." },
+        { "آمادهٔ بررسی؛ وضعیت هر مرحله جداگانه نمایش داده می‌شود.", "Ready. Each step reports its own status." },
+        { "مرورگر پیش‌فرض Windows انتخاب شد؛ مرورگر بازی پیدا نشد.", "No open browser window was found. The Windows default browser was selected." },
+        { "مرورگر بازی پیدا نشد؛ اولین مرورگر نصب‌شده انتخاب شد.", "No open browser window was found. The first detected installation was selected." },
+        { "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.", "Choose one of the detected browsers." },
+        { "مرورگر باز و فعال Windows در اولویت قرار گرفت.", "The active Windows browser window was selected." },
+        { "در حال بررسی پاسخ API محلی و فهرست مدل‌ها.", "Checking the local API response and installed model list." },
+        { "در حال بررسی اندازه و امضای SHA-256 فایل…", "Verifying the file size and SHA-256…" },
+        { "صفحهٔ رسمی دریافت دستی Ollama باز شد.", "The official Ollama download page was opened." },
+        { "بازکردن برنامهٔ Ollama ناموفق بود: ", "Could not open the Ollama app: " },
+        { "Mozilla Firefox (مسیر انتخاب‌شده)", "Mozilla Firefox (custom path)" },
+        { "Microsoft Edge (مسیر انتخاب‌شده)", "Microsoft Edge (custom path)" },
+        { "در حال بررسی مرورگرهای نصب‌شده…", "Detecting installed browsers…" },
+        { "مدل با موفقیت در Ollama ثبت شد.", "The model was registered with Ollama." },
+        { "برنامهٔ Ollama باز نشد.\\r\\n\\r\\n", "The Ollama app could not be opened.\\r\\n\\r\\n" },
+        { "Google Chrome (مسیر انتخاب‌شده)", "Google Chrome (custom path)" },
+        { "فایل رسمی Hy-MT3 را انتخاب کنید", "Select the official Hy-MT3 file" },
+        { "مبدأ Firefox باید دستی ثبت شود", "Firefox origin must be added manually" },
+        { "مرورگر در حال اجرا انتخاب شد.", "A running browser was selected." },
+        { "۱. مرورگر و بارگذاری افزونه", "1. Browser and extension" },
+        { "API محلی Ollama پاسخ می‌دهد", "The local Ollama API is responding" },
+        { "تازینو | دستیار راه‌اندازی", "Tazino | Setup Assistant" },
+        { "بارگذاری افزونه در مرورگر", "Load extension" },
+        { "Vivaldi (مسیر انتخاب‌شده)", "Vivaldi (custom path)" },
+        { "مجوز دقیق تازینو ثبت شده", "Tazino origin is configured" },
+        { "Brave (مسیر انتخاب‌شده)", "Brave (custom path)" },
+        { "Opera (مسیر انتخاب‌شده)", "Opera (custom path)" },
+        { "مرورگر انتخاب نشده است", "No browser selected" },
+        { "مرورگر Chromium سفارشی", "Custom Chromium browser" },
+        { "استفاده از فایل موجود", "Import existing model file" },
+        { "دریافت مدل ناموفق بود", "Model download failed" },
+        { "خطا در بازکردن Ollama", "Could not open Ollama" },
+        { "۳. مجوز اتصال تازینو", "3. Tazino access" },
+        { "وضعیت مدل نامشخص است", "Model status unknown" },
+        { "راهنمای مجوز Firefox", "Firefox permission guide" },
+        { "راه‌اندازی پیشنهادی", "Recommended setup" },
+        { "انتخاب مرورگر دیگر…", "Choose another browser…" },
+        { "Firefox شناسایی شد", "Firefox detected" },
+        { "نصب Ollama کامل شد", "Ollama installation completed" },
+        { "تنظیم مجوز Firefox", "Configure Firefox permission" },
+        { "فایل مدل پیدا نشد.", "The model file was not found." },
+        { "نصب خودکار Ollama", "Install Ollama" },
+        { "مرورگر شناسایی شد", "Browser detected" },
+        { "» را انتخاب کنید.", "\"." },
+        { "خطا در نصب Ollama", "Ollama installation error" },
+        { "عملیات کامل نشد: ", "The operation did not complete: " },
+        { "راهنمای نصب دستی", "Manual installation guide" },
+        { "تنظیم مجوز اتصال", "Configure access" },
+        { "دانلود و نصب مدل", "Download and install model" },
+        { "API پاسخ نمی‌دهد", "API is not responding" },
+        { "تأیید دریافت مدل", "Confirm model download" },
+        { "بررسی نصب Ollama", "Check Ollama installation" },
+        { "۲. سرویس Ollama", "2. Ollama service" },
+        { "باز کردن Ollama", "Open Ollama" },
+        { "هنوز بررسی نشده", "Not checked yet" },
+        { "مدل ثبت شده است", "Model is installed" },
+        { "در حال بررسی…", "Checking…" },
+        { "نیازمند اقدام", "Action required" },
+        { "دسترسی Ollama", "Ollama access" },
+        { "بررسی دوباره", "Refresh status" },
+        { "۴. مدل ترجمه", "4. Translation model" },
+        { "API فعال است", "API is responding" },
+        { "وضعیت نامشخص", "Unknown status" },
+        { "مدل نصب نیست", "Model is not installed" },
+        { "نصب کامل نشد", "Installation failed" },
+        { "دریافت مدل: ", "Model download: " },
+        { "بازبینی مجوز", "Review permission" },
+        { "در حال لغو…", "Cancelling…" },
+        { "لغو عملیات", "Cancel operation" },
+        { "شروع سریع", "Quick setup" },
+        { "نصب دستی", "Manual download" }
+    };
+
+    private string Localize(string value)
+    {
+        if (!useEnglish || String.IsNullOrEmpty(value)) return value;
+        for (int i = 0; i < EnglishStrings.GetLength(0); i++)
+            value = value.Replace(EnglishStrings[i, 0], EnglishStrings[i, 1]);
+        return value;
+    }
+
+    private void ApplyLanguageToControls(Control parent)
+    {
+        parent.Text = Localize(parent.Text);
+        foreach (Control child in parent.Controls)
+        {
+            if (child != originValue) child.RightToLeft = useEnglish ? RightToLeft.No : RightToLeft.Yes;
+            Label label = child as Label;
+            if (label != null && label.TextAlign == ContentAlignment.MiddleRight && useEnglish)
+                label.TextAlign = ContentAlignment.MiddleLeft;
+            ApplyLanguageToControls(child);
+        }
+        originValue.RightToLeft = useEnglish ? RightToLeft.No : RightToLeft.Yes;
+    }
+
+    public SetupForm(bool english)
+    {
+        useEnglish = english;
         Text = "Tazino Setup";
         StartPosition = FormStartPosition.CenterScreen;
         Rectangle workArea = Screen.PrimaryScreen == null ? new Rectangle(0, 0, 1024, 768) : Screen.PrimaryScreen.WorkingArea;
@@ -99,14 +276,15 @@ internal sealed class SetupForm : Form
         BackColor = Color.FromArgb(15, 20, 32);
         ForeColor = Color.FromArgb(232, 238, 248);
         Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        RightToLeft = RightToLeft.Yes;
-        RightToLeftLayout = true;
+        RightToLeft = useEnglish ? RightToLeft.No : RightToLeft.Yes;
+        RightToLeftLayout = !useEnglish;
         FormBorderStyle = FormBorderStyle.Sizable;
         MaximizeBox = true;
 
         http.Timeout = TimeSpan.FromHours(4.5);
 
         BuildInterface();
+        ApplyLanguageToControls(this);
         Load += async delegate { await RefreshConnectionAsync(); };
         FormClosing += delegate(object sender, FormClosingEventArgs e)
         {
@@ -158,13 +336,13 @@ internal sealed class SetupForm : Form
         title.Text = "تازینو | دستیار راه‌اندازی";
         title.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(243, 247, 255);
-        title.TextAlign = ContentAlignment.MiddleRight;
+        title.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         title.SetBounds(92, 8, 708, 36);
         header.Controls.Add(title);
         Label caption = new Label();
         caption.Text = "هر مرحله جداگانه قابل اجراست؛ یا راه‌اندازی پیشنهادی را انتخاب کنید.";
         caption.ForeColor = Color.FromArgb(157, 174, 197);
-        caption.TextAlign = ContentAlignment.MiddleRight;
+        caption.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         caption.SetBounds(92, 46, 708, 24);
         header.Controls.Add(caption);
 
@@ -185,13 +363,13 @@ internal sealed class SetupForm : Form
         quickTitle.Text = "شروع سریع";
         quickTitle.Font = new Font(Font, FontStyle.Bold);
         quickTitle.ForeColor = Color.FromArgb(243, 247, 255);
-        quickTitle.TextAlign = ContentAlignment.MiddleRight;
+        quickTitle.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         quickTitle.SetBounds(205, 8, 555, 22);
         quickCard.Controls.Add(quickTitle);
         Label quickInfo = new Label();
         quickInfo.Text = "وضعیت را بررسی می‌کند و فقط کارهای لازم را به‌ترتیب پیشنهاد می‌دهد.";
         quickInfo.ForeColor = Color.FromArgb(178, 194, 216);
-        quickInfo.TextAlign = ContentAlignment.MiddleRight;
+        quickInfo.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         quickInfo.SetBounds(205, 31, 555, 22);
         quickCard.Controls.Add(quickInfo);
         quickSetupButton.Text = "راه‌اندازی پیشنهادی";
@@ -215,7 +393,7 @@ internal sealed class SetupForm : Form
         browserDetail.Text = "در حال بررسی مرورگرهای نصب‌شده…";
         browserDetail.ForeColor = Color.FromArgb(165, 179, 199);
         browserDetail.AutoSize = false;
-        browserDetail.TextAlign = ContentAlignment.MiddleRight;
+        browserDetail.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         browserDetail.SetBounds(18, 74, 740, 32);
         browserCard.Controls.Add(browserDetail);
         openBrowserSetupButton.Text = "بارگذاری افزونه در مرورگر";
@@ -246,7 +424,7 @@ internal sealed class SetupForm : Form
         connectionCard.Controls.Add(connectionValue);
         connectionDetail.Text = "در حال بررسی API محلی و نسخهٔ Ollama…";
         connectionDetail.ForeColor = Color.FromArgb(165, 179, 199);
-        connectionDetail.TextAlign = ContentAlignment.MiddleRight;
+        connectionDetail.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         connectionDetail.SetBounds(208, 38, 390, 52);
         connectionCard.Controls.Add(connectionDetail);
         refreshButton.Text = "بررسی دوباره";
@@ -281,7 +459,7 @@ internal sealed class SetupForm : Form
         Label accessInfo = new Label();
         accessInfo.Text = "فقط مبدأ همین افزونه به تنظیمات کاربر افزوده می‌شود؛ مقدارهای قبلی حفظ می‌شوند.";
         accessInfo.ForeColor = Color.FromArgb(165, 179, 199);
-        accessInfo.TextAlign = ContentAlignment.MiddleRight;
+        accessInfo.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         accessInfo.SetBounds(208, 36, 390, 35);
         accessCard.Controls.Add(accessInfo);
         originValue.Text = ExtensionOrigin;
@@ -296,15 +474,12 @@ internal sealed class SetupForm : Form
         allowOriginButton.SetBounds(614, 38, 144, 32);
         allowOriginButton.Click += delegate { ConfigureSelectedBrowserOrigin(); };
         accessCard.Controls.Add(allowOriginButton);
-        copyOriginButton.Text = "کپی مبدأ";
-        StyleButton(copyOriginButton, false);
-        copyOriginButton.SetBounds(614, 78, 144, 28);
-        copyOriginButton.Click += delegate
-        {
-            try { Clipboard.SetText(ExtensionOrigin); SetStatus("مبدأ دقیق تازینو کپی شد."); }
-            catch (Exception ex) { SetStatus("کپی انجام نشد: " + ex.Message); }
-        };
-        accessCard.Controls.Add(copyOriginButton);
+        Label originHint = new Label();
+        originHint.Text = "Firefox: پس از بارگذاری، مبدأ را از صفحهٔ راه‌اندازی افزونه کپی کنید.";
+        originHint.ForeColor = Color.FromArgb(165, 179, 199);
+        originHint.TextAlign = ContentAlignment.MiddleRight;
+        originHint.SetBounds(614, 76, 144, 34);
+        accessCard.Controls.Add(originHint);
 
         Panel modelCard = CreateCard(172);
         modelCard.SetBounds(12, 506, cardWidth, 172);
@@ -316,7 +491,7 @@ internal sealed class SetupForm : Form
         modelCard.Controls.Add(modelValue);
         modelDetail.Text = "مدل پیش‌فرض Hy-MT3 1.8B · دانلود حدود ۱٫۹۱ گیگابایت · بررسی SHA-256";
         modelDetail.ForeColor = Color.FromArgb(165, 179, 199);
-        modelDetail.TextAlign = ContentAlignment.MiddleRight;
+        modelDetail.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         modelDetail.SetBounds(208, 38, 550, 32);
         modelCard.Controls.Add(modelDetail);
         progress.SetBounds(18, 82, 740, 12);
@@ -325,21 +500,14 @@ internal sealed class SetupForm : Form
         modelCard.Controls.Add(progress);
         downloadButton.Text = "دانلود و نصب مدل";
         StyleButton(downloadButton, true);
-        downloadButton.SetBounds(18, 112, 220, 38);
+        downloadButton.SetBounds(18, 112, 360, 38);
         downloadButton.Click += async delegate { await DownloadAndInstallAsync(); };
         modelCard.Controls.Add(downloadButton);
         importButton.Text = "استفاده از فایل موجود";
         StyleButton(importButton, false);
-        importButton.SetBounds(248, 112, 220, 38);
+        importButton.SetBounds(388, 112, 360, 38);
         importButton.Click += async delegate { await ImportExistingAsync(); };
         modelCard.Controls.Add(importButton);
-        refreshModelButton = new Button();
-        refreshModelButton.Text = "بررسی مدل";
-        StyleButton(refreshModelButton, false);
-        refreshModelButton.SetBounds(478, 112, 180, 38);
-        refreshModelButton.Click += async delegate { await RefreshConnectionAsync(); };
-        modelCard.Controls.Add(refreshModelButton);
-
         Panel footer = new Panel();
         footer.SetBounds(0, ClientSize.Height - 58, ClientSize.Width, 58);
         footer.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -371,7 +539,7 @@ internal sealed class SetupForm : Form
     private void SetIndicator(Label label, string text, int state)
     {
         string prefix = state == 1 ? "✓ " : state == 2 ? "! " : state == 3 ? "i " : "× ";
-        label.Text = prefix + text;
+        label.Text = prefix + Localize(text);
         label.Font = new Font(Font, FontStyle.Bold);
         label.BorderStyle = BorderStyle.FixedSingle;
         label.BackColor = state == 1 ? Color.FromArgb(24, 91, 66)
@@ -390,9 +558,9 @@ internal sealed class SetupForm : Form
         if (selected == null)
         {
             SetIndicator(browserState, "مرورگر انتخاب نشده است", 2);
-            browserDetail.Text = detectedBrowsers.Count == 0
+            browserDetail.Text = Localize(detectedBrowsers.Count == 0
                 ? "مرورگر به‌طور خودکار پیدا نشد؛ اگر از نسخهٔ قابل‌حمل یا مسیر سفارشی استفاده می‌کنید، «انتخاب دستی مرورگر» را بزنید."
-                : "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.";
+                : "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.");
             return;
         }
         SetIndicator(browserState, selected.IsFirefox ? "Firefox شناسایی شد" : "مرورگر شناسایی شد", 1);
@@ -400,7 +568,7 @@ internal sealed class SetupForm : Form
         string nextAction = selected.IsFirefox
             ? "در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل زیرپوشهٔ firefox را انتخاب کنید؛ بارگذاری موقت است."
             : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ استخراج‌شدهٔ «" + packageFolder + "» را انتخاب کنید.";
-        browserDetail.Text = selected.Name + " · " + browserSelectionReason + " " + nextAction;
+        browserDetail.Text = Localize(selected.Name + " · " + browserSelectionReason + " " + nextAction);
     }
 
     private Panel CreateCard(int height)
@@ -418,7 +586,7 @@ internal sealed class SetupForm : Form
         title.Text = text;
         title.Font = new Font(Font, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(230, 238, 250);
-        title.TextAlign = ContentAlignment.MiddleRight;
+        title.TextAlign = useEnglish ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight;
         title.SetBounds(18, top, 672, 24);
         title.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         parent.Controls.Add(title);
@@ -446,9 +614,19 @@ internal sealed class SetupForm : Form
         button.Font = new Font(Font, FontStyle.Bold);
     }
 
+    private DialogResult ShowMessage(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon)
+    {
+        return System.Windows.Forms.ShowMessage( Localize(message), Localize(title), buttons, icon);
+    }
+
+    private DialogResult ShowMessage(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+    {
+        return System.Windows.Forms.ShowMessage( Localize(message), Localize(title), buttons, icon, defaultButton);
+    }
+
     private void SetStatus(string message)
     {
-        statusValue.Text = message;
+        statusValue.Text = Localize(message);
         statusValue.Refresh();
     }
 
@@ -488,10 +666,8 @@ internal sealed class SetupForm : Form
     {
         bool operationActive = busy || connectionCheckInProgress;
         refreshButton.Enabled = !operationActive;
-        if (refreshModelButton != null) refreshModelButton.Enabled = !operationActive;
         BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
         allowOriginButton.Enabled = !operationActive;
-        copyOriginButton.Enabled = !operationActive && (selectedBrowser == null || !selectedBrowser.IsFirefox);
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null;
         manualGuideButton.Enabled = !operationActive;
@@ -529,12 +705,12 @@ internal sealed class SetupForm : Form
             bool originConfigured = !firefoxOriginNeedsManualCheck && IsExtensionOriginConfigured();
 
             SetIndicator(connectionValue, "API فعال است", 1);
-            connectionDetail.Text = "API محلی Ollama پاسخ می‌دهد" + (String.IsNullOrEmpty(version) ? "." : " · نسخه " + version + ".");
+            connectionDetail.Text = Localize("API محلی Ollama پاسخ می‌دهد") + (String.IsNullOrEmpty(version) ? "." : " · " + Localize("نسخه") + " " + version + ".");
             UpdateOriginIndicator();
             SetIndicator(modelValue, modelInstalled ? "مدل ثبت شده است" : "مدل نصب نیست", modelInstalled ? 1 : 2);
-            modelDetail.Text = modelInstalled
+            modelDetail.Text = Localize(modelInstalled
                 ? "نام مدل در فهرست Ollama ثبت شده است؛ اجرای آزمایشی مدل انجام نمی‌شود."
-                : "برای نصب، فایل رسمی را دانلود یا نسخهٔ معتبر موجود را انتخاب کنید.";
+                : "برای نصب، فایل رسمی را دانلود یا نسخهٔ معتبر موجود را انتخاب کنید.");
             SetStatus(firefoxOriginNeedsManualCheck
                 ? (modelInstalled
                     ? "API و مدل Ollama آماده‌اند؛ مجوز مبدأ همین پروفایل Firefox را طبق راهنما دستی ثبت و بررسی کنید."
@@ -893,7 +1069,7 @@ internal sealed class SetupForm : Form
 
             if (!knownChromium)
             {
-                DialogResult confirm = MessageBox.Show(this,
+                DialogResult confirm = ShowMessage(
                     "اطلاعات فایل، مرورگر Chromium را به‌طور قطعی شناسایی نکرد. فقط در صورتی ادامه دهید که این فایل متعلق به یک مرورگر Chromium باشد.\r\n\r\n" + path + "\r\n\r\nادامه می‌دهید؟",
                     "تأیید مرورگر انتخاب‌شده", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
                 if (confirm != DialogResult.Yes) return;
@@ -949,7 +1125,7 @@ internal sealed class SetupForm : Form
                     + "فایل‌های افزونه باید در همان پوشه باشند؛ لازم نیست پوشه یا manifest.json را دستی پیدا کنید.\r\n\r\n"
                     + "مسیر مورد انتظار:\r\n" + expectedPath;
             SetStatus("بستهٔ استخراج‌شده کامل نیست؛ بستهٔ اصلی تازینو را دوباره و کامل استخراج کنید.");
-            MessageBox.Show(this, message, "پوشهٔ بستهٔ تازینو پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage( message, "پوشهٔ بستهٔ تازینو پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -999,7 +1175,7 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             SetStatus("بازکردن صفحهٔ مرورگر یا پوشهٔ بسته کامل نشد: " + ex.Message);
-            MessageBox.Show(this, "بازکردن صفحهٔ مرورگر یا پوشهٔ بسته انجام نشد.\r\n\r\n" + ex.Message,
+            ShowMessage( "بازکردن صفحهٔ مرورگر یا پوشهٔ بسته انجام نشد.\r\n\r\n" + ex.Message,
                 "بازکردن راه‌اندازی مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -1013,7 +1189,7 @@ internal sealed class SetupForm : Form
         if (!File.Exists(guidePath))
         {
             SetStatus("راهنمای نصب دستی همراه این فایل پیدا نشد؛ بستهٔ اصلی را کامل استخراج کنید.");
-            MessageBox.Show(this, "فایل setup.html در کنار فایل‌های برنامه پیدا نشد. بستهٔ اصلی تازینو را کامل استخراج کنید.",
+            ShowMessage( "فایل setup.html در کنار فایل‌های برنامه پیدا نشد. بستهٔ اصلی تازینو را کامل استخراج کنید.",
                 "راهنمای نصب دستی پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -1025,7 +1201,7 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             SetStatus("بازکردن راهنمای نصب دستی انجام نشد: " + ex.Message);
-            MessageBox.Show(this, "راهنمای نصب دستی باز نشد.\r\n\r\n" + ex.Message,
+            ShowMessage( "راهنمای نصب دستی باز نشد.\r\n\r\n" + ex.Message,
                 "خطا در بازکردن راهنما", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -1178,7 +1354,7 @@ internal sealed class SetupForm : Form
     private async Task InstallOllamaAsync()
     {
         if (busy || connectionCheckInProgress) return;
-        DialogResult answer = MessageBox.Show(this,
+        DialogResult answer = ShowMessage(
             "تازینو اسکریپت رسمی نصب Ollama را از ollama.com دریافت و اجرا می‌کند. کانال stable انتخاب می‌شود تا آخرین نسخهٔ پایدار نصب یا جایگزین شود؛ نصب‌کنندهٔ دریافت‌شده نیز در اسکریپت رسمی از نظر امضای دیجیتال بررسی می‌شود.\r\n\r\n" +
             "این کار ممکن است برنامهٔ Ollama را برای نصب ببندد. ترجمه‌های فعال را تمام کنید. خود برنامه پس از پایان از طرف تازینو باز نمی‌شود؛ برای اجرای آن از دکمهٔ «باز کردن Ollama» استفاده کنید.\r\n\r\n" +
             "ادامه می‌دهید؟",
@@ -1232,7 +1408,7 @@ internal sealed class SetupForm : Form
                 SetIndicator(connectionValue, "نصب نیازمند بررسی است", 2);
                 connectionDetail.Text = "فرایند رسمی پایان یافت، اما فایل برنامه در مسیرهای استاندارد پیدا نشد.";
                 SetStatus("فرایند نصب پایان یافت، اما برنامه پیدا نشد. روش نصب دستی را امتحان کنید.");
-                MessageBox.Show(this,
+                ShowMessage(
                     "فرایند نصب پایان یافت، اما فایل اصلی برنامه در مسیرهای شناخته‌شده پیدا نشد. نصب دستی را از وب‌سایت رسمی انجام دهید.",
                     "بررسی نصب Ollama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -1241,7 +1417,7 @@ internal sealed class SetupForm : Form
                 SetIndicator(connectionValue, "نصب کامل شد؛ وضعیت API را بررسی کنید", 2);
                 connectionDetail.Text = "نصب رسمی کامل شد؛ ممکن است Ollama در پس‌زمینه آماده شده باشد. برای نمایش پنجرهٔ اصلی از دکمهٔ «باز کردن Ollama» استفاده کنید.";
                 SetStatus("Ollama با نسخهٔ پایدار رسمی نصب/به‌روزرسانی شد. برای اجرای برنامه، «باز کردن Ollama» را بزنید.");
-                MessageBox.Show(this,
+                ShowMessage(
                     "نصب Ollama کامل شد. نصب‌کنندهٔ رسمی ممکن است برنامه را در پس‌زمینه آماده کرده باشد؛ برای نمایش پنجرهٔ اصلی و آوردن آن به جلو، روی «باز کردن Ollama» بزنید.",
                     "نصب Ollama کامل شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -1251,7 +1427,7 @@ internal sealed class SetupForm : Form
             SetIndicator(connectionValue, "نصب کامل نشد", 2);
             connectionDetail.Text = "نصب خودکار ناموفق بود؛ امکان نصب دستی همچنان وجود دارد.";
             SetStatus("نصب خودکار Ollama ناموفق بود: " + ex.Message);
-            MessageBox.Show(this,
+            ShowMessage(
                 "نصب خودکار Ollama انجام نشد. اتصال اینترنت و دسترسی PowerShell را بررسی کنید یا از گزینهٔ نصب دستی استفاده کنید.\r\n\r\n" + ex.Message,
                 "خطا در نصب Ollama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
@@ -1271,7 +1447,7 @@ internal sealed class SetupForm : Form
         if (String.IsNullOrEmpty(executable))
         {
             SetStatus("برنامهٔ گرافیکی Ollama پیدا نشد؛ ابتدا از «نصب خودکار Ollama» استفاده کنید.");
-            MessageBox.Show(this,
+            ShowMessage(
                 "برنامهٔ اصلی Ollama پیدا نشد. ابتدا نصب خودکار یا نصب دستی Ollama را انجام دهید.",
                 "Ollama نصب نیست", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
@@ -1302,7 +1478,7 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             SetStatus("بازکردن برنامهٔ Ollama ناموفق بود: " + ex.Message);
-            MessageBox.Show(this, "برنامهٔ Ollama باز نشد.\r\n\r\n" + ex.Message,
+            ShowMessage( "برنامهٔ Ollama باز نشد.\r\n\r\n" + ex.Message,
                 "خطا در بازکردن Ollama", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
@@ -1326,7 +1502,7 @@ internal sealed class SetupForm : Form
                 return;
             }
             SetStatus("Ollama نصب است اما اجرا نشده؛ برای شروع، دکمهٔ «باز کردن Ollama» را بزنید و پس از آماده‌شدن دوباره راه‌اندازی پیشنهادی را اجرا کنید.");
-            MessageBox.Show(this,
+            ShowMessage(
                 "Ollama نصب است اما API آن هنوز پاسخ نمی‌دهد.\r\n\r\n" +
                 "۱. روی «باز کردن Ollama» بزنید.\r\n" +
                 "۲. صبر کنید تا برنامه آماده شود.\r\n" +
@@ -1338,7 +1514,7 @@ internal sealed class SetupForm : Form
         if (ollamaOnline && !modelStatusKnown)
         {
             SetStatus("API Ollama پاسخ می‌دهد، اما فهرست مدل‌ها قابل‌خواندن نیست؛ تا مشخص‌شدن وضعیت مدل، دانلود یا واردکردن مدل پیشنهاد نمی‌شود.");
-            MessageBox.Show(this,
+            ShowMessage(
                 "Ollama در دسترس است، اما فهرست مدل‌ها پاسخ معتبر نداد. ابتدا «بررسی دوباره» را بزنید یا Ollama را بررسی و دوباره اجرا کنید. تازینو برای جلوگیری از ثبت تکراری، در این وضعیت مدل دیگری دانلود نمی‌کند.",
                 "وضعیت مدل نامشخص است", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
@@ -1369,7 +1545,7 @@ internal sealed class SetupForm : Form
         }
         if (!modelInstalled)
         {
-            DialogResult download = MessageBox.Show(this,
+            DialogResult download = ShowMessage(
                 "مدل رسمی Hy-MT3 حدود ۱٫۹۱ گیگابایت دانلود می‌شود و SHA-256 آن پیش از ثبت بررسی خواهد شد. ادامه می‌دهید؟",
                 "تأیید دریافت مدل", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (download != DialogResult.Yes)
@@ -1466,10 +1642,10 @@ internal sealed class SetupForm : Form
         if (selected != null && selected.IsFirefox)
         {
             SetIndicator(originState, "مبدأ Firefox باید دستی ثبت شود", 2);
-            originValue.Text = "پس از Load، مقدار moz-extension:// همین پروفایل را از صفحهٔ راه‌اندازی کپی کنید.";
+            originValue.Text = Localize("پس از Load، مقدار moz-extension:// همین پروفایل را از صفحهٔ راه‌اندازی کپی کنید.");
             originValue.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
             originValue.RightToLeft = RightToLeft.Yes;
-            allowOriginButton.Text = "راهنمای مجوز Firefox";
+            allowOriginButton.Text = Localize("راهنمای مجوز Firefox");
             return;
         }
 
@@ -1481,7 +1657,7 @@ internal sealed class SetupForm : Form
         SetIndicator(originState,
             broad ? "دسترسی همهٔ افزونه‌ها مجاز است" : configured ? "مجوز دقیق تازینو ثبت شده" : "نیازمند اقدام",
             broad ? 2 : configured ? 1 : 2);
-        allowOriginButton.Text = configured ? "بازبینی مجوز" : "تنظیم مجوز اتصال";
+        allowOriginButton.Text = Localize(configured ? "بازبینی مجوز" : "تنظیم مجوز اتصال");
     }
 
     private void ConfigureSelectedBrowserOrigin()
@@ -1489,7 +1665,7 @@ internal sealed class SetupForm : Form
         BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
         if (selected != null && selected.IsFirefox)
         {
-            MessageBox.Show(this,
+            ShowMessage(
                 "پس از بارگذاری تازینو در Firefox، صفحهٔ راه‌اندازی افزونه را باز کنید و مقدار کامل moz-extension:// نمایش‌داده‌شده را کپی کنید.\r\n\r\n" +
                 "آن را طبق بخش OLLAMA_ORIGINS در setup.html به تنظیمات کاربری Ollama اضافه کنید، سپس Ollama را کاملاً ببندید و از دکمهٔ «باز کردن Ollama» دوباره اجرا کنید.\r\n\r\n" +
                 "Setup عمداً moz-extension://* را خودکار اضافه نمی‌کند؛ این الگو به همهٔ افزونه‌های Firefox دسترسی می‌دهد.",
@@ -1520,7 +1696,7 @@ internal sealed class SetupForm : Form
             {
                 UpdateOriginIndicator();
                 SetStatus("دسترسی عمومی همهٔ افزونه‌های Chrome از قبل فعال است؛ این دسترسی گسترده است و هیچ تنظیمی تغییر نکرد.");
-                MessageBox.Show(this,
+                ShowMessage(
                     "در OLLAMA_ORIGINS از قبل chrome-extension://* وجود دارد. همهٔ افزونه‌های Chrome مجازند؛ تنظیمی تغییر نکرد.",
                     "دسترسی Ollama", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -1530,7 +1706,7 @@ internal sealed class SetupForm : Form
             {
                 UpdateOriginIndicator();
                 SetStatus("مبدأ دقیق تازینو از قبل در OLLAMA_ORIGINS ثبت شده است.");
-                MessageBox.Show(this,
+                ShowMessage(
                     "مبدأ دقیق تازینو از قبل در تنظیمات مؤثر OLLAMA_ORIGINS وجود دارد.\r\n\r\nاگر Ollama پیش از این تنظیم اجرا شده است، آن را کاملاً ببندید و دوباره باز کنید.",
                     "دسترسی از قبل ثبت شده است", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -1541,14 +1717,14 @@ internal sealed class SetupForm : Form
             BroadcastEnvironmentChange();
             UpdateOriginIndicator();
             SetStatus("مبدأ دقیق تازینو ذخیره شد؛ برای اعمال مجوز، Ollama را کاملاً ببندید و دوباره باز کنید.");
-            MessageBox.Show(this,
+            ShowMessage(
                 "مجوز مبدأ دقیق تازینو ذخیره و به برنامه‌های در حال اجرا اعلام شد.\r\n\r\nاکنون Ollama را از System Tray کاملاً ببندید و دوباره باز کنید. سپس در پنجرهٔ تازینو «بررسی دوباره» را بزنید.",
                 "تنظیم دسترسی انجام شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
         {
             SetStatus("ذخیرهٔ مجوز انجام نشد: " + ex.Message);
-            MessageBox.Show(this,
+            ShowMessage(
                 "تغییر OLLAMA_ORIGINS انجام نشد.\r\n\r\n" + ex.Message,
                 "خطا در تنظیم دسترسی", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -1672,7 +1848,7 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             SetBusy(false, "عملیات کامل نشد: " + ex.Message);
-            MessageBox.Show(this,
+            ShowMessage(
                 "دانلود یا بررسی فایل کامل نشد.\r\n\r\n" + ex.Message + "\r\n\r\nفایل ناقص موقت حذف می‌شود و فایل‌های قبلی بازنویسی نمی‌شوند.",
                 "دریافت مدل ناموفق بود", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -1709,7 +1885,7 @@ internal sealed class SetupForm : Form
             SetBusy(false, "مدل با موفقیت در Ollama ثبت شد.");
             if (downloadedByAssistant && File.Exists(modelPath))
             {
-                DialogResult keep = MessageBox.Show(this,
+                DialogResult keep = ShowMessage(
                     "مدل با موفقیت ثبت شد.\r\n\r\nآیا فایل اصلی GGUF را هم نگه می‌دارید؟ نگه‌نداشتن آن حدود ۱٫۹۱ گیگابایت فضا آزاد می‌کند؛ Ollama نسخهٔ ثبت‌شدهٔ خود را حفظ می‌کند.",
                     "حذف فایل دانلودشده؟", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                 if (keep == DialogResult.No)
@@ -1737,7 +1913,7 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             SetBusy(false, "واردکردن مدل انجام نشد: " + ex.Message);
-            MessageBox.Show(this,
+            ShowMessage(
                 "ثبت مدل انجام نشد.\r\n\r\n" + ex.Message + "\r\n\r\nفایل اصلی شما حذف یا جابه‌جا نمی‌شود.",
                 "واردکردن مدل ناموفق بود", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
