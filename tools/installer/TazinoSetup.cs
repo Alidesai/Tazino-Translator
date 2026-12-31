@@ -606,6 +606,10 @@ internal sealed class SetupForm : Form
             JoinPath(programFiles, "Opera", "opera.exe"),
             JoinPath(programFilesX86, "Opera", "launcher.exe"),
             JoinPath(programFilesX86, "Opera", "opera.exe"));
+        AddDetectedBrowser("Vivaldi", "vivaldi.exe", "vivaldi://extensions",
+            JoinPath(local, "Vivaldi", "Application", "vivaldi.exe"),
+            JoinPath(programFiles, "Vivaldi", "Application", "vivaldi.exe"),
+            JoinPath(programFilesX86, "Vivaldi", "Application", "vivaldi.exe"));
         AddDetectedBrowser("Mozilla Firefox", "firefox.exe", "about:debugging#/runtime/this-firefox",
             new string[] {
                 JoinPath(local, "Programs", "Mozilla Firefox", "firefox.exe"),
@@ -626,10 +630,16 @@ internal sealed class SetupForm : Form
             browserSelectionReason = "مرورگر پیش‌فرض Windows شناسایی شد.";
         else
         {
-            preferred = FindRunningBrowserOption();
-            browserSelectionReason = preferred != null
-                ? "مرورگر باز و در حال استفاده پیدا شد."
-                : "اولین مرورگر نصب‌شده برای انتخاب اولیه انتخاب شد.";
+            preferred = FindForegroundBrowserOption();
+            if (preferred != null)
+                browserSelectionReason = "مرورگر پنجرهٔ فعال Windows شناسایی شد.";
+            else
+            {
+                preferred = FindRunningBrowserOption();
+                browserSelectionReason = preferred != null
+                    ? "مرورگر باز و در حال اجرا پیدا شد."
+                    : "اولین مرورگر نصب‌شده برای انتخاب اولیه انتخاب شد.";
+            }
         }
         if (preferred == null) preferred = detectedBrowsers[0];
         browserSelector.SelectedIndex = detectedBrowsers.FindIndex(item =>
@@ -663,10 +673,37 @@ internal sealed class SetupForm : Form
             : token.Contains("msedge") || token.Contains("edge") ? "Microsoft Edge"
             : token.Contains("brave") ? "Brave"
             : token.Contains("opera") ? "Opera"
+            : token.Contains("vivaldi") ? "Vivaldi"
             : token.Contains("chrome") ? "Google Chrome"
             : null;
         return browserName == null ? null : detectedBrowsers.FirstOrDefault(item =>
             String.Equals(item.Name, browserName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private BrowserOption FindForegroundBrowserOption()
+    {
+        try
+        {
+            IntPtr foreground = GetForegroundWindow();
+            uint processId;
+            if (foreground == IntPtr.Zero || GetWindowThreadProcessId(foreground, out processId) == 0 || processId == 0)
+                return null;
+
+            using (Process process = Process.GetProcessById((int)processId))
+            {
+                string foregroundName = process.ProcessName;
+                foreach (BrowserOption option in detectedBrowsers)
+                {
+                    string candidateName = Path.GetFileNameWithoutExtension(option.ExecutablePath);
+                    if (String.Equals(candidateName, "launcher", StringComparison.OrdinalIgnoreCase))
+                        candidateName = "opera";
+                    if (String.Equals(candidateName, foregroundName, StringComparison.OrdinalIgnoreCase))
+                        return option;
+                }
+            }
+        }
+        catch { }
+        return null;
     }
 
     private BrowserOption FindRunningBrowserOption()
@@ -762,7 +799,7 @@ internal sealed class SetupForm : Form
     {
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = "فایل اجرایی مرورگر Chrome، Edge، Brave، Opera یا Firefox را انتخاب کنید";
+            picker.Title = "فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید";
             picker.Filter = "Windows applications (*.exe)|*.exe";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
@@ -809,6 +846,12 @@ internal sealed class SetupForm : Form
             {
                 browserName = "Opera (مسیر انتخاب‌شده)";
                 extensionsPage = "opera://extensions";
+                knownChromium = true;
+            }
+            else if (identity.Contains("vivaldi") || fileName == "vivaldi.exe")
+            {
+                browserName = "Vivaldi (مسیر انتخاب‌شده)";
+                extensionsPage = "vivaldi://extensions";
                 knownChromium = true;
             }
             else if (identity.Contains("google chrome") || fileName == "chrome.exe")
@@ -1409,6 +1452,12 @@ internal sealed class SetupForm : Form
         UIntPtr result;
         SendMessageTimeout(new IntPtr(0xffff), 0x001A, UIntPtr.Zero, "Environment", 0x0002, 5000, out result);
     }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr windowHandle, out uint processId);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(
