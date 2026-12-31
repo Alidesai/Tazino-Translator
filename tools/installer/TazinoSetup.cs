@@ -392,7 +392,7 @@ internal sealed class SetupForm : Form
         {
             SetIndicator(browserState, "مرورگر انتخاب نشده است", 2);
             browserDetail.Text = detectedBrowsers.Count == 0
-                ? "مرورگر پشتیبانی‌شده‌ای پیدا نشد؛ مسیر فایل اجرایی Chrome، Edge، Brave، Opera یا Firefox را انتخاب کنید یا راهنمای دستی را انجام دهید."
+                ? "مرورگر به‌طور خودکار پیدا نشد؛ اگر از نسخهٔ قابل‌حمل یا مسیر سفارشی استفاده می‌کنید، «انتخاب دستی مرورگر» را بزنید."
                 : "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.";
             return;
         }
@@ -708,7 +708,7 @@ internal sealed class SetupForm : Form
         if (windowHandle == IntPtr.Zero) return null;
         try
         {
-            if (!IsWindowVisible(windowHandle)) return null;
+            if (!IsWindowVisible(windowHandle) || IsIconic(windowHandle)) return null;
             uint processId;
             if (GetWindowThreadProcessId(windowHandle, out processId) == 0 || processId == 0) return null;
 
@@ -917,8 +917,9 @@ internal sealed class SetupForm : Form
             }
 
             browserSelectionReason = "مسیر مرورگر را خودتان انتخاب کردید.";
-            SetStatus("مسیر مرورگر انتخاب شد. صفحهٔ مخصوص همان مرورگر و فایل مناسب افزونه با دکمهٔ بازکردن آماده می‌شود.");
+            SetStatus("مرورگر دستی اضافه شد. برای بازکردن صفحهٔ افزونه‌ها و پوشهٔ بسته، دکمهٔ «بازکردن مرورگر و پوشهٔ تازینو» را بزنید.");
             UpdateBrowserStatus();
+            UpdateControls();
         }
     }
 
@@ -1491,6 +1492,10 @@ internal sealed class SetupForm : Form
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsWindowVisible(IntPtr windowHandle);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(IntPtr windowHandle);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint GetWindowThreadProcessId(IntPtr windowHandle, out uint processId);
