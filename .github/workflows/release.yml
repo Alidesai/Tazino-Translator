@@ -1,5 +1,11 @@
 name: Build and publish Tazino
 on:
+  # Narrow push bridge for the one-time v1.1.0 publication commit.
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       publish_release:
@@ -43,6 +49,7 @@ permissions:
 
 jobs:
   build-windows-setup:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -69,6 +76,7 @@ jobs:
           retention-days: 1
 
   package:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
     name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest
@@ -100,6 +108,27 @@ jobs:
           DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
           DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
+          PUSH_TRIGGER_PUBLISH_RELEASE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
+          PUSH_RELEASE_NOTES: |
+            ## فارسی
+            - ترجمهٔ انگلیسی و فارسی با مدل محلی Ollama انجام می‌شود.
+            - تاریخچهٔ ترجمه‌ها به‌صورت محلی و ماندگار ذخیره می‌شود و هر مورد پس از ۹۰ روز منقضی می‌شود.
+            - بسته‌های جداگانه برای Chromium، Firefox و Safari ارائه شده‌اند و دستیار نصب Windows نیز همراه بستهٔ اصلی است.
+            - تشخیص منظور جمله و انتخاب نشانه‌گذاری بر پایهٔ دستور زبان و بافت بهبود یافته است؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
+            - انتخاب معنی واژه‌ها و اصطلاحات از بافت کل بخش متنی دریافت‌شده استفاده می‌کند.
+            - ظرفیت متن و مدل از تنظیمات قابل تغییر است و گزینه‌های پیشرفته به‌صورت پیش‌فرض پنهان هستند.
+
+            **نکات نصب:** بارگذاری Firefox موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. Safari 18.4+ امکان بارگذاری موقت پوشه یا ZIP را بدون Xcode دارد؛ در Safari 16.4 تا 18.3 باید از مسیر Xcode استفاده شود. توزیع پایدار Safari به برنامهٔ میزبان و امضای مناسب نیاز دارد. Tazino Setup.exe برای Windows است و مرورگرهای Chromium و Firefox را راهنمایی می‌کند.
+
+            ## English
+            - English–Persian translation runs through local Ollama.
+            - Translation history is stored persistently on the device, with entries expiring after 90 days.
+            - Separate packages are provided for Chromium, Firefox, and Safari; the Windows setup assistant is included in the main package.
+            - Sentence intent and punctuation selection use grammar and context; missing terminal punctuation alone does not turn a statement into a question.
+            - Word senses and idioms use the full supplied text part for context.
+            - Text and model capacity can be configured in Settings, with advanced options hidden by default.
+
+            **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari 18.4+ supports temporary folder or ZIP loading without Xcode; Safari 16.4–18.3 needs the Xcode route. Permanent Safari distribution needs a containing app and appropriate signing. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -115,8 +144,14 @@ jobs:
           fi
 
           PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
+          if [[ "${PUSH_TRIGGER_PUBLISH_RELEASE:-false}" == "true" ]]; then
+            PUBLISH_RELEASE="true"
+          fi
           REPLACE_EXISTING_TAG="${DISPATCH_REPLACE_EXISTING_TAG:-false}"
           RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
+          if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
+            RELEASE_NOTES="${PUSH_RELEASE_NOTES:-}"
+          fi
           if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
             echo "Public release notes are required when publishing." >&2
             exit 1
