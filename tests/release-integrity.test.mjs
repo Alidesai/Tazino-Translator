@@ -565,6 +565,7 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
   const workflow = await read('.github/workflows/release.yml');
+  const quality = await read('.github/workflows/quality.yml');
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /private void UpdateOriginIndicator\(\)/);
@@ -595,6 +596,9 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /vivaldi:\/\/extensions/);
   assert.match(gui, /GetForegroundWindow/);
   assert.match(gui, /FindForegroundBrowserOption/);
+  assert.match(gui, /vivaldi:\/\/extensions/);
+  assert.match(gui, /GetForegroundWindow/);
+  assert.match(gui, /FindForegroundBrowserOption/);
   assert.match(gui, /about:debugging/);
   assert.match(gui, /Load Temporary Add-on \(بارگذاری افزونهٔ موقت\)/);
   assert.match(gui, /Developer mode \(حالت توسعه‌دهنده\)/);
@@ -620,11 +624,16 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(setup, /مرورگر پیش‌فرض Windows/);
   assert.match(setup, /Load unpacked/);
   assert.match(setup, /vivaldi:\/\/extensions/);
+  assert.match(setup, /vivaldi:\/\/extensions/);
   assert.match(setup, /Load Temporary Add-on/);
   assert.match(setup, /Add Temporary Extension/);
   assert.match(setup, /چند مرورگر، چند پروفایل/);
   assert.match(workflow, /cp -R "\$BROWSER_DIR\/firefox" "\$PACKAGE\/firefox"/);
   assert.match(workflow, /firefox\/manifest\.json/);
+  assert.match(quality, /needs: \[tests, browser-packages\]/);
+  assert.match(quality, /actions\/download-artifact@v4/);
+  assert.match(quality, /Expand-Archive -LiteralPath \$firefoxZip/);
+  assert.match(quality, /firefox\/manifest\.json/);
 });
 
 test('release cleanup removes superseded public entries but preserves their Git tags', async () => {
