@@ -43,7 +43,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ### راه‌اندازی با Tazino Setup در Windows
 
-۱. بستهٔ Chromium یا Firefox را استخراج کنید و <code>Tazino Setup.exe</code> را از همان پوشه اجرا کنید.
+۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-1.0.8.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code> و پوشهٔ جداگانهٔ <code>firefox</code> است. فایل Firefox-only برای نصب دستی است و Setup.exe ندارد.
 
 ۲. Setup مرورگر پیش‌فرض Windows را در اولویت می‌گذارد. اگر شناسایی نشد، مرورگرهای باز را بررسی می‌کند و در صورت نیاز اولین مرورگر نصب‌شده را انتخاب می‌کند. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. صفحهٔ مدیریت افزونه‌ها و مسیر دقیق بستهٔ مناسب همان مرورگر باز می‌شود.
 
@@ -155,7 +155,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Use Tazino Setup on Windows
 
-1. Extract the Chromium or Firefox package and run <code>Tazino Setup.exe</code> from that folder.
+1. To use Setup, extract the main <code>Tazino-Translator-1.0.8.zip</code> package. It contains <code>Tazino Setup.exe</code> and a separate <code>firefox</code> folder. The Firefox-only ZIP is for manual loading and does not include Setup.exe.
 
 2. Setup prioritizes the Windows default browser. If it cannot identify it, Setup checks running browsers and then selects the first installed browser it detects. You can choose another detected browser from the list. Setup opens that browser's extension page and the exact package path for the selected browser.
 
