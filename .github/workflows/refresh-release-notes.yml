@@ -46,7 +46,10 @@ jobs:
               exit 1
             fi
 
-            gh release view "$tag" >/dev/null
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              echo "No published GitHub Release exists for $tag yet; keeping the versioned notes in source control."
+              continue
+            fi
             gh release edit "$tag" --title "Tazino Translator ${tag#v}" --notes-file "$notes_file"
             echo "Updated the description for $tag."
           done
