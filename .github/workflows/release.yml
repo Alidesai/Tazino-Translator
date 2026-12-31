@@ -22,7 +22,8 @@ on:
           - بسته‌های جداگانه برای Chromium، Firefox و Safari ارائه شده‌اند.
           - مدل منظور جمله را با کمک دستور زبان و بافت متن تشخیص می‌دهد و نشانه‌گذاری ترجمه را بر همان اساس انتخاب می‌کند؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
           - مدل برای انتخاب معنی واژه‌ها و اصطلاحات از بافت کل بخش متنی که دریافت کرده استفاده می‌کند.
-          - دستیار Windows مرورگرهای Chromium را شناسایی می‌کند، صفحهٔ افزونه و پوشهٔ بسته را باز می‌کند و وضعیت Ollama، مجوز اتصال و مدل را بررسی می‌کند.
+          - دستیار Windows مراحل پیشنهادی یا انتخابی را اجرا می‌کند، مرورگر Chromium و پوشهٔ معتبر افزونه را آماده می‌کند و وضعیت Ollama، مجوز و مدل را با برچسب‌های روشن بررسی می‌کند.
+          - هر بخش مستقل است؛ مدل رسمی با SHA-256 تأیید می‌شود و روش نصب کاملاً دستی هم حفظ شده است.
 
           **نکات نصب:** بستهٔ Firefox برای نصب موقت است و با بستن Firefox حذف می‌شود. بستهٔ Safari برای ساخت در macOS به Xcode نیاز دارد. دستیار Tazino Setup.exe فقط برای Windows و مرورگرهای Chromium است.
 
@@ -32,7 +33,8 @@ on:
           - Separate packages are provided for Chromium, Firefox, and Safari.
           - The model infers sentence intent from grammar and context and reflects it in translated punctuation; missing terminal punctuation alone does not turn a statement into a question.
           - Word senses and idioms are interpreted using the full supplied text part.
-          - The Windows assistant detects Chromium browsers, opens the extension page and package folder, and checks Ollama, origin permission, and model status.
+          - The Windows assistant supports guided or selective setup, prepares the Chromium extension page and verified package folder, and clearly reports Ollama, origin-permission, and model status.
+          - Each setup step can be run independently; the official model is SHA-256 verified, and fully manual installation remains available.
 
           **Installation notes:** The Firefox package is temporary and is removed when Firefox closes. The Safari source package requires Xcode on macOS. Tazino Setup.exe is only for Windows and Chromium browsers.
         type: string
@@ -106,7 +108,7 @@ jobs:
             exit 1
           fi
 
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(node -p "require('./extension/manifest.json').version")"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "manifest.json must contain a stable x.y.z version." >&2
             exit 1

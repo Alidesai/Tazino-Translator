@@ -32,7 +32,7 @@ if (endpoint.protocol !== 'http:' || !['127.0.0.1','localhost'].includes(endpoin
 if (models.some(name => /:cloud$/i.test(name))) throw new Error('Cloud models are not accepted; use locally installed models.');
 
 const corpus = JSON.parse(await readFile(resolve(here, 'corpus.json'), 'utf8'));
-const promptSource = await readFile(resolve(root, 'translation-prompts.js'), 'utf8');
+const promptSource = await readFile(resolve(root, 'extension', 'translation-prompts.js'), 'utf8');
 const promptContext = {};
 vm.createContext(promptContext);
 vm.runInContext(promptSource, promptContext, { filename:'translation-prompts.js' });

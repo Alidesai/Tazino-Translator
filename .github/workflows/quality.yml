@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          VERSION="$(node -p "require('./manifest.json').version")"
+          VERSION="$(node -p "require('./extension/manifest.json').version")"
           OUTPUT="$RUNNER_TEMP/tazino-browser-packages"
           node scripts/build-browser-packages.mjs "$OUTPUT"
           mkdir -p dist
@@ -79,7 +79,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $manifest = Get-Content -Raw 'manifest.json' | ConvertFrom-Json
+          $manifest = Get-Content -Raw 'extension/manifest.json' | ConvertFrom-Json
           $version = [string]$manifest.version
           if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'manifest.json has an invalid version.' }
 

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 async function read(path) {
-  return readFile(new URL('../' + path, import.meta.url), 'utf8');
+  try { return await readFile(new URL('../extension/' + path, import.meta.url), 'utf8'); }
+  catch { return readFile(new URL('../' + path, import.meta.url), 'utf8'); }
 }
 
 test('README and user guide explain the full input cap and direction-specific model part limits', async () => {
@@ -63,8 +64,8 @@ test('the published default model, browser minimum, and local endpoint claims ma
 test('the published package manifest includes every user-facing page and localized UI resource', async () => {
   const packageFiles = (await read('release-files.txt')).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   for (const required of [
-    'manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.js',
-    'guide.html', 'about.html', 'privacy.html', 'setup.html', 'pages.js', 'strings.js'
+    'extension/manifest.json', 'extension/background.js', 'extension/content.js', 'extension/popup.html', 'extension/popup.js',
+    'extension/guide.html', 'extension/about.html', 'extension/privacy.html', 'extension/setup.html', 'extension/pages.js', 'extension/strings.js'
   ]) {
     assert.ok(packageFiles.includes(required), 'The end-user package must include ' + required);
   }

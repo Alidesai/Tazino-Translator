@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
-const popup = await readFile(new URL('../popup.js', import.meta.url), 'utf8');
-const panel = await readFile(new URL('../content.js', import.meta.url), 'utf8');
-const popupCss = await readFile(new URL('../popup.css', import.meta.url), 'utf8');
+const popup = await readFile(new URL('../extension/popup.js', import.meta.url), 'utf8');
+const panel = await readFile(new URL('../extension/content.js', import.meta.url), 'utf8');
+const popupCss = await readFile(new URL('../extension/popup.css', import.meta.url), 'utf8');
 
 
 test('popup error handling retains streamed text instead of clearing it', () => {

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputRoot = path.resolve(process.argv[2] || path.join(root, 'dist', 'browser-packages'));
-const manifestBase = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'utf8'));
+const manifestBase = JSON.parse(await readFile(path.join(root, 'extension', 'manifest.json'), 'utf8'));
 const packageFiles = (await readFile(path.join(root, 'release-files.txt'), 'utf8'))
   .split(/\r?\n/)
   .map(line => line.trim())
@@ -15,9 +15,12 @@ async function build(target) {
   const directory = path.join(outputRoot, target);
   await mkdir(directory, { recursive: true });
   for (const relativePath of packageFiles) {
-    if (relativePath === 'manifest.json' || relativePath === 'background-worker.js') continue;
     const source = path.join(root, relativePath);
-    const destination = path.join(directory, relativePath);
+    const packagePath = relativePath.startsWith('extension/')
+      ? relativePath.slice('extension/'.length)
+      : relativePath;
+    if (packagePath === 'manifest.json' || packagePath === 'background-worker.js') continue;
+    const destination = path.join(directory, packagePath);
     await mkdir(path.dirname(destination), { recursive: true });
     await cp(source, destination, { recursive: true, force: true });
   }

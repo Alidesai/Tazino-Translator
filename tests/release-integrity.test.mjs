@@ -382,7 +382,7 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
   assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
-  assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
+  assert.match(gui, /private void UpdateOriginIndicator\(\)/);
   assert.match(gui, /BroadcastEnvironmentChange\(\)/);
   assert.match(gui, /Arguments = "create "/);
   assert.doesNotMatch(gui, /Replace\("\\\\", "\\\\\\\\"\)/);
@@ -523,8 +523,8 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   const setup = await read('setup.html');
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
-  assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
-  assert.match(gui, /SetIndicator\(modelValue, modelInstalled \? "مدل آماده است" : "مدل نصب نیست"/);
+  assert.match(gui, /private void UpdateOriginIndicator\(\)/);
+  assert.match(gui, /modelInstalled \? "مدل ثبت شده است" : "مدل نصب نیست"/);
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
@@ -532,7 +532,7 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   assert.match(gui, /ChooseBrowserExecutable/);
   assert.match(gui, /OpenFileDialog/);
   assert.match(gui, /FileVersionInfo\.GetVersionInfo/);
-  assert.match(gui, /مسیر خودکار پیدا نشد/);
+  assert.match(gui, /مرورگری به‌طور خودکار پیدا نشد/);
   assert.match(gui, /chrome:\/\/extensions/);
   assert.match(gui, /edge:\/\/extensions/);
   assert.match(gui, /brave:\/\/extensions/);
@@ -543,7 +543,7 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   assert.match(gui, /Registry\.LocalMachine/);
   assert.match(gui, /IsValidExtensionDirectory/);
   assert.match(gui, /AutoScroll = true/);
-  assert.match(gui, /MinimumSize = new Size\(840, 880\)/);
+  assert.match(gui, /MinimumSize = new Size\(776, 560\)/);
   assert.doesNotMatch(gui, /powershell\.exe|ExecutionPolicy|runas/);
   assert.match(setup, /مرورگرهای Chromium نصب‌شده/);
   assert.match(setup, /Load unpacked را صریحاً تأیید کنید/);

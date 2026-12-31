@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const background = await readFile(new URL('../background.js', import.meta.url), 'utf8');
+const background = await readFile(new URL('../extension/background.js', import.meta.url), 'utf8');
 const start = background.indexOf('function estimateTokens(text) {');
 const end = background.indexOf('\nasync function streamSinglePart(', start);
 assert.ok(start >= 0 && end > start, 'The output-budget functions must remain available for focused tests.');

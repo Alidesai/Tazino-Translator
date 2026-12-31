@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('../extension/', import.meta.url);
 const moduleSources = Object.fromEntries(await Promise.all(
   ['migration.js', 'text-utils.js', 'translation-prompts.js'].map(async name => [
     name,
     await readFile(new URL(name, root), 'utf8')
   ])
 ));
-const originalBackground = await readFile(new URL('../background.js', import.meta.url), 'utf8');
+const originalBackground = await readFile(new URL('../extension/background.js', import.meta.url), 'utf8');
 
 function makeEvent() {
   return { listeners: [], addListener(listener) { this.listeners.push(listener); } };
