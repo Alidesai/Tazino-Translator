@@ -683,10 +683,10 @@ test('Setup startup has no automatic browser or Explorer side effects', async ()
   const start = gui.indexOf('public SetupForm()');
   const end = gui.indexOf('private void BuildInterface()', start);
   const constructor = gui.slice(start, end);
-  assert.match(constructor, /Load \\+= async delegate \\{ await RefreshConnectionAsync\\(\\); \\}/);
-  assert.doesNotMatch(constructor, /OpenBrowserSetup\\(\\)|Process\\.Start|explorer\\.exe/);
-  assert.match(gui, /openBrowserSetupButton\\.Click \\+= delegate \\{ OpenBrowserSetup\\(\\); \\}/);
-  assert.match(gui, /if \\(!folderWasAlreadyOpen\\)/);
+  assert.match(constructor, /Load \+= async delegate \{ await RefreshConnectionAsync\(\); \}/);
+  assert.doesNotMatch(constructor, /OpenBrowserSetup\(\)|Process\.Start|explorer\.exe/);
+  assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
+  assert.match(gui, /if \(!folderWasAlreadyOpen\)/);
 });
 
 test('publishing a new version never removes older public releases or tags', async () => {
