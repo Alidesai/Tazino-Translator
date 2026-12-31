@@ -612,17 +612,23 @@ test('Windows setup detects supported browsers, targets the active profile, and 
   assert.match(gui, /openBrowserSetupButton\.Text = "بارگذاری افزونه در مرورگر"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
   assert.match(gui, /openBrowserSetupButton\.Enabled = !operationActive && selectedBrowser != null && selectedBrowser\.IsSupported/);
-  assert.match(gui, /private static string BuildBrowserLaunchArguments\(BrowserOption option\)/);
-  assert.match(gui, /arguments \+= "-new-tab " \+ QuoteArgument\(option\.ExtensionsPage\)/);
-  assert.match(gui, /arguments \+= QuoteArgument\(option\.ExtensionsPage\)/);
-  assert.doesNotMatch(gui, /selected\.IsFirefox \? "-new-tab " : "--new-tab"/);
+  assert.match(gui, /private const int SW_RESTORE = 9/);
+  assert.match(gui, /private static extern bool SetForegroundWindow\\(IntPtr windowHandle\\)/);
+  assert.match(gui, /private static extern bool ShowWindow\\(IntPtr windowHandle, int command\\)/);
+  assert.match(gui, /SendKeys\\.SendWait\\("\\^l"\\)/);
+  assert.match(gui, /SendKeys\\.SendWait\\("%\\{ENTER\\}"\\)/);
+  assert.doesNotMatch(gui, /BuildBrowserLaunchArguments|--user-data-dir=|--profile-directory=/);
+  assert.match(gui, /"chrome:\\/\\/extensions\\/"/);
 
   const openStart = gui.indexOf('private void OpenBrowserSetup()');
-  const openEnd = gui.indexOf('private static string BuildBrowserLaunchArguments', openStart);
+  const openEnd = gui.indexOf('private void OpenManualGuide()', openStart);
   const openMethod = gui.slice(openStart, openEnd);
-  assert.match(openMethod, /Process\.Start\(browser\)/);
-  assert.match(openMethod, /BuildBrowserLaunchArguments\(selected\)/);
-  assert.doesNotMatch(openMethod, /explorer\.exe|ProcessStartInfo folder|IsFolderAlreadyOpenInExplorer|Directory\.Open/);
+  assert.match(openMethod, /selected\\.IsRunningProfile && selected\\.WindowHandle != IntPtr\\.Zero/);
+  assert.match(openMethod, /SetForegroundWindow\\(selected\\.WindowHandle\\)/);
+  assert.match(openMethod, /GetForegroundWindow\\(\\) != selected\\.WindowHandle/);
+  assert.match(openMethod, /SendKeys\\.SendWait\\(selected\\.ExtensionsPage\\)/);
+  assert.match(openMethod, /Process\\.Start\\(browser\\)/);
+  assert.doesNotMatch(openMethod, /explorer\\.exe|ProcessStartInfo folder|IsFolderAlreadyOpenInExplorer|Directory\\.Open/);
 
   // Explorer/COM-folder detection was removed entirely, not merely hidden behind a condition.
   assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|NormalizeDirectoryPath|LocationURL|explorer\.exe|folderWasAlreadyOpen/);
