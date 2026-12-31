@@ -112,7 +112,7 @@
         <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
         <li><strong>تاریخچه:</strong> ترجمه‌های کامل در فضای محلی و پایدار مرورگر ذخیره می‌شوند و با بستن مرورگر پاک نمی‌شوند. سقف تاریخچه ۵ مگابایت است؛ وقتی ترجمهٔ جدید به فضای بیشتری نیاز داشته باشد، قدیمی‌ترین موارد خودکار حذف می‌شوند. تاریخچه محدودیت زمانی ندارد و پاک‌کردن دستی هم در دسترس است.</li>
         <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
-        <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. خروجی در حال دریافت به‌صورت دوره‌ای در پیش‌نویس Popup ذخیره و در بازکردن دوباره، با وضعیت ناقص بازیابی می‌شود. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
+        <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش‌هایی که کامل ترجمه شده‌اند حفظ می‌شوند؛ بخش ناقص به‌عنوان ترجمهٔ نهایی ثبت نمی‌شود. خروجی در حال دریافت به‌صورت دوره‌ای در پیش‌نویس Popup ذخیره و در بازکردن دوباره، با وضعیت ناقص بازیابی می‌شود. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
       </ul>
     </section>
     <section class="card" data-lang="en">
@@ -129,7 +129,7 @@
         <li><strong>Copy:</strong> copies the result to your clipboard.</li>
         <li><strong>History:</strong> completed translations are stored in persistent local extension storage and survive browser restarts. History has a 5 MB total size limit; when a new translation needs space, the oldest records are removed first. History does not expire by age and can be cleared manually.</li>
         <li><strong>Clear:</strong> removes the current text and result.</li>
-        <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. The popup periodically saves in-progress output in its draft and restores it as incomplete when reopened. Retry starts again from the original source. Only completed translations are saved in history.</li>
+        <li><strong>Errors and partial results:</strong> if the stream is interrupted, fully completed parts remain available; an unfinished part is never accepted as a final translation. The popup periodically saves in-progress output in its draft and restores it as incomplete when reopened. Retry starts again from the original source. Only completed translations are saved in history.</li>
       </ul>
     </section>
 
