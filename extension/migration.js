@@ -108,13 +108,21 @@
     }
   }
 
+  let preferencesPromise;
+  function migrateLocalPreferences() {
+    if (!preferencesPromise) {
+      preferencesPromise = migrateStore(global.chrome?.storage?.local, LOCAL_KEYS);
+    }
+    return preferencesPromise;
+  }
+
   let storagePromise;
   function migrateStorage() {
     if (!storagePromise) {
       storagePromise = (async () => {
         const localStore = global.chrome?.storage?.local;
         const sessionStore = global.chrome?.storage?.session;
-        await migrateStore(localStore, LOCAL_KEYS);
+        await migrateLocalPreferences();
         await migrateHistoryToLocal(localStore, sessionStore);
       })();
     }
@@ -138,5 +146,5 @@
     }
   }
 
-  global.TAZINO_MIGRATION = Object.freeze({ migrateStorage, migrateLocalCache });
+  global.TAZINO_MIGRATION = Object.freeze({ migrateStorage, migrateLocalPreferences, migrateLocalCache });
 })(globalThis);
