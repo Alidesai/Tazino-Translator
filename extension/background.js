@@ -948,23 +948,36 @@ function readSelectionInPage() {
             }
             segments.push({ value, bold });
           }
-          if (segments.length && segments.map(item => item.value).join('') === pageText) {
-            let marked = '';
-            let activeBold = false;
-            let markerId = 0;
+          if (segments.length) {
+            const mapped = [];
+            let cursor = 0;
+            let exactMapping = true;
             for (const segment of segments) {
-              if (segment.bold && !activeBold) {
-                marked += '⟦TZB' + markerId + '⟧';
-                activeBold = true;
-              } else if (!segment.bold && activeBold) {
-                marked += '⟦/TZB' + markerId + '⟧';
-                markerId++;
-                activeBold = false;
-              }
-              marked += segment.value;
+              const index = pageText.indexOf(segment.value, cursor);
+              if (index < 0) { exactMapping = false; break; }
+              if (index > cursor) mapped.push({ value: pageText.slice(cursor, index), bold: false });
+              mapped.push(segment);
+              cursor = index + segment.value.length;
             }
-            if (activeBold) marked += '⟦/TZB' + markerId + '⟧';
-            return marked;
+            if (exactMapping) {
+              if (cursor < pageText.length) mapped.push({ value: pageText.slice(cursor), bold: false });
+              let marked = '';
+              let activeBold = false;
+              let markerId = 0;
+              for (const segment of mapped) {
+                if (segment.bold && !activeBold) {
+                  marked += '⟦TZB' + markerId + '⟧';
+                  activeBold = true;
+                } else if (!segment.bold && activeBold) {
+                  marked += '⟦/TZB' + markerId + '⟧';
+                  markerId++;
+                  activeBold = false;
+                }
+                marked += segment.value;
+              }
+              if (activeBold) marked += '⟦/TZB' + markerId + '⟧';
+              if (markerId || activeBold) return marked;
+            }
           }
         }
       } catch { /* If exact range mapping is unavailable, retain the original plain selection. */ }
