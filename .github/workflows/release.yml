@@ -18,17 +18,18 @@ on:
         default: |
           ## فارسی
           
-          تازینو 1.1.3 با بهبود دستیار راه‌اندازی Windows و هماهنگ‌سازی راهنماها منتشر شده است.
+          تازینو 1.1.3 با تمرکز بر بهبود دستیار راه‌اندازی Windows، ساده‌ترشدن مراحل نصب و هماهنگ‌سازی راهنماها منتشر شده است.
           
-          ### تغییرات
-          - Setup در شروع، زبان فارسی یا انگلیسی را می‌پرسد و رابط و پیام‌های راه‌اندازی را بر همان اساس تنظیم می‌کند.
-          - Setup هنگام بازشدن، مرورگر یا پنجرهٔ File Explorer را خودکار اجرا نمی‌کند. مرورگر فعال را در صورت امکان انتخاب می‌کند و کاربر با دکمهٔ «بارگذاری افزونه در مرورگر» بازکردن صفحهٔ افزونه‌ها را آغاز می‌کند.
-          - صفحهٔ افزونه‌ها در برگهٔ تازه باز می‌شود؛ پوشهٔ بسته فقط وقتی باز می‌شود که همان مسیر از قبل در Explorer باز نباشد.
-          - راهنمای نصب دستی از داخل Setup در دسترس است و کنترل‌های تکراری یا غیرضروری حذف شده‌اند.
-          - بازکردن مرورگر و پوشهٔ بسته فقط با اقدام صریح کاربر انجام می‌شود؛ صرفاً با شروع Setup هیچ پنجره‌ای باز نمی‌شود.
-          - README، راهنمای راه‌اندازی، راهنمای استفاده، صفحهٔ معرفی و یادداشت‌های انتشار با رفتار واقعی Setup هماهنگ شده‌اند.
+          ### تغییرات اصلی
+          
+          - **رابط دوزبانه:** Setup در شروع، زبان فارسی یا انگلیسی را می‌پرسد و رابط و پیام‌های آن را مطابق انتخاب کاربر نمایش می‌دهد.
+          - **شروع بدون پنجرهٔ اضافی:** با اجرای Setup هیچ مرورگر یا پنجرهٔ File Explorer خودکار باز نمی‌شود. مرورگر فعال در صورت امکان شناسایی و انتخاب می‌شود.
+          - **بارگذاری با اقدام کاربر:** دکمهٔ «بارگذاری افزونه در مرورگر» صفحهٔ افزونه‌ها را در برگهٔ تازه باز می‌کند. پوشهٔ بسته فقط زمانی باز می‌شود که همان مسیر از قبل در Explorer باز نباشد.
+          - **راهنمای نصب دستی:** راهنمای نصب از داخل Setup در دسترس است و کنترل‌های تکراری یا غیرضروری حذف شده‌اند.
+          - **هماهنگی مستندات:** README، راهنمای راه‌اندازی، راهنمای استفاده و صفحهٔ معرفی با رفتار واقعی Setup هماهنگ شده‌اند.
           
           ### دریافت فایل‌ها
+          
           | بسته | کاربرد |
           |---|---|
           | [بستهٔ اصلی Tazino](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.3/Tazino-Translator-1.1.3.zip) | افزونهٔ Chromium، پوشهٔ Firefox و ابزار Setup ویندوز |
@@ -40,17 +41,18 @@ on:
           
           ## English
           
-          Tazino 1.1.3 improves the Windows setup assistant and brings the public installation documentation into line with its actual behavior.
+          Tazino 1.1.3 focuses on a clearer Windows setup assistant, a simpler installation flow, and documentation that matches the actual product behavior.
           
           ### What's changed
-          - Setup asks whether to use Persian or English, then localizes the setup interface and messages.
-          - Setup no longer launches a browser or File Explorer automatically at startup. It selects the active browser when possible; the user explicitly starts browser loading with **Load extension in browser**.
-          - The extension page opens in a new tab. The package folder opens only when that exact folder is not already open in File Explorer.
-          - A manual installation guide is available from Setup, and duplicate or unnecessary controls have been removed.
-          - Opening the browser and package folder is always user-initiated; neither window opens merely by starting the assistant.
-          - The README, setup guide, user guide, About page, and release notes now describe the same setup flow.
+          
+          - **Bilingual interface:** Setup asks whether to use Persian or English, then displays its interface and messages in the selected language.
+          - **No automatic windows at startup:** Starting Setup does not launch a browser or File Explorer. It detects and selects the active browser when possible.
+          - **Explicit browser loading:** The **Load extension in browser** button opens the extension page in a new tab. The package folder opens only when that exact folder is not already open in File Explorer.
+          - **Manual installation guide:** The guide is available directly from Setup, and duplicate or unnecessary controls have been removed.
+          - **Aligned documentation:** The README, setup guide, user guide, and About page now describe the same Setup behavior.
           
           ### Downloads
+          
           | Package | Use |
           |---|---|
           | [Main Tazino package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.3/Tazino-Translator-1.1.3.zip) | Chromium extension, Firefox folder, and Windows setup assistant |
