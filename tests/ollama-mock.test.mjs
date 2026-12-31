@@ -48,16 +48,23 @@ function makeJsonResponse(data, status = 200) {
   });
 }
 
-async function makeEnvironment({ installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'], streamCompleted = true, sessionStorage = true } = {}) {
+async function makeEnvironment({
+  installedModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'],
+  streamCompleted = true,
+  sessionStorage = true,
+  initialLocalValues = {},
+  initialSessionValues = {}
+} = {}) {
   const local = makeStorage({
     settingsVersion: 1,
     endpoint: 'http://127.0.0.1:11434',
     model: 'Hy-MT3-1.8B-Q8_0:latest',
     keepAlive: '30m',
     targetLanguage: 'fa',
-    think: false
+    think: false,
+    ...structuredClone(initialLocalValues)
   });
-  const session = makeStorage();
+  const session = makeStorage(initialSessionValues);
   const runtimeMessages = makeEvent();
   const calls = [];
   const chrome = {
@@ -577,6 +584,49 @@ test('legacy history migrates to persistent storage and is not limited to 15 ent
   const second = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(second.history.length, 21);
   assert.equal(second.history[0].text, 'Session source 0');
+});
+
+test('history migration keeps the newest duplicate even when the session copy is older', async () => {
+  const now = Date.now();
+  const env = await makeEnvironment({
+    initialSessionValues: {
+      tazinoHistory: [
+        { id: 'session-old', text: 'Repeated source', target: 'fa', translation: 'ترجمهٔ قدیمی', ts: now - 3000 }
+      ]
+    },
+    initialLocalValues: {
+      tazinoHistory: [
+        { id: 'local-new', text: 'Repeated source', target: 'fa', translation: 'ترجمهٔ جدید', ts: now - 1000 },
+        { id: 'local-incomplete', text: 'Unfinished source', target: 'fa', translation: '', ts: now - 500 }
+      ]
+    }
+  });
+
+  const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(result.ok, true);
+  assert.equal(result.history.length, 1);
+  assert.equal(result.history[0].id, 'local-new');
+  assert.equal(result.history[0].translation, 'ترجمهٔ جدید');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['local-new']);
+  assert.equal(env.session.values.tazinoHistory, undefined);
+});
+
+test('history reads discard incomplete records and prefer the newest duplicate in unsorted storage', async () => {
+  const env = await makeEnvironment();
+  await env.context.TAZINO_MIGRATION.migrateStorage();
+  const now = Date.now();
+  env.local.values.tazinoHistory = [
+    { id: 'older', text: 'Same source', target: 'fa', translation: 'Older translation', ts: now - 3000 },
+    { id: 'incomplete', text: 'Incomplete source', target: 'fa', translation: '   ', ts: now - 500 },
+    { id: 'newer', text: 'Same source', target: 'fa', translation: 'Newer translation', ts: now - 1000 }
+  ];
+
+  const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(result.ok, true);
+  assert.equal(result.history.length, 1);
+  assert.equal(result.history[0].id, 'newer');
+  assert.equal(result.history[0].translation, 'Newer translation');
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['newer']);
 });
 
 test('history still loads when the browser does not expose storage.session', async () => {
