@@ -9,16 +9,17 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
 
 jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - name: Dispatch the validated release workflow
+      - name: Remove this one-time dispatcher and publish the corrected ZIP
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          GH_PATH: .github/workflows/dispatch-release-once.yml
           RELEASE_NOTES: |
             ## فارسی
             - ترجمهٔ انگلیسی و فارسی با مدل محلی Ollama انجام می‌شود.
@@ -44,8 +45,15 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
+
+          FILE_SHA="$(gh api "repos/$GH_REPO/contents/$GH_PATH" --jq .sha)"
+          gh api --method DELETE "repos/$GH_REPO/contents/$GH_PATH" \
+            -f message='...' \
+            -f sha="$FILE_SHA" \
+            -f branch=main
+
           gh workflow run release.yml --repo "$GH_REPO" --ref main \
             -f publish_release=true \
-            -f replace_existing_tag=false \
+            -f replace_existing_tag=true \
             -f "release_notes=$RELEASE_NOTES"
-          echo "Dispatched public release workflow."
+          echo "Dispatched replacement of the public release with the corrected folder-based ZIP."
