@@ -81,13 +81,15 @@
       ];
       const seen = new Set();
       const now = Date.now();
-      const normalized = candidates.map(normalizeHistoryEntry).filter(Boolean)
-        .filter(entry => isRecentHistoryEntry(entry, now)).filter(entry => {
+      const newestFirst = candidates.map(normalizeHistoryEntry).filter(Boolean)
+        .filter(entry => isRecentHistoryEntry(entry, now))
+        .sort((a, b) => b.ts - a.ts);
+      const normalized = newestFirst.filter(entry => {
         const identity = JSON.stringify([entry.target, entry.text]);
         if (seen.has(identity)) return false;
         seen.add(identity);
         return true;
-      }).sort((a, b) => b.ts - a.ts);
+      });
       const merged = fitHistoryToBudget(normalized, localStore);
       const stored = Array.isArray(localData?.[HISTORY_KEY]) ? localData[HISTORY_KEY] : [];
       if (JSON.stringify(stored) !== JSON.stringify(merged)) {
