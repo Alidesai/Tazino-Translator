@@ -9,17 +9,16 @@ on:
 
 permissions:
   actions: write
-  contents: write
+  contents: read
 
 jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - name: Remove this one-time dispatcher and publish the corrected ZIP
+      - name: Dispatch the replacement public release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          GH_PATH: .github/workflows/dispatch-release-once.yml
           RELEASE_NOTES: |
             ## فارسی
             - ترجمهٔ انگلیسی و فارسی با مدل محلی Ollama انجام می‌شود.
@@ -45,13 +44,6 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-
-          FILE_SHA="$(gh api "repos/$GH_REPO/contents/$GH_PATH" --jq .sha)"
-          gh api --method DELETE "repos/$GH_REPO/contents/$GH_PATH" \
-            -f message='...' \
-            -f sha="$FILE_SHA" \
-            -f branch=main
-
           gh workflow run release.yml --repo "$GH_REPO" --ref main \
             -f publish_release=true \
             -f replace_existing_tag=true \
