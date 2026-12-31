@@ -347,7 +347,7 @@ test('both privacy pages list only data the current extension actually stores', 
     assert.match(privacy, /5 MB|۵ مگابایت/);
     assert.doesNotMatch(privacy, /90 days|۹۰ روز|80%|۸۰٪|4 MiB|۴ مگابایت/);
     assert.match(privacy, /January 1, 2027|۱ ژانویهٔ ۲۰۲۷/);
-    assert.match(privacy, /Clear History|پاکش کنید|پاک‌کردن تاریخچه/);
+    assert.match(privacy, /Clear History|پاکش کنید|پاک‌کردن تاریخچه|تاریخچه دکمهٔ پاک کردن جداگانه دارد/);
     }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
 });

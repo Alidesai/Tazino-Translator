@@ -11,7 +11,7 @@ test('README and user guide explain automatic unlimited-total chunking and adapt
   const readme = await read('README.md');
   const guide = await read('guide.html');
   for (const [name, content] of [['README', readme], ['Guide', guide]]) {
-    assert.match(content, /سقف مصنوعی برای کل ورودی وجود ندارد/);
+    assert.match(content, /سقف مصنوعی برای کل (?:ورودی|متن) وجود ندارد/);
     assert.match(content, /۱۰ هزار نویسه/);
     assert.match(content, /۶ هزار نویسه/);
     assert.match(content, /there is no artificial total-character cap/);
@@ -31,7 +31,7 @@ test('README, About, and Guide document partial-result preservation and restart-
     assert.match(content, /بخش‌هایی که کامل ترجمه شده‌اند|بخش‌های کامل‌شده/);
     assert.match(content, /fully completed parts remain|completed chunks remain visible/);
   }
-  assert.match(readme, /تلاش دوباره ترجمه را از متن اصلی آغاز می‌کند/);
+  assert.match(readme, /تلاش دوباره (?:ترجمه را از متن اصلی آغاز می‌کند|از متن اصلی آغاز می‌شود)/);
   assert.match(readme, /Retry starts a fresh translation from the original source/);
   assert.match(guide, /درخواست را از متن اصلی شروع می‌کند/);
   assert.match(guide, /starts a fresh request from the original source/);

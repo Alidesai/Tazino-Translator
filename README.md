@@ -30,7 +30,7 @@
 - **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
 - **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما ذخیره می‌شوند و با بستن مرورگر پاک نمی‌شوند. سقف تاریخچه ۵ مگابایت است؛ وقتی فضای لازم برای ترجمهٔ تازه کم باشد، قدیمی‌ترین موارد خودکار حذف می‌شوند تا ترجمهٔ جدید جا بگیرد. تاریخچه محدودیت زمانی ندارد.
 
-اگر جریان ترجمه با خطا قطع شود، بخش‌های کامل‌شده در پنجره حفظ می‌شوند، اما نتیجه ناقص به‌عنوان ترجمهٔ نهایی یا رکورد کامل تاریخچه ثبت نمی‌شود. پیش‌نویس پنجره به‌صورت دوره‌ای ذخیره می‌شود و در بازکردن دوباره با وضعیت ناقص بازیابی خواهد شد. تلاش دوباره از متن اصلی آغاز می‌شود. پس از Paste یا ویرایش متن ورودی، نتیجهٔ قبلی فوراً پاک می‌شود تا ترجمهٔ قدیمی کنار متن جدید باقی نماند. دکمهٔ پاک کردن نیز متن و نتیجه را یکجا بازنشانی می‌کند.
+اگر جریان ترجمه با خطا قطع شود، بخش‌های کامل‌شده در پنجره حفظ می‌شوند، اما نتیجه ناقص به‌عنوان ترجمهٔ نهایی یا رکورد کامل تاریخچه ثبت نمی‌شود. پیش‌نویس پنجره به‌صورت دوره‌ای ذخیره می‌شود و در بازکردن دوباره با وضعیت ناقص بازیابی خواهد شد. تلاش دوباره از متن اصلی آغاز می‌شود. هنگام اجرای ترجمه، کادر ورودی موقتاً فقط‌خواندنی است؛ پس از پایان یا توقف می‌توانید متن را ویرایش کنید. پس از Paste یا ویرایش متن ورودی، نتیجهٔ قبلی فوراً پاک می‌شود تا ترجمهٔ قدیمی کنار متن جدید باقی نماند. دکمهٔ پاک کردن نیز متن و نتیجه را یکجا بازنشانی می‌کند.
 
 > سرعت و کیفیت به مدل، سخت‌افزار و متن وابسته است. اگر حتی پس از کوچک‌سازی خودکار، متن از ظرفیت واقعی مدل بزرگ‌تر باشد، تازینو خطای مشخص می‌دهد و خروجی ناقص را به‌عنوان نتیجهٔ کامل ذخیره نمی‌کند.
 
@@ -146,7 +146,7 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
 - **Persistent history:** completed translations survive browser restarts. History is limited to 5 MB; when space is needed for a new translation, the oldest entries are removed first. There is no age-based expiry.
 
-If a stream is interrupted by an error, completed chunks remain visible in the draft, but an incomplete result is never presented or stored as a completed history item. While the popup is translating, the source field is temporarily read-only; stop the request before editing. Changing or pasting new source text clears the stale result immediately. The popup periodically saves in-progress output and restores it as incomplete if reopened. Retry starts a fresh translation from the original source.
+If a stream is interrupted by an error, completed chunks remain visible in the draft, but an incomplete result is never presented or stored as a completed history item. While the popup is translating, the source field is temporarily read-only; stop the request before editing. While a translation is running, the source field is temporarily read-only; edit it after the request finishes or is stopped. Changing or pasting new source text clears the stale result immediately. The popup periodically saves in-progress output and restores it as incomplete if reopened. Retry starts a fresh translation from the original source.
 
 > Speed and quality depend on the selected model, hardware, and source text. A model may reach its output limit on long passages; shorten the source or try another model.
 
