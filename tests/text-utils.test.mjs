@@ -211,10 +211,10 @@ test('bold marker pairs stay balanced inside each translation chunk', () => {
   const sourceText = 'Before ⟦TZB7⟧' + bold + '⟦/TZB7⟧ after.';
   const parts = Array.from(text.buildTranslationParts(sourceText, 180));
   assert.ok(parts.length > 2);
-  const strip = value => value.replace(/⟦\\/?TZB\\d+⟧/g, '');
+  const strip = value => value.replace(/⟦\/?TZB\d+⟧/g, '');
   for (const part of parts) {
     const stack = [];
-    const markers = /⟦(\\/?)TZB(\\d+)⟧/g;
+    const markers = /⟦(\/?)TZB(\d+)⟧/g;
     let match;
     while ((match = markers.exec(part.text)) !== null) {
       if (match[1]) assert.equal(stack.pop(), match[2]);
