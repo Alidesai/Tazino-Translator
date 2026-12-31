@@ -616,12 +616,12 @@ internal sealed class SetupForm : Form
 
     private DialogResult ShowMessage(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon)
     {
-        return System.Windows.Forms.ShowMessage( Localize(message), Localize(title), buttons, icon);
+        return System.Windows.Forms.MessageBox.Show(this,  Localize(message), Localize(title), buttons, icon);
     }
 
     private DialogResult ShowMessage(string message, string title, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
     {
-        return System.Windows.Forms.ShowMessage( Localize(message), Localize(title), buttons, icon, defaultButton);
+        return System.Windows.Forms.MessageBox.Show(this,  Localize(message), Localize(title), buttons, icon, defaultButton);
     }
 
     private void SetStatus(string message)
@@ -998,7 +998,7 @@ internal sealed class SetupForm : Form
     {
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = "فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید";
+            picker.Title = Localize("فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید";
             picker.Filter = "Windows applications (*.exe)|*.exe";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
@@ -1778,7 +1778,7 @@ internal sealed class SetupForm : Form
 
         using (FolderBrowserDialog picker = new FolderBrowserDialog())
         {
-            picker.Description = "محل ذخیرهٔ فایل مدل ۱٫۹۱ گیگابایتی را انتخاب کنید.";
+            picker.Description = Localize("محل ذخیرهٔ فایل مدل ۱٫۹۱ گیگابایتی را انتخاب کنید.";
             picker.ShowNewFolderButton = true;
             if (Directory.Exists(downloadDirectory)) picker.SelectedPath = downloadDirectory;
             if (picker.ShowDialog(this) != DialogResult.OK) return;
@@ -1863,7 +1863,7 @@ internal sealed class SetupForm : Form
         if (busy || !ollamaOnline || !modelStatusKnown || modelInstalled) return;
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = "فایل رسمی Hy-MT3 را انتخاب کنید";
+            picker.Title = Localize("فایل رسمی Hy-MT3 را انتخاب کنید";
             picker.Filter = "GGUF model (*.gguf)|*.gguf|All files (*.*)|*.*";
             picker.CheckFileExists = true;
             picker.Multiselect = false;

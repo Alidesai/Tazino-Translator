@@ -601,6 +601,8 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /new SetupForm\(language.UseEnglish\)/);
   assert.match(gui, /EnglishStrings/);
   assert.match(gui, /private DialogResult ShowMessage\(/);
+  assert.match(gui, /System\.Windows\.Forms\.MessageBox\.Show\(this, Localize/);
+  assert.doesNotMatch(gui, /System\.Windows\.Forms\.ShowMessage/);
   assert.doesNotMatch(gui, /refreshModelButton|copyOriginButton/);
   assert.match(gui, /private void OpenManualGuide\(\)/);
   assert.match(gui, /private bool IsFolderAlreadyOpenInExplorer\(string directory\)/);
