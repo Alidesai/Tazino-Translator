@@ -181,7 +181,8 @@ test('README, setup page, quick guide and About accurately describe the Windows 
 
 test('release workflow embeds the current bilingual release notes and links to canonical discussions', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  const notes = await read('../release-notes/v1.1.8.md');
+  const manifest = JSON.parse(await read('manifest.json'));
+  const notes = await read('../release-notes/v' + manifest.version + '.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
   const newline = String.fromCharCode(10);
   const marker = '        default: |' + newline;
@@ -194,10 +195,11 @@ test('release workflow embeds the current bilingual release notes and links to c
     .join(newline)
     .trimEnd();
   assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
-  assert.ok(notes.includes('Tazino 1.1.8 improves long-text translation continuity'));
-  assert.ok(notes.includes("automatically split smaller and retried"));
-  assert.ok(/code-managed bold preservation/i.test(notes));
-  assert.ok(notes.includes('5 MB rolling history'));
+  assert.ok(notes.includes('Tazino ' + manifest.version + ' focuses on making multi-part translation more reliable'));
+  assert.ok(notes.includes('Formatting validation before display'));
+  assert.ok(notes.includes('Isolated adaptive retries'));
+  assert.ok(notes.includes('Consistent history eviction'));
+  assert.ok(notes.includes('linguistic quality with a live model'));
   assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
   assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
 });
