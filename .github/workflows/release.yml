@@ -22,10 +22,10 @@ on:
           - بسته‌های جداگانه برای Chromium، Firefox و Safari ارائه شده‌اند.
           - مدل منظور جمله را با کمک دستور زبان و بافت متن تشخیص می‌دهد و نشانه‌گذاری ترجمه را بر همان اساس انتخاب می‌کند؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
           - مدل برای انتخاب معنی واژه‌ها و اصطلاحات از بافت کل بخش متنی که دریافت کرده استفاده می‌کند.
-          - دستیار Windows مراحل پیشنهادی یا انتخابی را اجرا می‌کند، مرورگر Chromium و پوشهٔ معتبر افزونه را آماده می‌کند و وضعیت Ollama، مجوز و مدل را با برچسب‌های روشن بررسی می‌کند.
+          - دستیار Windows مرورگر پیش‌فرض یا در حال اجرای Chromium/Firefox را شناسایی می‌کند، صفحهٔ بارگذاری و پوشه یا فایل مناسب افزونه را باز می‌کند و مراحل لازم را توضیح می‌دهد. نصب افزونه همچنان با تأیید کاربر انجام می‌شود.
           - هر بخش مستقل است؛ مدل رسمی با SHA-256 تأیید می‌شود و روش نصب کاملاً دستی هم حفظ شده است.
 
-          **نکات نصب:** بستهٔ Firefox برای نصب موقت است و با بستن Firefox حذف می‌شود. بستهٔ Safari برای ساخت در macOS به Xcode نیاز دارد. دستیار Tazino Setup.exe فقط برای Windows و مرورگرهای Chromium است.
+          **نکات نصب:** بارگذاری Firefox موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. Safari امکان بارگذاری موقت پوشه یا ZIP را بدون Xcode دارد؛ ساخت برنامهٔ میزبان و توزیع دائمی به Xcode و امضای مناسب نیاز دارد. Tazino Setup.exe برای Windows است و مرورگرهای Chromium و Firefox را راهنمایی می‌کند.
 
           ## English
           - English–Persian translation runs through local Ollama.
@@ -33,10 +33,10 @@ on:
           - Separate packages are provided for Chromium, Firefox, and Safari.
           - The model infers sentence intent from grammar and context and reflects it in translated punctuation; missing terminal punctuation alone does not turn a statement into a question.
           - Word senses and idioms are interpreted using the full supplied text part.
-          - The Windows assistant supports guided or selective setup, prepares the Chromium extension page and verified package folder, and clearly reports Ollama, origin-permission, and model status.
+          - The Windows assistant detects the default or running Chromium/Firefox browser, opens the appropriate extension page and package folder or manifest file, and guides the user through the remaining manual load confirmation.
           - Each setup step can be run independently; the official model is SHA-256 verified, and fully manual installation remains available.
 
-          **Installation notes:** The Firefox package is temporary and is removed when Firefox closes. The Safari source package requires Xcode on macOS. Tazino Setup.exe is only for Windows and Chromium browsers.
+          **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari supports temporary folder or ZIP loading without Xcode; a host app and appropriate signing are needed for permanent distribution. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
         type: string
 permissions:
   contents: write
@@ -159,6 +159,8 @@ jobs:
 
           test -f "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe"
           cp "$RUNNER_TEMP/tazino-setup/Tazino Setup.exe" "$PACKAGE/"
+          test -f "$BROWSER_DIR/firefox/manifest.json"
+          cp -R "$BROWSER_DIR/firefox" "$PACKAGE/firefox"
 
           test -f "$PACKAGE/manifest.json"
           test -f "$PACKAGE/Tazino Setup.exe"
@@ -195,7 +197,7 @@ jobs:
             exit 1
           fi
 
-          for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "background-worker.js" "privacy.html" "LICENSE" "NOTICE"; do
+          for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "background-worker.js" "privacy.html" "firefox/manifest.json" "LICENSE" "NOTICE"; do
             unzip -Z1 "$ZIP" | grep -Fxq "$PACKAGE_NAME/$required" || { echo "Required package entry is missing: $PACKAGE_NAME/$required" >&2; exit 1; }
           done
 
