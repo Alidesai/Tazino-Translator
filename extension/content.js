@@ -774,7 +774,7 @@
     resultNode.dataset.state = limited ? 'partial' : 'ready';
     if (currentParts > 1) setProgress(true, 1);
     if (limited) setStatusI18n('outputLimit', 'warn');
-    else if (historySaved === false) setStatusText('ترجمه کامل شد؛ اما ذخیرهٔ تاریخچه انجام نشد.', 'warn');
+    else if (historySaved === false) setStatus('ترجمه کامل شد؛ اما ذخیرهٔ تاریخچه انجام نشد.', 'warn');
     else if (currentParts > 1) setStatusI18n('completeParts', 'ready', currentParts);
     else setStatusI18n('complete', 'ready');
     copyButton.disabled = !finalText;
