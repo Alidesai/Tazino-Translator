@@ -1,9 +1,5 @@
 name: Build and publish Tazino
 on:
-  # Narrow push bridge for the one-time v1.1.0 publication commit.
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       publish_release:
@@ -42,6 +38,11 @@ on:
 
           **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari 18.4+ supports temporary folder or ZIP loading without Xcode; Safari 16.4–18.3 needs the Xcode route. Permanent Safari distribution needs a containing app and appropriate signing. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
         type: string
+  # Narrow push bridge for the one-time v1.1.0 publication commit.
+  push:
+    branches:
+      - main
+
 permissions:
   contents: write
 
