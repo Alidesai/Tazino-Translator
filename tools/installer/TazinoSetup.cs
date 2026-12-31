@@ -106,6 +106,13 @@ internal sealed class SetupForm : Form
 
         BuildInterface();
         Load += async delegate { await RefreshConnectionAsync(); };
+        Shown += delegate
+        {
+            if (detectedBrowsers.Count > 0)
+            {
+                BeginInvoke((MethodInvoker)delegate { OpenBrowserSetup(); });
+            }
+        };
         FormClosing += delegate(object sender, FormClosingEventArgs e)
         {
             if (busy || connectionCheckInProgress)
