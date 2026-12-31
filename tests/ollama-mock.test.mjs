@@ -493,7 +493,7 @@ test('history budget skips an oversized older entry and retains later smaller en
     { id: 'older-small', text: 'c', target: 'fa', translation: 'd', ts: now - 2 }
   ];
   const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(entries);
-  assert.deepEqual(kept.map(item => item.id), ['newest', 'older-small']);
+  assert.equal(JSON.stringify(kept.map(item => item.id)), JSON.stringify(['newest', 'older-small']));
 });
 
 test('history normalization reports a failed persistence write instead of silently hiding it', async () => {
