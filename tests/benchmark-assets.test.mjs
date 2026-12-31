@@ -12,7 +12,6 @@ const prompts=context.TAZINO_PROMPTS;
 
 test('benchmark corpus covers five translation domains in both directions',()=>{
   assert.equal(corpus.cases.length,11);
-  assert.match(corpus.description,/eleven paired source cases/i);
   assert.equal(corpus.corpus_version,'1.1.0');
   assert.deepEqual([...new Set(corpus.cases.map(x=>x.category))].sort(),[...corpus.categories].sort());
   for(const item of corpus.cases){

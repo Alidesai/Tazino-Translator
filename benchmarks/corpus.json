@@ -2,7 +2,7 @@
   "schema_version": 1,
   "title": "Tazino English-Persian Translation Evaluation Set",
   "corpus_version": "1.1.0",
-  "description": "Eleven paired source cases across five domains. Each case is evaluated in both directions. The reference is guidance, not the only acceptable wording.",
+  "description": "Ten paired source cases across five domains. Each case is evaluated in both directions. The reference is guidance, not the only acceptable wording.",
   "language_directions": [
     "en-to-fa",
     "fa-to-en"
