@@ -56,7 +56,8 @@ async function makeEnvironment({
   initialSessionValues = {},
   runningModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'],
   apiPsStatus = 200,
-  doneReasons = []
+  doneReasons = [],
+  chatResponses = []
 } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
@@ -114,16 +115,21 @@ async function makeEnvironment({
       return makeJsonResponse({ thinking: { values: ['enabled'] } });
     }
     if (target.endsWith('/api/chat')) {
-      const doneReason = doneReasons[chatResponseIndex++] || 'stop';
+      const responseIndex = chatResponseIndex++;
+      const scripted = chatResponses[responseIndex] || {};
+      if (scripted.status && scripted.status >= 400) {
+        return makeJsonResponse({ error: scripted.error || 'Mocked Ollama failure.' }, scripted.status);
+      }
+      const doneReason = scripted.doneReason || doneReasons[responseIndex] || 'stop';
       const encoder = new TextEncoder();
       const stream = new ReadableStream({
         start(controller) {
           controller.enqueue(encoder.encode(JSON.stringify({
-            message: { content: 'سلام' },
+            message: { content: scripted.firstContent ?? 'سلام' },
             done: false
           }) + '\n'));
           controller.enqueue(encoder.encode(JSON.stringify({
-            message: { content: ' دنیا' },
+            message: { content: scripted.secondContent ?? ' دنیا' },
             done: streamCompleted,
             ...(streamCompleted ? { done_reason: doneReason } : {})
           }) + '\n'));
@@ -167,7 +173,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, translatePartAdaptively, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -520,6 +526,28 @@ test('history evicts the oldest records to make room for a new complete translat
   assert.ok(ids.some(id => id !== 'newer' && id !== 'oldest'));
   assert.equal(ids.includes('oldest'), false);
   assert.ok(ids[0] !== 'newer', 'the new translation must be the newest saved item');
+});
+
+test('failed recursive retries do not leak successful child translations into the next context', async () => {
+  const env = await makeEnvironment({
+    chatResponses: [
+      { doneReason: 'length' },
+      { doneReason: 'stop' },
+      { status: 400, error: 'fatal test failure' }
+    ]
+  });
+  const settings = await env.context.__tazinoTest.getSettings();
+  const context = {
+    endpoint: settings.endpoint,
+    settings,
+    target: 'fa',
+    previousTranslation: 'stable prior context'
+  };
+  await assert.rejects(
+    env.context.__tazinoTest.translatePartAdaptively('A'.repeat(1000), context, null, null),
+    /fatal test failure/i
+  );
+  assert.equal(context.previousTranslation, 'stable prior context');
 });
 
 test('rejects a completed stream that silently drops a complete bold marker pair', async () => {

@@ -687,12 +687,16 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     if (smaller.length < 2 || smaller.some(part => part.text.length >= text.length)) {
       throw userError('The model cannot fit even a smaller part of this text in its context. No incomplete translation was added.');
     }
+    // Translate the retry tree against an isolated context. Commit its accumulated
+    // reference text only after every child succeeds; otherwise no partial attempt leaks.
+    const retryContext = { ...context, previousTranslation: previousTranslationBeforeAttempt };
     let combined = smaller[0]?.joiner || '';
     for (let index = 0; index < smaller.length; index++) {
       if (signal?.aborted) throw abortError();
       if (index > 0) combined += smaller[index].joiner || '';
-      combined += await translatePartAdaptively(smaller[index].text, context, signal, onThinking, depth + 1);
+      combined += await translatePartAdaptively(smaller[index].text, retryContext, signal, onThinking, depth + 1);
     }
+    context.previousTranslation = retryContext.previousTranslation;
     return combined;
   }
 }
