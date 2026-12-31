@@ -112,16 +112,26 @@ jobs:
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zipPath = Join-Path $env:GITHUB_WORKSPACE "dist\$packageName-test.zip"
           if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
-          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
+          Compress-Archive -Path $packageRoot -DestinationPath $zipPath -CompressionLevel Optimal
 
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
           try {
             $entries = @($archive.Entries | ForEach-Object { $_.FullName })
-            foreach ($forbidden in @('.github/', 'tests/', 'benchmarks/', 'scripts/', 'tools/', 'README.md', 'PRIVACY.md', '.gitignore', 'release-files.txt')) {
-              if ($entries | Where-Object { $_ -like "$forbidden*" }) { throw "Forbidden package entry found in ZIP: $forbidden" }
+            $expectedPrefix = "$packageName/"
+            foreach ($entry in $entries) {
+              if (-not $entry.StartsWith($expectedPrefix, [StringComparison]::Ordinal)) {
+                throw "ZIP must contain the single project folder '$packageName'; unexpected top-level entry: $entry"
+              }
+            }
+            foreach ($forbidden in @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', 'release-files.txt')) {
+              $forbiddenPath = "$expectedPrefix$forbidden"
+              if ($entries | Where-Object { $_ -eq $forbiddenPath -or $_.StartsWith("$forbiddenPath/", [StringComparison]::Ordinal) }) {
+                throw "Forbidden package entry found in ZIP: $forbiddenPath"
+              }
             }
             foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html')) {
-              if ($entries -notcontains $required) { throw "ZIP is missing required entry: $required" }
+              $requiredPath = "$expectedPrefix$required"
+              if ($entries -notcontains $requiredPath) { throw "ZIP is missing required entry: $requiredPath" }
             }
           }
           finally { $archive.Dispose() }
