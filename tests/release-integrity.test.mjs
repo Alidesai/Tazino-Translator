@@ -162,8 +162,8 @@ test('setup page shows browser-specific manual load and current operating-system
   assert.match(pages, /copyOriginButton\.disabled = !origin/);
   const persianStep2 = setup.split('<p class="card-kicker">گام ۲</p>')[1]?.split('</section>')[0] || '';
   const englishStep2 = setup.split('<p class="card-kicker">Step 2</p>')[1]?.split('</section>')[0] || '';
-  assert.match(persianStep2, /<li><strong>Safari در macOS:<\/strong>/);
-  assert.match(englishStep2, /<li><strong>Safari on macOS:<\/strong>/);
+  assert.match(persianStep2, /<li><strong>Safari در macOS 15\.4 و جدیدتر/);
+  assert.match(englishStep2, /<li><strong>Safari on macOS 15\.4 or later/);
   assert.match(persianStep2, /Load Temporary Add-on/);
   assert.match(englishStep2, /Load Temporary Add-on/);
   assert.match(persianStep2, /Add Temporary Extension/);
@@ -582,7 +582,9 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /opera:\/\/extensions/);
   assert.match(gui, /about:debugging/);
   assert.match(gui, /FirefoxAddonId/);
-  assert.match(gui, /firefox\/manifest\.json/);
+  assert.match(gui, /Path\.Combine\(current, "firefox"\)/);
+  assert.match(gui, /Path\.Combine\(extensionDirectory, "manifest\.json"\)/);
+  assert.match(gui, /selected\.IsFirefox/);
   assert.match(gui, /private async Task InstallOllamaAsync\(\)/);
   assert.match(gui, /private async Task OpenOllamaAppAsync\(\)/);
   assert.match(gui, /https:\/\/ollama\.com\/install\.ps1/);
