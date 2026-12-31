@@ -1058,29 +1058,31 @@ async function readHistoryRaw() {
   await storageMigrationReady;
   const store = getHistoryStore();
   if (!store) return [];
+  let data;
   try {
-    const data = await store.get(HISTORY_KEY);
-    const raw = data?.[HISTORY_KEY];
-    if (!Array.isArray(raw)) return [];
-    const newestFirst = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean))
-      .sort((a, b) => b.ts - a.ts);
-    const seen = new Set();
-    const unique = newestFirst.filter(item => {
-      const identity = JSON.stringify([item.target, item.text]);
-      if (seen.has(identity)) return false;
-      seen.add(identity);
-      return true;
-    });
-    const history = fitHistoryToStorageBudget(unique);
-    const needsMigration = history.length !== raw.length || history.some((item, i) =>
-      item.id !== raw[i]?.id || item.text !== raw[i]?.text || item.target !== raw[i]?.target ||
-      item.translation !== raw[i]?.translation || item.ts !== raw[i]?.ts
-    );
-    if (needsMigration) await store.set({ [HISTORY_KEY]: history }).catch(() => {});
-    return history;
-  } catch {
-    return [];
+    data = await store.get(HISTORY_KEY);
+  } catch (error) {
+    throw new Error('Could not read persistent translation history.', { cause: error });
   }
+
+  const raw = data?.[HISTORY_KEY];
+  if (!Array.isArray(raw)) return [];
+  const newestFirst = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean))
+    .sort((a, b) => b.ts - a.ts);
+  const seen = new Set();
+  const unique = newestFirst.filter(item => {
+    const identity = JSON.stringify([item.target, item.text]);
+    if (seen.has(identity)) return false;
+    seen.add(identity);
+    return true;
+  });
+  const history = fitHistoryToStorageBudget(unique);
+  const needsMigration = history.length !== raw.length || history.some((item, i) =>
+    item.id !== raw[i]?.id || item.text !== raw[i]?.text || item.target !== raw[i]?.target ||
+    item.translation !== raw[i]?.translation || item.ts !== raw[i]?.ts
+  );
+  if (needsMigration) await store.set({ [HISTORY_KEY]: history }).catch(() => {});
+  return history;
 }
 
 function getHistory() {
