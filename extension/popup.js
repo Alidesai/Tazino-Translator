@@ -481,7 +481,6 @@ function updateCharCount() {
   $('charCount').classList.toggle('over-limit', maxInputChars > 0 && count > maxInputChars);
   if (maxInputChars > 0) $('source').maxLength = maxInputChars;
   else $('source').removeAttribute('maxlength');
-  else $('source').removeAttribute('maxlength');
 }
 
 function updateDirectionHint() {
