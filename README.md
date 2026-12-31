@@ -43,7 +43,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ### راه‌اندازی با Tazino Setup در Windows
 
-۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-1.0.8.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code> و پوشهٔ جداگانهٔ <code>firefox</code> است. فایل Firefox-only برای نصب دستی است و Setup.exe ندارد.
+۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-1.0.8.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code> است. برای Firefox، فایل <code>Tazino-Translator-1.0.8-firefox.zip</code> را هم جداگانه استخراج کنید. اگر پوشهٔ <code>firefox</code> کنار Setup وجود نداشته باشد، هنگام انتخاب مرورگر Firefox، Setup از شما می‌خواهد پوشهٔ بستهٔ Firefox را انتخاب کنید.
 
 ۲. Setup مرورگر پیش‌فرض Windows را در اولویت می‌گذارد. اگر شناسایی نشد، مرورگرهای باز را بررسی می‌کند و در صورت نیاز اولین مرورگر نصب‌شده را انتخاب می‌کند. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. صفحهٔ مدیریت افزونه‌ها و مسیر دقیق بستهٔ مناسب همان مرورگر باز می‌شود.
 
@@ -155,7 +155,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Use Tazino Setup on Windows
 
-1. To use Setup, extract the main <code>Tazino-Translator-1.0.8.zip</code> package. It contains <code>Tazino Setup.exe</code> and a separate <code>firefox</code> folder. The Firefox-only ZIP is for manual loading and does not include Setup.exe.
+1. To use Setup, extract the main <code>Tazino-Translator-1.0.8.zip</code> package, which contains <code>Tazino Setup.exe</code>. For Firefox, also extract <code>Tazino-Translator-1.0.8-firefox.zip</code> separately. If a <code>firefox</code> folder is not already beside Setup, Setup asks you to select the extracted Firefox package folder when Firefox is selected.
 
 2. Setup prioritizes the Windows default browser. If it cannot identify it, Setup checks running browsers and then selects the first installed browser it detects. You can choose another browser from the list. Setup opens that browser's extension page and the exact package path.
 
