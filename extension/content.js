@@ -760,7 +760,7 @@
     scheduleFlush();
   }
 
-  function finishTranslation(requestId, translation, doneReason, parts) {
+  function finishTranslation(requestId, translation, doneReason, parts, historySaved = true) {
     if (!panel || requestId !== currentRequestId || !isTranslating) return;
     flushNow();
     if (thinkBox) thinkBox.open = false;
@@ -774,6 +774,7 @@
     resultNode.dataset.state = limited ? 'partial' : 'ready';
     if (currentParts > 1) setProgress(true, 1);
     if (limited) setStatusI18n('outputLimit', 'warn');
+    else if (historySaved === false) setStatusText('ترجمه کامل شد؛ اما ذخیرهٔ تاریخچه انجام نشد.', 'warn');
     else if (currentParts > 1) setStatusI18n('completeParts', 'ready', currentParts);
     else setStatusI18n('complete', 'ready');
     copyButton.disabled = !finalText;
@@ -993,7 +994,7 @@
     } else if (message.type === 'TAZINO_TRANSLATE_CHUNK') {
       appendChunk(message.requestId, message.chunk || '');
     } else if (message.type === 'TAZINO_TRANSLATE_DONE') {
-      finishTranslation(message.requestId, message.translation || '', message.doneReason, message.parts);
+      finishTranslation(message.requestId, message.translation || '', message.doneReason, message.parts, message.historySaved);
     } else if (message.type === 'TAZINO_TRANSLATE_ERROR') {
       showError(message.requestId, message.error || 'Unknown translation error.', message.code);
     }

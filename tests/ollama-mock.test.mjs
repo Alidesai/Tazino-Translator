@@ -790,11 +790,11 @@ test('history uses a storage-size budget instead of a fixed item count', async (
   }));
   const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(items);
   assert.equal(kept.length, 2);
-  assert.ok(env.context.__tazinoTest.HISTORY_STORAGE_LIMIT_BYTES <= 4 * 1024 * 1024);
+  assert.equal(env.context.__tazinoTest.HISTORY_STORAGE_LIMIT_BYTES, 5 * 1024 * 1024);
 });
 
 
-test('history entries expire after 90 days and cleanup is persisted', async () => {
+test('history has no age-based expiry and preserves old complete entries', async () => {
   const env = await makeEnvironment();
   const now = Date.now();
   env.local.values.tazinoHistory = [
@@ -805,9 +805,8 @@ test('history entries expire after 90 days and cleanup is persisted', async () =
 
   const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(result.ok, true);
-  assert.deepEqual(JSON.parse(JSON.stringify(result.history.map(item => item.id))), ['fresh']);
-  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['fresh']);
-  assert.equal(env.context.__tazinoTest.HISTORY_RETENTION_MS, 90 * 24 * 60 * 60 * 1000);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.history.map(item => item.id))), ['future', 'fresh', 'expired']);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['future', 'fresh', 'expired']);
 });
 
 test('deleting one persistent history item leaves other translations intact', async () => {

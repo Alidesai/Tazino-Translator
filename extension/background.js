@@ -653,10 +653,10 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     if (smaller.length < 2 || smaller.some(part => part.text.length >= text.length)) {
       throw userError('The model cannot fit even a smaller part of this text in its context. No incomplete translation was added.');
     }
-    let combined = '';
+    let combined = smaller[0]?.joiner || '';
     for (let index = 0; index < smaller.length; index++) {
       if (signal?.aborted) throw abortError();
-      if (index > 0) combined += smaller[index].joiner;
+      if (index > 0) combined += smaller[index].joiner || '';
       combined += await translatePartAdaptively(smaller[index].text, context, signal, onThinking, depth + 1);
     }
     return combined;
@@ -685,12 +685,12 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
     );
     translatedParts.push(translated);
     // Publish only verified-complete chunks. Failed/limited partial output is never exposed.
-    if (index > 0) onChunk(parts[index].joiner);
+    if (parts[index].joiner) onChunk(parts[index].joiner);
     onChunk(translated);
   }
 
   const finalText = translatedParts.reduce((output, partText, index) =>
-    output + (index > 0 ? parts[index].joiner : '') + partText, '');
+    output + (index === 0 ? (parts[index].joiner || '') : (parts[index].joiner || '')) + partText, '');
   if (!finalText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
   return { text: finalText, doneReason: 'stop', parts: total };
 }
@@ -1082,6 +1082,11 @@ function estimateHistoryEntryBytes(entry) {
   return typeof TextEncoder === 'function'
     ? new TextEncoder().encode(serialized).length
     : serialized.length * 2;
+}
+
+function pruneExpiredHistory(history) {
+  // History has no age-based expiry; only the 5 MB rolling size limit applies.
+  return history;
 }
 
 function fitHistoryToStorageBudget(history) {

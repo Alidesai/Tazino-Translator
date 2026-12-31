@@ -81,7 +81,7 @@ test('hard-splitting respects complete grapheme clusters, including joined emoji
   const sourceText = ('x'.repeat(197) + family + accented + 'ب\u0651 ').repeat(5);
   const parts = Array.from(text.splitTextParts(sourceText, 200));
   assert.ok(parts.length > 1);
-  assert.equal(reassemble(parts), sourceText.trim());
+  assert.equal(reassemble(parts), sourceText);
   const outputGraphemes = [];
   for (const part of parts) {
     outputGraphemes.push(...graphemes(part.joiner), ...graphemes(part.text));

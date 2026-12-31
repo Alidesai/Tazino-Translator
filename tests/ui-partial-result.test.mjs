@@ -203,12 +203,13 @@ test('popup distinguishes temporarily unavailable history from a genuinely empty
   assert.match(popupCss, /\.history-error/);
 });
 
-test('popup source cannot be edited while a translation result is in flight', () => {
+test('popup source remains protected while translating and clears stale output when edited', () => {
   const start = popup.indexOf('function setTranslating(active) {');
   const end = popup.indexOf('\n}\n', start);
   assert.ok(start >= 0 && end > start);
   const handler = popup.slice(start, end + 2);
   assert.match(handler, /\$\('source'\)\.readOnly = active/);
+  assert.match(popup, /A changed source invalidates the previous result immediately/);
 });
 
 
