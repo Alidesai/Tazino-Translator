@@ -632,7 +632,8 @@ test('history migration keeps the newest duplicate even when the session copy is
     initialLocalValues: {
       tazinoHistory: [
         { id: 'local-new', text: 'Repeated source', target: 'fa', translation: 'ترجمهٔ جدید', ts: now - 1000 },
-        { id: 'local-incomplete', text: 'Unfinished source', target: 'fa', translation: '', ts: now - 500 }
+        { id: 'local-incomplete', text: 'Unfinished source', target: 'fa', translation: '   ', ts: now - 500 },
+        { id: 'local-blank', text: '   ', target: 'fa', translation: 'Invalid source', ts: now - 400 }
       ]
     }
   });
