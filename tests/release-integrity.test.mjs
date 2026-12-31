@@ -596,7 +596,9 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(gui, /openBrowserSetupButton\.Text = "بازکردن مرورگر و پوشهٔ تازینو"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
   assert.doesNotMatch(gui, /openExtensionFolderButton|OpenExtensionFolder/);
-  assert.match(gui, /chooseBrowserButton\.Visible = detectedBrowsers\.Count == 0/);
+  assert.match(gui, /chooseBrowserButton\.Text = "انتخاب مرورگر دیگر…"/);
+  assert.match(gui, /chooseBrowserButton\.Visible = true/);
+  assert.match(gui, /chooseBrowserButton\.Enabled = !operationActive/);
   assert.match(gui, /private void ChooseBrowserExecutable\(\)/);
   assert.match(gui, /OpenFileDialog/);
 
