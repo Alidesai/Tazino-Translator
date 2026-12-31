@@ -295,7 +295,7 @@ test('popup and settings localization keys exist in both languages', async () =>
 
 test('release workflow packages the checked-out main branch through manual dispatch', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  assert.match(workflow, /^on:\npush:\n/m);
+  assert.match(workflow, /^on:\n  push:\n/m);
   assert.match(workflow, /^  push:\n    branches:\n      - main\n    paths:\n      - extension\/manifest\.json/m);
   assert.match(workflow, /^  workflow_dispatch:/m);
   assert.match(workflow, /EVENT_NAME/);
