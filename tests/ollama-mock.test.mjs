@@ -490,7 +490,7 @@ test('long-text chunks receive the previous completed translation as reference c
   assert.equal(result.text, 'سلام دنیاسلام دنیا');
 });
 
-test('history budget skips an oversized older entry and retains later smaller entries', async () => {
+test('history budget evicts the first non-fitting entry and every older entry', async () => {
   const env = await makeEnvironment();
   const now = Date.now();
   const entries = [
@@ -499,7 +499,7 @@ test('history budget skips an oversized older entry and retains later smaller en
     { id: 'older-small', text: 'c', target: 'fa', translation: 'd', ts: now - 2 }
   ];
   const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(entries);
-  assert.equal(JSON.stringify(kept.map(item => item.id)), JSON.stringify(['newest', 'older-small']));
+  assert.equal(JSON.stringify(kept.map(item => item.id)), JSON.stringify(['newest']));
 });
 
 test('history normalization reports a failed persistence write instead of silently hiding it', async () => {

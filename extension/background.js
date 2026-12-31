@@ -1209,8 +1209,9 @@ function fitHistoryToStorageBudget(history) {
   let usedBytes = 2;
   for (const entry of newestFirst) {
     const entryBytes = estimateHistoryEntryBytes(entry) + (kept.length ? 1 : 0);
-    // Skip an oversized older record but keep checking: a later, smaller record may fit.
-    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) continue;
+    // Keep a contiguous newest-first history: once an entry no longer fits,
+    // every remaining entry is older and must be evicted as well.
+    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) break;
     kept.push(entry);
     usedBytes += entryBytes;
   }

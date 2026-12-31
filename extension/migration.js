@@ -54,8 +54,8 @@
     let usedBytes = 2;
     for (const entry of entries) {
       const entryBytes = historyEntryBytes(entry) + (kept.length ? 1 : 0);
-      // Skip an oversized older record but continue checking smaller entries.
-      if (usedBytes + entryBytes > HISTORY_LIMIT_BYTES) continue;
+      // Keep only the newest contiguous prefix; all remaining entries are older.
+      if (usedBytes + entryBytes > HISTORY_LIMIT_BYTES) break;
       kept.push(entry);
       usedBytes += entryBytes;
     }

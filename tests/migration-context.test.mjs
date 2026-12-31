@@ -50,7 +50,7 @@ test('content script only requests local-preference migration, never history/ses
   assert.doesNotMatch(loader, /migrateStorage\s*\(/);
 });
 
-test('history migration skips an oversized entry without discarding later smaller records', async () => {
+test('history migration evicts the first non-fitting entry and every older entry', async () => {
   const values = {};
   const now = Date.now();
   const local = {
@@ -92,7 +92,7 @@ test('history migration skips an oversized entry without discarding later smalle
 
   assert.equal(
     JSON.stringify(values.tazinoHistory.map(item => item.id)),
-    JSON.stringify(['newest-small', 'older-small'])
+    JSON.stringify(['newest-small'])
   );
 });
 
