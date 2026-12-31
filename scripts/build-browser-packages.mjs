@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,6 +13,7 @@ const backgroundScripts = ['migration.js', 'text-utils.js', 'translation-prompts
 
 async function build(target) {
   const directory = path.join(outputRoot, target);
+  await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   for (const relativePath of packageFiles) {
     const source = path.join(root, relativePath);
