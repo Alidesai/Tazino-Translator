@@ -179,20 +179,21 @@ test('release workflow embeds the current bilingual release notes and links to c
   const workflow = await read('.github/workflows/release.yml');
   const notes = await read('../release-notes/v1.1.4.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
-  const marker = '        default: |\\n';
+  const newline = String.fromCharCode(10);
+  const marker = '        default: |' + newline;
   const start = workflow.indexOf(marker);
-  const end = workflow.indexOf('\\n        type: string', start + marker.length);
+  const end = workflow.indexOf(newline + '        type: string', start + marker.length);
   assert.ok(start >= 0 && end > start, 'The release workflow must define its default notes.');
   const embeddedNotes = workflow.slice(start + marker.length, end)
-    .split('\\n')
+    .split(newline)
     .map(line => line.startsWith('          ') ? line.slice(10) : line)
-    .join('\\n')
+    .join(newline)
     .trimEnd();
   assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
-  assert.match(notes, /Tazino 1\\.1\\.4 refines translation prompts/);
-  assert.match(notes, /Tencent's documented default English translation format/);
-  assert.match(notes, /Source text is not modified by keyword-based filtering/);
-  assert.match(notes, /final output still depends on the selected model/);
-  assert.match(issueConfig, /https:\\/\\/github\\.com\\/Alidesai\\/Tazino-Translator\\/discussions/);
-  assert.doesNotMatch(issueConfig, /lm9198810-design\\/Tazino-Translator/);
+  assert.ok(notes.includes('Tazino 1.1.4 refines translation prompts'));
+  assert.ok(notes.includes("Tencent's documented default English translation format"));
+  assert.ok(notes.includes('Source text is not modified by keyword-based filtering'));
+  assert.ok(notes.includes('final output still depends on the selected model'));
+  assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
+  assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
 });
