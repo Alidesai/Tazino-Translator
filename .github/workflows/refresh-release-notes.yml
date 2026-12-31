@@ -1,0 +1,52 @@
+name: Refresh published release notes
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "release-notes/v*.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-release-notes
+  cancel-in-progress: false
+
+jobs:
+  refresh-release-notes:
+    name: Apply the formatted release notes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Update matching published releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          mapfile -t changed_notes < <(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA" -- 'release-notes/v*.md')
+          if [[ ${#changed_notes[@]} -eq 0 ]]; then
+            echo "No versioned release-note files changed."
+            exit 0
+          fi
+
+          for notes_file in "${changed_notes[@]}"; do
+            tag="$(basename "$notes_file" .md)"
+            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid release-note filename: $notes_file" >&2
+              exit 1
+            fi
+
+            gh release view "$tag" >/dev/null
+            gh release edit "$tag" --title "Tazino Translator ${tag#v}" --notes-file "$notes_file"
+            echo "Updated the description for $tag."
+          done
