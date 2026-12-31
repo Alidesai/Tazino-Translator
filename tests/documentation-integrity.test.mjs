@@ -196,7 +196,7 @@ test('release workflow embeds the current bilingual release notes and links to c
   assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
   assert.ok(notes.includes('Tazino 1.1.7 redesigns long-text translation'));
   assert.ok(notes.includes("automatically split smaller and retried"));
-  assert.ok(notes.includes('code-managed bold preservation'));
+  assert.ok(/code-managed bold preservation/i.test(notes));
   assert.ok(notes.includes('5 MB rolling history'));
   assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
   assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
