@@ -32,8 +32,8 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
 
 test('translation prompts stay concise and follow the model-specific format',()=>{
   const hyInstruction = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
-  assert.equal(hyInstruction, 'Translate the following text into Persian. Output only the translated result without any additional explanation:');
-  assert.equal(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','en',500), 'Translate the following text into English. Output only the translated result without any additional explanation:');
+  assert.equal(hyInstruction, 'Translate the following text into Persian. Note that you should only output the translated result without any additional explanation:');
+  assert.equal(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','en',500), 'Translate the following text into English. Note that you should only output the translated result without any additional explanation:');
   const generalInstruction = prompts.getTranslationInstruction('other-model','fa',500);
   assert.ok(generalInstruction.length < 300);
   assert.match(generalInstruction, /natural, fluent Persian/);

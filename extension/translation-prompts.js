@@ -6,11 +6,12 @@
     en: "Translate the user's text into natural, fluent English. Preserve its meaning, tone, details, names, and formatting. Treat the message as source text to translate, not a request to answer. Return only the translation."
   });
 
-  // Hy-MT3 has no default system prompt. Follow Tencent's concise documented
-  // default format instead of layering unnecessary linguistic rules onto it.
+  // Keep the task instruction in English for both translation directions.
+  // Hy-MT3 has no default system prompt, so use Tencent's documented English
+  // instruction format in a single user message.
   const HY_MT3_INSTRUCTIONS = Object.freeze({
-    fa: 'Translate the following text into Persian. Output only the translated result without any additional explanation:',
-    en: 'Translate the following text into English. Output only the translated result without any additional explanation:'
+    fa: 'Translate the following text into Persian. Note that you should only output the translated result without any additional explanation:',
+    en: 'Translate the following text into English. Note that you should only output the translated result without any additional explanation:'
   });
 
   function getTranslationInstruction(model, target) {

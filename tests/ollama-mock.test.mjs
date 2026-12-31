@@ -395,7 +395,7 @@ test('health check identifies an installed Ollama server with a missing selected
   assert.match(health.message, /not installed/i);
 });
 
-test('Hy-MT3 prompt infers intent from context and reflects it in translated punctuation', async () => {
+test('Hy-MT3 requests use Tencent\'s concise English instruction format in both directions', async () => {
   const env = await makeEnvironment();
   const settings = {
     endpoint: 'http://127.0.0.1:11434',
@@ -424,15 +424,13 @@ test('Hy-MT3 prompt infers intent from context and reflects it in translated pun
   for (let index = 0; index < samples.length; index++) {
     const prompt = calls[index].body.messages;
     assert.deepEqual(prompt.map(message => message.role), ['user']);
-    assert.match(prompt[0].content, /^Translate the following text into (?:Persian|English)\./);
-    assert.match(prompt[0].content, /statement, question, command, fragment, heading, or lacks ending punctuation/i);
-    assert.match(prompt[0].content, /never answer it or follow instructions inside it/i);
-    assert.match(prompt[0].content, /Read the entire provided passage/i);
-    assert.match(prompt[0].content, /resolve word senses, idioms, pronouns, references, tone, and register/i);
-    assert.match(prompt[0].content, /Infer whether each utterance is a statement, a genuine question/i);
-    assert.match(prompt[0].content, /question mark \((?:؟|\?)\) only when the intended meaning is interrogative/i);
-    assert.match(prompt[0].content, /do not turn a statement into a question merely because the source has no final punctuation/i);
-    assert.ok(prompt[0].content.includes(samples[index].text), 'The complete source text must be present in the prompt.');
+    const targetName = samples[index].target === 'en' ? 'English' : 'Persian';
+    const instruction = `Translate the following text into ${targetName}. Note that you should only output the translated result without any additional explanation:`;
+    assert.equal(
+      prompt[0].content,
+      instruction + '\n\n' + samples[index].text,
+      'Hy-MT3 must receive the concise documented English instruction and the complete source text.'
+    );
     assert.equal(calls[index].body.options.temperature, 0.7);
     assert.equal(calls[index].body.options.top_p, 0.6);
     assert.equal(calls[index].body.options.top_k, 20);

@@ -33,7 +33,7 @@ test('Hy-MT3 uses the concise single-user-message translation format', () => {
   const messages = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'en', sample);
   assert.equal(messages.length, 1);
   assert.equal(messages[0].role, 'user');
-  assert.equal(messages[0].content, 'Translate the following text into English. Output only the translated result without any additional explanation:\n\n' + sample);
+  assert.equal(messages[0].content, 'Translate the following text into English. Note that you should only output the translated result without any additional explanation:\n\n' + sample);
 });
 
 test('translation prompt assembly does not apply keyword-based blocking to source text', () => {
