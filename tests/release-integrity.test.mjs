@@ -582,6 +582,9 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /brave:\/\/extensions/);
   assert.match(gui, /opera:\/\/extensions/);
   assert.match(gui, /about:debugging/);
+  assert.match(gui, /Load Temporary Add-on \(بارگذاری افزونهٔ موقت\)/);
+  assert.match(gui, /Developer mode \(حالت توسعه‌دهنده\)/);
+  assert.match(gui, /Load unpacked \(بارگذاری افزونه از پوشه\)/);
   assert.match(gui, /FirefoxAddonId/);
   assert.match(gui, /Path\.Combine\(current, "firefox"\)/);
   assert.match(gui, /Path\.Combine\(extensionDirectory, "manifest\.json"\)/);
