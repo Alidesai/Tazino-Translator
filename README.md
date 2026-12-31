@@ -1,5 +1,7 @@
 # تازینو | Tazino Translator 1.0.9
 
+**نسخهٔ سورس در شاخهٔ main: 1.0.9.** صفحهٔ Releases آخرین نسخهٔ عمومی منتشرشده را نشان می‌دهد؛ بستهٔ این نسخه تا زمان انتشار جداگانه در آن صفحه در دسترس نیست.
+
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
 تازینو افزونه‌ای چندمرورگری برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی است. بسته‌های جداگانه برای Chromium، Firefox و Safari در macOS ساخته می‌شوند. می‌توانید متن صفحه را انتخاب کنید و همان‌جا ترجمه بگیرید، یا متن دلخواهتان را در پنجرهٔ افزونه وارد کنید.
@@ -37,13 +39,13 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave، Opera و Vivaldi:** بستهٔ Chromium با نام <code>Tazino-Translator-1.0.9.zip</code>.
-- **Firefox:** بستهٔ <code>Tazino-Translator-1.0.9-firefox.zip</code>. بارگذاری از <code>about:debugging</code> موقت است و تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند. برای نصب پایدار، فایل افزونه باید امضای Mozilla داشته باشد؛ امضا می‌تواند برای توزیع غیرعمومی هم صادر شود.
-- **Safari در macOS:** بستهٔ <code>Tazino-Translator-1.0.9-safari-source.zip</code>. در Safari 18.4 و جدیدتر، برای آزمایش موقت پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer اضافه کنید؛ Xcode لازم نیست و Safari پس از ۲۴ ساعت یا خروج از برنامه آن را حذف می‌کند. در Safari 16.4 تا 18.3 باید بسته را با ابزار Safari به پروژهٔ Xcode تبدیل و اجرا کنید. توزیع پایدار نیز به برنامهٔ میزبان و امضای مناسب نیاز دارد.
+- **Chrome، Edge، Brave، Opera و Vivaldi:** بستهٔ Chromium با نام <code>Tazino-Translator-&lt;version&gt;.zip</code>.
+- **Firefox:** بستهٔ <code>Tazino-Translator-&lt;version&gt;-firefox.zip</code>. بارگذاری از <code>about:debugging</code> موقت است و تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند. برای نصب پایدار، فایل افزونه باید امضای Mozilla داشته باشد؛ امضا می‌تواند برای توزیع غیرعمومی هم صادر شود.
+- **Safari در macOS:** بستهٔ <code>Tazino-Translator-&lt;version&gt;-safari-source.zip</code>. در Safari 18.4 و جدیدتر، برای آزمایش موقت پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer اضافه کنید؛ Xcode لازم نیست و Safari پس از ۲۴ ساعت یا خروج از برنامه آن را حذف می‌کند. در Safari 16.4 تا 18.3 باید بسته را با ابزار Safari به پروژهٔ Xcode تبدیل و اجرا کنید. توزیع پایدار نیز به برنامهٔ میزبان و امضای مناسب نیاز دارد.
 
 ### راه‌اندازی با Tazino Setup در Windows
 
-۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-1.0.9.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code>، فایل‌های Chromium و پوشهٔ جداگانهٔ <code>firefox</code> است. بنابراین Setup می‌تواند بستهٔ Firefox را هم بدون انتخاب دوبارهٔ پوشه پیدا کند. ZIP جداگانهٔ Firefox برای کسانی است که می‌خواهند آن را مستقل و دستی بارگذاری کنند.
+۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-&lt;version&gt;.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code> و فایل‌های Chromium است. در بسته‌هایی که پوشهٔ <code>firefox</code> هم کنار Setup دارند، Firefox خودکار پیدا می‌شود. در نسخه‌هایی که این پوشه وجود ندارد، ZIP جداگانهٔ Firefox را استخراج و هنگام انتخاب Firefox در Setup همان پوشه را انتخاب کنید. ZIP مستقل Firefox برای نصب دستی هم قابل استفاده است.
 
 ۲. Setup مرورگر پیش‌فرض Windows را در اولویت می‌گذارد. اگر شناسایی نشد، مرورگرهای باز را بررسی می‌کند و در صورت نیاز اولین مرورگر نصب‌شده را انتخاب می‌کند. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. صفحهٔ مدیریت افزونه‌ها و مسیر دقیق بستهٔ مناسب همان مرورگر باز می‌شود.
 
@@ -150,13 +152,13 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, Opera, and Vivaldi:** Chromium package <code>Tazino-Translator-1.0.9.zip</code>.
-- **Firefox:** <code>Tazino-Translator-1.0.9-firefox.zip</code>. Loading through <code>about:debugging</code> is temporary and lasts until Firefox restarts. A persistent installation needs a Mozilla-signed add-on; it can be signed for unlisted distribution.
-- **Safari on macOS:** <code>Tazino-Translator-1.0.9-safari-source.zip</code>. On Safari 18.4 or later, add the extracted folder or ZIP directly through Safari's Developer settings for temporary testing; Xcode is not required, and Safari removes it after 24 hours or when you quit. Safari 16.4 through 18.3 needs the Safari package converted to an Xcode project and run from Xcode. Persistent distribution also requires a containing app and appropriate signing.
+- **Chrome, Edge, Brave, Opera, and Vivaldi:** Chromium package <code>Tazino-Translator-&lt;version&gt;.zip</code>.
+- **Firefox:** <code>Tazino-Translator-&lt;version&gt;-firefox.zip</code>. Loading through <code>about:debugging</code> is temporary and lasts until Firefox restarts. A persistent installation needs a Mozilla-signed add-on; it can be signed for unlisted distribution.
+- **Safari on macOS:** <code>Tazino-Translator-&lt;version&gt;-safari-source.zip</code>. On Safari 18.4 or later, add the extracted folder or ZIP directly through Safari's Developer settings for temporary testing; Xcode is not required, and Safari removes it after 24 hours or when you quit. Safari 16.4 through 18.3 needs the Safari package converted to an Xcode project and run from Xcode. Persistent distribution also requires a containing app and appropriate signing.
 
 ### Use Tazino Setup on Windows
 
-1. To use Setup, extract the main <code>Tazino-Translator-1.0.9.zip</code> package. It contains <code>Tazino Setup.exe</code>, the Chromium files, and a separate <code>firefox</code> folder, so Setup can find the Firefox package without asking you to select it again. The standalone Firefox ZIP is for users who want to load Firefox manually.
+1. To use Setup, extract the main <code>Tazino-Translator-&lt;version&gt;.zip</code> package, which contains <code>Tazino Setup.exe</code> and the Chromium files. Packages that also include a <code>firefox</code> folder beside Setup can load it automatically. For packages without that folder, extract the separate Firefox ZIP and select its folder when Setup asks for the Firefox package. The standalone Firefox ZIP can also be loaded manually.
 
 2. Setup prioritizes the Windows default browser. If it cannot identify it, Setup checks running browsers and then selects the first installed browser it detects. You can choose another browser from the list. Setup opens that browser's extension page and the exact package path.
 
