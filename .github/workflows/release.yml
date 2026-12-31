@@ -24,27 +24,43 @@ on:
         description: Public release notes
         required: false
         default: |
+          # تازینو 1.1.7 | ترجمهٔ بلند، دقیق‌تر و تاریخچهٔ پایدارتر
+          
           ## فارسی
-
-          تازینو 1.1.7 موتور ترجمهٔ متن‌های بلند را تطبیقی کرده، پررنگ‌بودن متن انتخاب‌شده را با کد حفظ می‌کند و تاریخچه را با سقف ۵ مگابایت و حذف خودکار قدیمی‌ترین موارد مدیریت می‌کند.
-
+          
+          تازینو 1.1.7 موتور ترجمهٔ متن‌های بلند را بازطراحی می‌کند تا محدودیت‌های واقعی مدل به‌جای یک سقف مصنوعی برای کل متن مدیریت شوند. این نسخه همچنین پررنگ‌بودن متن انتخاب‌شده از صفحه را با کدنویسی حفظ می‌کند و تاریخچه را به سقف مشخص ۵ مگابایت با حذف خودکار قدیمی‌ترین رکوردها تغییر می‌دهد.
+          
           ### تغییرات اصلی
-          - حذف سقف مصنوعی کل ورودی و تقسیم خودکار متن به بخش‌های طبیعی ۱۰٬۰۰۰ نویسه‌ای برای انگلیسی به فارسی و ۶٬۰۰۰ نویسه‌ای برای فارسی به انگلیسی.
-          - کوچک‌سازی و ترجمهٔ دوبارهٔ خودکار بخش‌هایی که به سقف خروجی یا پنجرهٔ بافت مدل می‌رسند؛ خروجی ناقص وارد نتیجهٔ نهایی نمی‌شود.
-          - تشخیص و اعمال امن پررنگ‌بودن متن انتخاب‌شده از صفحه بدون تولید HTML توسط مدل.
-          - حفظ فاصله‌ها و خطوط ورودی، پاک‌شدن نتیجهٔ قدیمی هنگام تغییر متن و نمایش خطای واقعی ذخیره‌سازی تاریخچه.
-          - حذف قدیمی‌ترین رکوردهای تاریخچه هنگام نیاز به فضا؛ تاریخچه محدودیت زمانی ندارد.
-
+          
+          - **ترجمهٔ تطبیقی متن‌های بلند:** سقف مصنوعی ۶۰٬۰۰۰ نویسه برای کل ورودی حذف شد. متن با مرزهای طبیعی پاراگراف، جمله و واژه به بخش‌های اولیهٔ ۱۰٬۰۰۰ نویسه‌ای برای انگلیسی به فارسی و ۶٬۰۰۰ نویسه‌ای برای فارسی به انگلیسی تقسیم می‌شود.
+          - **ادامهٔ خودکار پس از محدودیت مدل:** اگر مدل به سقف خروجی یا پنجرهٔ بافت برسد، بخش مربوط کوچک‌تر و دوباره ترجمه می‌شود. خروجی هر بخش تا زمان تأیید کامل‌شدن موقت می‌ماند؛ متن ناقص یا تکراری وارد نتیجهٔ نهایی نمی‌شود.
+          - **حفظ پررنگ‌بودن با کد:** تازینو قسمت‌های پررنگ متن انتخاب‌شده از صفحه را تشخیص می‌دهد، نشانگرهای داخلی را هنگام ترجمه اعتبارسنجی می‌کند و قالب‌بندی را به‌صورت امن روی خروجی اعمال می‌کند. مدل HTML تولید نمی‌کند.
+          - **حفظ متن اصلی:** تقسیم متن دیگر فاصله‌ها و شکست خطوط ابتدا و انتهای ورودی را بی‌دلیل حذف نمی‌کند.
+          - **تاریخچهٔ ۵ مگابایتی:** تاریخچه محدودیت زمانی ندارد. وقتی فضای لازم برای ترجمهٔ تازه کم شود، قدیمی‌ترین رکوردها حذف می‌شوند تا ترجمهٔ جدید ذخیره شود. خطای واقعی ذخیره‌سازی نیز به کاربر اعلام می‌شود.
+          - **پنجرهٔ افزونه:** با تغییر یا Paste متن جدید، نتیجهٔ قبلی فوراً پاک می‌شود تا خروجی قدیمی کنار ورودی تازه باقی نماند. متن قالب‌بندی‌شدهٔ بازیابی‌شده نیز بدون نمایش نشانگرهای داخلی در کادر ورودی نشان داده می‌شود.
+          - **تنظیمات ساده‌تر:** تنظیم دستی سقف کل ورودی و اندازهٔ بخش‌ها از صفحهٔ تنظیمات حذف شد؛ مدیریت محدودیت‌ها به‌صورت خودکار انجام می‌شود.
+          
+          ### رفتار در خطا
+          
+          اگر مدل حتی پس از کوچک‌سازی خودکار نتواند بخشی را کامل ترجمه کند، تازینو پیام خطای روشن نمایش می‌دهد. بخش ناقص به‌عنوان ترجمهٔ کامل یا رکورد تاریخچه ذخیره نمی‌شود. بخش‌هایی که کامل شده‌اند در پیش‌نویس قابل بازیابی باقی می‌مانند.
+          
           ## English
-
-          Tazino 1.1.7 adds adaptive long-text translation, code-managed bold preservation for selected webpage text, and a 5 MB rolling history that removes the oldest entries when space is needed.
-
+          
+          Tazino 1.1.7 redesigns long-text translation around actual model limits instead of an artificial total input cap. It also preserves bold spans from selected webpage text in code and moves history to a fixed 5 MB rolling budget that evicts the oldest records first.
+          
           ### What's changed
-          - Removed the artificial total input cap. Text is split at natural boundaries into initial 10,000-character English-to-Persian or 6,000-character Persian-to-English parts.
-          - Automatically split and retry parts that hit model output or context limits; incomplete chunks are never accepted into the final result.
-          - Detect and safely reapply bold formatting from selected webpage text without model-generated HTML.
-          - Preserve source whitespace, clear stale output as soon as the input changes, and report actual history-storage failures.
-          - Keep history without age-based expiry and evict the oldest records first when the 5 MB budget is reached.
+          
+          - **Adaptive long-text translation:** the artificial 60,000-character total input cap is removed. Text is split at natural paragraph, sentence, and word boundaries into initial 10,000-character English-to-Persian or 6,000-character Persian-to-English parts.
+          - **Automatic recovery from model limits:** when a model reaches its output or context limit, only the affected part is split smaller and retried. Each part stays buffered until completion is confirmed, preventing truncated or duplicated text from entering the final result.
+          - **Code-managed bold preservation:** Tazino detects bold spans in selected webpage text, validates internal markers during translation, and safely reapplies emphasis to the translated result. The model is not asked to generate HTML.
+          - **Exact source handling:** chunking no longer discards leading or trailing whitespace and line breaks.
+          - **5 MB rolling history:** history has no age-based expiry. When space is needed for a new translation, the oldest entries are removed first. Actual storage failures are surfaced instead of being silently ignored.
+          - **Cleaner popup workflow:** editing or pasting new source text immediately clears the stale result. Restored formatted source is shown without exposing internal markers.
+          - **Simpler settings:** manual total-input and chunk-size controls are removed; model-limit handling is automatic.
+          
+          ### Failure handling
+          
+          If the model still cannot complete a part after automatic downsizing, Tazino displays a clear error. Incomplete output is never saved as a completed translation or history entry; completed parts remain recoverable in the draft.
         type: string
 permissions:
   contents: write
