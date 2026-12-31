@@ -22,10 +22,14 @@
 ## چه چیزهایی لازم دارید؟
 
 - Chrome 119+، Microsoft Edge، Brave، Opera، Firefox 128+ یا Safari 16.4+ در macOS.
-- برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
-- مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
+- برنامهٔ [Ollama](https://ollama.com/download) که هنگام ترجمه در حال اجرا باشد.
+- مدل پیش‌فرض <code>Hy-MT3-1.8B-Q8_0</code>؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی `Tazino Setup.exe` تلاش می‌کند راه‌اندازی را تا حد ممکن ساده و خودکار کند: مرورگرهای Chromium نصب‌شده را شناسایی می‌کند و مسیرهای متداول آن‌ها را بررسی می‌کند، صفحهٔ افزونه‌ها و پوشهٔ معتبر تازینو را باز می‌کند، پاسخ API و فهرست مدل‌های Ollama را می‌سنجد، مقدار ذخیره‌شدهٔ مجوز مبدأ را بررسی می‌کند و مدل رسمی را با SHA-256 دریافت یا از فایل دقیقاً معتبر موجود ثبت می‌کند. برای مرورگرهای قابل‌حمل یا مسیرهای خاص، انتخاب دستی فایل اجرایی هم وجود دارد. این بررسی‌ها به‌معنای نصب قطعی افزونه یا تأیید نهایی اتصال نیستند؛ بارگذاری نهایی باید در خود مرورگر تأیید شود. اگر Ollama نصب نباشد، Setup صفحهٔ رسمی دریافت آن را باز می‌کند. Setup افزونهٔ Chrome را خودکار نصب نمی‌کند؛ فقط صفحه و پوشهٔ لازم را آماده می‌کند و بارگذاری باید در مرورگر تأیید شود.
+مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی <code>Tazino Setup.exe</code> نصب Ollama و آماده‌سازی مرورگر را ساده می‌کند. اگر Ollama نصب نباشد، پس از تأیید شما آخرین نسخهٔ پایدار را از نصب‌کنندهٔ رسمی Ollama دریافت و نصب می‌کند؛ برای اجرای برنامه، خودتان دکمهٔ **باز کردن Ollama** را می‌زنید. نصب دستی هم همیشه در دسترس است.
+
+Setup مرورگر پیش‌فرض Windows را شناسایی می‌کند؛ اگر نتواند آن را تشخیص دهد، مرورگر باز و در حال اجرا را بررسی می‌کند. صفحهٔ مخصوص بارگذاری و پوشه یا فایل مناسب افزونه را باز می‌کند، اما مرحلهٔ Load را به‌جای شما تأیید نمی‌کند. برای Chromium باید Developer mode و سپس **Load unpacked** را بزنید؛ در Firefox باید **Load Temporary Add-on** را انتخاب و فایل <code>manifest.json</code> مخصوص Firefox را باز کنید. راهنمای هر مرورگر در ادامه آمده است.
+
+Setup فقط برای Windows و حساب کاربری فعلی است. اگر تازینو را در چند مرورگر، چند پروفایل یک مرورگر یا حساب Windows دیگری می‌خواهید، باید بارگذاری افزونه را در هرکدام جداگانه انجام دهید. لازم نیست برای این کار همهٔ مرورگرها را در Setup نصب کنید؛ مسیر دستی کاملاً مستقل است. Setup وضعیت API محلی Ollama، مجوز مبدأ و وجود مدل را جداگانه نشان می‌دهد. فایل مدل فقط پس از تطبیق SHA-256 ثبت می‌شود و می‌توانید نسخهٔ رسمی موجود را هم وارد کنید.
 
 ## دریافت و نصب افزونهٔ تازینو
 
@@ -33,33 +37,43 @@
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.8.zip`.
-- **Firefox:** بستهٔ `Tazino-Translator-1.0.8-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
-- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.8-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
+- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام <code>Tazino-Translator-1.0.8.zip</code>.
+- **Firefox:** بستهٔ <code>Tazino-Translator-1.0.8-firefox.zip</code>. بارگذاری از <code>about:debugging</code> موقت است و تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند. برای نصب پایدار، فایل افزونه باید امضای Mozilla داشته باشد؛ امضا می‌تواند برای توزیع غیرعمومی هم صادر شود.
+- **Safari در macOS:** بستهٔ <code>Tazino-Translator-1.0.8-safari-source.zip</code>. برای آزمایش موقت، پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer در Safari اضافه کنید؛ Xcode لازم نیست. ساخت برنامهٔ میزبان و توزیع پایدار مسیر جداگانه‌ای است و به Xcode و امضای مناسب نیاز دارد.
 
-### ترتیب راه‌اندازی
+### راه‌اندازی با Tazino Setup در Windows
 
-۱. **نصب یا اجرای Ollama:** اگر Ollama نصب نیست، از [وب‌سایت رسمی](https://ollama.com/download/windows) دریافت و نصبش کنید؛ اگر نصب است، Setup می‌تواند سرویس آن را اجرا کند.
+۱. بستهٔ Chromium یا Firefox را استخراج کنید و <code>Tazino Setup.exe</code> را از همان پوشه اجرا کنید.
 
-۲. **بارگذاری افزونه در Windows:** `Tazino Setup.exe` را باز کنید، مرورگر شناسایی‌شده را انتخاب و «بازکردن صفحهٔ افزونه‌ها» را بزنید. Setup پوشهٔ معتبر حاوی `manifest.json` را هم باز می‌کند. در مرورگر Developer mode را روشن کنید، **Load unpacked** را بزنید و همان پوشه را انتخاب کنید. تأیید نهایی در مرورگر لازم است.
+۲. Setup مرورگر پیش‌فرض Windows را در اولویت می‌گذارد. اگر شناسایی نشد، مرورگرهای باز را بررسی می‌کند و در صورت نیاز اولین مرورگر نصب‌شده را انتخاب می‌کند. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. صفحهٔ مدیریت افزونه‌ها و مسیر دقیق بستهٔ مناسب همان مرورگر باز می‌شود.
 
-۳. **مجوز اتصال و مدل در Windows:** دکمهٔ «راه‌اندازی پیشنهادی» مراحل لازم را به‌ترتیب بررسی می‌کند؛ یا هر بخش را جداگانه اجرا کنید. Setup وضعیت Ollama، مجوز دقیق تازینو و وجود مدل را با برچسب روشن نشان می‌دهد. مجوز کاربری فقط برای مبدأ همین افزونه ثبت می‌شود و مقدارهای قبلی حفظ می‌شوند. مدل رسمی حدود ۱٫۹۱ گیگابایت است؛ فایل پیش از ثبت در Ollama با SHA-256 تأیید می‌شود. می‌توانید فایل رسمی موجود را هم انتخاب کنید.
+۳. **در Chrome، Edge، Brave یا Opera:** در صفحهٔ بازشده Developer mode را روشن کنید، **Load unpacked** را بزنید و پوشهٔ بازشدهٔ تازینو را انتخاب کنید.
 
-۴. **روش کاملاً دستی در مرورگرهای Chromium:** بدون Setup هم می‌توانید پوشهٔ استخراج‌شدهٔ دارای `manifest.json` را بارگذاری کنید:
-   - Chrome: `chrome://extensions` → Developer mode → **Load unpacked**
-   - Edge: `edge://extensions` → Developer mode → **Load unpacked**
-   - Brave: `brave://extensions` → Developer mode → **Load unpacked**
-   - Opera: `opera://extensions` → Developer Mode → **Load Unpacked Extension**
+۴. **در Firefox:** صفحهٔ <code>about:debugging</code> باز می‌شود و Setup فایل <code>firefox/manifest.json</code> را در Explorer مشخص می‌کند. در Firefox بخش **This Firefox** را باز کنید، روی **Load Temporary Add-on** بزنید و همان فایل <code>manifest.json</code> را انتخاب کنید. این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox باید تکرار شود.
 
-۵. **Firefox، Safari و روش دستی سایر سیستم‌ها:** Setup ویندوز برای مرورگرهای Chromium است. Firefox و Safari از بسته‌ها و مراحل دستی راهنمای راه‌اندازی استفاده می‌کنند. نصب دستی Ollama، بارگذاری افزونه یا نصب مدل مستقل از Setup همچنان امکان‌پذیر است.
+۵. **نصب و اجرای Ollama:** اگر Ollama نصب نیست، در Setup روی **نصب خودکار Ollama** بزنید و تأیید کنید. نصب‌کنندهٔ رسمی با کانال stable اجرا می‌شود تا آخرین نسخهٔ پایدار موجود در زمان نصب دریافت شود. اگر از قبل نصب است، برای شروع روی **باز کردن Ollama** بزنید. Setup برنامه را خودکار باز نمی‌کند. گزینهٔ **نصب دستی** هم برای دریافت مستقیم از سایت رسمی وجود دارد.
 
-۶. **بررسی نهایی:** اگر مجوز اتصال تازه ثبت شده، Ollama را کاملاً ببندید و دوباره باز کنید. سپس در افزونه اتصال را بررسی کنید. بخش‌های انجام‌شده دوباره اجرا نمی‌شوند و می‌توانید فقط مرحلهٔ موردنیاز را انتخاب کنید.
+۶. **مجوز اتصال و مدل:** در مرورگرهای Chromium، Setup می‌تواند مبدأ دقیق تازینو را به تنظیمات کاربری Ollama اضافه کند و مقدارهای قبلی را حفظ کند. اگر مجوز تازه اضافه شد، Ollama را کاملاً ببندید و با دکمهٔ **باز کردن Ollama** دوباره اجرا کنید. در Firefox شناسهٔ مبدأ <code>moz-extension://</code> برای هر پروفایل متفاوت است؛ پس از بارگذاری، آن را از صفحهٔ راه‌اندازی خود افزونه کپی کنید و طبق بخش <code>OLLAMA_ORIGINS</code> در راهنما به تنظیمات Ollama بیفزایید. Setup این مجوز را به‌صورت سراسری برای همهٔ افزونه‌های Firefox باز نمی‌کند. مدل رسمی حدود ۱٫۹۱ گیگابایت است و پیش از ثبت، SHA-256 آن بررسی می‌شود.
 
-### استفادهٔ انتخابی از Setup یا راه‌اندازی کاملاً دستی
+۷. **بررسی نهایی:** پس از بارگذاری افزونه و آماده‌شدن Ollama و مدل، تازینو را باز کنید، اتصال را بررسی کنید و یک متن کوتاه را ترجمه کنید. پاسخ API به‌تنهایی تضمین نمی‌کند که افزونه در مرورگر بارگذاری شده یا ترجمه با موفقیت انجام می‌شود.
 
-لازم نیست همهٔ مراحل را از Setup انجام دهید. می‌توانید فقط صفحهٔ مرورگر و پوشهٔ افزونه را باز کنید، فقط مجوز اتصال را ثبت کنید، فقط مدل رسمی را دریافت/وارد کنید یا راه‌اندازی پیشنهادی را اجرا کنید. Setup وضعیت هر بخش را جداگانه نشان می‌دهد؛ اگر Ollama یا مدل را از قبل آماده کرده‌اید، مراحل دیگر را لازم نیست تکرار کنید. مسیر دستی نیز مستقل باقی مانده است: می‌توانید Ollama، بارگذاری افزونه و آماده‌سازی مدل را با ابزارهای خودتان انجام دهید و Setup را اصلاً اجرا نکنید.
+### نصب کاملاً دستی؛ بدون اجرای Setup
 
-این دستیار فقط برای Windows و مرورگرهای Chromium است. وجود فایل اجرایی مرورگر را تشخیص می‌دهد، نه اینکه افزونه واقعاً در مرورگر بارگذاری شده باشد. نصب Ollama از صفحهٔ رسمی و تأیید `Load unpacked` در مرورگر همچنان به اقدام خودتان نیاز دارند؛ محدودیت امنیتی مرورگر دور زده نمی‌شود.
+Setup اختیاری است. می‌توانید افزونه را در هر سیستم‌عامل یا مرورگری دستی بارگذاری کنید:
+
+- **Chrome:** <code>chrome://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشه‌ای که <code>manifest.json</code> در آن است.
+- **Edge:** <code>edge://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
+- **Brave:** <code>brave://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
+- **Opera:** <code>opera://extensions</code> ← Developer Mode ← **Load Unpacked Extension** ← انتخاب پوشهٔ افزونه.
+- **Firefox:** <code>about:debugging</code> ← **This Firefox** ← **Load Temporary Add-on** ← انتخاب فایل <code>manifest.json</code> از بستهٔ Firefox. نصب تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند.
+- **Safari در macOS:** Safari → Settings → Developer → **Add Temporary Extension…** و انتخاب پوشه یا ZIP افزونه. اگر برگهٔ Developer دیده نمی‌شود، در Safari → Settings → Advanced گزینهٔ نمایش قابلیت‌های توسعه‌دهندگان وب را فعال کنید. Safari افزونهٔ موقت را پس از ۲۴ ساعت یا با خروج از Safari حذف می‌کند.
+
+همچنین می‌توانید Ollama را مستقلاً از وب‌سایت رسمی نصب و اجرا کنید و فایل مدل را با ابزارهای خودتان آماده کنید. بخش راهنمای <code>setup.html</code> جزئیات تنظیم <code>OLLAMA_ORIGINS</code> برای هر مرورگر و سیستم‌عامل را توضیح می‌دهد.
+
+### چند مرورگر، پروفایل یا حساب کاربری
+
+می‌توانید تازینو را هم‌زمان در چند مرورگر یا چند پروفایل مرورگر داشته باشید؛ فقط باید بارگذاری افزونه را در هر مرورگر یا پروفایل جداگانه انجام دهید. Setup فقط مرورگر انتخاب‌شده و پروفایل فعلی‌ای را که باز می‌شود آماده می‌کند و افزونه را به همهٔ پروفایل‌ها اضافه نمی‌کند. برای یک حساب کاربری دیگر Windows نیز باید از همان حساب مراحل دستی را انجام دهید یا Setup را جداگانه اجرا کنید.
+
 ## اتصال محلی و سازوکار فنی
 
 تازینو یک افزونهٔ Chrome مبتنی بر Manifest V3 است و سرور ترجمهٔ متعلق به سازنده ندارد. مسیر عادی درخواست این است: شما متن را وارد یا انتخاب می‌کنید، افزونه درخواست را به Ollama روی همان رایانه می‌فرستد، Ollama آن را با مدل انتخاب‌شده پردازش می‌کند و نتیجه را به افزونه برمی‌گرداند.
@@ -120,10 +134,14 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 ## Requirements
 
 - Chrome 119+, Microsoft Edge, Brave, Opera, Firefox 128+, or Safari 16.4+ on macOS.
-- [Ollama](https://ollama.com/download), installed and running on your computer.
-- The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
+- [Ollama](https://ollama.com/download), running while you translate.
+- The default <code>Hy-MT3-1.8B-Q8_0</code> GGUF model (about 1.91 GB).
 
-The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup is designed to simplify as much of the first-run process as can be done reliably: it detects installed Chromium browsers at common locations, opens the browser's extension page and the verified Tazino package folder, checks the local Ollama API and model list, inspects the saved extension-origin permission, and downloads or registers the official model after SHA-256 verification. You can select the executable manually for custom or portable browser installations. These checks do not prove that the extension has been loaded or that a translation has succeeded; the browser still requires the user to confirm loading the unpacked extension. If Ollama is missing, Setup opens its official download page. Setup does not install the Chrome extension automatically; it prepares the browser page and package folder, while loading remains an explicit browser action.
+The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup simplifies Ollama installation and browser preparation. With your approval, it downloads and runs Ollama's official installer on the stable channel, installing the latest stable version available at that time. You then start the desktop app yourself with **Open Ollama**. A manual download option is always available.
+
+Setup prioritizes the Windows default browser. If it cannot identify that browser, it checks for a running browser and then falls back to the first detected installation. It opens the correct extension-management page and the package folder or manifest file, but it never confirms the final Load action on your behalf. Chromium needs **Developer mode** and **Load unpacked**; Firefox uses **Load Temporary Add-on** with its Firefox-specific <code>manifest.json</code>. Browser-by-browser steps are below.
+
+Setup is optional and works only on Windows for the currently signed-in Windows account. To use Tazino in multiple browsers, browser profiles, or another Windows account, load the extension separately in each one. The manual path remains fully independent. Setup reports the local Ollama API, origin permission, and model status separately. The official model is registered only after its SHA-256 check; you can also import an existing copy of the exact official file.
 
 ## Install the Tazino extension
 
@@ -131,33 +149,43 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.8.zip`.
-- **Firefox:** `Tazino-Translator-1.0.8-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
-- **Safari on macOS:** `Tazino-Translator-1.0.8-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
+- **Chrome, Edge, Brave, and Opera:** Chromium package <code>Tazino-Translator-1.0.8.zip</code>.
+- **Firefox:** <code>Tazino-Translator-1.0.8-firefox.zip</code>. Loading through <code>about:debugging</code> is temporary and lasts until Firefox restarts. A persistent installation needs a Mozilla-signed add-on; it can be signed for unlisted distribution.
+- **Safari on macOS:** <code>Tazino-Translator-1.0.8-safari-source.zip</code>. For temporary testing, add the extracted folder or ZIP directly through Safari's Developer settings; Xcode is not required. Building a containing app for persistent distribution is a separate route that requires Xcode and appropriate signing.
 
-### First-time setup
+### Use Tazino Setup on Windows
 
-1. **Install or start Ollama:** if it is not installed, download it from [Ollama's official Windows page](https://ollama.com/download/windows). If it is already installed, Tazino Setup can start its local service.
+1. Extract the Chromium or Firefox package and run <code>Tazino Setup.exe</code> from that folder.
 
-2. **Load the extension on Windows:** open `Tazino Setup.exe`, choose a detected browser, and select **Open extensions page**. Setup also opens the verified package folder containing `manifest.json`. In the browser, enable Developer mode, choose **Load unpacked**, and select that folder. The browser's final confirmation remains a user action.
+2. Setup prioritizes the Windows default browser. If it cannot identify it, Setup checks running browsers and then selects the first installed browser it detects. You can choose another detected browser from the list. Setup opens that browser's extension page and the exact package path for the selected browser.
 
-3. **Configure access and the model:** use **Recommended setup** to check and perform the necessary steps in order, or run each section separately. Setup displays explicit **Ready** and **Action needed** states for the Ollama service, Tazino's exact extension-origin permission, and the model. It adds only this extension origin to the user-level setting and preserves existing values. The official model is about 1.91 GB; its SHA-256 is checked before it is registered with Ollama. You can also select an existing copy of the exact official file.
+3. **Chrome, Edge, Brave, or Opera:** enable Developer mode on the opened page, choose **Load unpacked**, and select the opened Tazino folder.
 
-4. **Fully manual loading in Chromium browsers:** you can skip Setup and load the extracted folder containing `manifest.json` yourself:
-   - Chrome: `chrome://extensions` → Developer mode → **Load unpacked**
-   - Edge: `edge://extensions` → Developer mode → **Load unpacked**
-   - Brave: `brave://extensions` → Developer mode → **Load unpacked**
-   - Opera: `opera://extensions` → Developer Mode → **Load Unpacked Extension**
+4. **Firefox:** Setup opens <code>about:debugging</code> and highlights <code>firefox/manifest.json</code> in File Explorer. In Firefox, open **This Firefox**, choose **Load Temporary Add-on**, and select that <code>manifest.json</code> file. This is temporary; repeat the step after Firefox restarts.
 
-5. **Firefox, Safari, and other manual steps:** the Windows helper supports Chromium browsers. Firefox and Safari use their browser-specific packages and the manual instructions in this guide. Manual installation of Ollama, loading the extension, and installing a model remain independent options.
+5. **Install and open Ollama:** if Ollama is missing, choose **Install Ollama** in Setup and approve the action. The official installer runs on the stable channel and downloads the latest stable version available at installation time. If Ollama is already installed, choose **Open Ollama** to launch the desktop app. Setup does not open it automatically. **Manual install** remains available as a fallback.
 
-6. **Final check:** after adding a new origin, fully quit and reopen Ollama. Then check the connection in Tazino. Completed parts do not need to be repeated; you can run only the step you need.
+6. **Connection permission and model:** for Chromium browsers, Setup can add Tazino's exact origin to the current user's Ollama setting while preserving existing values. If it adds a new permission, fully quit Ollama and start it again with **Open Ollama**. Firefox uses a profile-specific <code>moz-extension://</code> origin; after loading the extension, copy that origin from the extension's setup page and add it to Ollama under <code>OLLAMA_ORIGINS</code>, as described in the guide. Setup does not enable access for every Firefox extension. The official model is about 1.91 GB and its SHA-256 is checked before registration.
 
-### Use Setup selectively or complete every step manually
+7. **Final check:** after loading the extension and preparing Ollama and the model, open Tazino, check the connection, and translate a short text. An API response alone does not prove that the extension is loaded or that a translation has succeeded.
 
-You do not have to run every Setup action. Open only the browser page and extension folder, configure only the origin permission, install/import only the model, or use Recommended setup. Each section has its own status, so steps already completed outside Setup do not need to be repeated. The manual path remains independent: install or start Ollama, load the extension, and prepare the model with your own tools without launching Setup.
+### Fully manual installation; no Setup required
 
-The helper is limited to Windows and Chromium browsers. It detects a browser executable; it does not claim the extension is loaded in that browser. Installing Ollama from its official page and confirming `Load unpacked` still require your action. The browser's security confirmation is not bypassed.
+Setup is optional. You can load the extension yourself on any supported operating system:
+
+- **Chrome:** <code>chrome://extensions</code> → Developer mode → **Load unpacked** → select the folder containing <code>manifest.json</code>.
+- **Edge:** <code>edge://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
+- **Brave:** <code>brave://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
+- **Opera:** <code>opera://extensions</code> → Developer Mode → **Load Unpacked Extension** → select the extension folder.
+- **Firefox:** <code>about:debugging</code> → **This Firefox** → **Load Temporary Add-on** → select <code>manifest.json</code> from the Firefox package. The add-on remains until Firefox restarts.
+- **Safari on macOS:** Safari → Settings → Developer → **Add Temporary Extension…**, then select the extension folder or ZIP. If the Developer tab is missing, enable the web developer features in Safari → Settings → Advanced. Safari removes temporary extensions after 24 hours or when you quit Safari.
+
+You can also install and open Ollama manually from its official website and prepare the model with your own tools. The <code>setup.html</code> guide explains <code>OLLAMA_ORIGINS</code> for each browser and operating system.
+
+### Multiple browsers, profiles, or Windows accounts
+
+You can use Tazino in several browsers or browser profiles, but you must load the extension separately in each browser/profile. Setup prepares only the selected browser and the profile that opens; it does not install the extension across every profile. For another Windows account, run the manual steps from that account or run Setup separately while signed in to it.
+
 ## Local connection architecture
 
 Tazino is a cross-browser Manifest V3 extension and does not use a translation server operated by its developer. The normal request path is: you enter or select text, the extension sends it to Ollama on the same computer, Ollama processes it with the selected model, and the result returns to the extension.
