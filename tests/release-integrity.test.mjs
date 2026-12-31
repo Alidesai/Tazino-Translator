@@ -572,7 +572,7 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
 });
 
 
-test('Windows setup prioritizes the active browser and opens the extracted package folder in one action', async () => {
+test('Windows setup detects the active browser and loads only after an explicit click', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
   const workflow = await read('.github/workflows/release.yml');
@@ -594,8 +594,16 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(gui, /private BrowserOption FindRunningBrowserOption\(\)/);
   assert.match(gui, /private BrowserOption FindDefaultBrowserOption\(\)/);
 
-  assert.match(gui, /openBrowserSetupButton\.Text = "بازکردن مرورگر و پوشهٔ تازینو"/);
+  assert.match(gui, /openBrowserSetupButton\.Text = "بارگذاری افزونه در مرورگر"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
+  assert.match(gui, /manualGuideButton\.Text = "راهنمای نصب دستی"/);
+  assert.match(gui, /private void OpenManualGuide\(\)/);
+  assert.match(gui, /private bool IsFolderAlreadyOpenInExplorer\(string directory\)/);
+  assert.match(gui, /LocationURL/);
+  assert.match(gui, /--new-tab/);
+  assert.match(gui, /-new-tab/);
+  assert.doesNotMatch(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
+  assert.doesNotMatch(gui, /lastOpenedBrowserPath|lastOpenedExtensionDirectory|browserPageAlreadyPrepared/);
   assert.doesNotMatch(gui, /openExtensionFolderButton|OpenExtensionFolder/);
   assert.match(gui, /chooseBrowserButton\.Text = "انتخاب مرورگر دیگر…"/);
   assert.match(gui, /chooseBrowserButton\.Visible = true/);
@@ -614,7 +622,7 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(gui, /پوشهٔ firefox باید کنار فایل Tazino Setup\.exe باشد/);
   assert.match(gui, /پوشهٔ استخراج‌شدهٔ «" \+ packageFolder \+ "» را انتخاب کنید/);
   assert.match(gui, /manifest\.json داخل همین پوشه را انتخاب کنید/);
-  assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
+  assert.doesNotMatch(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
 
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
@@ -628,10 +636,7 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
-  assert.match(gui, /lastOpenedBrowserPath/);
-  assert.match(gui, /lastOpenedExtensionDirectory/);
-  assert.match(gui, /browserPageAlreadyPrepared/);
-  assert.match(gui, /if \(!browserPageAlreadyPrepared\) OpenBrowserSetup\(\)/);
+  assert.doesNotMatch(gui, /lastOpenedBrowserPath|lastOpenedExtensionDirectory|browserPageAlreadyPrepared/);
   assert.match(gui, /مجوز Chromium ثبت شده است/);
   assert.match(gui, /chrome:\/\/extensions/);
   assert.match(gui, /edge:\/\/extensions/);
@@ -671,6 +676,17 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(quality, /actions\/download-artifact@v4/);
   assert.match(quality, /Expand-Archive -LiteralPath \$firefoxZip/);
   assert.match(quality, /firefox\/manifest\.json/);
+});
+
+test('Setup startup has no automatic browser or Explorer side effects', async () => {
+  const gui = await read('tools/installer/TazinoSetup.cs');
+  const start = gui.indexOf('public SetupForm()');
+  const end = gui.indexOf('private void BuildInterface()', start);
+  const constructor = gui.slice(start, end);
+  assert.match(constructor, /Load \\+= async delegate \\{ await RefreshConnectionAsync\\(\\); \\}/);
+  assert.doesNotMatch(constructor, /OpenBrowserSetup\\(\\)|Process\\.Start|explorer\\.exe/);
+  assert.match(gui, /openBrowserSetupButton\\.Click \\+= delegate \\{ OpenBrowserSetup\\(\\); \\}/);
+  assert.match(gui, /if \\(!folderWasAlreadyOpen\\)/);
 });
 
 test('publishing a new version never removes older public releases or tags', async () => {

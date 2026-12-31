@@ -9,6 +9,7 @@ using Microsoft.Win32;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -59,6 +60,7 @@ internal sealed class SetupForm : Form
     private readonly Button manualOllamaButton = new Button();
     private readonly Button startOllamaButton = new Button();
     private readonly Button openBrowserSetupButton = new Button();
+    private readonly Button manualGuideButton = new Button();
     private readonly Button chooseBrowserButton = new Button();
     private readonly ComboBox browserSelector = new ComboBox();
     private readonly Label browserState = new Label();
@@ -67,8 +69,6 @@ internal sealed class SetupForm : Form
     private readonly Label modelDetail = new Label();
     private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
     private string browserSelectionReason = "";
-    private string lastOpenedBrowserPath = "";
-    private string lastOpenedExtensionDirectory = "";
     private CancellationTokenSource operationCancellation;
     private Button refreshModelButton;
     private bool busy;
@@ -108,13 +108,6 @@ internal sealed class SetupForm : Form
 
         BuildInterface();
         Load += async delegate { await RefreshConnectionAsync(); };
-        Shown += delegate
-        {
-            if (browserSelector.SelectedItem is BrowserOption)
-            {
-                BeginInvoke((MethodInvoker)delegate { OpenBrowserSetup(); });
-            }
-        };
         FormClosing += delegate(object sender, FormClosingEventArgs e)
         {
             if (busy || connectionCheckInProgress)
@@ -225,7 +218,7 @@ internal sealed class SetupForm : Form
         browserDetail.TextAlign = ContentAlignment.MiddleRight;
         browserDetail.SetBounds(18, 74, 740, 32);
         browserCard.Controls.Add(browserDetail);
-        openBrowserSetupButton.Text = "بازکردن مرورگر و پوشهٔ تازینو";
+        openBrowserSetupButton.Text = "بارگذاری افزونه در مرورگر";
         StyleButton(openBrowserSetupButton, true);
         openBrowserSetupButton.SetBounds(18, 112, 236, 28);
         openBrowserSetupButton.Click += delegate { OpenBrowserSetup(); };
@@ -236,6 +229,12 @@ internal sealed class SetupForm : Form
         chooseBrowserButton.SetBounds(264, 112, 236, 28);
         chooseBrowserButton.Click += delegate { ChooseBrowserExecutable(); };
         browserCard.Controls.Add(chooseBrowserButton);
+
+        manualGuideButton.Text = "راهنمای نصب دستی";
+        StyleButton(manualGuideButton, false);
+        manualGuideButton.SetBounds(510, 112, 248, 28);
+        manualGuideButton.Click += delegate { OpenManualGuide(); };
+        browserCard.Controls.Add(manualGuideButton);
 
         Panel connectionCard = CreateCard(122);
         connectionCard.SetBounds(12, 244, cardWidth, 122);
@@ -495,6 +494,7 @@ internal sealed class SetupForm : Form
         copyOriginButton.Enabled = !operationActive && (selectedBrowser == null || !selectedBrowser.IsFirefox);
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null;
+        manualGuideButton.Enabled = !operationActive;
         chooseBrowserButton.Visible = true;
         chooseBrowserButton.Enabled = !operationActive;
         quickSetupButton.Enabled = !operationActive;
@@ -957,7 +957,8 @@ internal sealed class SetupForm : Form
         {
             ProcessStartInfo browser = new ProcessStartInfo();
             browser.FileName = selected.ExecutablePath;
-            browser.Arguments = QuoteArgument(selected.ExtensionsPage);
+            // Reuse the installed browser profile and request a new tab in its existing window.
+            browser.Arguments = (selected.IsFirefox ? "-new-tab " : "--new-tab ") + QuoteArgument(selected.ExtensionsPage);
             browser.UseShellExecute = true;
             using (Process browserProcess = Process.Start(browser))
             {
@@ -965,29 +966,34 @@ internal sealed class SetupForm : Form
                     throw new InvalidOperationException("مرورگر شروع نشد.");
             }
 
-            ProcessStartInfo folder = new ProcessStartInfo();
-            folder.FileName = "explorer.exe";
-            folder.Arguments = QuoteArgument(extensionDirectory);
-            folder.UseShellExecute = true;
-            using (Process folderProcess = Process.Start(folder))
+            bool folderWasAlreadyOpen = IsFolderAlreadyOpenInExplorer(extensionDirectory);
+            if (!folderWasAlreadyOpen)
             {
-                if (folderProcess == null)
-                    throw new InvalidOperationException("پوشهٔ بسته در File Explorer باز نشد.");
+                ProcessStartInfo folder = new ProcessStartInfo();
+                folder.FileName = "explorer.exe";
+                folder.Arguments = QuoteArgument(extensionDirectory);
+                folder.UseShellExecute = true;
+                using (Process folderProcess = Process.Start(folder))
+                {
+                    if (folderProcess == null)
+                        throw new InvalidOperationException("پوشهٔ بسته در File Explorer باز نشد.");
+                }
             }
-
-            lastOpenedBrowserPath = selected.ExecutablePath;
-            lastOpenedExtensionDirectory = extensionDirectory;
 
             string packageFolderName = GetPackageFolderName();
             if (selected.IsFirefox)
             {
-                SetStatus("صفحهٔ Firefox و زیرپوشهٔ firefox از بستهٔ «" + packageFolderName
-                    + "» باز شدند. در This Firefox روی Load Temporary Add-on بزنید و manifest.json داخل همین پوشه را انتخاب کنید.");
+                SetStatus("صفحهٔ Firefox در یک زبانهٔ جدید باز شد؛ " + (folderWasAlreadyOpen
+                    ? "پوشهٔ firefox از قبل باز بود و دوباره باز نشد. "
+                    : "پوشهٔ firefox هم باز شد. ")
+                    + "در This Firefox روی Load Temporary Add-on بزنید و manifest.json داخل همین پوشه را انتخاب کنید.");
             }
             else
             {
-                SetStatus("صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ «" + packageFolderName
-                    + "» باز شدند. Developer mode را روشن کنید، Load unpacked را بزنید و همین پوشه را انتخاب کنید.");
+                SetStatus("صفحهٔ افزونه‌های " + selected.Name + " در یک زبانهٔ جدید باز شد؛ " + (folderWasAlreadyOpen
+                    ? "پوشهٔ «" + packageFolderName + "» از قبل باز بود و دوباره باز نشد. "
+                    : "پوشهٔ «" + packageFolderName + "» هم باز شد. ")
+                    + "Developer mode را روشن کنید، Load unpacked را بزنید و همین پوشه را انتخاب کنید.");
             }
         }
         catch (Exception ex)
@@ -996,6 +1002,87 @@ internal sealed class SetupForm : Form
             MessageBox.Show(this, "بازکردن صفحهٔ مرورگر یا پوشهٔ بسته انجام نشد.\r\n\r\n" + ex.Message,
                 "بازکردن راه‌اندازی مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void OpenManualGuide()
+    {
+        string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+        string guidePath = Path.Combine(baseDirectory, "setup.html");
+        if (!File.Exists(guidePath))
+            guidePath = Path.Combine(baseDirectory, "extension", "setup.html");
+        if (!File.Exists(guidePath))
+        {
+            SetStatus("راهنمای نصب دستی همراه این فایل پیدا نشد؛ بستهٔ اصلی را کامل استخراج کنید.");
+            MessageBox.Show(this, "فایل setup.html در کنار فایل‌های برنامه پیدا نشد. بستهٔ اصلی تازینو را کامل استخراج کنید.",
+                "راهنمای نصب دستی پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = guidePath, UseShellExecute = true });
+            SetStatus("راهنمای نصب دستی در مرورگر باز شد.");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("بازکردن راهنمای نصب دستی انجام نشد: " + ex.Message);
+            MessageBox.Show(this, "راهنمای نصب دستی باز نشد.\r\n\r\n" + ex.Message,
+                "خطا در بازکردن راهنما", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private bool IsFolderAlreadyOpenInExplorer(string directory)
+    {
+        object shell = null, windows = null, window = null;
+        try
+        {
+            Type shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType == null) return false;
+            shell = Activator.CreateInstance(shellType);
+            windows = shellType.InvokeMember("Windows", BindingFlags.GetProperty, null, shell, null);
+            if (windows == null) return false;
+            string expected = NormalizeDirectoryPath(directory);
+            Type windowsType = windows.GetType();
+            int count = Convert.ToInt32(windowsType.InvokeMember("Count", BindingFlags.GetProperty, null, windows, null));
+            for (int i = 0; i < count; i++)
+            {
+                window = windowsType.InvokeMember("Item", BindingFlags.InvokeMethod, null, windows, new object[] { i });
+                if (window == null) continue;
+                try
+                {
+                    string location = Convert.ToString(window.GetType().InvokeMember("LocationURL", BindingFlags.GetProperty, null, window, null));
+                    Uri uri;
+                    if (Uri.TryCreate(location, UriKind.Absolute, out uri) && uri.IsFile &&
+                        String.Equals(expected, NormalizeDirectoryPath(uri.LocalPath), StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                finally
+                {
+                    if (Marshal.IsComObject(window)) Marshal.FinalReleaseComObject(window);
+                    window = null;
+                }
+            }
+        }
+        catch
+        {
+            // If Explorer cannot be queried, opening the folder is safer than hiding it.
+            return false;
+        }
+        finally
+        {
+            if (window != null && Marshal.IsComObject(window)) Marshal.FinalReleaseComObject(window);
+            if (windows != null && Marshal.IsComObject(windows)) Marshal.FinalReleaseComObject(windows);
+            if (shell != null && Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell);
+        }
+        return false;
+    }
+
+    private static string NormalizeDirectoryPath(string path)
+    {
+        string fullPath = Path.GetFullPath(path);
+        string root = Path.GetPathRoot(fullPath);
+        return String.Equals(fullPath, root, StringComparison.OrdinalIgnoreCase)
+            ? fullPath
+            : fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     }
 
     private string GetPackageFolderName()
@@ -1297,17 +1384,12 @@ internal sealed class SetupForm : Form
 
         if (modelInstalled)
         {
-            bool browserPageAlreadyPrepared = selectedBrowser != null &&
-                String.Equals(lastOpenedBrowserPath, selectedBrowser.ExecutablePath, StringComparison.OrdinalIgnoreCase) &&
-                Directory.Exists(lastOpenedExtensionDirectory) &&
-                IsValidExtensionDirectory(lastOpenedExtensionDirectory, selectedBrowser.IsFirefox);
-            if (!browserPageAlreadyPrepared) OpenBrowserSetup();
             if (firefoxNeedsManualOrigin)
-                SetStatus("Ollama و مدل آماده‌اند. افزونه را در Firefox بارگذاری کنید و مبدأ moz-extension را از صفحهٔ راه‌اندازی کپی و طبق راهنما ثبت کنید.");
+                SetStatus("Ollama و مدل آماده‌اند. پس از بارگذاری افزونه، مبدأ moz-extension همین پروفایل را طبق راهنمای نصب دستی ثبت کنید.");
             else
                 SetStatus(originWasAdded
-                    ? "مجوز دقیق تازینو ثبت شد؛ Ollama را کاملاً ببندید و از دکمهٔ «باز کردن Ollama» دوباره اجرا کنید، سپس اتصال را بررسی کنید."
-                    : "سرویس و مدل بررسی شدند. مرحلهٔ نهایی بارگذاری افزونه را در مرورگر تأیید کنید.");
+                    ? "مجوز دقیق تازینو ثبت شد؛ Ollama را کاملاً ببندید و از دکمهٔ «باز کردن Ollama» دوباره اجرا کنید، سپس اتصال را بررسی کنید. برای بارگذاری افزونه، دکمهٔ «بارگذاری افزونه در مرورگر» را بزنید."
+                    : "سرویس و مدل بررسی شدند. برای بازکردن صفحهٔ افزونه‌ها، دکمهٔ «بارگذاری افزونه در مرورگر» را بزنید.");
         }
     }
 
