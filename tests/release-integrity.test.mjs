@@ -298,6 +298,7 @@ test('release workflow packages the checked-out main branch through manual dispa
   assert.match(workflow, /^on:\n  workflow_dispatch:/m);
   if (/^  push:/m.test(workflow)) {
     assert.match(workflow, /^  push:\n    branches:\n      - main/m);
+    assert.match(workflow, /^    paths:\n      - \.github\/workflows\/release\.yml/m);
     assert.match(workflow, /PUSH_TRIGGER_PUBLISH_RELEASE/);
     assert.match(workflow, /PUSH_RELEASE_NOTES/);
     assert.equal(workflow.split("github.event.head_commit.message == 'Publish v1.1.1'").length - 1, 3,
