@@ -618,7 +618,7 @@ test('Windows setup detects supported browsers, targets the active profile, and 
   assert.match(gui, /SendKeys\\.SendWait\\("\\^l"\\)/);
   assert.match(gui, /SendKeys\\.SendWait\\("%\\{ENTER\\}"\\)/);
   assert.doesNotMatch(gui, /BuildBrowserLaunchArguments|--user-data-dir=|--profile-directory=/);
-  assert.match(gui, /"chrome:\\/\\/extensions\\/"/);
+  assert.ok(gui.includes('"chrome://extensions/"'));
 
   const openStart = gui.indexOf('private void OpenBrowserSetup()');
   const openEnd = gui.indexOf('private void OpenManualGuide()', openStart);
