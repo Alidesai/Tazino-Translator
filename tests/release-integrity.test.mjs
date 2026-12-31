@@ -572,6 +572,11 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
   assert.match(gui, /private void DetectBrowsers\(\)/);
   assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
+  assert.match(gui, /lastOpenedBrowserPath/);
+  assert.match(gui, /lastOpenedExtensionDirectory/);
+  assert.match(gui, /browserPageAlreadyPrepared/);
+  assert.match(gui, /if \(!browserPageAlreadyPrepared\) OpenBrowserSetup\(\)/);
+  assert.match(gui, /مجوز Chromium ثبت شده است/);
   assert.match(gui, /FindDefaultBrowserOption/);
   assert.match(gui, /FindRunningBrowserOption/);
   assert.match(gui, /ChooseBrowserExecutable/);
