@@ -1,4 +1,5 @@
 name: Build and publish Tazino
+# A manifest version change on main deliberately creates the matching public release.
 on:
   push:
     branches:
