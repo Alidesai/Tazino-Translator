@@ -8,11 +8,30 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = relative => readFile(path.join(root, relative), 'utf8');
+const extensionRoot = path.join(root, 'extension');
+const resolveSource = async relative => {
+  const candidates = [path.join(extensionRoot, relative), path.join(root, relative)];
+  for (const candidate of candidates) {
+    try { await access(candidate); return candidate; } catch { }
+  }
+  return candidates[0];
+};
+const read = async relative => readFile(await resolveSource(relative), 'utf8');
 const exists = async relative => {
-  try { await access(path.join(root, relative)); return true; }
+  try { await access(await resolveSource(relative)); return true; }
   catch { return false; }
 };
+async function listFiles(directory, extension) {
+  const output = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) output.push(...await listFiles(fullPath, extension));
+    else if (entry.isFile() && (!extension || fullPath.toLowerCase().endsWith(extension))) output.push(fullPath);
+  }
+  return output;
+}
+const listExtensionFiles = async extension => (await listFiles(extensionRoot, extension))
+  .map(fullPath => path.relative(extensionRoot, fullPath));
 
 test('Chromium Manifest V3 uses a dedicated worker bootstrap that imports all dependencies', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
@@ -52,7 +71,7 @@ test('manifest entry points and icons exist in the package', async () => {
 });
 
 test('all local script, stylesheet, image and page links resolve', async () => {
-  const files = (await readdir(root)).filter(name => name.endsWith('.html'));
+  const files = await listExtensionFiles('.html');
   assert.ok(files.length > 0);
   for (const htmlFile of files) {
     const source = await read(htmlFile);
@@ -61,8 +80,8 @@ test('all local script, stylesheet, image and page links resolve', async () => {
       if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(raw)) continue;
       const clean = raw.split(/[?#]/, 1)[0];
       if (!clean) continue;
-      const target = path.resolve(root, path.dirname(htmlFile), clean);
-      assert.ok(target === root || target.startsWith(root + path.sep), htmlFile + ' contains an unsafe local path: ' + raw);
+      const target = path.resolve(extensionRoot, path.dirname(htmlFile), clean);
+      assert.ok(target === extensionRoot || target.startsWith(extensionRoot + path.sep), htmlFile + ' contains an unsafe local path: ' + raw);
       await stat(target).catch(() => assert.fail(htmlFile + ' references a missing local file: ' + raw));
     }
   }
@@ -87,7 +106,7 @@ test('GitHub source archives exclude development-only files but retain the exten
   for (const name of names) {
     assert.equal(forbidden.some(pattern => pattern.test(name)), false, 'Source archive contains development-only file: ' + name);
   }
-  for (const required of ['manifest.json', 'background.js', 'popup.html', 'popup.js', 'content.js', 'assets/icons/icon128.png']) {
+  for (const required of ['extension/manifest.json', 'extension/background.js', 'extension/popup.html', 'extension/popup.js', 'extension/content.js', 'extension/assets/icons/icon128.png']) {
     assert.ok(names.includes(required), 'Source archive is missing required extension file: ' + required);
   }
 });
@@ -108,7 +127,7 @@ test('GitHub issue forms exist and support links use the matching templates', as
 });
 
 test('HTML pages contain no duplicate IDs', async () => {
-  const files = (await readdir(root)).filter(name => name.endsWith('.html'));
+  const files = await listExtensionFiles('.html');
   for (const htmlFile of files) {
     const source = await read(htmlFile);
     const ids = [...source.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
@@ -206,7 +225,7 @@ test('popup and settings scripts reference only existing static element IDs', as
 });
 
 test('all JavaScript source files parse as classic extension scripts', async () => {
-  const files = (await readdir(root)).filter(name => name.endsWith('.js'));
+  const files = await listExtensionFiles('.js');
   for (const file of files) {
     const source = await read(file);
     assert.doesNotThrow(() => new Function(source), file + ' must parse');
@@ -288,8 +307,8 @@ test('one shared release-files manifest drives both test and release ZIP creatio
     assert.equal(await exists(file), true, 'Package path is missing: ' + file);
     assert.doesNotMatch(file, /^(?:\.github|tests|benchmarks|scripts|tools|README\.md|PRIVACY\.md|release-files\.txt)(?:\/|$)/);
   }
-  for (const required of ['LICENSE', 'NOTICE', 'manifest.json', 'background.js', 'background-worker.js', 'content.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'privacy.html', 'setup.html', 'assets']) {
-    assert.ok(lines.includes(required), 'Required end-user package path is missing: ' + required);
+  for (const required of ['LICENSE', 'NOTICE', 'extension/manifest.json', 'extension/background.js', 'extension/background-worker.js', 'extension/content.js', 'extension/popup.html', 'extension/popup.js', 'extension/options.html', 'extension/options.js', 'extension/privacy.html', 'extension/setup.html', 'extension/assets']) {
+    assert.ok(lines.includes(required), 'Required end-user source path is missing: ' + required);
   }
   assert.match(await read('.github/workflows/quality.yml'), /release-files\.txt/);
   assert.match(await read('.github/workflows/release.yml'), /release-files\.txt/);
@@ -378,7 +397,7 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /EnvironmentVariableTarget\.User/);
   assert.match(gui, /string userValue = Environment\.GetEnvironmentVariable\("OLLAMA_ORIGINS", EnvironmentVariableTarget\.User\);/);
   assert.match(gui, /string machineValue = Environment\.GetEnvironmentVariable\("OLLAMA_ORIGINS", EnvironmentVariableTarget\.Machine\) \?\? "";/);
-  assert.match(gui, /effectiveValue = userValue == null \? machineValue : userValue/);
+  assert.match(gui, /effectiveValue = String\.IsNullOrWhiteSpace\(userValue\) \? machineValue : userValue/);
   assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
   assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
@@ -426,7 +445,7 @@ test('the project uses Apache 2.0 and preserves original project attribution', a
   assert.match(license, /2\. Grant of Copyright License/);
   assert.match(notice, /Copyright 2026 Ali\.des\.ai/);
   assert.match(notice, /https:\/\/github\.com\/lm9198810-design\/Tazino-Translator/);
-  assert.equal(await exists('assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
+  assert.equal(await exists('extension/assets/fonts/OFL.txt'), true, 'The bundled font license must remain with the fonts.');
 });
 
 test('public documentation stays factual, concise, and license-consistent', async () => {
