@@ -837,7 +837,7 @@ test('a transient history read failure never overwrites the previously saved lis
 
   const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(result.ok, false);
-  await env.context.__tazinoTest.addToHistory('New source', 'fa', 'ترجمهٔ جدید');
+  await assert.rejects(env.context.__tazinoTest.addToHistory('New source', 'fa', 'ترجمهٔ جدید'), /Could not read persistent translation history/);
   const sortById = entries => entries.slice().sort((a, b) => a.id.localeCompare(b.id));
   assert.deepEqual(
     JSON.parse(JSON.stringify(sortById(env.local.values.tazinoHistory))),

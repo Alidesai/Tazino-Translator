@@ -184,7 +184,9 @@ test('reading the setup guide is informational and never gates translation', asy
   assert.doesNotMatch(begin, /if\s*\(!setupAccepted\)/);
   assert.doesNotMatch(background, /tazinoSetupAccepted|setupAccepted/);
   assert.match(begin, /lastHealth\.state !== 'ready'/);
-  assert.match(background, /const endpoint = !overLimit \? cleanEndpoint\(settings\.endpoint\) : null/);
+  assert.match(background, /const endpoint = cleanEndpoint\(settings\.endpoint\)/);
+  assert.match(background, /function translatePartAdaptively\(/);
+  assert.doesNotMatch(background, /const overLimit = maxInputChars > 0/);
 });
 
 test('the first translate click waits for Ollama and rechecks stale offline status', async () => {
