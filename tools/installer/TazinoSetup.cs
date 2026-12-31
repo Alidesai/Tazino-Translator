@@ -1083,11 +1083,11 @@ internal sealed class SetupForm : Form
             }
             else
             {
-                SetIndicator(connectionValue, "نصب شده؛ هنوز اجرا نشده", 2);
-                connectionDetail.Text = "برنامهٔ Ollama نصب است؛ API تا زمان بازکردن برنامه در دسترس نخواهد بود.";
+                SetIndicator(connectionValue, "نصب کامل شد؛ وضعیت API را بررسی کنید", 2);
+                connectionDetail.Text = "نصب رسمی کامل شد؛ ممکن است Ollama در پس‌زمینه آماده شده باشد. برای نمایش پنجرهٔ اصلی از دکمهٔ «باز کردن Ollama» استفاده کنید.";
                 SetStatus("Ollama با نسخهٔ پایدار رسمی نصب/به‌روزرسانی شد. برای اجرای برنامه، «باز کردن Ollama» را بزنید.");
                 MessageBox.Show(this,
-                    "نصب Ollama کامل شد. تازینو برنامه را خودکار اجرا نمی‌کند. برای بازکردن برنامهٔ اصلی و شروع سرویس، روی «باز کردن Ollama» بزنید.",
+                    "نصب Ollama کامل شد. نصب‌کنندهٔ رسمی ممکن است برنامه را در پس‌زمینه آماده کرده باشد؛ برای نمایش پنجرهٔ اصلی و آوردن آن به جلو، روی «باز کردن Ollama» بزنید.",
                     "نصب Ollama کامل شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
