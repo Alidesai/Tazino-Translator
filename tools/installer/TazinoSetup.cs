@@ -882,19 +882,19 @@ internal sealed class SetupForm : Form
             if (selected.IsFirefox)
             {
                 string message = "صفحهٔ about:debugging در Firefox و فایل manifest.json مخصوص Firefox باز شدند.\r\n\r\n" +
-                    "۱. در صفحهٔ Firefox بخش This Firefox را باز کنید.\r\n" +
-                    "۲. روی Load Temporary Add-on بزنید.\r\n" +
-                    "۳. فایل manifest.json انتخاب‌شده در پنجرهٔ Explorer را باز کنید.\r\n\r\n" +
-                    "این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. برای اتصال به Ollama، مبدأ moz-extension را از صفحهٔ راه‌اندازی خود افزونه کپی و طبق راهنما ثبت کنید.";
+                    "۱. در صفحهٔ Firefox بخش This Firefox (این فایرفاکس) را باز کنید.\r\n" +
+                    "۲. روی Load Temporary Add-on (بارگذاری افزونهٔ موقت) بزنید.\r\n" +
+                    "۳. فایل manifest.json که در پنجرهٔ File Explorer مشخص شده را انتخاب کنید.\r\n\r\n" +
+                    "این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. برای اتصال به Ollama، پس از بارگذاری مبدأ moz-extension مخصوص همین پروفایل را از صفحهٔ راه‌اندازی افزونه کپی و طبق راهنما ثبت کنید.";
                 SetStatus("صفحهٔ بارگذاری موقت Firefox و فایل manifest.json مخصوص آن باز شدند؛ مراحل Load Temporary Add-on را کامل کنید.");
                 MessageBox.Show(this, message, "گام بعدی در Firefox", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 string message = "صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ مخصوص تازینو باز شدند.\r\n\r\n" +
-                    "۱. کلید Developer mode را روشن کنید.\r\n" +
-                    "۲. روی Load unpacked بزنید.\r\n" +
-                    "۳. پوشهٔ بازشدهٔ تازینو را انتخاب کنید.\r\n\r\n" +
+                    "۱. در بالای صفحه، Developer mode (حالت توسعه‌دهنده) را روشن کنید.\r\n" +
+                    "۲. روی Load unpacked (بارگذاری افزونه از پوشه) بزنید.\r\n" +
+                    "۳. پوشهٔ بازشدهٔ تازینو را انتخاب کنید؛ فایل manifest.json باید مستقیم داخل همین پوشه باشد.\r\n\r\n" +
                     "تأیید نهایی بارگذاری باید داخل خود مرورگر انجام شود.";
                 SetStatus("صفحهٔ افزونه‌ها و پوشهٔ معتبر تازینو باز شدند؛ Developer mode و Load unpacked را در مرورگر انجام دهید.");
                 MessageBox.Show(this, message, "گام بعدی در " + selected.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
