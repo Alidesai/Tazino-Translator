@@ -517,7 +517,9 @@ internal sealed class SetupForm : Form
             List<string> models = await GetModelsAsync();
             ollamaOnline = true;
             modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
-            bool originConfigured = IsExtensionOriginConfigured();
+            BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
+            bool firefoxOriginNeedsManualCheck = selectedBrowser != null && selectedBrowser.IsFirefox;
+            bool originConfigured = !firefoxOriginNeedsManualCheck && IsExtensionOriginConfigured();
 
             SetIndicator(connectionValue, "API فعال است", 1);
             connectionDetail.Text = "API محلی Ollama پاسخ می‌دهد" + (String.IsNullOrEmpty(version) ? "." : " · نسخه " + version + ".");
@@ -526,11 +528,15 @@ internal sealed class SetupForm : Form
             modelDetail.Text = modelInstalled
                 ? "نام مدل در فهرست Ollama ثبت شده است؛ اجرای آزمایشی مدل انجام نمی‌شود."
                 : "برای نصب، فایل رسمی را دانلود یا نسخهٔ معتبر موجود را انتخاب کنید.";
-            SetStatus(!originConfigured
-                ? "Ollama فعال است؛ مجوز اتصال تازینو هنوز ثبت نشده است."
-                : modelInstalled
-                    ? "Ollama، مجوز اتصال و مدل آماده‌اند. حالا صفحهٔ افزونه‌ها را باز کنید."
-                    : "Ollama و مجوز اتصال آماده‌اند؛ مدل ترجمه هنوز نصب نشده است.");
+            SetStatus(firefoxOriginNeedsManualCheck
+                ? (modelInstalled
+                    ? "API و مدل Ollama آماده‌اند؛ مجوز مبدأ همین پروفایل Firefox را طبق راهنما دستی ثبت و بررسی کنید."
+                    : "API Ollama فعال است؛ مدل نصب نشده و مجوز مبدأ Firefox نیز باید جداگانه تنظیم شود.")
+                : !originConfigured
+                    ? "Ollama فعال است؛ مجوز اتصال تازینو هنوز ثبت نشده است."
+                    : modelInstalled
+                        ? "Ollama، مجوز اتصال و مدل آماده‌اند. حالا صفحهٔ افزونه‌ها را باز کنید."
+                        : "Ollama و مجوز اتصال آماده‌اند؛ مدل ترجمه هنوز نصب نشده است.");
         }
         catch (Exception ex)
         {
