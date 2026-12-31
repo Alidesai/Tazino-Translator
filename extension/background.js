@@ -245,9 +245,12 @@ async function getOllamaHealth() {
     const tagsResponse = await fetchWithTimeout(`${endpoint}/api/tags`, { method: 'GET' }, HEALTH_TIMEOUT_MS);
     if (!tagsResponse.ok) throw new Error(`Ollama returned status ${tagsResponse.status}`);
     const tagsData = await tagsResponse.json();
-    const models = Array.isArray(tagsData.models) ? tagsData.models.map(item => item.name).filter(Boolean) : [];
+    if (!tagsData || !Array.isArray(tagsData.models)) {
+      throw new Error('Ollama returned an invalid model list.');
+    }
+    const models = tagsData.models.map(item => item?.name).filter(name => typeof name === 'string' && name.trim());
     const selectedModelFound = modelMatches(models, settings.model);
-    const capabilities = selectedModelFound ? await fetchModelCapabilities(endpoint, settings.model) : null;
+    const capabilities = selectedModelFound ? await getModelCapabilities(endpoint, settings.model) : null;
     return {
       ok: true,
       state: selectedModelFound ? 'ready' : 'model-missing',
