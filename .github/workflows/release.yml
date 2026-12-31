@@ -5,6 +5,9 @@ on:
       - main
     paths:
       - extension/manifest.json
+      - tools/installer/TazinoSetup.cs
+      - tests/release-integrity.test.mjs
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       publish_release:
