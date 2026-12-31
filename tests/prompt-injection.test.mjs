@@ -57,3 +57,18 @@ test('bold emphasis markers receive explicit preservation instructions without c
   assert.match(hyMt[0].content, /preserve every marker exactly/i);
   assert.ok(hyMt[0].content.endsWith(sample));
 });
+
+
+test('previous translated context is reference-only and never replaces the current source', () => {
+  const source = 'This is the next paragraph.';
+  const previous = 'Earlier translated paragraph for terminology consistency.';
+  const ordinary = prompts.buildTranslationMessages('qwen2.5:7b', 'fa', source, previous);
+  assert.equal(ordinary[1].content, source);
+  assert.match(ordinary[0].content, /reference only; do not repeat or translate it/i);
+  assert.ok(ordinary[0].content.includes(previous));
+
+  const hyMt = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'fa', source, previous);
+  assert.equal(hyMt.length, 1);
+  assert.ok(hyMt[0].content.includes(previous));
+  assert.ok(hyMt[0].content.endsWith(source));
+});

@@ -454,12 +454,12 @@ function estimateTokens(text) {
 }
 
 // Leaves enough room in the context window for the source, the instructions and the answer.
-function fitOutputTokens(settings, instruction, text, maxOutputTokens = Infinity) {
+function fitOutputTokens(settings, instruction, text, maxOutputTokens = Infinity, referenceContext = '') {
   const requested = getMaxOutputTokens(settings);
   const preferred = Number.isFinite(requested) && requested > 0
     ? Math.floor(requested)
     : DEFAULT_SETTINGS.maxTokens;
-  const promptTokens = estimateTokens(instruction) + estimateTokens(text) + 64;
+  const promptTokens = estimateTokens(instruction) + estimateTokens(text) + estimateTokens(referenceContext) + 64;
   const available = getNumCtx(settings) - promptTokens - 128;
   if (available < 128) {
     throw userError('This text leaves too little room for a complete translation in the model context. Select a shorter part and try again.');
@@ -482,7 +482,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
-      messages: buildTranslationMessages(settings.model, target, text),
+      messages: buildTranslationMessages(settings.model, target, text, context.previousTranslation || ''),
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
@@ -494,7 +494,8 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
           settings,
           instruction,
           text,
-          hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity
+          hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity,
+          context.previousTranslation || ''
         )
       }
     };
@@ -661,6 +662,9 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
       throw limited;
     }
     if (!buffered.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
+    const priorContext = String(context.previousTranslation || '');
+    context.previousTranslation = (priorContext ? priorContext + '\\n' : '') + buffered;
+    context.previousTranslation = context.previousTranslation.slice(-1200);
     return buffered;
   } catch (error) {
     if (!shouldRetrySmaller(error, text, depth)) throw error;
@@ -689,13 +693,14 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   if (!parts.length) throw userError('No text to translate.');
   const total = parts.length;
   const translatedParts = [];
+  const translationContext = { endpoint, settings, target, previousTranslation: '' };
 
   for (let index = 0; index < parts.length; index++) {
     if (externalSignal?.aborted) throw abortError();
     if (typeof events.onProgress === 'function') events.onProgress(index + 1, total);
     const translated = await translatePartAdaptively(
       parts[index].text,
-      { endpoint, settings, target },
+      translationContext,
       externalSignal,
       events.onThinking || null
     );

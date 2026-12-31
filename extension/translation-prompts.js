@@ -26,15 +26,18 @@
     return /⟦\/?TZB\d+⟧/.test(String(source || ''));
   }
 
-  function buildTranslationMessages(model, target, sourceText) {
+  function buildTranslationMessages(model, target, sourceText, previousTranslation = '') {
     const language = target === 'en' ? 'en' : 'fa';
     const source = String(sourceText ?? '');
     const markerInstruction = hasBoldMarkers(source) ? '\n\n' + BOLD_MARKER_INSTRUCTION : '';
+    const contextInstruction = String(previousTranslation || '').trim()
+      ? '\n\nPrevious translated context (reference only; do not repeat or translate it):\\n' + String(previousTranslation).slice(-1200) + '\\n\\nTranslate only the source text below.'
+      : '';
     if (/^hy-mt/i.test(String(model || '').trim())) {
-      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}${markerInstruction}\n\n${source}` }];
+      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}${markerInstruction}${contextInstruction}\\n\\n${source}` }];
     }
     return [
-      { role: 'system', content: SYSTEM_PROMPTS[language] + markerInstruction },
+      { role: 'system', content: SYSTEM_PROMPTS[language] + markerInstruction + contextInstruction },
       { role: 'user', content: source }
     ];
   }

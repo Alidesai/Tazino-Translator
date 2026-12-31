@@ -491,6 +491,27 @@ test('automatically retries output-limited chunks and publishes only complete su
   assert.equal(output, result.text);
 });
 
+
+
+test('long-text chunks receive the previous completed translation as reference context without duplicating it', async () => {
+  const env = await makeEnvironment();
+  const result = await env.context.__tazinoTest.streamTranslation(
+    'A'.repeat(11000),
+    testTranslationSettings(),
+    'fa',
+    null,
+    () => {}
+  );
+  const requests = env.calls.filter(call => call.url.endsWith('/api/chat'));
+  assert.equal(requests.length, 2);
+  const first = JSON.parse(requests[0].options.body).messages;
+  const second = JSON.parse(requests[1].options.body).messages;
+  assert.doesNotMatch(first[0].content, /Previous translated context/);
+  assert.match(second[0].content, /Previous translated context \(reference only/);
+  assert.match(second[0].content, /سلام دنیا/);
+  assert.equal(result.text, 'سلام دنیاسلام دنیا');
+});
+
 test('history evicts the oldest records to make room for a new complete translation', async () => {
   const env = await makeEnvironment();
   const now = Date.now();
