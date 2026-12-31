@@ -248,7 +248,12 @@ async function getOllamaHealth() {
     if (!tagsData || !Array.isArray(tagsData.models)) {
       throw new Error('Ollama returned an invalid model list.');
     }
-    const models = tagsData.models.map(item => item?.name).filter(name => typeof name === 'string' && name.trim());
+    const models = tagsData.models.map(item => {
+      if (!item || typeof item.name !== 'string' || !item.name.trim()) {
+        throw new Error('Ollama returned an invalid model entry.');
+      }
+      return item.name;
+    });
     const selectedModelFound = modelMatches(models, settings.model);
     const capabilities = selectedModelFound ? await getModelCapabilities(endpoint, settings.model) : null;
     return {
