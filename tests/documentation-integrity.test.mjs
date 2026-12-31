@@ -180,7 +180,7 @@ test('release workflow defaults to the current bilingual release notes and canon
   const notes = await read('../release-notes/v1.1.3.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
   assert.match(workflow, /Tazino 1\.1\.3 focuses on a clearer Windows setup assistant/);
-  assert.match(workflow, /Bilingual interface: Setup asks whether to use Persian or English/);
+  assert.match(workflow, /Bilingual interface:\*\* Setup asks whether to use Persian or English/);
   assert.match(workflow, /Starting Setup does not launch a browser or File Explorer/);
   assert.match(workflow, /Tazino 1\.1\.3/);
   assert.match(notes, /Tazino 1\.1\.3/);
