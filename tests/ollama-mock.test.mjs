@@ -256,6 +256,11 @@ test('health check treats a malformed Ollama model list as unknown, not as a mis
 
 test('health checks reuse model capabilities within the cache window', async () => {
   const env = await makeEnvironment();
+  const saved = await env.send({
+    type: 'TAZINO_SAVE_SETTINGS',
+    settings: { model: 'qwen2.5:3b' }
+  });
+  assert.equal(saved.ok, true);
   const first = await env.send({ type: 'TAZINO_GET_HEALTH' });
   const second = await env.send({ type: 'TAZINO_GET_HEALTH' });
   assert.equal(first.state, 'ready');
