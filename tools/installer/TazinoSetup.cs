@@ -805,26 +805,26 @@ internal sealed class SetupForm : Form
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
 
-        AddDetectedBrowser("Google Chrome", "chrome.exe", "chrome://extensions",
+        AddDetectedBrowser("Google Chrome", "chrome.exe", "chrome://extensions/",
             JoinPath(local, "Google", "Chrome", "Application", "chrome.exe"),
             JoinPath(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
             JoinPath(programFilesX86, "Google", "Chrome", "Application", "chrome.exe"));
-        AddDetectedBrowser("Microsoft Edge", "msedge.exe", "edge://extensions",
+        AddDetectedBrowser("Microsoft Edge", "msedge.exe", "edge://extensions/",
             JoinPath(programFilesX86, "Microsoft", "Edge", "Application", "msedge.exe"),
             JoinPath(programFiles, "Microsoft", "Edge", "Application", "msedge.exe"),
             JoinPath(local, "Microsoft", "Edge", "Application", "msedge.exe"));
-        AddDetectedBrowser("Brave", "brave.exe", "brave://extensions",
+        AddDetectedBrowser("Brave", "brave.exe", "brave://extensions/",
             JoinPath(local, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
             JoinPath(programFiles, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"),
             JoinPath(programFilesX86, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"));
-        AddDetectedBrowser("Opera", "opera.exe", "opera://extensions",
+        AddDetectedBrowser("Opera", "opera.exe", "opera://extensions/",
             JoinPath(local, "Programs", "Opera", "launcher.exe"),
             JoinPath(local, "Programs", "Opera", "opera.exe"),
             JoinPath(programFiles, "Opera", "launcher.exe"),
             JoinPath(programFiles, "Opera", "opera.exe"),
             JoinPath(programFilesX86, "Opera", "launcher.exe"),
             JoinPath(programFilesX86, "Opera", "opera.exe"));
-        AddDetectedBrowser("Vivaldi", "vivaldi.exe", "vivaldi://extensions",
+        AddDetectedBrowser("Vivaldi", "vivaldi.exe", "vivaldi://extensions/",
             JoinPath(local, "Vivaldi", "Application", "vivaldi.exe"),
             JoinPath(programFiles, "Vivaldi", "Application", "vivaldi.exe"),
             JoinPath(programFilesX86, "Vivaldi", "Application", "vivaldi.exe"));
@@ -1251,7 +1251,7 @@ internal sealed class SetupForm : Form
 
             string identity = product + " " + description + " " + fileName;
             string browserName = "مرورگر Chromium سفارشی";
-            string extensionsPage = "chrome://extensions";
+            string extensionsPage = "chrome://extensions/";
             bool knownChromium = false;
             bool isFirefox = false;
 
@@ -1265,38 +1265,38 @@ internal sealed class SetupForm : Form
             else if (identity.Contains("microsoft edge") || fileName == "msedge.exe")
             {
                 browserName = "Microsoft Edge (مسیر انتخاب‌شده)";
-                extensionsPage = "edge://extensions";
+                extensionsPage = "edge://extensions/";
                 knownChromium = true;
             }
             else if (identity.Contains("brave") || fileName == "brave.exe")
             {
                 browserName = "Brave (مسیر انتخاب‌شده)";
-                extensionsPage = "brave://extensions";
+                extensionsPage = "brave://extensions/";
                 knownChromium = true;
             }
             else if (identity.Contains("opera") || fileName == "opera.exe")
             {
                 browserName = "Opera (مسیر انتخاب‌شده)";
-                extensionsPage = "opera://extensions";
+                extensionsPage = "opera://extensions/";
                 knownChromium = true;
             }
             else if (identity.Contains("vivaldi") || fileName == "vivaldi.exe")
             {
                 browserName = "Vivaldi (مسیر انتخاب‌شده)";
-                extensionsPage = "vivaldi://extensions";
+                extensionsPage = "vivaldi://extensions/";
                 knownChromium = true;
             }
             else if (identity.Contains("google chrome") || fileName == "chrome.exe")
             {
                 browserName = "Google Chrome (مسیر انتخاب‌شده)";
-                extensionsPage = "chrome://extensions";
+                extensionsPage = "chrome://extensions/";
                 knownChromium = true;
             }
             else if (identity.Contains("chromium") || identity.Contains("vivaldi") ||
                      identity.Contains("thorium") || identity.Contains("ungoogled"))
             {
                 browserName = String.IsNullOrWhiteSpace(product) ? browserName : product + " (مسیر انتخاب‌شده)";
-                extensionsPage = "chrome://extensions";
+                extensionsPage = "chrome://extensions/";
                 knownChromium = true;
             }
 
@@ -1370,30 +1370,46 @@ internal sealed class SetupForm : Form
 
         try
         {
-            ProcessStartInfo browser = new ProcessStartInfo();
-            browser.FileName = selected.ExecutablePath;
-            // Chromium opens a command-line URL in a new tab by default. Pass the detected
-            // profile switches so an already-open second Chrome/Edge profile is not bypassed.
-            // Firefox has an explicit --new-tab option and supports -P/--profile targeting.
-            browser.Arguments = BuildBrowserLaunchArguments(selected);
-            browser.UseShellExecute = true;
-            using (Process browserProcess = Process.Start(browser))
+            if (selected.IsRunningProfile && selected.WindowHandle != IntPtr.Zero)
             {
-                if (browserProcess == null)
-                    throw new InvalidOperationException("مرورگر شروع نشد.");
+                // Reuse the exact detected window/profile instead of relaunching the browser
+                // with potentially incomplete profile switches.
+                ShowWindow(selected.WindowHandle, SW_RESTORE);
+                if (!SetForegroundWindow(selected.WindowHandle))
+                    throw new InvalidOperationException("Windows اجازهٔ فعال‌کردن پنجرهٔ مرورگر انتخاب‌شده را نداد.");
+
+                Thread.Sleep(180);
+                if (GetForegroundWindow() != selected.WindowHandle)
+                    throw new InvalidOperationException("پنجرهٔ مرورگر انتخاب‌شده فعال نشد؛ لطفاً آن را از نوار وظیفه جلو بیاورید و دوباره تلاش کنید.");
+
+                // Ctrl+L focuses the address bar; Alt+Enter opens the URL in a new tab.
+                SendKeys.SendWait("^l");
+                SendKeys.SendWait(selected.ExtensionsPage);
+                SendKeys.SendWait("%{ENTER}");
+            }
+            else
+            {
+                // No existing window: start the selected browser normally with only the URL.
+                ProcessStartInfo browser = new ProcessStartInfo();
+                browser.FileName = selected.ExecutablePath;
+                browser.Arguments = QuoteArgument(selected.ExtensionsPage);
+                browser.UseShellExecute = true;
+                using (Process browserProcess = Process.Start(browser))
+                {
+                    if (browserProcess == null)
+                        throw new InvalidOperationException("مرورگر شروع نشد.");
+                }
             }
 
             string packageFolderName = GetPackageFolderName();
             if (selected.IsFirefox)
             {
-                SetStatus("درخواست بازکردن صفحهٔ about:debugging برای " + selected.Name +
-                    " ارسال شد. هیچ پوشه‌ای باز نشد؛ در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل پوشهٔ firefox در بستهٔ «"
+                SetStatus("صفحهٔ راه‌اندازی Firefox در تب جدید همان پنجره باز شد. در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل پوشهٔ firefox در بستهٔ «"
                     + packageFolderName + "» را خودتان انتخاب کنید.");
             }
             else
             {
-                SetStatus("درخواست بازکردن صفحهٔ افزونه‌های " + selected.Name +
-                    " ارسال شد. هیچ پوشه‌ای باز نشد؛ Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ «"
+                SetStatus("صفحهٔ chrome://extensions/ در تب جدید همان پنجره باز شد. Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ «"
                     + packageFolderName + "» را خودتان انتخاب کنید.");
             }
         }
@@ -1403,32 +1419,6 @@ internal sealed class SetupForm : Form
             ShowMessage("صفحهٔ افزونه‌های مرورگر باز نشد.\r\n\r\n" + ex.Message,
                 "بازکردن راه‌اندازی مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-    }
-
-    private static string BuildBrowserLaunchArguments(BrowserOption option)
-    {
-        string arguments = "";
-        if (option.IsFirefox)
-        {
-            if (!String.IsNullOrWhiteSpace(option.FirefoxProfilePath))
-                arguments += "-profile " + QuoteArgument(option.FirefoxProfilePath);
-            else if (!String.IsNullOrWhiteSpace(option.FirefoxProfileName))
-                arguments += "-P " + QuoteArgument(option.FirefoxProfileName);
-            if (arguments.Length > 0) arguments += " ";
-            arguments += "-new-tab " + QuoteArgument(option.ExtensionsPage);
-            return arguments;
-        }
-
-        if (!String.IsNullOrWhiteSpace(option.UserDataDirectory))
-            arguments += "--user-data-dir=" + QuoteArgument(option.UserDataDirectory);
-        if (!String.IsNullOrWhiteSpace(option.ProfileDirectory))
-        {
-            if (arguments.Length > 0) arguments += " ";
-            arguments += "--profile-directory=" + QuoteArgument(option.ProfileDirectory);
-        }
-        if (arguments.Length > 0) arguments += " ";
-        arguments += QuoteArgument(option.ExtensionsPage);
-        return arguments;
     }
 
     private void OpenManualGuide()
@@ -1932,7 +1922,7 @@ internal sealed class SetupForm : Form
         SendMessageTimeout(new IntPtr(0xffff), 0x001A, UIntPtr.Zero, "Environment", 0x0002, 5000, out result);
     }
 
-    private const uint GW_HWNDNEXT = 2;
+    private const uint GW_HWNDNEXT = 2;\n    private const int SW_RESTORE = 9;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr GetForegroundWindow();
