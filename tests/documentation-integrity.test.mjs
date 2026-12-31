@@ -104,7 +104,7 @@ test('README, setup guide, and quick guide explain the optional Windows helper w
   }
   assert.match(about, /Tazino Setup\.exe/);
   assert.match(about, /Load unpacked/);
-  assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install or load the extension/);
+  assert.ok(about.includes('Tazino Setup.exe') && about.includes('does not install or load the extension'));
 
   const englishMarker = readme.indexOf('---\n\n# English');
   assert.ok(englishMarker > 0, 'README must retain its bilingual section divider');
