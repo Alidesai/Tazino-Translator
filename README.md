@@ -1,6 +1,6 @@
-# تازینو | Tazino Translator 1.1.0
+# تازینو | Tazino Translator 1.1.1
 
-**نسخهٔ سورس در شاخهٔ main: 1.1.0.** صفحهٔ Releases آخرین نسخهٔ عمومی منتشرشده را نشان می‌دهد؛ بستهٔ این نسخه تا زمان انتشار جداگانه در آن صفحه در دسترس نیست.
+**نسخهٔ سورس در شاخهٔ main: 1.1.1.** این نسخه هنوز در حال آماده‌سازی است؛ نسخهٔ قابل دریافت برای کاربران از صفحهٔ Releases مشخص می‌شود.
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -30,13 +30,13 @@
 
 مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی <code>Tazino Setup.exe</code> نصب Ollama و آماده‌سازی مرورگر را ساده می‌کند. اگر Ollama نصب نباشد، پس از تأیید شما آخرین نسخهٔ پایدار را از نصب‌کنندهٔ رسمی Ollama دریافت و نصب می‌کند؛ برای اجرای برنامه، خودتان دکمهٔ **باز کردن Ollama** را می‌زنید. نصب دستی هم همیشه در دسترس است.
 
-Setup مرورگر پیش‌فرض Windows را شناسایی می‌کند؛ اگر نتواند آن را تشخیص دهد، مرورگر باز و در حال اجرا را بررسی می‌کند. صفحهٔ مخصوص بارگذاری و پوشه یا فایل مناسب افزونه را باز می‌کند؛ Setup خود افزونه را نصب یا بارگذاری نمی‌کند و تأیید نهایی Load با شماست. برای Chromium باید Developer mode و سپس **Load unpacked** را بزنید؛ در Firefox باید **Load Temporary Add-on** را انتخاب و فایل <code>manifest.json</code> مخصوص Firefox را باز کنید. راهنمای هر مرورگر در ادامه آمده است.
+Setup مرورگری را که پنجرهٔ فعال و قابل‌مشاهده دارد در اولویت قرار می‌دهد؛ اگر خودش از پنجرهٔ دیگری اجرا شده باشد، پنجره‌های باز Windows را بررسی می‌کند. اگر هیچ مرورگری باز نباشد، مرورگر پیش‌فرض و سپس اولین مرورگر شناسایی‌شده انتخاب می‌شود. صفحهٔ افزونه‌ها و پوشهٔ دقیق بستهٔ استخراج‌شده را با یک اقدام باز می‌کند: برای Chromium پوشهٔ <code>Tazino-Translator-&lt;version&gt;</code> و برای Firefox زیرپوشهٔ <code>firefox</code>. Setup افزونه را خودش بارگذاری نمی‌کند؛ تأیید نهایی همچنان داخل مرورگر انجام می‌شود.
 
 Setup فقط برای Windows و حساب کاربری فعلی است. اگر تازینو را در چند مرورگر، چند پروفایل یک مرورگر یا حساب Windows دیگری می‌خواهید، باید بارگذاری افزونه را در هرکدام جداگانه انجام دهید. لازم نیست برای این کار همهٔ مرورگرها را در Setup نصب کنید؛ مسیر دستی کاملاً مستقل است. Setup وضعیت API محلی Ollama، مجوز مبدأ و وجود مدل را جداگانه نشان می‌دهد. فایل مدل فقط پس از تطبیق SHA-256 ثبت می‌شود و می‌توانید نسخهٔ رسمی موجود را هم وارد کنید.
 
 ## دریافت و نصب افزونهٔ تازینو
 
-از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) بستهٔ مناسب مرورگر خود را دریافت و استخراج کنید. پوشهٔ استخراج‌شده را در محل دائمی نگه دارید؛ مرورگر افزونه را از همان مسیر اجرا می‌کند، پس بعداً آن را جابه‌جا یا حذف نکنید.
+از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) بستهٔ مناسب را دریافت و استخراج کنید. بستهٔ اصلی در پوشه‌ای با نام <code>Tazino-Translator-&lt;version&gt;</code> قرار می‌گیرد؛ این پوشه را در محل دائمی نگه دارید و بعداً جابه‌جا یا حذف نکنید، چون مرورگر افزونه را از همین مسیر بارگذاری می‌کند.
 
 ### کدام فایل را دریافت کنم؟
 
@@ -46,17 +46,17 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ### راه‌اندازی با Tazino Setup در Windows
 
-۱. برای استفاده از Setup، بستهٔ اصلی <code>Tazino-Translator-&lt;version&gt;.zip</code> را استخراج کنید؛ این بسته شامل <code>Tazino Setup.exe</code> و فایل‌های Chromium است. در بسته‌هایی که پوشهٔ <code>firefox</code> هم کنار Setup دارند، Firefox خودکار پیدا می‌شود. در نسخه‌هایی که این پوشه وجود ندارد، ZIP جداگانهٔ Firefox را استخراج و هنگام انتخاب Firefox در Setup همان پوشه را انتخاب کنید. ZIP مستقل Firefox برای نصب دستی هم قابل استفاده است.
+۱. بستهٔ اصلی <code>Tazino-Translator-&lt;version&gt;.zip</code> را کامل استخراج کنید. پوشهٔ استخراج‌شده باید <code>Tazino-Translator-&lt;version&gt;</code> نام داشته باشد و درون آن <code>Tazino Setup.exe</code>، فایل‌های افزونهٔ Chromium و زیرپوشهٔ <code>firefox</code> وجود داشته باشد. Setup را مستقیماً از همین پوشه اجرا کنید؛ برای راه‌اندازی Firefox با Setup نیازی به دریافت یا انتخاب ZIP جداگانه نیست.
 
-۲. Setup مرورگر پیش‌فرض Windows را در اولویت می‌گذارد. اگر شناسایی نشد، مرورگرهای باز را بررسی می‌کند و در صورت نیاز اولین مرورگر نصب‌شده را انتخاب می‌کند. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. صفحهٔ مدیریت افزونه‌ها و مسیر دقیق بستهٔ مناسب همان مرورگر باز می‌شود.
+۲. Setup ابتدا مرورگر باز و فعال را انتخاب می‌کند؛ اگر پیدا نشد، سایر مرورگرهای در حال اجرا را بررسی می‌کند و فقط وقتی مرورگری باز نیست سراغ مرورگر پیش‌فرض Windows می‌رود. از فهرست می‌توانید مرورگر دیگری را انتخاب کنید. Setup صفحهٔ افزونه‌ها و پوشهٔ درست بسته را با یک دکمه باز می‌کند: پوشهٔ اصلی <code>Tazino-Translator-&lt;version&gt;</code> برای Chromium یا زیرپوشهٔ <code>firefox</code> برای Firefox.
 
 ۳. **نصب Ollama:** اگر Ollama نصب نیست، در Setup روی **نصب خودکار Ollama** بزنید و تأیید کنید. نصب‌کنندهٔ رسمی با کانال stable اجرا می‌شود تا آخرین نسخهٔ پایدار موجود در زمان نصب دریافت شود. اگر از قبل نصب است اما API پاسخ نمی‌دهد، روی **باز کردن Ollama** بزنید تا پنجرهٔ برنامه باز شود. نصب‌کنندهٔ رسمی ممکن است Ollama را پس از نصب در پس‌زمینه آماده کند؛ برای نمایش پنجرهٔ اصلی از دکمهٔ **باز کردن Ollama** استفاده کنید. گزینهٔ **نصب دستی** هم برای دریافت مستقیم از سایت رسمی وجود دارد.
 
-۴. وقتی API محلی Ollama پاسخ داد، **راه‌اندازی پیشنهادی** را انتخاب کنید. Setup مبدأ دقیق تازینو را برای Chromium به تنظیمات کاربری Ollama اضافه می‌کند و مقدارهای قبلی را حفظ می‌کند؛ سپس در صورت نیاز، دانلود مدل را با تأیید شما آغاز می‌کند. پس از آماده‌شدن مدل، صفحهٔ بارگذاری مرورگر و مسیر پوشه یا فایل افزونه باز می‌شود.
+۴. صفحهٔ مرورگر و پوشهٔ بسته هنگام بازشدن Setup آماده شده‌اند؛ اگر مرورگر را از فهرست تغییر دهید یا بخواهید آن‌ها را دوباره باز کنید، از دکمهٔ واحد **بازکردن مرورگر و پوشهٔ تازینو** استفاده کنید. پس از پاسخ‌دادن API محلی Ollama، **راه‌اندازی پیشنهادی** را بزنید. Setup مبدأ دقیق تازینو را برای Chromium به تنظیمات کاربری اضافه می‌کند و مقدارهای قبلی را نگه می‌دارد؛ در صورت نیاز، دانلود مدل را هم با تأیید شما آغاز می‌کند.
 
-۵. **در Chrome، Edge، Brave، Opera یا Vivaldi:** Developer mode را روشن کنید، **Load unpacked** را بزنید و پوشهٔ بازشدهٔ تازینو را انتخاب کنید. Setup افزونه را خودش نصب یا بارگذاری نمی‌کند؛ تأیید نهایی با شماست.
+۵. **در Chrome، Edge، Brave، Opera یا Vivaldi:** Developer mode را روشن کنید، **Load unpacked** را بزنید و همان پوشهٔ استخراج‌شده با نام <code>Tazino-Translator-&lt;version&gt;</code> را که Setup باز کرده است انتخاب کنید. لازم نیست فایل <code>manifest.json</code> را جداگانه پیدا کنید. تأیید نهایی بارگذاری داخل مرورگر با شماست.
 
-۶. **در Firefox:** صفحهٔ <code>about:debugging</code> باز می‌شود و Setup فایل <code>firefox/manifest.json</code> را در Explorer مشخص می‌کند. در Firefox بخش **This Firefox** را باز کنید، روی **Load Temporary Add-on** بزنید و همان فایل <code>manifest.json</code> را انتخاب کنید. این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox باید تکرار شود. مبدأ <code>moz-extension://</code> برای هر پروفایل متفاوت است؛ پس از بارگذاری، آن را از صفحهٔ راه‌اندازی افزونه کپی کنید و طبق بخش <code>OLLAMA_ORIGINS</code> در راهنما به تنظیمات Ollama بیفزایید. Setup این مجوز را برای همهٔ افزونه‌های Firefox باز نمی‌کند.
+۶. **در Firefox:** Setup صفحهٔ <code>about:debugging</code> و زیرپوشهٔ <code>firefox</code> داخل پوشهٔ استخراج‌شدهٔ تازینو را باز می‌کند. در Firefox بخش **This Firefox** را باز کنید، **Load Temporary Add-on** را بزنید و فایل <code>manifest.json</code> داخل همان زیرپوشه را انتخاب کنید. این بارگذاری موقت است و با راه‌اندازی دوبارهٔ Firefox باید تکرار شود. مبدأ <code>moz-extension://</code> برای هر پروفایل متفاوت است؛ پس از بارگذاری، آن را از صفحهٔ راه‌اندازی افزونه کپی و طبق بخش <code>OLLAMA_ORIGINS</code> به تنظیمات Ollama اضافه کنید. Setup این مجوز را برای همهٔ افزونه‌های Firefox باز نمی‌کند.
 
 ۷. **بررسی نهایی:** اگر Setup مجوز تازه‌ای به Ollama افزود، برنامه را کاملاً ببندید و دوباره با **باز کردن Ollama** اجرا کنید. سپس تازینو را باز کنید، اتصال را بررسی کنید و یک متن کوتاه را ترجمه کنید. پاسخ API به‌تنهایی تضمین نمی‌کند که افزونه در مرورگر بارگذاری شده یا ترجمه با موفقیت انجام می‌شود. مدل رسمی حدود ۱٫۹۱ گیگابایت است و پیش از ثبت، SHA-256 آن بررسی می‌شود.
 
@@ -64,12 +64,12 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 Setup اختیاری است. می‌توانید افزونه را در هر سیستم‌عامل یا مرورگری دستی بارگذاری کنید:
 
-- **Chrome:** <code>chrome://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشه‌ای که <code>manifest.json</code> در آن است.
-- **Edge:** <code>edge://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
-- **Brave:** <code>brave://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
-- **Opera:** <code>opera://extensions</code> ← Developer Mode ← **Load Unpacked Extension** ← انتخاب پوشهٔ افزونه.
-- **Vivaldi:** <code>vivaldi://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
-- **Firefox:** <code>about:debugging</code> ← **This Firefox** ← **Load Temporary Add-on** ← انتخاب فایل <code>manifest.json</code> از بستهٔ Firefox. نصب تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند.
+- **Chrome:** <code>chrome://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ استخراج‌شدهٔ <code>Tazino-Translator-&lt;version&gt;</code>.
+- **Edge:** <code>edge://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب همان پوشهٔ <code>Tazino-Translator-&lt;version&gt;</code>.
+- **Brave:** <code>brave://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب همان پوشهٔ استخراج‌شده.
+- **Opera:** <code>opera://extensions</code> ← Developer Mode ← **Load Unpacked Extension** ← انتخاب همان پوشهٔ استخراج‌شده.
+- **Vivaldi:** <code>vivaldi://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب همان پوشهٔ استخراج‌شده.
+- **Firefox:** <code>about:debugging</code> ← **This Firefox** ← **Load Temporary Add-on** ← انتخاب فایل <code>manifest.json</code> از زیرپوشهٔ <code>firefox</code> در بستهٔ اصلی استخراج‌شده؛ اگر ZIP مستقل Firefox را گرفته‌اید، فایل داخل پوشهٔ استخراج‌شدهٔ همان ZIP است. بارگذاری تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند.
 - **Safari در macOS 15.4 و جدیدتر (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…** و انتخاب پوشه یا ZIP افزونه. اگر برگهٔ Developer دیده نمی‌شود، در Safari → Settings → Advanced گزینهٔ نمایش قابلیت‌های توسعه‌دهندگان وب را فعال کنید. Safari افزونهٔ موقت را پس از ۲۴ ساعت یا با خروج از Safari حذف می‌کند. **Safari 16.4 تا 18.3:** بستهٔ Safari را با دستور `xcrun safari-web-extension-packager` به پروژهٔ Xcode تبدیل کنید و برنامه را از Xcode اجرا کنید.
 
 همچنین می‌توانید Ollama را مستقلاً از وب‌سایت رسمی نصب و اجرا کنید و فایل مدل را با ابزارهای خودتان آماده کنید. بخش راهنمای <code>setup.html</code> جزئیات تنظیم <code>OLLAMA_ORIGINS</code> برای هر مرورگر و سیستم‌عامل را توضیح می‌دهد.
@@ -146,13 +146,13 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup simplifies Ollama installation and browser preparation. With your approval, it downloads and runs Ollama's official installer on the stable channel, installing the latest stable version available at that time. You then start the desktop app yourself with **Open Ollama**. A manual download option is always available.
 
-Setup prioritizes the Windows default browser. If it cannot identify that browser, it checks for a running browser and then falls back to the first detected installation. It opens the correct extension-management page and the package folder or manifest file; Setup does not install or load the extension for you, and you confirm the final Load action in the browser. Chromium needs **Developer mode** and **Load unpacked**; Firefox uses **Load Temporary Add-on** with its Firefox-specific <code>manifest.json</code>. Browser-by-browser steps are below.
+Setup prioritizes the browser window that is currently active and visible. If Setup was launched from another window, it checks the visible Windows browser windows; only when no browser is open does it fall back to the Windows default browser and then the first detected installation. One action opens both the extension page and the correct extracted package folder: <code>Tazino-Translator-&lt;version&gt;</code> for Chromium or its <code>firefox</code> subfolder for Firefox. Setup does not load the extension for you; you confirm the final action in the browser.
 
 Setup is optional and works only on Windows for the currently signed-in Windows account. To use Tazino in multiple browsers, browser profiles, or another Windows account, load the extension separately in each one. The manual path remains fully independent. Setup reports the local Ollama API, origin permission, and model status separately. The official model is registered only after its SHA-256 check; you can also import an existing copy of the exact official file.
 
 ## Install the Tazino extension
 
-Download and extract the browser-specific ZIP from the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases). Keep the extracted folder in a permanent location; the browser loads the extension from that path.
+Download the main package from the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and extract it. The extracted project folder is named <code>Tazino-Translator-&lt;version&gt;</code>. Keep it in a permanent location; the browser loads the extension from that path.
 
 ### Which package should I download?
 
@@ -162,17 +162,17 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Use Tazino Setup on Windows
 
-1. To use Setup, extract the main <code>Tazino-Translator-&lt;version&gt;.zip</code> package, which contains <code>Tazino Setup.exe</code> and the Chromium files. Packages that also include a <code>firefox</code> folder beside Setup can load it automatically. For packages without that folder, extract the separate Firefox ZIP and select its folder when Setup asks for the Firefox package. The standalone Firefox ZIP can also be loaded manually.
+1. Extract the main <code>Tazino-Translator-&lt;version&gt;.zip</code> package completely. The extracted folder must be named <code>Tazino-Translator-&lt;version&gt;</code> and contain <code>Tazino Setup.exe</code>, the Chromium extension files, and a <code>firefox</code> subfolder. Run Setup from inside this folder. You do not need a separate Firefox ZIP when using Setup.
 
-2. Setup prioritizes the Windows default browser. If it cannot identify it, Setup checks running browsers and then selects the first installed browser it detects. You can choose another browser from the list. Setup opens that browser's extension page and the exact package path.
+2. Setup first selects the active, visible browser. If it cannot identify that window, it checks the other running browsers; only when no browser is open does it use the Windows default browser, then the first detected installation. You can choose another browser from the list. One action opens the extension page and the correct folder: <code>Tazino-Translator-&lt;version&gt;</code> for Chromium or its <code>firefox</code> subfolder for Firefox.
 
 3. **Install Ollama:** if Ollama is missing, choose **Install Ollama** in Setup and approve the action. The official installer runs on the stable channel and downloads the latest stable version available at installation time. If Ollama is already installed but its API is not responding, choose **Open Ollama** to bring up the app window. The official installer may prepare or start Ollama in the background after installation; use **Open Ollama** to bring the main window to the foreground. **Manual install** remains available as a fallback.
 
-4. When the local Ollama API responds, choose **Recommended setup**. Setup adds Tazino's exact origin to the current user's Ollama setting for Chromium while preserving existing values. If needed, it then asks for confirmation before downloading the model. Once the model is ready, Setup opens the browser's extension page and the correct extension folder or file.
+4. Setup opens the browser page and package folder when it starts. If you change the browser in the list or need to reopen them, use the single **Open browser and Tazino folder** button. Once the local Ollama API responds, choose **Recommended setup**. Setup adds Tazino's exact origin to the current user's Ollama setting for Chromium while preserving existing values, and asks before downloading the model if needed.
 
-5. **Chrome, Edge, Brave, Opera, or Vivaldi:** enable Developer mode, choose **Load unpacked**, and select the opened Tazino folder. Setup does not install or load the extension for you; you confirm the final action.
+5. **Chrome, Edge, Brave, Opera, or Vivaldi:** enable Developer mode, choose **Load unpacked**, and select the extracted folder named <code>Tazino-Translator-&lt;version&gt;</code> that Setup opened. You do not need to browse for <code>manifest.json</code> separately. Confirm loading in the browser.
 
-6. **Firefox:** Setup opens <code>about:debugging</code> and highlights <code>firefox/manifest.json</code> in File Explorer. In Firefox, open **This Firefox**, choose **Load Temporary Add-on**, and select that <code>manifest.json</code> file. This is temporary; repeat the step after Firefox restarts. Each profile has its own <code>moz-extension://</code> origin. After loading the extension, copy the origin from its setup page and add it to Ollama under <code>OLLAMA_ORIGINS</code>, as described in the guide. Setup does not enable access for every Firefox extension.
+6. **Firefox:** Setup opens <code>about:debugging</code> and the <code>firefox</code> subfolder inside the extracted Tazino package. In Firefox, open **This Firefox**, choose **Load Temporary Add-on**, and select the <code>manifest.json</code> file inside that folder. This is temporary; repeat the step after Firefox restarts. Each profile has its own <code>moz-extension://</code> origin. After loading the extension, copy the origin from its setup page and add it to Ollama under <code>OLLAMA_ORIGINS</code>, as described in the guide. Setup does not enable access for every Firefox extension.
 
 7. **Final check:** if Setup added a new Ollama permission, fully quit the app and reopen it with **Open Ollama**. Then open Tazino, check the connection, and translate a short text. An API response alone does not prove that the extension is loaded or that a translation has succeeded. The official model is about 1.91 GB and its SHA-256 is checked before registration.
 
@@ -180,12 +180,12 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 Setup is optional. You can load the extension yourself on any supported operating system:
 
-- **Chrome:** <code>chrome://extensions</code> → Developer mode → **Load unpacked** → select the folder containing <code>manifest.json</code>.
-- **Edge:** <code>edge://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
-- **Brave:** <code>brave://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
-- **Opera:** <code>opera://extensions</code> → Developer Mode → **Load Unpacked Extension** → select the extension folder.
-- **Vivaldi:** <code>vivaldi://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
-- **Firefox:** <code>about:debugging</code> → **This Firefox** → **Load Temporary Add-on** → select <code>manifest.json</code> from the Firefox package. The add-on remains until Firefox restarts.
+- **Chrome:** <code>chrome://extensions</code> → Developer mode → **Load unpacked** → select the extracted <code>Tazino-Translator-&lt;version&gt;</code> folder.
+- **Edge:** <code>edge://extensions</code> → Developer mode → **Load unpacked** → select that same <code>Tazino-Translator-&lt;version&gt;</code> folder.
+- **Brave:** <code>brave://extensions</code> → Developer mode → **Load unpacked** → select the same extracted project folder.
+- **Opera:** <code>opera://extensions</code> → Developer Mode → **Load Unpacked Extension** → select the same extracted project folder.
+- **Vivaldi:** <code>vivaldi://extensions</code> → Developer mode → **Load unpacked** → select the same extracted project folder.
+- **Firefox:** <code>about:debugging</code> → **This Firefox** → **Load Temporary Add-on** → select <code>manifest.json</code> from the <code>firefox</code> subfolder inside the extracted main package; when using the separate Firefox ZIP, select the file inside that ZIP's extracted folder. The add-on remains until Firefox restarts.
 - **Safari on macOS 15.4+ (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…**, then select the extension folder or ZIP. If the Developer tab is missing, enable web developer features in Safari → Settings → Advanced. Safari removes temporary extensions after 24 hours or when you quit Safari. **Safari 16.4–18.3:** convert the Safari package to an Xcode project with `xcrun safari-web-extension-packager` and run the app from Xcode.
 
 You can also install and open Ollama manually from its official website and prepare the model with your own tools. The <code>setup.html</code> guide explains <code>OLLAMA_ORIGINS</code> for each browser and operating system.
