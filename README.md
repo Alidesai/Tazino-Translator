@@ -1,4 +1,4 @@
-# تازینو | Tazino Translator 1.0.7
+# تازینو | Tazino Translator 1.0.8
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -25,7 +25,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل به همراه افزونه ارائه نمی‌شود. پس از نصب و بازکردن Ollama، دستیار گرافیکی Windows در فایل `Tazino Setup.exe` امکان دریافت فایل رسمی و بررسی SHA-256 آن، یا واردکردن نسخهٔ موجود از همان فایل رسمی با تطبیق دقیق SHA-256 را فراهم می‌کند و سپس آن را در Ollama ثبت می‌کند. فایل GGUF دلخواه یا مدل‌های دیگر از این مسیر وارد نمی‌شوند؛ آن‌ها را جداگانه در Ollama نصب کنید. خود افزونه نیز جداگانه در Chrome بارگذاری می‌شود.
+مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی `Tazino Setup.exe` مرورگرهای Chromium نصب‌شده را شناسایی می‌کند، صفحهٔ مدیریت افزونه‌ها و پوشهٔ درست تازینو را باز می‌کند، اجرای Ollama و مجوز اتصال را بررسی می‌کند و مدل رسمی را با بررسی SHA-256 دریافت یا از فایل معتبر موجود وارد می‌کند. اگر Ollama نصب نباشد، صفحهٔ رسمی دریافت آن را باز می‌کند. Setup افزونهٔ Chrome را خودکار نصب نمی‌کند؛ تأیید Load unpacked در مرورگر با شماست.
 
 ## دریافت و نصب افزونهٔ تازینو
 
@@ -33,31 +33,23 @@
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.7.zip`.
-- **Firefox:** بستهٔ `Tazino-Translator-1.0.7-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
-- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.7-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
+- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام `Tazino-Translator-1.0.8.zip`.
+- **Firefox:** بستهٔ `Tazino-Translator-1.0.8-firefox.zip`؛ نصب از `about:debugging` به‌صورت موقت است و با بستن Firefox حذف می‌شود. نصب دائمی به انتشار نسخهٔ امضاشده نیاز دارد.
+- **Safari در macOS:** بستهٔ `Tazino-Translator-1.0.8-safari-source.zip`؛ سورس Web Extension است و با ابزار رسمی Xcode به برنامهٔ میزبان Safari تبدیل می‌شود.
 
 ### ترتیب راه‌اندازی
 
-۱. **نصب و بازکردن Ollama:** از [وب‌سایت Ollama](https://ollama.com/download) نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و برنامه را باز نگه دارید.
+۱. **نصب یا اجرای Ollama:** اگر Ollama نصب نیست، از [وب‌سایت رسمی](https://ollama.com/download/windows) دریافت و نصبش کنید؛ اگر نصب است، Setup می‌تواند سرویس آن را اجرا کند.
 
-۲. **بارگذاری افزونه:**
-   - Chrome: آدرس `chrome://extensions` را باز کنید، Developer mode را روشن کنید و **Load unpacked** را بزنید.
-   - Edge: آدرس `edge://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
-   - Brave: آدرس `brave://extensions` را باز کنید، Developer mode را روشن و **Load unpacked** را انتخاب کنید.
-   - Opera: آدرس `opera://extensions` را باز کنید، Developer Mode را روشن و **Load Unpacked Extension** را انتخاب کنید.
-   - Firefox: بسته را استخراج کنید، `about:debugging#/runtime/this-firefox` را باز کنید، **Load Temporary Add-on** را بزنید و `manifest.json` را انتخاب کنید. نصب موقت است و با بستن Firefox حذف می‌شود.
-   - Safari: در macOS بستهٔ Safari source را استخراج کنید و دستور `xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources` را اجرا کنید؛ سپس پروژهٔ Xcode را Build/Run کنید و افزونه را از Safari → Settings → Extensions فعال کنید.
+۲. **بارگذاری افزونه در Windows:** `Tazino Setup.exe` را باز کنید، مرورگر شناسایی‌شده را انتخاب و «بازکردن صفحهٔ افزونه‌ها» را بزنید. Setup پوشهٔ معتبر حاوی `manifest.json` را هم باز می‌کند. در مرورگر Developer mode را روشن کنید، **Load unpacked** را بزنید و همان پوشه را انتخاب کنید. تأیید نهایی در مرورگر لازم است.
 
-پوشه‌ای را انتخاب کنید که `manifest.json` مستقیماً داخل آن است؛ ZIP یا پوشهٔ والد را انتخاب نکنید.
+۳. **مجوز اتصال و مدل در Windows:** دکمهٔ «راه‌اندازی پیشنهادی» مراحل لازم را به‌ترتیب بررسی می‌کند؛ یا هر بخش را جداگانه اجرا کنید. Setup وضعیت Ollama، مجوز دقیق تازینو و وجود مدل را با برچسب روشن نشان می‌دهد. مجوز کاربری فقط برای مبدأ همین افزونه ثبت می‌شود و مقدارهای قبلی حفظ می‌شوند. مدل رسمی حدود ۱٫۹۱ گیگابایت است؛ فایل پیش از ثبت در Ollama با SHA-256 تأیید می‌شود. می‌توانید فایل رسمی موجود را هم انتخاب کنید.
 
-۳. **آماده‌سازی اتصال و مدل در Windows برای مرورگرهای Chromium:** در همان پوشهٔ استخراج‌شده، فایل **Tazino Setup.exe** را اجرا کنید. این دستیار گرافیکی اتصال به Ollama را بررسی می‌کند، مبدأ ثابت این نسخه را اضافه می‌کند و در صورت نیاز مدل رسمی را دریافت یا وارد می‌کند. SHA-256 فایل بررسی می‌شود و فایل GGUF دلخواه پذیرفته نمی‌شود. این ابزار افزونهٔ Chrome را نصب نمی‌کند و Ollama را هم نصب نمی‌کند و برای Firefox کاربرد ندارد.
+۴. **Firefox، Safari و روش دستی:** Setup ویندوز برای مرورگرهای Chromium است. Firefox و Safari از بسته‌ها و مراحل دستی همین راهنما استفاده می‌کنند. نصب دستی Ollama، بارگذاری افزونه یا نصب مدل مستقل از Setup همچنان امکان‌پذیر است.
 
-۴. **Firefox و تنظیم دستی:** مبدأ دقیق نمایش‌داده‌شده در صفحهٔ راه‌اندازی را به `OLLAMA_ORIGINS` اضافه کنید. برای Safari از `safari-web-extension://*` استفاده می‌شود؛ این الگو دسترسی همهٔ افزونه‌های Safari به Ollama محلی را مجاز می‌کند. دستورالعمل هر سیستم‌عامل در [راهنمای راه‌اندازی](setup.html) و [راهنمای رسمی Ollama](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) آمده است.
+۵. **بررسی نهایی:** اگر مجوز اتصال تازه ثبت شده، Ollama را کاملاً ببندید و دوباره باز کنید. سپس در افزونه اتصال را بررسی کنید. بخش‌های انجام‌شده دوباره اجرا نمی‌شوند و می‌توانید فقط مرحلهٔ موردنیاز را انتخاب کنید.
 
-۵. **بررسی اتصال:** Ollama را کاملاً ببندید و دوباره باز کنید، سپس وضعیت اتصال را در تازینو تازه‌سازی کنید. ترجمه زمانی آماده است که Ollama پاسخ دهد و مدل انتخابی پیدا شود.
-
-افزونه و Ollama دو برنامهٔ جدا هستند. **Load unpacked** افزونه را در مرورگر بارگذاری می‌کند؛ **Tazino Setup.exe** فقط دستیار Windows برای تنظیم دسترسی مرورگرهای Chromium و آماده‌سازی مدل است.
+افزونه و Ollama اجزای جدا هستند. Setup افزونهٔ Chrome را خودکار نصب نمی‌کند؛ مرورگر برای بارگذاری unpacked به اقدام صریح شما نیاز دارد.
 ## اتصال محلی و سازوکار فنی
 
 تازینو یک افزونهٔ Chrome مبتنی بر Manifest V3 است و سرور ترجمهٔ متعلق به سازنده ندارد. مسیر عادی درخواست این است: شما متن را وارد یا انتخاب می‌کنید، افزونه درخواست را به Ollama روی همان رایانه می‌فرستد، Ollama آن را با مدل انتخاب‌شده پردازش می‌کند و نتیجه را به افزونه برمی‌گرداند.
@@ -121,7 +113,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 - [Ollama](https://ollama.com/download), installed and running on your computer.
 - The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
 
-The model is downloaded separately; it is not bundled with the extension. Internet is needed for the initial Ollama and model downloads. With the default local model installed, translation itself works offline.
+The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup detects installed Chromium browsers, opens the browser's extension-management page and the correct package folder, checks Ollama and the extension-origin permission, and downloads or imports the official model after SHA-256 verification. If Ollama is missing, it opens the official download page. Setup does not install the Chrome extension automatically; the browser's Load unpacked confirmation remains your action.
 
 ## Install the Tazino extension
 
@@ -129,31 +121,23 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.7.zip`.
-- **Firefox:** `Tazino-Translator-1.0.7-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
-- **Safari on macOS:** `Tazino-Translator-1.0.7-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
+- **Chrome, Edge, Brave, and Opera:** Chromium package `Tazino-Translator-1.0.8.zip`.
+- **Firefox:** `Tazino-Translator-1.0.8-firefox.zip`. Installation through `about:debugging` is temporary; a permanent public add-on requires a signed release.
+- **Safari on macOS:** `Tazino-Translator-1.0.8-safari-source.zip`. This source package is converted into a Safari host app with Xcode.
 
 ### First-time setup
 
-1. **Install and open Ollama:** download the suitable version from [Ollama's website](https://ollama.com/download) and leave it running.
+1. **Install or start Ollama:** if it is not installed, download it from [Ollama's official Windows page](https://ollama.com/download/windows). If it is already installed, Tazino Setup can start its local service.
 
-2. **Load the extension:**
-   - Chrome: open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
-   - Edge: open `edge://extensions`, enable Developer mode, and choose **Load unpacked**.
-   - Brave: open `brave://extensions`, enable Developer mode, and choose **Load unpacked**.
-   - Opera: open `opera://extensions`, enable Developer Mode, and choose **Load Unpacked Extension**.
-   - Firefox: extract the package, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. This is removed when Firefox closes; permanent public installation requires a signed package.
-   - Safari: on macOS, extract the Safari source package and run `xcrun safari-web-extension-packager /path/to/extracted-extension --macos-only --copy-resources`. Open the generated Xcode project, Build and Run the app, then enable Tazino in Safari → Settings → Extensions.
+2. **Load the extension on Windows:** open `Tazino Setup.exe`, choose a detected browser, and select **Open extensions page**. Setup also opens the verified package folder containing `manifest.json`. In the browser, enable Developer mode, choose **Load unpacked**, and select that folder. The browser's final confirmation remains a user action.
 
-Choose the directory that directly contains `manifest.json`, not the ZIP or its parent folder.
+3. **Configure access and the model:** use **Recommended setup** to check and perform the necessary steps in order, or run each section separately. Setup displays explicit **Ready** and **Action needed** states for the Ollama service, Tazino's exact extension-origin permission, and the model. It adds only this extension origin to the user-level setting and preserves existing values. The official model is about 1.91 GB; its SHA-256 is checked before it is registered with Ollama. You can also select an existing copy of the exact official file.
 
-3. **Prepare Ollama access and the model on Windows (Chromium browsers only):** run **Tazino Setup.exe** from the extracted folder. The assistant configures this build's fixed Chromium extension origin and can prepare the official model. It does not install the Chrome extension or Ollama.
+4. **Firefox, Safari, and manual setup:** the Windows helper supports Chromium browsers. Firefox and Safari use their browser-specific packages and the manual instructions in this guide. Manual installation of Ollama, loading the extension, and installing a model remain independent options.
 
-4. **Firefox and manual setup:** add the exact origin shown in Tazino's Setup page to `OLLAMA_ORIGINS`. For Safari, use `safari-web-extension://*`; this allows all Safari extensions to access the local Ollama API. OS-specific steps are in the [Setup guide](setup.html) and [official Ollama instructions](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama).
+5. **Final check:** after adding a new origin, fully quit and reopen Ollama. Then check the connection in Tazino. Completed parts do not need to be repeated; you can run only the step you need.
 
-5. **Check the connection:** fully quit and reopen Ollama, then refresh Tazino's connection status. Translation is ready when Ollama responds and the selected model is found.
-
-The browser extension and Ollama are separate applications. **Load unpacked** loads the extension into the browser; **Tazino Setup.exe** is only a Windows helper for Chromium-origin access and model preparation.
+The extension and Ollama remain separate components. Setup does not install the Chrome extension automatically; your browser requires explicit confirmation to load an unpacked extension.
 ## Local connection architecture
 
 Tazino is a cross-browser Manifest V3 extension and does not use a translation server operated by its developer. The normal request path is: you enter or select text, the extension sends it to Ollama on the same computer, Ollama processes it with the selected model, and the result returns to the extension.

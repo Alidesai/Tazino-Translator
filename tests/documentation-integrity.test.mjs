@@ -107,10 +107,10 @@ test('README and Setup guide explain the same first-run order and distinguish th
   const enReadme = readme.slice(englishMarker);
   const faInstall = faReadme.slice(faReadme.indexOf('## دریافت و نصب افزونهٔ تازینو'), faReadme.indexOf('## اتصال محلی و سازوکار فنی'));
   const enInstall = enReadme.slice(enReadme.indexOf('## Install the Tazino extension'), enReadme.indexOf('## Local connection architecture'));
-  assert.ok(faInstall.indexOf('نصب و بازکردن Ollama') < faInstall.indexOf('Load unpacked'));
-  assert.ok(faInstall.indexOf('Load unpacked') < faInstall.indexOf('Tazino Setup.exe'));
-  assert.ok(enInstall.indexOf('Install and open Ollama') < enInstall.indexOf('Load unpacked'));
-  assert.ok(enInstall.indexOf('Load unpacked') < enInstall.indexOf('Tazino Setup.exe'));
+  assert.ok(faInstall.indexOf('نصب یا اجرای Ollama') < faInstall.indexOf('Tazino Setup.exe'));
+  assert.ok(faInstall.indexOf('Tazino Setup.exe') < faInstall.indexOf('Load unpacked'));
+  assert.ok(enInstall.indexOf('Install or start Ollama') < enInstall.indexOf('Tazino Setup.exe'));
+  assert.ok(enInstall.indexOf('Tazino Setup.exe') < enInstall.indexOf('Load unpacked'));
   assert.match(setup, /گام ۲[\s\S]*?بارگذاری افزونه در مرورگر[\s\S]*?گام ۳/);
   assert.match(setup, /Step 2[\s\S]*?Load the extension in your browser[\s\S]*?Step 3/);
   assert.match(guide, /برای اولین استفاده[\s\S]*?Load unpacked/);
@@ -130,3 +130,23 @@ test('the creator-written Persian About introduction remains intact', async () =
   assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install the Chrome extension or Ollama/);
 });
 
+
+
+test('README, setup page, quick guide and About accurately describe the Windows setup assistant', async () => {
+  const readme = await read('README.md');
+  const setup = await read('setup.html');
+  const guide = await read('guide.html');
+  const about = await read('about.html');
+  for (const [name, content] of [['README', readme], ['Setup', setup], ['Guide', guide], ['About', about]]) {
+    assert.match(content, /Tazino Setup\\.exe/, name + ' must mention the Windows helper');
+    assert.match(content, /Load unpacked/, name + ' must retain the browser confirmation step');
+  }
+  assert.match(readme, /مرورگرهای Chromium نصب‌شده را شناسایی می‌کند/);
+  assert.match(readme, /detects installed Chromium browsers/);
+  assert.match(readme, /Setup افزونهٔ Chrome را خودکار نصب نمی‌کند/);
+  assert.match(readme, /Setup does not install the Chrome extension automatically/);
+  assert.match(setup, /راه‌اندازی پیشنهادی/);
+  assert.match(setup, /Recommended setup/);
+  assert.match(setup, /مجوز مبدأ دقیق تازینو/);
+  assert.match(setup, /Tazino's exact extension-origin permission/);
+});
