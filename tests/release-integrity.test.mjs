@@ -81,7 +81,13 @@ test('all local script, stylesheet, image and page links resolve', async () => {
       const clean = raw.split(/[?#]/, 1)[0];
       if (!clean) continue;
       const target = path.resolve(extensionRoot, path.dirname(htmlFile), clean);
-      assert.ok(target === extensionRoot || target.startsWith(extensionRoot + path.sep), htmlFile + ' contains an unsafe local path: ' + raw);
+      const allowedRepositoryDocuments = new Set([path.join(root, 'LICENSE'), path.join(root, 'NOTICE')]);
+      assert.ok(
+        target === extensionRoot ||
+        target.startsWith(extensionRoot + path.sep) ||
+        allowedRepositoryDocuments.has(target),
+        htmlFile + ' contains an unsafe local path: ' + raw
+      );
       await stat(target).catch(() => assert.fail(htmlFile + ' references a missing local file: ' + raw));
     }
   }
