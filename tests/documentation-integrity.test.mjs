@@ -175,15 +175,24 @@ test('README, setup page, quick guide and About accurately describe the Windows 
 });
 
 
-test('release workflow defaults to the current bilingual release notes and canonical discussion link', async () => {
+test('release workflow embeds the current bilingual release notes and links to canonical discussions', async () => {
   const workflow = await read('.github/workflows/release.yml');
   const notes = await read('../release-notes/v1.1.4.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
-  assert.match(workflow, /Tazino 1\.1\.4 focuses on fixing translation behavior/);
-  assert.match(workflow, /Hy-MT3 now receives a concise translation instruction/);
-  assert.match(workflow, /Lighter prompts/);
-  assert.match(workflow, /Tazino 1\.1\.4/);
-  assert.match(notes, /Tazino 1\.1\.4/);
-  assert.match(issueConfig, /https:\/\/github\.com\/Alidesai\/Tazino-Translator\/discussions/);
-  assert.doesNotMatch(issueConfig, /lm9198810-design\/Tazino-Translator/);
+  const marker = '        default: |\\n';
+  const start = workflow.indexOf(marker);
+  const end = workflow.indexOf('\\n        type: string', start + marker.length);
+  assert.ok(start >= 0 && end > start, 'The release workflow must define its default notes.');
+  const embeddedNotes = workflow.slice(start + marker.length, end)
+    .split('\\n')
+    .map(line => line.startsWith('          ') ? line.slice(10) : line)
+    .join('\\n')
+    .trimEnd();
+  assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
+  assert.match(notes, /Tazino 1\\.1\\.4 refines translation prompts/);
+  assert.match(notes, /Tencent's documented default English translation format/);
+  assert.match(notes, /Source text is not modified by keyword-based filtering/);
+  assert.match(notes, /final output still depends on the selected model/);
+  assert.match(issueConfig, /https:\\/\\/github\\.com\\/Alidesai\\/Tazino-Translator\\/discussions/);
+  assert.doesNotMatch(issueConfig, /lm9198810-design\\/Tazino-Translator/);
 });
