@@ -163,7 +163,7 @@
       <h2>Useful notes</h2>
       <ul>
         <li><strong>Long text:</strong> there is no artificial total-character cap. Tazino splits text at paragraph, sentence, and word boundaries into 10,000-character English-to-Persian or 6,000-character Persian-to-English parts. If the model reaches its output or context limit, the affected part is automatically split smaller and retried; incomplete chunks are never accepted into the final result. If the model still cannot handle a part, a clear error is shown.</li>
-        <li><strong>Custom capacity:</strong> No manual input or chunk-size tuning is required. Tazino adapts the part size automatically to the selected model's actual limits.</li>
+        <li><strong>Automatic model fit:</strong> No manual input or chunk-size tuning is required. Tazino adapts the part size automatically to the selected model's actual limits.</li>
         <li><strong>Model output limit:</strong> if the model reaches its output or context limit, Tazino automatically retries the affected text in smaller parts. If it still cannot complete, it shows a clear error and never treats truncated output as a complete translation.</li>
         <li><strong>Choose a model:</strong> Hy-MT3 is the default, but you can select any installed model compatible with Ollama's chat API in <a href="options.html">Settings</a>. The selection is saved; quality, speed, and language coverage depend on the selected model. Run <code>Tazino Setup.exe</code> from the extracted package folder to download and register the default model.</li>
         <li><strong>Think:</strong> available only when the selected model supports it. The default Hy-MT3 model does not need Think.</li>

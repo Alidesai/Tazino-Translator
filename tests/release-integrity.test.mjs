@@ -344,9 +344,9 @@ test('one shared release-files manifest drives both test and release ZIP creatio
 test('both privacy pages list only data the current extension actually stores', async () => {
   for (const privacy of [await read('PRIVACY.md'), await read('privacy.html')]) {
     assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
-    assert.match(privacy, /90 days|۹۰ روز/);
-    assert.match(privacy, /80%|۸۰٪/);
-    assert.match(privacy, /December 31, 2026|۳۱ دسامبر ۲۰۲۶/);
+    assert.match(privacy, /5 MB|۵ مگابایت/);
+    assert.doesNotMatch(privacy, /90 days|۹۰ روز|80%|۸۰٪|4 MiB|۴ مگابایت/);
+    assert.match(privacy, /January 1, 2027|۱ ژانویهٔ ۲۰۲۷/);
     assert.match(privacy, /Clear History|پاکش کنید|پاک‌کردن تاریخچه/);
     }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);

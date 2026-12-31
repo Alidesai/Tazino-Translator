@@ -7,17 +7,20 @@ async function read(path) {
   catch { return readFile(new URL('../' + path, import.meta.url), 'utf8'); }
 }
 
-test('README and user guide explain the full input cap and direction-specific model part limits', async () => {
+test('README and user guide explain automatic unlimited-total chunking and adaptive retries', async () => {
   const readme = await read('README.md');
   const guide = await read('guide.html');
-  assert.match(readme, /۶۰ هزار نویسه/);
-  assert.match(readme, /۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی/);
-  assert.match(readme, /the recommended profile accepts up to 60,000 characters/);
-  assert.match(readme, /10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English/);
-  assert.match(guide, /نمایهٔ پیشنهادی حداکثر ۶۰ هزار نویسه/);
-  assert.match(guide, /۱۰ هزار نویسه برای هر بخش انگلیسی به فارسی و ۶ هزار نویسه برای هر بخش فارسی به انگلیسی/);
-  assert.match(guide, /the recommended profile accepts up to 60,000 characters in total/);
-  assert.match(guide, /10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English/);
+  for (const [name, content] of [['README', readme], ['Guide', guide]]) {
+    assert.match(content, /سقف مصنوعی برای کل ورودی وجود ندارد/);
+    assert.match(content, /۱۰ هزار نویسه/);
+    assert.match(content, /۶ هزار نویسه/);
+    assert.match(content, /there is no artificial total-character cap/);
+    assert.match(content, /10,000-character/);
+    assert.match(content, /6,000-character/);
+    assert.match(content, /automatically split smaller and retried/);
+  }
+  assert.match(readme, /بخش‌های پررنگ با کد تشخیص داده/);
+  assert.match(readme, /Bold preservation/);
 });
 
 test('README, About, and Guide document partial-result preservation and restart-based retry in both languages', async () => {
