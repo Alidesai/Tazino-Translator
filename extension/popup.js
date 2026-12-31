@@ -2,7 +2,6 @@
 
 const $ = id => document.getElementById(id);
 
-let maxInputChars = 0;
 const READING_SCALE_KEY = 'tazinoReadingScale';
 const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';
@@ -497,14 +496,10 @@ function setProgress(visible, ratio = 0) {
 
 function updateCharCount() {
   const count = $('source').value.length;
-  $('charCount').textContent = maxInputChars > 0
-    ? `${count.toLocaleString('en-US')} / ${maxInputChars.toLocaleString('en-US')}`
-    : tf('charCountNoLimit', count.toLocaleString('en-US'));
-  $('charCount').classList.toggle('over-limit', maxInputChars > 0 && count > maxInputChars);
-  if (maxInputChars > 0) $('source').maxLength = maxInputChars;
-  else $('source').removeAttribute('maxlength');
+  $('charCount').textContent = tf('charCountNoLimit', count.toLocaleString('en-US'));
+  $('charCount').classList.remove('over-limit');
+  $('source').removeAttribute('maxlength');
 }
-
 function updateDirectionHint() {
   const hint = $('directionHint');
   const text = $('directionHintText');
@@ -644,7 +639,6 @@ async function loadSettings() {
     if (settings?.error) throw new Error(settings.error);
     savedModel = settings.model || '';
     targetLanguage = normalizeTarget(settings.targetLanguage);
-    maxInputChars = Number.isSafeInteger(Number(settings.maxInputChars)) ? Number(settings.maxInputChars) : 60000;
     updateCharCount();
     applyDirection(false);
   } catch (error) {
@@ -818,15 +812,6 @@ async function beginTranslation() {
     updateClearButton();
     return;
   }
-  if (maxInputChars > 0 && text.length > maxInputChars) {
-    $('result').textContent = tf('tooLong', maxInputChars.toLocaleString('en-US'));
-    $('result').className = 'result-content error';
-    $('copy').disabled = true;
-    setResultStatus(t('failed'), 'error');
-    updateClearButton();
-    return;
-  }
-
   const detected = mismatchForDirection(text, targetLanguage);
   if (detected) {
     updateDirectionHint();

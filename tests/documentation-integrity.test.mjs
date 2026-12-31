@@ -181,7 +181,7 @@ test('README, setup page, quick guide and About accurately describe the Windows 
 
 test('release workflow embeds the current bilingual release notes and links to canonical discussions', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  const notes = await read('../release-notes/v1.1.7.md');
+  const notes = await read('../release-notes/v1.1.8.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
   const newline = String.fromCharCode(10);
   const marker = '        default: |' + newline;
@@ -194,7 +194,7 @@ test('release workflow embeds the current bilingual release notes and links to c
     .join(newline)
     .trimEnd();
   assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
-  assert.ok(notes.includes('Tazino 1.1.7 redesigns long-text translation'));
+  assert.ok(notes.includes('Tazino 1.1.8 improves long-text translation continuity'));
   assert.ok(notes.includes("automatically split smaller and retried"));
   assert.ok(/code-managed bold preservation/i.test(notes));
   assert.ok(notes.includes('5 MB rolling history'));

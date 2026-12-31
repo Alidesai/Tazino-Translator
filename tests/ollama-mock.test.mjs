@@ -223,7 +223,7 @@ test('cold model emits the warming state before translation chunks, while a load
 test('settings migration preserves the selected model and resets obsolete capacity values safely', async () => {
   const env = await makeEnvironment({
     initialLocalValues: {
-      settingsVersion: 1,
+      settingsVersion: 3,
       model: 'qwen2.5:3b',
       numCtx: 32768,
       inputLimitMode: 'custom',
@@ -233,7 +233,7 @@ test('settings migration preserves the selected model and resets obsolete capaci
   });
   const settings = await env.context.__tazinoTest.getSettings();
   assert.equal(settings.model, 'qwen2.5:3b');
-  assert.equal(settings.settingsVersion, 3);
+  assert.equal(settings.settingsVersion, 4);
   assert.equal(settings.inputLimitMode, 'recommended');
   assert.equal(settings.maxInputChars, 0);
   assert.equal(settings.maxChunkChars, 10000);
@@ -242,53 +242,25 @@ test('settings migration preserves the selected model and resets obsolete capaci
   assert.equal(Object.hasOwn(env.local.values, 'numCtx'), false);
 });
 
-test('custom capacity settings are validated, persisted, and restored consistently', async () => {
+test('legacy capacity settings are ignored and fixed automatic limits are restored', async () => {
   const env = await makeEnvironment();
   const saved = await env.send({
     type: 'TAZINO_SAVE_SETTINGS',
-    settings: { inputLimitMode: 'custom', maxInputChars: 120000, maxChunkChars: 16000, customNumCtx: 32768, customMaxTokens: 8192 }
+    settings: { inputLimitMode: 'custom', maxInputChars: 60000, maxChunkChars: 40000, customNumCtx: 65536, customMaxTokens: 16384 }
   });
   assert.equal(saved.ok, true);
-  assert.equal(saved.settings.inputLimitMode, 'custom');
-  assert.equal(saved.settings.maxInputChars, 120000);
-  assert.equal(saved.settings.maxChunkChars, 16000);
-  assert.equal(saved.settings.customNumCtx, 32768);
-  assert.equal(saved.settings.customMaxTokens, 8192);
+  assert.equal(saved.settings.inputLimitMode, 'recommended');
+  assert.equal(saved.settings.maxInputChars, 0);
+  assert.equal(saved.settings.maxChunkChars, 10000);
+  assert.equal(saved.settings.customNumCtx, 8192);
+  assert.equal(saved.settings.customMaxTokens, 4096);
   const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
-  assert.equal(loaded.inputLimitMode, 'custom');
   assert.equal(loaded.maxInputChars, 0);
   assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 0);
   assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'fa'), 10000);
   assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'en'), 6000);
-  assert.equal(env.context.__tazinoTest.getNumCtx(loaded), 32768);
-  assert.equal(env.context.__tazinoTest.getMaxOutputTokens(loaded), 8192);
-});
-
-test('zero total-input limit is preserved as no total cap', async () => {
-  const env = await makeEnvironment();
-  const saved = await env.send({
-    type: 'TAZINO_SAVE_SETTINGS',
-    settings: { inputLimitMode: 'custom', maxInputChars: 0, maxChunkChars: 10000, customNumCtx: 8192, customMaxTokens: 4096 }
-  });
-  assert.equal(saved.ok, true);
-  const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
-  assert.equal(loaded.maxInputChars, 0);
-  assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 0);
-});
-
-test('invalid custom capacity values are rejected without overwriting valid saved settings', async () => {
-  const env = await makeEnvironment();
-  const first = await env.send({
-    type: 'TAZINO_SAVE_SETTINGS',
-    settings: { inputLimitMode: 'custom', maxInputChars: 60000, maxChunkChars: 10000, customNumCtx: 8192, customMaxTokens: 4096 }
-  });
-  assert.equal(first.ok, true);
-  const invalid = await env.send({ type: 'TAZINO_SAVE_SETTINGS', settings: { maxChunkChars: 9999 } });
-  assert.equal(invalid.ok, false);
-  assert.match(invalid.error, /per-request text size is not valid/i);
-  const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
-  assert.equal(loaded.maxChunkChars, 10000);
-  assert.equal(loaded.inputLimitMode, 'custom');
+  assert.equal(env.context.__tazinoTest.getNumCtx(loaded), 8192);
+  assert.equal(env.context.__tazinoTest.getMaxOutputTokens(loaded), 4096);
 });
 
 test('saving an alternative model persists and is returned by settings', async () => {

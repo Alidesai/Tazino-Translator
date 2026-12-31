@@ -31,7 +31,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   customMaxTokens: 4096
 });
 
-const SETTINGS_VERSION = 3;
+const SETTINGS_VERSION = 4;
 const HEALTH_TIMEOUT_MS = 7000;
 const NUM_CTX = 8192;
 const CUSTOM_TOTAL_LIMITS = new Set([0, 60000, 120000, 300000, 600000]);
@@ -1391,16 +1391,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       const targetLanguage = normalizeTarget(next.targetLanguage);
       const think = next.think === true;
-      if (incoming.inputLimitMode !== undefined && !['recommended', 'custom'].includes(incoming.inputLimitMode)) throw userError('The text-capacity profile is not valid.');
-      const inputLimitMode = next.inputLimitMode === 'custom' ? 'custom' : 'recommended';
-      const maxInputChars = Number(next.maxInputChars);
-      const maxChunkChars = Number(next.maxChunkChars);
-      const customNumCtx = Number(next.customNumCtx);
-      const customMaxTokens = Number(next.customMaxTokens);
-      if (!CUSTOM_TOTAL_LIMITS.has(maxInputChars)) throw userError('The maximum input size is not valid.');
-      if (!CUSTOM_CHUNK_LIMITS.has(maxChunkChars)) throw userError('The per-request text size is not valid.');
-      if (!CUSTOM_CONTEXT_SIZES.has(customNumCtx)) throw userError('The model context size is not valid.');
-      if (!CUSTOM_OUTPUT_LIMITS.has(customMaxTokens)) throw userError('The model output size is not valid.');
+      // Capacity is automatic and fixed; ignore obsolete controls sent by older popup versions.
+      const inputLimitMode = 'recommended';
+      const maxInputChars = 0;
+      const maxChunkChars = DEFAULT_SETTINGS.maxChunkChars;
+      const customNumCtx = DEFAULT_SETTINGS.customNumCtx;
+      const customMaxTokens = DEFAULT_SETTINGS.customMaxTokens;
       const saved = { endpoint: next.endpoint, model, keepAlive, targetLanguage, think, inputLimitMode, maxInputChars, maxChunkChars, customNumCtx, customMaxTokens };
       await chrome.storage.local.set(saved);
       return { ok: true, settings: saved };
