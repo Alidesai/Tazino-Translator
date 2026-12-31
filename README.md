@@ -39,7 +39,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 - **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام <code>Tazino-Translator-1.0.8.zip</code>.
 - **Firefox:** بستهٔ <code>Tazino-Translator-1.0.8-firefox.zip</code>. بارگذاری از <code>about:debugging</code> موقت است و تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند. برای نصب پایدار، فایل افزونه باید امضای Mozilla داشته باشد؛ امضا می‌تواند برای توزیع غیرعمومی هم صادر شود.
-- **Safari در macOS:** بستهٔ <code>Tazino-Translator-1.0.8-safari-source.zip</code>. برای آزمایش موقت، پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer در Safari اضافه کنید؛ Xcode لازم نیست. ساخت برنامهٔ میزبان و توزیع پایدار مسیر جداگانه‌ای است و به Xcode و امضای مناسب نیاز دارد.
+- **Safari در macOS:** بستهٔ <code>Tazino-Translator-1.0.8-safari-source.zip</code>. در Safari 18.4 و جدیدتر، برای آزمایش موقت پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer اضافه کنید؛ Xcode لازم نیست و Safari پس از ۲۴ ساعت یا خروج از برنامه آن را حذف می‌کند. در Safari 16.4 تا 18.3 باید بسته را با ابزار Safari به پروژهٔ Xcode تبدیل و اجرا کنید. توزیع پایدار نیز به برنامهٔ میزبان و امضای مناسب نیاز دارد.
 
 ### راه‌اندازی با Tazino Setup در Windows
 
@@ -66,7 +66,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 - **Brave:** <code>brave://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
 - **Opera:** <code>opera://extensions</code> ← Developer Mode ← **Load Unpacked Extension** ← انتخاب پوشهٔ افزونه.
 - **Firefox:** <code>about:debugging</code> ← **This Firefox** ← **Load Temporary Add-on** ← انتخاب فایل <code>manifest.json</code> از بستهٔ Firefox. نصب تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند.
-- **Safari در macOS:** Safari → Settings → Developer → **Add Temporary Extension…** و انتخاب پوشه یا ZIP افزونه. اگر برگهٔ Developer دیده نمی‌شود، در Safari → Settings → Advanced گزینهٔ نمایش قابلیت‌های توسعه‌دهندگان وب را فعال کنید. Safari افزونهٔ موقت را پس از ۲۴ ساعت یا با خروج از Safari حذف می‌کند.
+- **Safari در macOS 15.4 و جدیدتر (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…** و انتخاب پوشه یا ZIP افزونه. اگر برگهٔ Developer دیده نمی‌شود، در Safari → Settings → Advanced گزینهٔ نمایش قابلیت‌های توسعه‌دهندگان وب را فعال کنید. Safari افزونهٔ موقت را پس از ۲۴ ساعت یا با خروج از Safari حذف می‌کند. **Safari 16.4 تا 18.3:** بستهٔ Safari را با دستور `xcrun safari-web-extension-packager` به پروژهٔ Xcode تبدیل کنید و برنامه را از Xcode اجرا کنید.
 
 همچنین می‌توانید Ollama را مستقلاً از وب‌سایت رسمی نصب و اجرا کنید و فایل مدل را با ابزارهای خودتان آماده کنید. بخش راهنمای <code>setup.html</code> جزئیات تنظیم <code>OLLAMA_ORIGINS</code> برای هر مرورگر و سیستم‌عامل را توضیح می‌دهد.
 
@@ -151,7 +151,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 - **Chrome, Edge, Brave, and Opera:** Chromium package <code>Tazino-Translator-1.0.8.zip</code>.
 - **Firefox:** <code>Tazino-Translator-1.0.8-firefox.zip</code>. Loading through <code>about:debugging</code> is temporary and lasts until Firefox restarts. A persistent installation needs a Mozilla-signed add-on; it can be signed for unlisted distribution.
-- **Safari on macOS:** <code>Tazino-Translator-1.0.8-safari-source.zip</code>. For temporary testing, add the extracted folder or ZIP directly through Safari's Developer settings; Xcode is not required. Building a containing app for persistent distribution is a separate route that requires Xcode and appropriate signing.
+- **Safari on macOS:** <code>Tazino-Translator-1.0.8-safari-source.zip</code>. On Safari 18.4 or later, add the extracted folder or ZIP directly through Safari's Developer settings for temporary testing; Xcode is not required, and Safari removes it after 24 hours or when you quit. Safari 16.4 through 18.3 needs the Safari package converted to an Xcode project and run from Xcode. Persistent distribution also requires a containing app and appropriate signing.
 
 ### Use Tazino Setup on Windows
 
@@ -178,7 +178,7 @@ Setup is optional. You can load the extension yourself on any supported operatin
 - **Brave:** <code>brave://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
 - **Opera:** <code>opera://extensions</code> → Developer Mode → **Load Unpacked Extension** → select the extension folder.
 - **Firefox:** <code>about:debugging</code> → **This Firefox** → **Load Temporary Add-on** → select <code>manifest.json</code> from the Firefox package. The add-on remains until Firefox restarts.
-- **Safari on macOS:** Safari → Settings → Developer → **Add Temporary Extension…**, then select the extension folder or ZIP. If the Developer tab is missing, enable the web developer features in Safari → Settings → Advanced. Safari removes temporary extensions after 24 hours or when you quit Safari.
+- **Safari on macOS 15.4+ (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…**, then select the extension folder or ZIP. If the Developer tab is missing, enable web developer features in Safari → Settings → Advanced. Safari removes temporary extensions after 24 hours or when you quit Safari. **Safari 16.4–18.3:** convert the Safari package to an Xcode project with `xcrun safari-web-extension-packager` and run the app from Xcode.
 
 You can also install and open Ollama manually from its official website and prepare the model with your own tools. The <code>setup.html</code> guide explains <code>OLLAMA_ORIGINS</code> for each browser and operating system.
 
