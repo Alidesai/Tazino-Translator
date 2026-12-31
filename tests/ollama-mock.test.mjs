@@ -167,7 +167,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -497,14 +497,12 @@ test('history budget skips an oversized older entry and retains later smaller en
 });
 
 test('history normalization reports a failed persistence write instead of silently hiding it', async () => {
-  const env = await makeEnvironment({
-    initialLocalValues: {
-      tazinoHistory: [
-        { id: 'older', text: 'older', target: 'fa', translation: 'قدیمی', ts: 1 },
-        { id: 'newer', text: 'newer', target: 'fa', translation: 'جدید', ts: 2 }
-      ]
-    }
-  });
+  const env = await makeEnvironment();
+  await env.context.__tazinoTest.storageMigrationReady;
+  env.local.values.tazinoHistory = [
+    { id: 'older', text: 'older', target: 'fa', translation: 'قدیمی', ts: 1 },
+    { id: 'newer', text: 'newer', target: 'fa', translation: 'جدید', ts: 2 }
+  ];
   env.local.set = async () => { throw new Error('simulated storage failure'); };
   await assert.rejects(env.context.__tazinoTest.readHistoryRaw(), /Could not normalize persistent translation history/i);
 });
