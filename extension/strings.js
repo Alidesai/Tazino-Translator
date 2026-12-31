@@ -212,6 +212,7 @@
       historySaveFailed: 'Translation completed, but browser storage limits prevented saving it to history.',
       textCapacityTitle: 'Automatic long-text handling',
       textCapacityIntro: 'The recommended values suit most models. These settings are stored only in this browser.',
+      capacityAutoDescription: 'Tazino automatically splits long text into natural segments, adapts to real model limits, and joins only completed translations in order. No manual capacity tuning is required.',
       textCapacityMode: 'Capacity profile',
       capacityRecommended: 'Recommended · suitable for most models',
       capacityCustom: 'Custom',
