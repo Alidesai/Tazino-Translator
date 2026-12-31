@@ -504,8 +504,8 @@ test('long-text chunks receive the previous completed translation as reference c
   );
   const requests = env.calls.filter(call => call.url.endsWith('/api/chat'));
   assert.equal(requests.length, 2);
-  const first = JSON.parse(requests[0].options.body).messages;
-  const second = JSON.parse(requests[1].options.body).messages;
+  const first = requests[0].body.messages;
+  const second = requests[1].body.messages;
   assert.doesNotMatch(first[0].content, /Previous translated context/);
   assert.match(second[0].content, /Previous translated context \(reference only/);
   assert.match(second[0].content, /سلام دنیا/);
