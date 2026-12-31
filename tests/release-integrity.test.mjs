@@ -348,18 +348,20 @@ test('Windows setup prevents closing during active network or model operations',
   assert.match(gui, /if \(busy \|\| connectionCheckInProgress\) return/);
 });
 
-test('release workflow replaces an existing same-version tag only with explicit approval', async () => {
+test('release workflow preserves an existing version tag when replacing public package assets', async () => {
   const workflow = await read('.github/workflows/release.yml');
   assert.match(workflow, /replace_existing_tag:/);
+  assert.match(workflow, /preserving its existing tag/);
   assert.match(workflow, /DISPATCH_REPLACE_EXISTING_TAG/);
   assert.match(workflow, /REPLACE_EXISTING_TAG/);
   assert.match(workflow, /git ls-remote --exit-code origin "refs\/tags\/\$TAG"/);
   assert.match(workflow, /git rev-list -n 1 "\$TAG"/);
   assert.match(workflow, /EXISTING_TAG_COMMIT.*GITHUB_SHA/);
-  assert.match(workflow, /git tag -f "\$TAG" "\$GITHUB_SHA"/);
-  assert.match(workflow, /git push --force origin "refs\/tags\/\$TAG"/);
+  assert.match(workflow, /Keeping existing tag "\$TAG"|Keeping existing tag \$TAG/);
   assert.match(workflow, /gh release upload "\$TAG"[\s\S]*--clobber/);
   assert.match(workflow, /gh release edit "\$TAG" --title[\s\S]*--notes/);
+  assert.doesNotMatch(workflow, /git tag -f "\$TAG" "\$GITHUB_SHA"/);
+  assert.doesNotMatch(workflow, /git push --force origin "refs\/tags\/\$TAG"/);
   assert.doesNotMatch(workflow, /Bump manifest\.json and publish a new version/);
 });
 
