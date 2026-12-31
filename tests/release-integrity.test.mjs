@@ -588,6 +588,7 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.match(gui, /GetTopWindow\(IntPtr\.Zero\)/);
   assert.match(gui, /GetWindow\(window, GW_HWNDNEXT\)/);
   assert.match(gui, /IsWindowVisible\(windowHandle\)/);
+  assert.match(gui, /IsIconic\(windowHandle\)/);
   assert.match(gui, /GetWindowThreadProcessId\(windowHandle, out processId\)/);
   assert.match(gui, /private BrowserOption FindRunningBrowserOption\(\)/);
   assert.match(gui, /private BrowserOption FindDefaultBrowserOption\(\)/);
