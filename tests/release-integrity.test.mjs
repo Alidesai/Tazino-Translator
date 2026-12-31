@@ -296,7 +296,11 @@ test('popup and settings localization keys exist in both languages', async () =>
 test('release workflow packages the checked-out main branch through manual dispatch', async () => {
   const workflow = await read('.github/workflows/release.yml');
   assert.match(workflow, /^on:\n  workflow_dispatch:/m);
-  assert.doesNotMatch(workflow, /^  push:/m);
+  assert.match(workflow, /^  push:\n    branches:\n      - main/m);
+  assert.match(workflow, /PUSH_TRIGGER_PUBLISH_RELEASE/);
+  assert.match(workflow, /PUSH_RELEASE_NOTES/);
+  assert.equal((workflow.match(/github\\.event\\.head_commit\\.message == 'Publish v1\\.1\\.0'/g) || []).length, 3,
+    'The temporary push bridge must be guarded at both jobs and the publish switch by one exact release commit message.');
   assert.match(workflow, /DISPATCH_PUBLISH_RELEASE/);
   assert.match(workflow, /PUBLISH_RELEASE=/);
   assert.match(workflow, /release_notes_b64/);
