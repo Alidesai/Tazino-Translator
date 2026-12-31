@@ -340,6 +340,8 @@ test('both privacy pages list only data the current extension actually stores', 
     assert.doesNotMatch(privacy, /Setup acknowledgement|تأیید راه‌اندازی|tazinoSetupAccepted/i);
     assert.match(privacy, /90 days|۹۰ روز/);
     assert.match(privacy, /80%|۸۰٪/);
+    assert.match(privacy, /December 31, 2026|۳۱ دسامبر ۲۰۲۶/);
+    assert.match(privacy, /Clear History|پاکش کنید|پاک‌کردن تاریخچه/);
     }
   assert.doesNotMatch(await read('pages.css'), /setup-consent-/);
 });
