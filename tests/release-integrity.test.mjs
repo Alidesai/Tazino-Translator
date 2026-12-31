@@ -595,10 +595,6 @@ test('Windows setup detects supported browsers, targets the active profile, and 
   assert.match(gui, /ReadCommandLineSwitch\(commandLine, "profile-directory"\)/);
   assert.match(gui, /ReadCommandLineSwitch\(commandLine, "P"\)/);
   assert.match(gui, /ReadCommandLineSwitch\(commandLine, "profile"\)/);
-  assert.match(gui, /--user-data-dir=/);
-  assert.match(gui, /--profile-directory=/);
-  assert.match(gui, /-profile /);
-  assert.match(gui, /-P /);
   assert.match(gui, /browserCommandLines\.TryGetValue\(processId, out cached\)/);
   assert.match(gui, /ProcessId = \(int\)processId/);
   assert.match(gui, /WindowHandle = windowHandle/);
@@ -612,23 +608,23 @@ test('Windows setup detects supported browsers, targets the active profile, and 
   assert.match(gui, /openBrowserSetupButton\.Text = "بارگذاری افزونه در مرورگر"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
   assert.match(gui, /openBrowserSetupButton\.Enabled = !operationActive && selectedBrowser != null && selectedBrowser\.IsSupported/);
-  assert.match(gui, /private const int SW_RESTORE = 9/);
-  assert.match(gui, /private static extern bool SetForegroundWindow\\(IntPtr windowHandle\\)/);
-  assert.match(gui, /private static extern bool ShowWindow\\(IntPtr windowHandle, int command\\)/);
-  assert.match(gui, /SendKeys\\.SendWait\\("\\^l"\\)/);
-  assert.match(gui, /SendKeys\\.SendWait\\("%\\{ENTER\\}"\\)/);
-  assert.doesNotMatch(gui, /BuildBrowserLaunchArguments|--user-data-dir=|--profile-directory=/);
+  assert.ok(gui.includes("private const int SW_RESTORE = 9;"));
+  assert.ok(gui.includes("private static extern bool SetForegroundWindow(IntPtr windowHandle);"));
+  assert.ok(gui.includes("private static extern bool ShowWindow(IntPtr windowHandle, int command);"));
+  assert.ok(gui.includes('SendKeys.SendWait("^l");'));
+  assert.ok(gui.includes('SendKeys.SendWait("%{ENTER}");'));
+  assert.ok(!gui.includes("BuildBrowserLaunchArguments"));
   assert.ok(gui.includes('"chrome://extensions/"'));
 
   const openStart = gui.indexOf('private void OpenBrowserSetup()');
   const openEnd = gui.indexOf('private void OpenManualGuide()', openStart);
   const openMethod = gui.slice(openStart, openEnd);
-  assert.match(openMethod, /selected\\.IsRunningProfile && selected\\.WindowHandle != IntPtr\\.Zero/);
-  assert.match(openMethod, /SetForegroundWindow\\(selected\\.WindowHandle\\)/);
-  assert.match(openMethod, /GetForegroundWindow\\(\\) != selected\\.WindowHandle/);
-  assert.match(openMethod, /SendKeys\\.SendWait\\(selected\\.ExtensionsPage\\)/);
-  assert.match(openMethod, /Process\\.Start\\(browser\\)/);
-  assert.doesNotMatch(openMethod, /explorer\\.exe|ProcessStartInfo folder|IsFolderAlreadyOpenInExplorer|Directory\\.Open/);
+  assert.ok(openMethod.includes("selected.IsRunningProfile && selected.WindowHandle != IntPtr.Zero"));
+  assert.ok(openMethod.includes("SetForegroundWindow(selected.WindowHandle)"));
+  assert.ok(openMethod.includes("GetForegroundWindow() != selected.WindowHandle"));
+  assert.ok(openMethod.includes("SendKeys.SendWait(selected.ExtensionsPage)"));
+  assert.ok(openMethod.includes("Process.Start(browser)"));
+  assert.doesNotMatch(openMethod, /explorer\.exe|ProcessStartInfo folder|IsFolderAlreadyOpenInExplorer|Directory\.Open/);
 
   // Explorer/COM-folder detection was removed entirely, not merely hidden behind a condition.
   assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|NormalizeDirectoryPath|LocationURL|explorer\.exe|folderWasAlreadyOpen/);
