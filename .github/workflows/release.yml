@@ -25,7 +25,7 @@ on:
           - دستیار Windows مرورگر پیش‌فرض یا در حال اجرای Chromium/Firefox را شناسایی می‌کند، صفحهٔ بارگذاری و پوشه یا فایل مناسب افزونه را باز می‌کند و مراحل لازم را توضیح می‌دهد. نصب افزونه همچنان با تأیید کاربر انجام می‌شود.
           - هر بخش مستقل است؛ مدل رسمی با SHA-256 تأیید می‌شود و روش نصب کاملاً دستی هم حفظ شده است.
 
-          **نکات نصب:** بارگذاری Firefox موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. Safari امکان بارگذاری موقت پوشه یا ZIP را بدون Xcode دارد؛ ساخت برنامهٔ میزبان و توزیع دائمی به Xcode و امضای مناسب نیاز دارد. Tazino Setup.exe برای Windows است و مرورگرهای Chromium و Firefox را راهنمایی می‌کند.
+          **نکات نصب:** بارگذاری Firefox موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. Safari 18.4+ امکان بارگذاری موقت پوشه یا ZIP را بدون Xcode دارد؛ در Safari 16.4 تا 18.3 باید از مسیر Xcode استفاده شود. توزیع پایدار Safari به برنامهٔ میزبان و امضای مناسب نیاز دارد. Tazino Setup.exe برای Windows است و مرورگرهای Chromium و Firefox را راهنمایی می‌کند.
 
           ## English
           - English–Persian translation runs through local Ollama.
@@ -36,7 +36,7 @@ on:
           - The Windows assistant detects the default or running Chromium/Firefox browser, opens the appropriate extension page and package folder or manifest file, and guides the user through the remaining manual load confirmation.
           - Each setup step can be run independently; the official model is SHA-256 verified, and fully manual installation remains available.
 
-          **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari supports temporary folder or ZIP loading without Xcode; a host app and appropriate signing are needed for permanent distribution. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
+          **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari 18.4+ supports temporary folder or ZIP loading without Xcode; Safari 16.4–18.3 needs the Xcode route. Permanent Safari distribution needs a containing app and appropriate signing. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
         type: string
 permissions:
   contents: write
