@@ -538,6 +538,7 @@ internal sealed class SetupForm : Form
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+
         AddDetectedBrowser("Google Chrome", "chrome.exe", "chrome://extensions",
             JoinPath(local, "Google", "Chrome", "Application", "chrome.exe"),
             JoinPath(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
@@ -557,9 +558,95 @@ internal sealed class SetupForm : Form
             JoinPath(programFiles, "Opera", "opera.exe"),
             JoinPath(programFilesX86, "Opera", "launcher.exe"),
             JoinPath(programFilesX86, "Opera", "opera.exe"));
+        AddDetectedBrowser("Mozilla Firefox", "firefox.exe", "about:debugging#/runtime/this-firefox",
+            new string[] {
+                JoinPath(local, "Programs", "Mozilla Firefox", "firefox.exe"),
+                JoinPath(programFiles, "Mozilla Firefox", "firefox.exe"),
+                JoinPath(programFilesX86, "Mozilla Firefox", "firefox.exe")
+            }, true);
+
         browserSelector.Items.Clear();
         foreach (BrowserOption option in detectedBrowsers) browserSelector.Items.Add(option);
-        if (browserSelector.Items.Count > 0) browserSelector.SelectedIndex = 0;
+        if (detectedBrowsers.Count == 0)
+        {
+            browserSelectionReason = "";
+            return;
+        }
+
+        BrowserOption preferred = FindDefaultBrowserOption();
+        if (preferred != null)
+            browserSelectionReason = "مرورگر پیش‌فرض Windows شناسایی شد.";
+        else
+        {
+            preferred = FindRunningBrowserOption();
+            browserSelectionReason = preferred != null
+                ? "مرورگر باز و در حال استفاده پیدا شد."
+                : "اولین مرورگر نصب‌شده برای انتخاب اولیه انتخاب شد.";
+        }
+        if (preferred == null) preferred = detectedBrowsers[0];
+        browserSelector.SelectedIndex = detectedBrowsers.FindIndex(item =>
+            String.Equals(item.ExecutablePath, preferred.ExecutablePath, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private BrowserOption FindDefaultBrowserOption()
+    {
+        string progId = "";
+        string[] paths = new string[]
+        {
+            @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice",
+            @"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice"
+        };
+        foreach (string keyPath in paths)
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(keyPath))
+                {
+                    if (key == null) continue;
+                    progId = Convert.ToString(key.GetValue("ProgId")) ?? "";
+                    if (!String.IsNullOrWhiteSpace(progId)) break;
+                }
+            }
+            catch { }
+        }
+        if (String.IsNullOrWhiteSpace(progId)) return null;
+        string token = progId.ToLowerInvariant();
+        string browserName = token.Contains("firefox") ? "Mozilla Firefox"
+            : token.Contains("msedge") || token.Contains("edge") ? "Microsoft Edge"
+            : token.Contains("brave") ? "Brave"
+            : token.Contains("opera") ? "Opera"
+            : token.Contains("chrome") ? "Google Chrome"
+            : null;
+        return browserName == null ? null : detectedBrowsers.FirstOrDefault(item =>
+            String.Equals(item.Name, browserName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private BrowserOption FindRunningBrowserOption()
+    {
+        BrowserOption best = null;
+        DateTime newestStart = DateTime.MinValue;
+        foreach (BrowserOption option in detectedBrowsers)
+        {
+            string processName = option.IsFirefox ? "firefox" : Path.GetFileNameWithoutExtension(option.ExecutablePath);
+            if (String.Equals(processName, "launcher", StringComparison.OrdinalIgnoreCase))
+                processName = "opera";
+            foreach (Process process in Process.GetProcessesByName(processName))
+            {
+                try
+                {
+                    if (process.MainWindowHandle == IntPtr.Zero) continue;
+                    DateTime started = process.StartTime;
+                    if (started > newestStart)
+                    {
+                        newestStart = started;
+                        best = option;
+                    }
+                }
+                catch { }
+                finally { process.Dispose(); }
+            }
+        }
+        return best;
     }
 
     private static string JoinPath(string root, params string[] parts)
@@ -572,6 +659,11 @@ internal sealed class SetupForm : Form
 
     private void AddDetectedBrowser(string name, string executableName, string page, params string[] candidates)
     {
+        AddDetectedBrowser(name, executableName, page, candidates, false);
+    }
+
+    private void AddDetectedBrowser(string name, string executableName, string page, string[] candidates, bool isFirefox)
+    {
         string path = ReadAppPath(executableName);
         if (String.IsNullOrEmpty(path) || !File.Exists(path))
             path = candidates.FirstOrDefault(candidate => !String.IsNullOrEmpty(candidate) && File.Exists(candidate));
@@ -582,6 +674,7 @@ internal sealed class SetupForm : Form
             option.Name = name;
             option.ExecutablePath = path;
             option.ExtensionsPage = page;
+            option.IsFirefox = isFirefox;
             detectedBrowsers.Add(option);
         }
     }
@@ -621,7 +714,7 @@ internal sealed class SetupForm : Form
     {
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = "فایل اجرایی مرورگر Chromium را انتخاب کنید";
+            picker.Title = "فایل اجرایی مرورگر Chrome، Edge، Brave، Opera یا Firefox را انتخاب کنید";
             picker.Filter = "Windows applications (*.exe)|*.exe";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
@@ -643,8 +736,16 @@ internal sealed class SetupForm : Form
             string browserName = "مرورگر Chromium سفارشی";
             string extensionsPage = "chrome://extensions";
             bool knownChromium = false;
+            bool isFirefox = false;
 
-            if (identity.Contains("microsoft edge") || fileName == "msedge.exe")
+            if (identity.Contains("mozilla firefox") || identity.Contains("firefox") || fileName == "firefox.exe")
+            {
+                browserName = "Mozilla Firefox (مسیر انتخاب‌شده)";
+                extensionsPage = "about:debugging#/runtime/this-firefox";
+                isFirefox = true;
+                knownChromium = true;
+            }
+            else if (identity.Contains("microsoft edge") || fileName == "msedge.exe")
             {
                 browserName = "Microsoft Edge (مسیر انتخاب‌شده)";
                 extensionsPage = "edge://extensions";
@@ -688,6 +789,7 @@ internal sealed class SetupForm : Form
             option.Name = browserName;
             option.ExecutablePath = path;
             option.ExtensionsPage = extensionsPage;
+            option.IsFirefox = isFirefox;
 
             int existing = detectedBrowsers.FindIndex(item =>
                 String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase));
@@ -700,7 +802,8 @@ internal sealed class SetupForm : Form
                 browserSelector.SelectedIndex = browserSelector.Items.Count - 1;
             }
 
-            SetStatus("مسیر مرورگر انتخاب شد. برای بازکردن صفحهٔ افزونه‌ها، دکمهٔ همان مرحله را بزنید.");
+            browserSelectionReason = "مسیر مرورگر را خودتان انتخاب کردید.";
+            SetStatus("مسیر مرورگر انتخاب شد. صفحهٔ مخصوص همان مرورگر و فایل مناسب افزونه با دکمهٔ بازکردن آماده می‌شود.");
             UpdateBrowserStatus();
         }
     }
