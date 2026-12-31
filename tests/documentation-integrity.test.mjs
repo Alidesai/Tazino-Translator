@@ -55,6 +55,8 @@ test('the published default model, browser minimum, and local endpoint claims ma
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(manifest.description, /Hy-MT3 1\.8B model by default/);
   assert.match(readme, /Chrome 119/);
+  assert.match(readme, /Vivaldi/);
+  assert.match(setup, /vivaldi:\/\/extensions/);
   assert.match(readme, /Hy-MT3-1\.8B-Q8_0/);
   assert.match(readme, /http:\/\/127\.0\.0\.1:11434/);
   assert.ok(background.includes("!['127.0.0.1', 'localhost'].includes(parsed.hostname)"));
