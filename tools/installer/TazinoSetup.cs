@@ -68,6 +68,8 @@ internal sealed class SetupForm : Form
     private readonly Label modelDetail = new Label();
     private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
     private string browserSelectionReason = "";
+    private string lastOpenedBrowserPath = "";
+    private string lastOpenedExtensionDirectory = "";
     private CancellationTokenSource operationCancellation;
     private Button refreshModelButton;
     private bool busy;
@@ -548,7 +550,6 @@ internal sealed class SetupForm : Form
         catch (Exception ex)
         {
             modelInstalled = false;
-            bool originOk = IsExtensionOriginConfigured();
             UpdateOriginIndicator();
             if (apiResponded)
             {
@@ -878,6 +879,8 @@ internal sealed class SetupForm : Form
                 : QuoteArgument(extensionDirectory);
             folder.UseShellExecute = true;
             Process.Start(folder);
+            lastOpenedBrowserPath = selected.ExecutablePath;
+            lastOpenedExtensionDirectory = extensionDirectory;
 
             if (selected.IsFirefox)
             {
@@ -1206,7 +1209,9 @@ internal sealed class SetupForm : Form
                 "تأیید دریافت مدل", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (download != DialogResult.Yes)
             {
-                SetStatus("دانلود مدل رد شد؛ می‌توانید بعداً فقط همین مرحله را اجرا کنید.");
+                SetStatus(originWasAdded
+                    ? "دانلود مدل رد شد؛ مجوز Chromium ثبت شده است. برای اعمال آن Ollama را کاملاً ببندید و دوباره باز کنید؛ نصب مدل را بعداً می‌توانید جداگانه انجام دهید."
+                    : "دانلود مدل رد شد؛ می‌توانید بعداً فقط همین مرحله را اجرا کنید.");
                 return;
             }
             await DownloadAndInstallAsync();
@@ -1214,7 +1219,11 @@ internal sealed class SetupForm : Form
 
         if (modelInstalled)
         {
-            OpenBrowserSetup();
+            bool browserPageAlreadyPrepared = selectedBrowser != null &&
+                String.Equals(lastOpenedBrowserPath, selectedBrowser.ExecutablePath, StringComparison.OrdinalIgnoreCase) &&
+                Directory.Exists(lastOpenedExtensionDirectory) &&
+                IsValidExtensionDirectory(lastOpenedExtensionDirectory, selectedBrowser.IsFirefox);
+            if (!browserPageAlreadyPrepared) OpenBrowserSetup();
             if (firefoxNeedsManualOrigin)
                 SetStatus("Ollama و مدل آماده‌اند. افزونه را در Firefox بارگذاری کنید و مبدأ moz-extension را از صفحهٔ راه‌اندازی کپی و طبق راهنما ثبت کنید.");
             else
