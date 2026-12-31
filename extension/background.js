@@ -641,7 +641,7 @@ function areBoldMarkersBalanced(text) {
 }
 
 function getBoldMarkerSequence(text) {
-  return Array.from(String(text || '').matchAll(/⟦\\/?TZB\\d+⟧/g), match => match[0]);
+  return Array.from(String(text || '').matchAll(/⟦\/?TZB\d+⟧/g), match => match[0]);
 }
 
 function areBoldMarkersPreserved(sourceParts, translatedText) {
