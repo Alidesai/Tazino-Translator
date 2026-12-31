@@ -218,7 +218,7 @@ function onCapacityChange() {
   return capacitySaveQueue;
 }
 
-function setConnection(state, title, detail)
+function setConnection(state, title, detail) {
   $('connectionDot').className = `connection-dot ${state}`.trim();
   $('connectionTitle').textContent = title;
   $('connectionDetail').textContent = detail;

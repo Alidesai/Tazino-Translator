@@ -26,8 +26,8 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
   assert.ok(continuity.persian_source.length > 6000, 'Persian source must exceed the production Persian-to-English part limit.');
   for (const term of ['Leila Farzan','Cedar Observatory','Northstar','Aster-4','ST-']) assert.ok(continuity.english_source.includes(term));
   for (const term of ['لیلا فرزان','رصدخانهٔ سدر','نورث‌استار','Aster-4','ST-']) assert.ok(continuity.persian_source.includes(term));
-  assert.match(continuity.english_source,/P-\\d{3}/);
-  assert.match(continuity.persian_source,/P-\\d{3}/);
+  assert.match(continuity.english_source,/P-\d{3}/);
+  assert.match(continuity.persian_source,/P-\d{3}/);
 });
 
 test('benchmark reuses Tazino production prompt selection',()=>{

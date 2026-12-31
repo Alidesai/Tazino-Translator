@@ -12,12 +12,12 @@ test('README and user guide explain the full input cap and direction-specific mo
   const guide = await read('guide.html');
   assert.match(readme, /۶۰ هزار نویسه/);
   assert.match(readme, /۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی/);
-  assert.match(readme, /up to 60,000 characters/);
-  assert.match(readme, /10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English/);
-  assert.match(guide, /هر ورودی حداکثر ۶۰ هزار نویسه/);
-  assert.match(guide, /۱۰ هزار نویسه در ترجمهٔ انگلیسی به فارسی و ۶ هزار نویسه در ترجمهٔ فارسی به انگلیسی/);
-  assert.match(guide, /full input can contain up to 60,000 characters/);
-  assert.match(guide, /10,000 characters for English-to-Persian and 6,000 for Persian-to-English/);
+  assert.match(readme, /the recommended profile accepts up to 60,000 characters/);
+  assert.match(readme, /10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English/);
+  assert.match(guide, /نمایهٔ پیشنهادی حداکثر ۶۰ هزار نویسه/);
+  assert.match(guide, /۱۰ هزار نویسه برای هر بخش انگلیسی به فارسی و ۶ هزار نویسه برای هر بخش فارسی به انگلیسی/);
+  assert.match(guide, /the recommended profile accepts up to 60,000 characters in total/);
+  assert.match(guide, /10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English/);
 });
 
 test('README, About, and Guide document partial-result preservation and restart-based retry in both languages', async () => {
