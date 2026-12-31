@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 
-let maxInputChars = 60000;
+let maxInputChars = 0;
 const READING_SCALE_KEY = 'tazinoReadingScale';
 const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';

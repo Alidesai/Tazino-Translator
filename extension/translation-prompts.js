@@ -29,9 +29,9 @@
   function buildTranslationMessages(model, target, sourceText) {
     const language = target === 'en' ? 'en' : 'fa';
     const source = String(sourceText ?? '');
-    const markerInstruction = hasBoldMarkers(source) ? '\\n\\n' + BOLD_MARKER_INSTRUCTION : '';
+    const markerInstruction = hasBoldMarkers(source) ? '\n\n' + BOLD_MARKER_INSTRUCTION : '';
     if (/^hy-mt/i.test(String(model || '').trim())) {
-      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}${markerInstruction}\\n\\n${source}` }];
+      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}${markerInstruction}\n\n${source}` }];
     }
     return [
       { role: 'system', content: SYSTEM_PROMPTS[language] + markerInstruction },
