@@ -569,6 +569,10 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /private void UpdateOriginIndicator\(\)/);
   assert.match(gui, /modelInstalled \? "مدل ثبت شده است" : "مدل نصب نیست"/);
+  assert.match(gui, /private bool modelStatusKnown/);
+  assert.match(gui, /ollamaOnline && modelStatusKnown && !modelInstalled/);
+  assert.match(gui, /if \(ollamaOnline && !modelStatusKnown\)/);
+  assert.match(gui, /فهرست مدل‌های Ollama در قالب مورد انتظار دریافت نشد/);
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
