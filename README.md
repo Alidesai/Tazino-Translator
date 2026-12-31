@@ -115,6 +115,8 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 # English
 
+**Main branch source version: 1.0.9.** The Releases page shows the latest public release; this source version is not available there until it is published separately.
+
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
 Tazino is a cross-browser extension for translating English and Persian in Chromium-based browsers, Firefox, and Safari on macOS. Translate selected webpage text in place, or type and paste text into the popup. It is designed for everyday reading, long passages, novels, text stories, and conversations with bots that do not support Persian well.
