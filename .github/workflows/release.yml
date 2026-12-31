@@ -147,7 +147,8 @@ jobs:
         run: |
           set -Eeuo pipefail
           STAGE="$RUNNER_TEMP/tazino-package"
-          PACKAGE="$STAGE/Tazino-Translator-$VERSION"
+          PACKAGE_NAME="Tazino-Translator-$VERSION"
+          PACKAGE="$STAGE/$PACKAGE_NAME"
           mkdir -p "$PACKAGE"
 
           while IFS= read -r path || [[ -n "$path" ]]; do
@@ -181,16 +182,21 @@ jobs:
           unzip -t "$SAFARI_ZIP"
 
           ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION.zip"
-          (cd "$PACKAGE" && zip -qr "$ZIP" *)
+          (cd "$STAGE" && zip -qr "$ZIP" "$PACKAGE_NAME")
           unzip -t "$ZIP"
 
-          if unzip -Z1 "$ZIP" | grep -E '(^|/)(\.github|tests|benchmarks|scripts|tools)(/|$)|(^|/)(README|PRIVACY)\.md$|(^|/)release-files\.txt$'; then
+          if unzip -Z1 "$ZIP" | grep -Ev "^$PACKAGE_NAME(/|$)"; then
+            echo "The release ZIP must contain only the single project folder: $PACKAGE_NAME" >&2
+            exit 1
+          fi
+
+          if unzip -Z1 "$ZIP" | grep -E "^$PACKAGE_NAME/(\\.github|tests|benchmarks|scripts|tools)(/|$)|^$PACKAGE_NAME/(README|PRIVACY)\\.md$|^$PACKAGE_NAME/release-files\\.txt$"; then
             echo "Development or repository-only files entered the release ZIP." >&2
             exit 1
           fi
 
           for required in "manifest.json" "Tazino Setup.exe" "popup.html" "background.js" "background-worker.js" "privacy.html" "LICENSE" "NOTICE"; do
-            unzip -Z1 "$ZIP" | grep -Fxq "$required" || { echo "Required package entry is missing: $required" >&2; exit 1; }
+            unzip -Z1 "$ZIP" | grep -Fxq "$PACKAGE_NAME/$required" || { echo "Required package entry is missing: $PACKAGE_NAME/$required" >&2; exit 1; }
           done
 
           cd dist
