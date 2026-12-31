@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   build-windows-setup:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish v1.1.0' }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -76,7 +76,7 @@ jobs:
           retention-days: 1
 
   package:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish v1.1.0' }}
     name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest
@@ -108,7 +108,7 @@ jobs:
           DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
           DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
-          PUSH_TRIGGER_PUBLISH_RELEASE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'chore(release): publish v1.1.0' }}
+          PUSH_TRIGGER_PUBLISH_RELEASE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Publish v1.1.0' }}
           PUSH_RELEASE_NOTES: |
             ## فارسی
             - ترجمهٔ انگلیسی و فارسی با مدل محلی Ollama انجام می‌شود.
