@@ -33,7 +33,7 @@ on:
           ### تغییرات اصلی
           
           - **ترجمهٔ تطبیقی متن‌های بلند:** سقف مصنوعی ۶۰٬۰۰۰ نویسه برای کل ورودی حذف شد. متن با مرزهای طبیعی پاراگراف، جمله و واژه به بخش‌های اولیهٔ ۱۰٬۰۰۰ نویسه‌ای برای انگلیسی به فارسی و ۶٬۰۰۰ نویسه‌ای برای فارسی به انگلیسی تقسیم می‌شود.
-          - **ادامهٔ خودکار پس از محدودیت مدل:** اگر مدل به سقف خروجی یا پنجرهٔ بافت برسد، بخش مربوط کوچک‌تر و دوباره ترجمه می‌شود. خروجی هر بخش تا زمان تأیید کامل‌شدن موقت می‌ماند؛ متن ناقص یا تکراری وارد نتیجهٔ نهایی نمی‌شود.
+          - **ادامهٔ خودکار پس از محدودیت مدل:** اگر مدل به سقف خروجی یا پنجرهٔ بافت برسد، بخش مربوط کوچک‌تر و دوباره ترجمه می‌شود. خروجی هر بخش تا زمان تأیید کامل‌شدن موقت می‌ماند؛ متن ناقص یا تکراری وارد نتیجهٔ نهایی نمی‌شود. دنبالهٔ کوتاهی از ترجمهٔ کامل بخش قبلی فقط برای حفظ پیوستگی اصطلاحات به‌عنوان زمینه استفاده می‌شود و دوباره به خروجی اضافه نمی‌شود.
           - **حفظ پررنگ‌بودن با کد:** تازینو قسمت‌های پررنگ متن انتخاب‌شده از صفحه را تشخیص می‌دهد، نشانگرهای داخلی را هنگام ترجمه اعتبارسنجی می‌کند و قالب‌بندی را به‌صورت امن روی خروجی اعمال می‌کند. مدل HTML تولید نمی‌کند.
           - **حفظ متن اصلی:** تقسیم متن دیگر فاصله‌ها و شکست خطوط ابتدا و انتهای ورودی را بی‌دلیل حذف نمی‌کند.
           - **تاریخچهٔ ۵ مگابایتی:** تاریخچه محدودیت زمانی ندارد. وقتی فضای لازم برای ترجمهٔ تازه کم شود، قدیمی‌ترین رکوردها حذف می‌شوند تا ترجمهٔ جدید ذخیره شود. خطای واقعی ذخیره‌سازی نیز به کاربر اعلام می‌شود.
@@ -51,7 +51,7 @@ on:
           ### What's changed
           
           - **Adaptive long-text translation:** the artificial 60,000-character total input cap is removed. Text is split at natural paragraph, sentence, and word boundaries into initial 10,000-character English-to-Persian or 6,000-character Persian-to-English parts.
-          - **Automatic recovery from model limits:** when a model reaches its output or context limit, the affected part is automatically split smaller and retried. Each part stays buffered until completion is confirmed, preventing truncated or duplicated text from entering the final result.
+          - **Automatic recovery from model limits:** when a model reaches its output or context limit, the affected part is automatically split smaller and retried. Each part stays buffered until completion is confirmed, A short tail of the previous completed translation is included as reference context for terminology continuity, never repeated in the output. Truncated or duplicated text is never accepted into the final result.
           - **Code-managed bold preservation:** Tazino detects bold spans in selected webpage text, validates internal markers during translation, and safely reapplies emphasis to the translated result. The model is not asked to generate HTML.
           - **Exact source handling:** chunking no longer discards leading or trailing whitespace and line breaks.
           - **5 MB rolling history:** history has no age-based expiry. When space is needed for a new translation, the oldest entries are removed first. Actual storage failures are surfaced instead of being silently ignored.
