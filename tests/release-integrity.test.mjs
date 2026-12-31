@@ -295,6 +295,18 @@ test('popup and settings localization keys exist in both languages', async () =>
   }
 });
 
+test('current release notes match the manifest and document the reliability changes', async () => {
+  const manifest = JSON.parse(await read('manifest.json'));
+  const notes = await read('release-notes/v' + manifest.version + '.md');
+  assert.match(notes, new RegExp('Tazino ' + manifest.version.replace(/\\./g, '\\\\.') ));
+  assert.match(notes, /اعتبارسنجی قالب‌بندی پیش از نمایش/);
+  assert.match(notes, /تلاش مجدد ایزوله/);
+  assert.match(notes, /حذف منظم تاریخچه/);
+  assert.match(notes, /Formatting validation before display/);
+  assert.match(notes, /Isolated adaptive retries/);
+  assert.match(notes, /Consistent history eviction/);
+});
+
 test('release workflow packages the checked-out main branch through manual dispatch', async () => {
   const workflow = await read('.github/workflows/release.yml');
   assert.match(workflow, /^on:\n  push:\n/m);

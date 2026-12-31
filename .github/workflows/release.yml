@@ -1,7 +1,6 @@
 # The versioned package is built and published from the exact main commit.
 name: Build and publish Tazino
 # A manifest version change on main deliberately creates the matching public release.
-# A manifest version change on main deliberately creates the matching public release.
 on:
   push:
     branches:
@@ -27,39 +26,44 @@ on:
         description: Public release notes
         required: false
         default: |
-          # تازینو 1.1.8 | پیوستگی بهتر در ترجمهٔ بلند و تنظیمات خودکار پایدار
+          # تازینو 1.1.9 | اعتبارسنجی دقیق‌تر ترجمه و نگهداری مطمئن‌تر تاریخچه
           
           ## فارسی
           
-          تازینو 1.1.8 اصلاحات تکمیلی موتور ترجمهٔ بلند را منتشر می‌کند. این نسخه زمینهٔ ترجمه را بین بخش‌های متوالی بهتر مدیریت می‌کند، نشانگرهای قالب‌بندی را از متن مرجع جدا نگه می‌دارد و تنظیمات قدیمی ظرفیت را به حالت خودکار و بدون سقف کل ورودی مهاجرت می‌دهد.
+          تازینو 1.1.9 روی قابل‌اعتمادتر شدن ترجمه‌های چندبخشی تمرکز دارد. این نسخه پیش از نمایش هر بخش، سلامت نشانگرهای قالب‌بندی را بررسی می‌کند، تلاش‌های مجدد تطبیقی را از نظر زمینهٔ ترجمه ایزوله نگه می‌دارد و ترتیب حذف قدیمی‌ترین موارد تاریخچه را دقیق‌تر می‌کند.
           
           ### تغییرات اصلی
           
-          - **پیوستگی بهتر بین بخش‌ها:** دنبالهٔ کوتاهی از ترجمهٔ کامل بخش قبلی فقط برای حفظ اصطلاحات و ارجاع‌ها به درخواست بعدی اضافه می‌شود؛ این متن مرجع هرگز دوباره وارد خروجی نهایی نمی‌شود.
-          - **جداسازی نشانگرهای قالب‌بندی:** نشانگرهای داخلی پررنگ‌بودن وارد زمینهٔ مرجع بخش بعدی نمی‌شوند و خطر نشت یا جابه‌جایی قالب‌بندی کاهش می‌یابد.
-          - **حفظ بهتر شکست خطوط:** زمینهٔ ترجمه با شکست خطوط واقعی ساخته می‌شود تا مرز جمله‌ها و پاراگراف‌ها به‌اشتباه به هم نچسبند.
-          - **حذف محدودیت‌های قدیمی:** تنظیمات ذخیره‌شدهٔ نسخه‌های قبلی برای سقف کل ورودی، اندازهٔ بخش، Context و خروجی به نمایهٔ خودکار بازنشانی می‌شوند. پنجرهٔ افزونه نیز دیگر مقدار قدیمی ۶۰٬۰۰۰ نویسه را نمی‌خواند یا روی کادر ورودی اعمال نمی‌کند.
-          - **حفظ رفتار نسخهٔ قبل:** تقسیم تطبیقی متن بلند، تلاش مجدد بخش‌های ناقص، حفظ پررنگ‌بودن با کد و تاریخچهٔ چرخشی ۵ مگابایتی همچنان برقرار هستند.
+          - **اعتبارسنجی قالب‌بندی پیش از نمایش:** نشانگرهای پررنگ‌بودن هر بخش از نظر تعداد، شناسه و ترتیب بررسی می‌شوند. اگر مدل آن‌ها را حذف یا جابه‌جا کند، بخش نامعتبر وارد خروجی قابل‌مشاهده نمی‌شود.
+          - **تلاش مجدد ایزوله برای متن بلند:** اگر یکی از زیر‌بخش‌های یک تلاش تطبیقی شکست بخورد، ترجمه‌های موفق همان تلاش ناموفق به زمینهٔ تلاش بعدی نشت نمی‌کنند. زمینه فقط پس از موفقیت همهٔ زیر‌بخش‌ها ثبت می‌شود.
+          - **حذف منظم تاریخچه:** با پرشدن بودجهٔ ۵ مگابایتی، از اولین رکوردی که دیگر جا نمی‌شود به بعد، رکوردهای قدیمی‌تر نیز حذف می‌شوند؛ در نتیجه ترتیب جدیدترین تا قدیمی‌ترین حفظ می‌شود. همین قاعده در مهاجرت تاریخچه هم اعمال می‌شود.
+          - **بنچمارک نزدیک‌تر به رفتار واقعی:** ابزار ارزیابی اکنون زمینهٔ ترجمهٔ بخش قبلی، تقسیم تطبیقی، تلاش مجدد و سلامت نشانگرهای قالب‌بندی را نیز در نظر می‌گیرد. خروجی ناقص دیگر موفقیت محسوب نمی‌شود. مجموعهٔ فعلی ۱۱ متن نمونه را در دو جهت، یعنی ۲۲ ترجمه، ارزیابی می‌کند.
           
-          ### رفتار ترجمه و تاریخچه
+          ### بررسی کیفیت و سازگاری
           
-          متن‌های بلند بدون سقف مصنوعی برای کل ورودی به بخش‌های طبیعی تقسیم می‌شوند. اگر مدل به محدودیت واقعی Context یا خروجی برسد، فقط بخش مشکل‌دار کوچک‌تر و دوباره ترجمه می‌شود. ترجمهٔ ناقص به‌عنوان نتیجهٔ کامل یا رکورد تاریخچه ثبت نمی‌شود. تاریخچه تا سقف ۵ مگابایت نگهداری می‌شود و برای جا دادن ترجمهٔ جدید، قدیمی‌ترین رکوردها حذف می‌شوند.
+          - برای خطاهای مربوط به نشانگرهای قالب‌بندی، تلاش مجدد ناموفق، بودجهٔ تاریخچه و مهاجرت رکوردهای بزرگ، تست‌های رگرسیون اضافه شده‌اند.
+          - در اجرای نهایی CI این نسخه، ۱۴۶ تست خودکار موفق شدند و بسته‌های آزمایشی مرورگرها و Setup ویندوز نیز ساخته و بررسی شدند.
+          
+          این تست‌ها صحت مسیرهای کدنویسی و بسته‌بندی را بررسی می‌کنند؛ کیفیت زبانی ترجمه با مدل زنده و روی دستگاه‌های مختلف همچنان به آزمون عملی نیاز دارد.
           
           ## English
           
-          Tazino 1.1.8 improves long-text translation continuity, keeps formatting markers out of reference context, and migrates legacy capacity settings back to stable automatic handling.
+          Tazino 1.1.9 focuses on making multi-part translation more reliable. It validates formatting markers before each chunk is shown, isolates adaptive retry context, and makes oldest-first history eviction consistent.
           
           ### What's changed
           
-          - **Better continuity across chunks:** a short tail of the previous completed translation is supplied only as reference for terminology and references. It is never appended to the final output.
-          - **Formatting-marker isolation:** internal bold markers are excluded from cross-chunk reference context, reducing the risk of marker leakage or misplaced emphasis.
-          - **More reliable line breaks:** reference context uses real line breaks so adjacent sentences and paragraphs are not accidentally joined.
-          - **Legacy capacity cleanup:** saved total-input, per-request, context, and output overrides from older versions are reset to automatic defaults. The popup no longer reads or applies a stale 60,000-character input cap.
-          - **Previous improvements retained:** adaptive long-text splitting, retry of incomplete chunks, code-managed bold preservation, and the 5 MB rolling history remain in place.
+          - **Formatting validation before display:** bold markers are checked for exact count, identity, and order in each translated part. A part that changes or loses markers is withheld from the visible result.
+          - **Isolated adaptive retries:** if a child part fails during a recursive retry, successful siblings from that failed attempt do not leak into the context of a later attempt. Context is committed only after every child succeeds.
+          - **Consistent history eviction:** when the 5 MB history budget is reached, the first non-fitting entry and every older entry are evicted, preserving newest-to-oldest order. The same rule applies during history migration.
+          - **A more production-aligned benchmark:** the benchmark now accounts for previous-chunk reference context, adaptive splitting and retries, and bold-marker integrity. Incomplete output is no longer counted as success. The current corpus evaluates 11 source samples in both directions, for 22 translations.
           
-          ### Translation and history behavior
+          ### Quality and compatibility checks
           
-          Long input has no artificial total-character cap and is divided at natural boundaries. If the model reaches a real context or output limit, the affected part is automatically split smaller and retried. Incomplete translations are never recorded as completed results. History is retained up to 5 MB, evicting the oldest entries when space is needed for a new translation.
+          - Regression coverage was added for formatting-marker failures, unsuccessful retry isolation, history-budget handling, and migration of oversized records.
+          - The final CI run for this version passed all 146 automated tests and successfully built and checked the browser test packages and Windows Setup.
+          
+          These tests verify code paths and packaging; linguistic quality with a live model and on real devices still requires practical testing.
+          
         type: string
 permissions:
   contents: write
