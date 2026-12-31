@@ -38,18 +38,11 @@ on:
 
           **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari 18.4+ supports temporary folder or ZIP loading without Xcode; Safari 16.4–18.3 needs the Xcode route. Permanent Safari distribution needs a containing app and appropriate signing. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.
         type: string
-  # Temporary, exact-commit bridge for the approved 1.1.1 release only.
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/release.yml
 permissions:
   contents: write
 
 jobs:
   build-windows-setup:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish v1.1.1' }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -76,7 +69,6 @@ jobs:
           retention-days: 1
 
   package:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish v1.1.1' }}
     name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest
@@ -108,19 +100,6 @@ jobs:
           DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
           DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
-          PUSH_TRIGGER_PUBLISH_RELEASE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Publish v1.1.1' }}
-          PUSH_RELEASE_NOTES: |
-            ## فارسی
-            - دستیار Windows ابتدا مرورگر پنجرهٔ فعال را انتخاب می‌کند؛ در صورت نبودن آن، مرورگرهای باز و سپس مرورگر پیش‌فرض را بررسی می‌کند.
-            - یک دکمه صفحهٔ افزونه‌ها و پوشهٔ استخراج‌شدهٔ درست را باز می‌کند: پوشهٔ Tazino-Translator-<version> برای Chromium و زیرپوشهٔ firefox برای Firefox.
-            - مسیر انتخاب دستی برای مرورگرهای قابل‌حمل یا نصب‌های سفارشی همیشه در دسترس است.
-            - راهنماها و پیام‌های Setup نام دقیق پوشهٔ استخراج‌شده را توضیح می‌دهند؛ بارگذاری نهایی همچنان با تأیید کاربر داخل مرورگر انجام می‌شود.
-
-            ## English
-            - Windows Setup prioritizes the active browser window, then other running browsers, and uses the Windows default only when no browser is open.
-            - One action opens the extension page and the correct extracted folder: Tazino-Translator-<version> for Chromium or its firefox subfolder for Firefox.
-            - Manual browser selection remains available for portable or custom installations.
-            - Setup guidance consistently names the extracted folder; the user confirms the final browser load action.
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -136,14 +115,8 @@ jobs:
           fi
 
           PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
-          if [[ "${PUSH_TRIGGER_PUBLISH_RELEASE:-false}" == "true" ]]; then
-            PUBLISH_RELEASE="true"
-          fi
           REPLACE_EXISTING_TAG="${DISPATCH_REPLACE_EXISTING_TAG:-false}"
           RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
-          if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
-            RELEASE_NOTES="${PUSH_RELEASE_NOTES:-}"
-          fi
           if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
             echo "Public release notes are required when publishing." >&2
             exit 1
