@@ -59,7 +59,6 @@ internal sealed class SetupForm : Form
     private readonly Button manualOllamaButton = new Button();
     private readonly Button startOllamaButton = new Button();
     private readonly Button openBrowserSetupButton = new Button();
-    private readonly Button openExtensionFolderButton = new Button();
     private readonly Button chooseBrowserButton = new Button();
     private readonly ComboBox browserSelector = new ComboBox();
     private readonly Label browserState = new Label();
@@ -111,7 +110,7 @@ internal sealed class SetupForm : Form
         Load += async delegate { await RefreshConnectionAsync(); };
         Shown += delegate
         {
-            if (detectedBrowsers.Count > 0)
+            if (browserSelector.SelectedItem is BrowserOption)
             {
                 BeginInvoke((MethodInvoker)delegate { OpenBrowserSetup(); });
             }
@@ -208,8 +207,8 @@ internal sealed class SetupForm : Form
         quickSetupButton.Click += async delegate { await RunQuickSetupAsync(); };
         quickCard.Controls.Add(quickSetupButton);
 
-        Panel browserCard = CreateCard(134);
-        browserCard.SetBounds(12, 84, cardWidth, 134);
+        Panel browserCard = CreateCard(150);
+        browserCard.SetBounds(12, 84, cardWidth, 150);
         browserCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         workspace.Controls.Add(browserCard);
         AddCardTitle(browserCard, "۱. مرورگر و بارگذاری افزونه", 10);
@@ -222,28 +221,24 @@ internal sealed class SetupForm : Form
         browserCard.Controls.Add(browserState);
         browserDetail.Text = "در حال بررسی مرورگرهای نصب‌شده…";
         browserDetail.ForeColor = Color.FromArgb(165, 179, 199);
+        browserDetail.AutoSize = false;
         browserDetail.TextAlign = ContentAlignment.MiddleRight;
-        browserDetail.SetBounds(18, 76, 740, 22);
+        browserDetail.SetBounds(18, 74, 740, 32);
         browserCard.Controls.Add(browserDetail);
-        openBrowserSetupButton.Text = "بازکردن صفحهٔ افزونه‌ها";
+        openBrowserSetupButton.Text = "بازکردن مرورگر و پوشهٔ تازینو";
         StyleButton(openBrowserSetupButton, true);
-        openBrowserSetupButton.SetBounds(18, 98, 170, 28);
+        openBrowserSetupButton.SetBounds(18, 112, 236, 28);
         openBrowserSetupButton.Click += delegate { OpenBrowserSetup(); };
         browserCard.Controls.Add(openBrowserSetupButton);
-        openExtensionFolderButton.Text = "بازکردن پوشهٔ افزونه";
-        StyleButton(openExtensionFolderButton, false);
-        openExtensionFolderButton.SetBounds(196, 98, 170, 28);
-        openExtensionFolderButton.Click += delegate { OpenExtensionFolder(); };
-        browserCard.Controls.Add(openExtensionFolderButton);
 
-        chooseBrowserButton.Text = "انتخاب مسیر مرورگر";
+        chooseBrowserButton.Text = "انتخاب دستی مرورگر…";
         StyleButton(chooseBrowserButton, false);
-        chooseBrowserButton.SetBounds(374, 98, 170, 28);
+        chooseBrowserButton.SetBounds(264, 112, 236, 28);
         chooseBrowserButton.Click += delegate { ChooseBrowserExecutable(); };
         browserCard.Controls.Add(chooseBrowserButton);
 
         Panel connectionCard = CreateCard(122);
-        connectionCard.SetBounds(12, 228, cardWidth, 122);
+        connectionCard.SetBounds(12, 244, cardWidth, 122);
         connectionCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         workspace.Controls.Add(connectionCard);
         AddCardTitle(connectionCard, "۲. سرویس Ollama", 10);
@@ -277,7 +272,7 @@ internal sealed class SetupForm : Form
         connectionCard.Controls.Add(manualOllamaButton);
 
         Panel accessCard = CreateCard(116);
-        accessCard.SetBounds(12, 360, cardWidth, 116);
+        accessCard.SetBounds(12, 376, cardWidth, 116);
         accessCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         workspace.Controls.Add(accessCard);
         AddCardTitle(accessCard, "۳. مجوز اتصال تازینو", 10);
@@ -313,7 +308,7 @@ internal sealed class SetupForm : Form
         accessCard.Controls.Add(copyOriginButton);
 
         Panel modelCard = CreateCard(172);
-        modelCard.SetBounds(12, 490, cardWidth, 172);
+        modelCard.SetBounds(12, 506, cardWidth, 172);
         modelCard.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         workspace.Controls.Add(modelCard);
         AddCardTitle(modelCard, "۴. مدل ترجمه", 10);
@@ -402,9 +397,10 @@ internal sealed class SetupForm : Form
             return;
         }
         SetIndicator(browserState, selected.IsFirefox ? "Firefox شناسایی شد" : "مرورگر شناسایی شد", 1);
+        string packageFolder = GetPackageFolderName();
         string nextAction = selected.IsFirefox
-            ? "در صفحهٔ Firefox روی Load Temporary Add-on بزنید و manifest.json داخل پوشهٔ firefox را انتخاب کنید؛ نصب موقت است."
-            : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ بازشده را انتخاب کنید.";
+            ? "در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل زیرپوشهٔ firefox را انتخاب کنید؛ بارگذاری موقت است."
+            : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ استخراج‌شدهٔ «" + packageFolder + "» را انتخاب کنید.";
         browserDetail.Text = selected.Name + " · " + browserSelectionReason + " " + nextAction;
     }
 
@@ -498,9 +494,9 @@ internal sealed class SetupForm : Form
         allowOriginButton.Enabled = !operationActive;
         copyOriginButton.Enabled = !operationActive && (selectedBrowser == null || !selectedBrowser.IsFirefox);
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
-        openBrowserSetupButton.Enabled = !operationActive && detectedBrowsers.Count > 0;
-        openExtensionFolderButton.Enabled = !operationActive;
-        chooseBrowserButton.Enabled = !operationActive;
+        openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null;
+        chooseBrowserButton.Visible = detectedBrowsers.Count == 0;
+        chooseBrowserButton.Enabled = !operationActive && detectedBrowsers.Count == 0;
         quickSetupButton.Enabled = !operationActive;
         installOllamaButton.Enabled = !operationActive;
         manualOllamaButton.Enabled = !operationActive;
@@ -622,28 +618,31 @@ internal sealed class SetupForm : Form
         if (detectedBrowsers.Count == 0)
         {
             browserSelectionReason = "";
+            UpdateBrowserStatus();
             return;
         }
 
-        BrowserOption preferred = FindDefaultBrowserOption();
+        BrowserOption preferred = FindForegroundBrowserOption();
         if (preferred != null)
-            browserSelectionReason = "مرورگر پیش‌فرض Windows شناسایی شد.";
+            browserSelectionReason = "مرورگر باز و فعال Windows در اولویت قرار گرفت.";
         else
         {
-            preferred = FindForegroundBrowserOption();
+            preferred = FindRunningBrowserOption();
             if (preferred != null)
-                browserSelectionReason = "مرورگر پنجرهٔ فعال Windows شناسایی شد.";
+                browserSelectionReason = "مرورگر در حال اجرا انتخاب شد.";
             else
             {
-                preferred = FindRunningBrowserOption();
+                preferred = FindDefaultBrowserOption();
                 browserSelectionReason = preferred != null
-                    ? "مرورگر باز و در حال اجرا پیدا شد."
-                    : "اولین مرورگر نصب‌شده برای انتخاب اولیه انتخاب شد.";
+                    ? "مرورگر پیش‌فرض Windows انتخاب شد؛ مرورگر بازی پیدا نشد."
+                    : "مرورگر بازی پیدا نشد؛ اولین مرورگر نصب‌شده انتخاب شد.";
             }
         }
+
         if (preferred == null) preferred = detectedBrowsers[0];
         browserSelector.SelectedIndex = detectedBrowsers.FindIndex(item =>
             String.Equals(item.ExecutablePath, preferred.ExecutablePath, StringComparison.OrdinalIgnoreCase));
+        UpdateBrowserStatus();
     }
 
     private BrowserOption FindDefaultBrowserOption()
@@ -684,20 +683,44 @@ internal sealed class SetupForm : Form
     {
         try
         {
-            IntPtr foreground = GetForegroundWindow();
+            BrowserOption foregroundBrowser = FindBrowserForWindow(GetForegroundWindow());
+            if (foregroundBrowser != null) return foregroundBrowser;
+
+            // Setup may have just been launched from Explorer, so inspect the windows immediately
+            // below it in Z-order and choose the first visible supported browser.
+            IntPtr window = GetTopWindow(IntPtr.Zero);
+            HashSet<IntPtr> visited = new HashSet<IntPtr>();
+            int inspected = 0;
+            while (window != IntPtr.Zero && inspected < 512 && visited.Add(window))
+            {
+                BrowserOption candidate = FindBrowserForWindow(window);
+                if (candidate != null) return candidate;
+                window = GetWindow(window, GW_HWNDNEXT);
+                inspected++;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private BrowserOption FindBrowserForWindow(IntPtr windowHandle)
+    {
+        if (windowHandle == IntPtr.Zero) return null;
+        try
+        {
+            if (!IsWindowVisible(windowHandle)) return null;
             uint processId;
-            if (foreground == IntPtr.Zero || GetWindowThreadProcessId(foreground, out processId) == 0 || processId == 0)
-                return null;
+            if (GetWindowThreadProcessId(windowHandle, out processId) == 0 || processId == 0) return null;
 
             using (Process process = Process.GetProcessById((int)processId))
             {
-                string foregroundName = process.ProcessName;
+                string processName = process.ProcessName;
                 foreach (BrowserOption option in detectedBrowsers)
                 {
-                    string candidateName = Path.GetFileNameWithoutExtension(option.ExecutablePath);
-                    if (String.Equals(candidateName, "launcher", StringComparison.OrdinalIgnoreCase))
-                        candidateName = "opera";
-                    if (String.Equals(candidateName, foregroundName, StringComparison.OrdinalIgnoreCase))
+                    string expectedName = Path.GetFileNameWithoutExtension(option.ExecutablePath);
+                    if (String.Equals(expectedName, "launcher", StringComparison.OrdinalIgnoreCase))
+                        expectedName = "opera";
+                    if (String.Equals(expectedName, processName, StringComparison.OrdinalIgnoreCase))
                         return option;
                 }
             }
@@ -904,108 +927,96 @@ internal sealed class SetupForm : Form
         BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
         if (selected == null)
         {
-            SetStatus("مرورگر پشتیبانی‌شده‌ای شناسایی نشد؛ از روش دستی استفاده کنید.");
+            SetStatus("مرورگر پشتیبانی‌شده‌ای پیدا نشد. از گزینهٔ «انتخاب دستی مرورگر» استفاده کنید یا راهنمای نصب دستی را ببینید.");
             return;
         }
-        string extensionDirectory = GetExtensionDirectory(true, selected.IsFirefox);
-        if (String.IsNullOrEmpty(extensionDirectory)) return;
+
+        string extensionDirectory = GetExtensionDirectory(selected.IsFirefox);
+        if (String.IsNullOrEmpty(extensionDirectory))
+        {
+            string packageFolder = GetPackageFolderName();
+            string expectedPath = selected.IsFirefox
+                ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "firefox")
+                : AppDomain.CurrentDomain.BaseDirectory;
+            string message = selected.IsFirefox
+                ? "پوشهٔ Firefox در بستهٔ استخراج‌شده پیدا نشد.\r\n\r\n"
+                    + "بستهٔ اصلی تازینو را کامل استخراج کنید و Tazino Setup.exe را از داخل پوشهٔ «" + packageFolder + "» اجرا کنید. "
+                    + "پوشهٔ firefox باید کنار فایل Tazino Setup.exe باشد.\r\n\r\n"
+                    + "مسیر مورد انتظار:\r\n" + expectedPath
+                : "فایل‌های افزونه در کنار Tazino Setup.exe پیدا نشدند.\r\n\r\n"
+                    + "بستهٔ اصلی را کامل استخراج کنید و Tazino Setup.exe را از داخل پوشهٔ «" + packageFolder + "» اجرا کنید. "
+                    + "فایل‌های افزونه باید در همان پوشه باشند؛ لازم نیست پوشه یا manifest.json را دستی پیدا کنید.\r\n\r\n"
+                    + "مسیر مورد انتظار:\r\n" + expectedPath;
+            SetStatus("بستهٔ استخراج‌شده کامل نیست؛ بستهٔ اصلی تازینو را دوباره و کامل استخراج کنید.");
+            MessageBox.Show(this, message, "پوشهٔ بستهٔ تازینو پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         try
         {
             ProcessStartInfo browser = new ProcessStartInfo();
             browser.FileName = selected.ExecutablePath;
             browser.Arguments = QuoteArgument(selected.ExtensionsPage);
-            browser.UseShellExecute = false;
-            Process.Start(browser);
+            browser.UseShellExecute = true;
+            using (Process browserProcess = Process.Start(browser))
+            {
+                if (browserProcess == null)
+                    throw new InvalidOperationException("مرورگر شروع نشد.");
+            }
 
-            string manifestPath = Path.Combine(extensionDirectory, "manifest.json");
             ProcessStartInfo folder = new ProcessStartInfo();
             folder.FileName = "explorer.exe";
-            folder.Arguments = selected.IsFirefox
-                ? "/select," + QuoteArgument(manifestPath)
-                : QuoteArgument(extensionDirectory);
+            folder.Arguments = QuoteArgument(extensionDirectory);
             folder.UseShellExecute = true;
-            Process.Start(folder);
+            using (Process folderProcess = Process.Start(folder))
+            {
+                if (folderProcess == null)
+                    throw new InvalidOperationException("پوشهٔ بسته در File Explorer باز نشد.");
+            }
+
             lastOpenedBrowserPath = selected.ExecutablePath;
             lastOpenedExtensionDirectory = extensionDirectory;
 
+            string packageFolderName = GetPackageFolderName();
             if (selected.IsFirefox)
             {
-                string message = "صفحهٔ about:debugging در Firefox و فایل manifest.json مخصوص Firefox باز شدند.\r\n\r\n" +
-                    "۱. در صفحهٔ Firefox بخش This Firefox (این فایرفاکس) را باز کنید.\r\n" +
-                    "۲. روی Load Temporary Add-on (بارگذاری افزونهٔ موقت) بزنید.\r\n" +
-                    "۳. فایل manifest.json که در پنجرهٔ File Explorer مشخص شده را انتخاب کنید.\r\n\r\n" +
-                    "این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. برای اتصال به Ollama، پس از بارگذاری مبدأ moz-extension مخصوص همین پروفایل را از صفحهٔ راه‌اندازی افزونه کپی و طبق راهنما ثبت کنید.";
-                SetStatus("صفحهٔ بارگذاری موقت Firefox و فایل manifest.json مخصوص آن باز شدند؛ مراحل Load Temporary Add-on را کامل کنید.");
-                MessageBox.Show(this, message, "گام بعدی در Firefox", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SetStatus("صفحهٔ Firefox و زیرپوشهٔ firefox از بستهٔ «" + packageFolderName
+                    + "» باز شدند. در This Firefox روی Load Temporary Add-on بزنید و manifest.json داخل همین پوشه را انتخاب کنید.");
             }
             else
             {
-                string message = "صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ مخصوص تازینو باز شدند.\r\n\r\n" +
-                    "۱. در بالای صفحه، Developer mode (حالت توسعه‌دهنده) را روشن کنید.\r\n" +
-                    "۲. روی Load unpacked (بارگذاری افزونه از پوشه) بزنید.\r\n" +
-                    "۳. پوشهٔ بازشدهٔ تازینو را انتخاب کنید؛ فایل manifest.json باید مستقیم داخل همین پوشه باشد.\r\n\r\n" +
-                    "تأیید نهایی بارگذاری باید داخل خود مرورگر انجام شود.";
-                SetStatus("صفحهٔ افزونه‌ها و پوشهٔ معتبر تازینو باز شدند؛ Developer mode و Load unpacked را در مرورگر انجام دهید.");
-                MessageBox.Show(this, message, "گام بعدی در " + selected.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                SetStatus("صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ «" + packageFolderName
+                    + "» باز شدند. Developer mode را روشن کنید، Load unpacked را بزنید و همین پوشه را انتخاب کنید.");
             }
         }
         catch (Exception ex)
         {
-            SetStatus("بازکردن مرورگر کامل نشد: " + ex.Message);
-            MessageBox.Show(this, "صفحهٔ افزونه‌ها یا پوشه باز نشد.\r\n\r\n" + ex.Message,
-                "بازکردن مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            SetStatus("بازکردن صفحهٔ مرورگر یا پوشهٔ بسته کامل نشد: " + ex.Message);
+            MessageBox.Show(this, "بازکردن صفحهٔ مرورگر یا پوشهٔ بسته انجام نشد.\r\n\r\n" + ex.Message,
+                "بازکردن راه‌اندازی مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
-    private void OpenExtensionFolder()
+    private string GetPackageFolderName()
     {
-        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
-        bool firefox = selected != null && selected.IsFirefox;
-        string extensionDirectory = GetExtensionDirectory(true, firefox);
-        if (String.IsNullOrEmpty(extensionDirectory)) return;
         try
         {
-            ProcessStartInfo folder = new ProcessStartInfo();
-            folder.FileName = "explorer.exe";
-            folder.Arguments = firefox
-                ? "/select," + QuoteArgument(Path.Combine(extensionDirectory, "manifest.json"))
-                : QuoteArgument(extensionDirectory);
-            folder.UseShellExecute = true;
-            Process.Start(folder);
-            SetStatus(firefox
-                ? "فایل manifest.json مخصوص Firefox انتخاب شد؛ همین فایل را در Load Temporary Add-on باز کنید."
-                : "پوشهٔ معتبر افزونه باز شد؛ همین پوشه را در Load unpacked انتخاب کنید.");
+            string directory = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory.TrimEnd(
+                Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            return new DirectoryInfo(directory).Name;
         }
-        catch (Exception ex) { SetStatus("بازکردن پوشه انجام نشد: " + ex.Message); }
+        catch { return "Tazino-Translator"; }
     }
 
-    private string GetExtensionDirectory(bool askForFolder, bool firefox)
+    private string GetExtensionDirectory(bool firefox)
     {
-        string current = AppDomain.CurrentDomain.BaseDirectory;
-        string preferred = firefox ? Path.Combine(current, "firefox") : current;
-        if (IsValidExtensionDirectory(preferred, firefox)) return preferred;
-        if (IsValidExtensionDirectory(current, firefox)) return current;
-        if (!askForFolder) return null;
-        using (FolderBrowserDialog picker = new FolderBrowserDialog())
-        {
-            picker.Description = firefox
-                ? "پوشهٔ بستهٔ Firefox را انتخاب کنید؛ manifest.json مخصوص Firefox باید مستقیماً داخل آن باشد."
-                : "پوشه‌ای را انتخاب کنید که manifest.json افزونهٔ Chromium مستقیماً داخل آن باشد.";
-            picker.ShowNewFolderButton = false;
-            if (Directory.Exists(preferred)) picker.SelectedPath = preferred;
-            else if (Directory.Exists(current)) picker.SelectedPath = current;
-            if (picker.ShowDialog(this) != DialogResult.OK) return null;
-            if (!IsValidExtensionDirectory(picker.SelectedPath, firefox))
-            {
-                MessageBox.Show(this,
-                    firefox
-                        ? "این پوشه بستهٔ معتبر Firefox تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json مخصوص Firefox مستقیماً داخل آن باشد."
-                        : "این پوشه بستهٔ معتبر Chromium تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json همان نسخه مستقیماً داخل آن باشد.",
-                    "پوشهٔ نامعتبر", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return null;
-            }
-            return picker.SelectedPath;
-        }
+        string current = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
+        string expected = firefox ? Path.Combine(current, "firefox") : current;
+        if (IsValidExtensionDirectory(expected, firefox)) return expected;
+
+        // Also support running the helper from a Firefox-specific package directory.
+        if (firefox && IsValidExtensionDirectory(current, true)) return current;
+        return null;
     }
 
     private bool IsValidExtensionDirectory(string directory)
@@ -1466,8 +1477,20 @@ internal sealed class SetupForm : Form
         SendMessageTimeout(new IntPtr(0xffff), 0x001A, UIntPtr.Zero, "Environment", 0x0002, 5000, out result);
     }
 
+    private const uint GW_HWNDNEXT = 2;
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetTopWindow(IntPtr windowHandle);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetWindow(IntPtr windowHandle, uint command);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr windowHandle);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint GetWindowThreadProcessId(IntPtr windowHandle, out uint processId);
