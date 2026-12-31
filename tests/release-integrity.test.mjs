@@ -592,6 +592,9 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /edge:\/\/extensions/);
   assert.match(gui, /brave:\/\/extensions/);
   assert.match(gui, /opera:\/\/extensions/);
+  assert.match(gui, /vivaldi:\/\/extensions/);
+  assert.match(gui, /GetForegroundWindow/);
+  assert.match(gui, /FindForegroundBrowserOption/);
   assert.match(gui, /about:debugging/);
   assert.match(gui, /Load Temporary Add-on \(بارگذاری افزونهٔ موقت\)/);
   assert.match(gui, /Developer mode \(حالت توسعه‌دهنده\)/);
@@ -616,6 +619,7 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
   assert.match(setup, /مرورگر پیش‌فرض Windows/);
   assert.match(setup, /Load unpacked/);
+  assert.match(setup, /vivaldi:\/\/extensions/);
   assert.match(setup, /Load Temporary Add-on/);
   assert.match(setup, /Add Temporary Extension/);
   assert.match(setup, /چند مرورگر، چند پروفایل/);
