@@ -26,6 +26,7 @@ let readingScale = 1;
 let savedModel = '';
 let healthRequestId = 0;
 let sourceTouched = false;
+let sourceFormattingSnapshot = null;
 let draftTimer = 0;
 let copyResetTimer = 0;
 const DRAFT_CHECKPOINT_INTERVAL = 1500;
@@ -273,7 +274,7 @@ function writeDraft() {
   clearTimeout(draftCheckpointTimer);
   draftCheckpointTimer = 0;
   const snapshot = buildDraftSnapshot({
-    text: $('source').value,
+    text: sourceFormattingSnapshot || $('source').value,
     translation: fullResult,
     isTranslating,
     resultIsPartial,
@@ -401,7 +402,8 @@ function restoreHistoryEntry(entry) {
   fullResult = typeof entry.translation === 'string' ? normalizeUiDigits(entry.translation) : '';
   resultIsPartial = false;
   resultPartialReason = '';
-  $('source').value = typeof entry.text === 'string' ? entry.text : '';
+  sourceFormattingSnapshot = typeof entry.text === 'string' && /⟦TZB\\d+⟧/.test(entry.text) ? entry.text : null;
+  $('source').value = stripBoldMarkers(sourceFormattingSnapshot || (typeof entry.text === 'string' ? entry.text : ''));
   sourceTouched = true;
   applyDirection(false);
   setResultLanguage(targetLanguage);
@@ -804,7 +806,10 @@ async function beginTranslation() {
     setResultStatus(t('failed'), 'error');
     return;
   }
-  const text = $('source').value;
+  const visibleSource = $('source').value;
+  const text = sourceFormattingSnapshot && stripBoldMarkers(sourceFormattingSnapshot) === visibleSource
+    ? sourceFormattingSnapshot
+    : visibleSource;
   if (!text.trim()) {
     $('result').textContent = t('noText');
     $('result').className = 'result-content error';
@@ -908,10 +913,13 @@ async function beginTranslation() {
         $('copy').disabled = !fullResult;
         if (resultIsPartial) {
           setResultStatus(t('outputLimit'), 'warn');
+        } else if (message.historySaved === false) {
+          setResultStatus(t('historySaveFailed'), 'warn');
+          $('resultMeta').textContent = t('historySaveFailed');
         } else {
           setResultStatus(parts > 1 ? tf('completeParts', parts) : t('complete'), 'ok');
         }
-        $('resultMeta').textContent = parts > 1 ? tf('completeParts', parts) : '';
+        if (message.historySaved !== false) $('resultMeta').textContent = parts > 1 ? tf('completeParts', parts) : '';
         finishPort(port);
         writeDraft();
         void refreshHistory();
@@ -1050,6 +1058,7 @@ async function clearAll() {
   }
   sourceTouched = true;
   $('source').value = '';
+  sourceFormattingSnapshot = null;
   resetResultView();
   await clearDraft();
   updateCharCount();
@@ -1066,7 +1075,10 @@ async function restoreDraft() {
   const partialReason = typeof draft?.resultPartialReason === 'string'
     ? draft.resultPartialReason
     : (incomplete ? 'interrupted' : '');
-  if (!sourceTouched && text) $('source').value = text;
+  if (!sourceTouched && text) {
+    sourceFormattingSnapshot = /⟦TZB\\d+⟧/.test(text) ? text : null;
+    $('source').value = stripBoldMarkers(text);
+  }
   if (!isTranslating) {
     if (translation) showStoredResult(translation, normalizeTarget(draft.resultTarget), incomplete, partialReason);
     else resetResultView();
@@ -1121,6 +1133,7 @@ async function initLanguage() {
 function bindEvents() {
   $('source').addEventListener('input', () => {
     sourceTouched = true;
+    sourceFormattingSnapshot = null;
     // A changed source invalidates the previous result immediately; never leave a stale translation beside new text.
     if (!isTranslating && (fullResult || $('result').classList.contains('error'))) resetResultView();
     updateCharCount();
