@@ -58,11 +58,17 @@ jobs:
 
   windows-package:
     name: Build Windows setup assistant and clean test ZIP
-    needs: tests
+    needs: [tests, browser-packages]
     runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
+      - name: Download browser-specific package artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: Tazino-Translator-browser-packages
+          path: ${{ runner.temp }}/tazino-browser-package-zips
 
       - name: Compile the graphical setup assistant
         shell: pwsh
@@ -98,11 +104,22 @@ jobs:
           }
           Copy-Item -LiteralPath 'dist\Tazino Setup.exe' -Destination $packageRoot
 
+          $browserZipDirectory = Join-Path $env:RUNNER_TEMP 'tazino-browser-package-zips'
+          $firefoxZip = Join-Path $browserZipDirectory "Tazino-Translator-$version-firefox.zip"
+          if (-not (Test-Path -LiteralPath $firefoxZip)) { throw 'The Firefox package artifact is missing.' }
+          $firefoxDirectory = Join-Path $packageRoot 'firefox'
+          New-Item -ItemType Directory -Force -Path $firefoxDirectory | Out-Null
+          Expand-Archive -LiteralPath $firefoxZip -DestinationPath $firefoxDirectory -Force
+          $firefoxManifest = Get-Content -Raw (Join-Path $firefoxDirectory 'manifest.json') | ConvertFrom-Json
+          if ($firefoxManifest.version -ne $version -or $firefoxManifest.manifest_version -ne 3 -or $firefoxManifest.browser_specific_settings.gecko.id -ne 'tazino-translator@ali.des.ai') {
+            throw 'The embedded Firefox package does not match the main package version or extension identity.'
+          }
+
           $forbiddenNames = @('.github', 'tests', 'benchmarks', 'scripts', 'tools', 'README.md', 'PRIVACY.md', '.gitignore', '.gitattributes', 'release-files.txt')
           foreach ($name in $forbiddenNames) {
             if (Test-Path -LiteralPath (Join-Path $packageRoot $name)) { throw "Development-only file or folder entered the package: $name" }
           }
-          foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html', 'assets')) {
+          foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html', 'assets', 'firefox\manifest.json')) {
             if (-not (Test-Path -LiteralPath (Join-Path $packageRoot $required))) { throw "Required end-user package entry is missing: $required" }
           }
 
@@ -129,7 +146,7 @@ jobs:
                 throw "Forbidden package entry found in ZIP: $forbiddenPath"
               }
             }
-            foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html')) {
+            foreach ($required in @('manifest.json', 'NOTICE', 'Tazino Setup.exe', 'popup.html', 'background.js', 'background-worker.js', 'privacy.html', 'firefox/manifest.json')) {
               $requiredPath = "$expectedPrefix$required"
               if ($entries -notcontains $requiredPath) { throw "ZIP is missing required entry: $requiredPath" }
             }
