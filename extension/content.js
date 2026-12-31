@@ -28,7 +28,7 @@
       translationFailed: 'Translation failed', interruptedPartial: 'Partial result preserved',
       retry: 'Retry', retryFailed: 'Could not retry translation', unknownError: 'Unknown translation error.',
       modelChangeFailed: 'Could not change the model', thinkChangeFailed: 'Could not change the Think option',
-      directionChangeFailed: 'Could not switch direction'
+      directionChangeFailed: 'Could not switch direction', historySaveFailed: 'Translation completed, but browser storage limits prevented saving it to history.'
     },
     fa: {
       panelTitle: 'پنل ترجمهٔ تازینو', subtitle: 'اتصال به Ollama', source: 'متن اصلی',
@@ -58,7 +58,7 @@
       translationFailed: 'ترجمه انجام نشد', interruptedPartial: 'نتیجهٔ ناقص حفظ شد',
       retry: 'تلاش دوباره', retryFailed: 'تلاش دوباره انجام نشد', unknownError: 'خطای نامشخص در ترجمه.',
       modelChangeFailed: 'تغییر مدل انجام نشد', thinkChangeFailed: 'تغییر گزینهٔ تفکر انجام نشد',
-      directionChangeFailed: 'تغییر جهت انجام نشد'
+      directionChangeFailed: 'تغییر جهت انجام نشد', historySaveFailed: 'ترجمه کامل شد، اما به‌دلیل محدودیت فضای ذخیره‌سازی در تاریخچه ثبت نشد.'
     }
   });
   let uiLanguage = 'en';
@@ -794,7 +794,7 @@
     resultNode.dataset.state = limited ? 'partial' : 'ready';
     if (currentParts > 1) setProgress(true, 1);
     if (limited) setStatusI18n('outputLimit', 'warn');
-    else if (historySaved === false) setStatus('ترجمه کامل شد؛ اما ذخیرهٔ تاریخچه انجام نشد.', 'warn');
+    else if (historySaved === false) setStatus(panelText('historySaveFailed'), 'warn');
     else if (currentParts > 1) setStatusI18n('completeParts', 'ready', currentParts);
     else setStatusI18n('complete', 'ready');
     copyButton.disabled = !finalText;
