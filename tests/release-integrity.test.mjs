@@ -608,7 +608,7 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.doesNotMatch(resolver, /FolderBrowserDialog|OpenFileDialog|manifest\.json/);
   assert.match(gui, /Tazino-Translator/);
   assert.match(gui, /پوشهٔ firefox باید کنار فایل Tazino Setup\.exe باشد/);
-  assert.match(gui, /Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ «" \+ packageFolderName/);
+  assert.match(gui, /پوشهٔ استخراج‌شدهٔ «" \+ packageFolder \+ "» را انتخاب کنید/);
   assert.match(gui, /manifest\.json داخل همین پوشه را انتخاب کنید/);
   assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
 
@@ -656,7 +656,7 @@ test('Windows setup prioritizes the active browser and opens the extracted packa
   assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
 
   assert.match(setup, /مرورگر باز و فعال/);
-  assert.match(setup, /currently open and active browser/);
+  assert.match(setup, /currently active browser/);
   assert.match(setup, /Tazino-Translator-&lt;version&gt;/);
   assert.match(setup, /Load unpacked/);
   assert.match(setup, /Load Temporary Add-on/);
