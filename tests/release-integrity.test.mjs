@@ -601,7 +601,7 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /new SetupForm\(language.UseEnglish\)/);
   assert.match(gui, /EnglishStrings/);
   assert.match(gui, /private DialogResult ShowMessage\(/);
-  assert.match(gui, /System\.Windows\.Forms\.MessageBox\.Show\(this, Localize/);
+  assert.match(gui, /System\.Windows\.Forms\.MessageBox\.Show\(this,\s+Localize/);
   assert.doesNotMatch(gui, /System\.Windows\.Forms\.ShowMessage/);
   assert.doesNotMatch(gui, /refreshModelButton|copyOriginButton/);
   assert.doesNotMatch(gui, /Localize\("[^"]*";/);
@@ -672,8 +672,10 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /MinimumSize = new Size\(776, 560\)/);
   assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
 
-  assert.match(setup, /مرورگر باز و فعال/);
-  assert.match(setup, /currently active browser/);
+  assert.match(setup, /مرورگر فعال و قابل‌مشاهده را انتخاب می‌کند/);
+  assert.match(setup, /selects the active, visible browser when possible/);
+  assert.match(setup, /does not open a browser or File Explorer window/);
+  assert.match(setup, /بارگذاری افزونه در مرورگر/);
   assert.match(setup, /Tazino-Translator-&lt;version&gt;/);
   assert.match(setup, /Load unpacked/);
   assert.match(setup, /Load Temporary Add-on/);
@@ -688,7 +690,7 @@ test('Windows setup detects the active browser and loads only after an explicit 
 
 test('Setup startup has no automatic browser or Explorer side effects', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
-  const start = gui.indexOf('public SetupForm()');
+  const start = gui.indexOf('public SetupForm(bool english)');
   const end = gui.indexOf('private void BuildInterface()', start);
   const constructor = gui.slice(start, end);
   assert.match(constructor, /Load \+= async delegate \{ await RefreshConnectionAsync\(\); \}/);

@@ -22,7 +22,7 @@ on:
           - بسته‌های جداگانه برای Chromium، Firefox و Safari ارائه شده‌اند.
           - مدل منظور جمله را با کمک دستور زبان و بافت متن تشخیص می‌دهد و نشانه‌گذاری ترجمه را بر همان اساس انتخاب می‌کند؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
           - مدل برای انتخاب معنی واژه‌ها و اصطلاحات از بافت کل بخش متنی که دریافت کرده استفاده می‌کند.
-          - دستیار Windows مرورگر باز و فعال را در اولویت قرار می‌دهد و صفحهٔ افزونه‌ها و پوشهٔ دقیق بستهٔ استخراج‌شده را باز می‌کند: پوشهٔ اصلی Tazino-Translator-<version> برای Chromium یا زیرپوشهٔ firefox برای Firefox. تأیید بارگذاری همچنان داخل مرورگر انجام می‌شود.
+          - دستیار Windows زبان فارسی یا انگلیسی را می‌پرسد و مرورگر فعال را انتخاب می‌کند، اما هنگام شروع هیچ پنجره‌ای باز نمی‌کند. دکمهٔ «بارگذاری افزونه در مرورگر» صفحهٔ مربوط را در برگهٔ تازه باز می‌کند و پوشهٔ بسته را فقط در صورت بازنبودن همان پوشه در Explorer نمایش می‌دهد. بارگذاری نهایی در مرورگر تأیید می‌شود.
           - هر بخش مستقل است؛ مدل رسمی با SHA-256 تأیید می‌شود و روش نصب کاملاً دستی هم حفظ شده است.
 
           **نکات نصب:** بارگذاری Firefox موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. Safari 18.4+ امکان بارگذاری موقت پوشه یا ZIP را بدون Xcode دارد؛ در Safari 16.4 تا 18.3 باید از مسیر Xcode استفاده شود. توزیع پایدار Safari به برنامهٔ میزبان و امضای مناسب نیاز دارد. Tazino Setup.exe برای Windows است و مرورگرهای Chromium و Firefox را راهنمایی می‌کند.
@@ -34,7 +34,7 @@ on:
           - Separate packages are provided for Chromium, Firefox, and Safari.
           - The model infers sentence intent from grammar and context and reflects it in translated punctuation; missing terminal punctuation alone does not turn a statement into a question.
           - Word senses and idioms are interpreted using the full supplied text part.
-          - The Windows assistant prioritizes the active browser and opens its extension page and exact extracted package folder: the main Tazino-Translator-<version> folder for Chromium or its firefox subfolder for Firefox. The user confirms loading in the browser.
+          - Windows Setup asks for the interface language and selects the active browser when possible, but opens no browser or Explorer window at startup. The explicit Load extension in browser button opens the extension page in a new tab and opens the package folder only when that exact folder is not already open in File Explorer. The user confirms loading in the browser.
           - Each setup step can be run independently; the official model is SHA-256 verified, and fully manual installation remains available.
 
           **Installation notes:** Firefox loading is temporary and ends when Firefox restarts. Safari 18.4+ supports temporary folder or ZIP loading without Xcode; Safari 16.4–18.3 needs the Xcode route. Permanent Safari distribution needs a containing app and appropriate signing. Tazino Setup.exe is for Windows and guides Chromium and Firefox loading.

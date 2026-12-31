@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tazino Translator",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "English–Persian (Farsi) cross-browser translator for Ollama, with a local Hy-MT3 1.8B model by default.",
   "minimum_chrome_version": "119",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnqglQkkvuUpOQFRjY1D0JauYtR+8tipbbE0xWT3tD77/5tKTlwuEvSXPFHGQxB6Di4wSWyjFjPxMYeo9sAq0p9VOn7XWxxqucevwxhMJLTDeTMPAZLu2AteD5443Q5Unh8f16O4HcxKBGHZai2Qc7P3c+32aOF2SeSobw7OO1nuGSP5MfyzZxGyHczrIqyPZ3DxMLXaoQui9byzrRb755UbJRCSf8Y/sT86z/ARg05Wo//hMw0HQN9pHf7RxywmbtGMEBrov7NfzSlcOBqrn80nC5hGiI1zKGUyVOrwuG4bu/hfxeeYVpNJbiNkp73otD4kJz/oAHsOYajerJEUD0wIDAQAB",
