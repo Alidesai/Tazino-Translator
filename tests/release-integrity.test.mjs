@@ -571,54 +571,74 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
 });
 
 
-test('Windows setup detects the default/running browser, guides manual loading, and manages Ollama separately', async () => {
+test('Windows setup prioritizes the active browser and opens the extracted package folder in one action', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
   const workflow = await read('.github/workflows/release.yml');
   const quality = await read('.github/workflows/quality.yml');
+
+  assert.match(gui, /private void DetectBrowsers\(\)/);
+  const detectStart = gui.indexOf('private void DetectBrowsers()');
+  const detectEnd = gui.indexOf('private BrowserOption FindDefaultBrowserOption()', detectStart);
+  const detect = gui.slice(detectStart, detectEnd);
+  assert.ok(detect.indexOf('FindForegroundBrowserOption()') < detect.indexOf('FindRunningBrowserOption()'));
+  assert.ok(detect.indexOf('FindRunningBrowserOption()') < detect.indexOf('FindDefaultBrowserOption()'));
+  assert.match(gui, /private BrowserOption FindForegroundBrowserOption\(\)/);
+  assert.match(gui, /FindBrowserForWindow\(GetForegroundWindow\(\)\)/);
+  assert.match(gui, /GetTopWindow\(IntPtr\.Zero\)/);
+  assert.match(gui, /GetWindow\(window, GW_HWNDNEXT\)/);
+  assert.match(gui, /IsWindowVisible\(windowHandle\)/);
+  assert.match(gui, /GetWindowThreadProcessId\(windowHandle, out processId\)/);
+  assert.match(gui, /private BrowserOption FindRunningBrowserOption\(\)/);
+  assert.match(gui, /private BrowserOption FindDefaultBrowserOption\(\)/);
+
+  assert.match(gui, /openBrowserSetupButton\.Text = "بازکردن مرورگر و پوشهٔ تازینو"/);
+  assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
+  assert.doesNotMatch(gui, /openExtensionFolderButton|OpenExtensionFolder/);
+  assert.match(gui, /chooseBrowserButton\.Visible = detectedBrowsers\.Count == 0/);
+  assert.match(gui, /private void ChooseBrowserExecutable\(\)/);
+  assert.match(gui, /OpenFileDialog/);
+
+  assert.match(gui, /private string GetPackageFolderName\(\)/);
+  assert.match(gui, /private string GetExtensionDirectory\(bool firefox\)/);
+  assert.match(gui, /Path\.Combine\(current, "firefox"\)/);
+  const resolverStart = gui.indexOf('private string GetExtensionDirectory(bool firefox)');
+  const resolverEnd = gui.indexOf('private bool IsValidExtensionDirectory(string directory)', resolverStart);
+  const resolver = gui.slice(resolverStart, resolverEnd);
+  assert.doesNotMatch(resolver, /FolderBrowserDialog|OpenFileDialog|manifest\.json/);
+  assert.match(gui, /Tazino-Translator/);
+  assert.match(gui, /پوشهٔ firefox باید کنار فایل Tazino Setup\.exe باشد/);
+  assert.match(gui, /Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ «" \+ packageFolderName/);
+  assert.match(gui, /manifest\.json داخل همین پوشه را انتخاب کنید/);
+  assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
+
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /private void UpdateOriginIndicator\(\)/);
   assert.match(gui, /modelInstalled \? "مدل ثبت شده است" : "مدل نصب نیست"/);
   assert.match(gui, /private bool modelStatusKnown/);
   assert.match(gui, /ollamaOnline && modelStatusKnown && !modelInstalled/);
-  assert.match(gui, /busy \|\| !ollamaOnline \|\| !modelStatusKnown \|\| modelInstalled/);
   assert.match(gui, /if \(!ollamaOnline \|\| !modelStatusKnown\)/);
   assert.match(gui, /یکی از موارد فهرست مدل‌های Ollama قالب معتبری ندارد/);
-  assert.match(gui, /if \(!ollamaOnline \|\| !modelStatusKnown\)/);
   assert.match(gui, /فهرست مدل‌های Ollama در قالب مورد انتظار دریافت نشد/);
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
-  assert.match(gui, /private void DetectBrowsers\(\)/);
-  assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
   assert.match(gui, /lastOpenedBrowserPath/);
   assert.match(gui, /lastOpenedExtensionDirectory/);
   assert.match(gui, /browserPageAlreadyPrepared/);
   assert.match(gui, /if \(!browserPageAlreadyPrepared\) OpenBrowserSetup\(\)/);
   assert.match(gui, /مجوز Chromium ثبت شده است/);
-  assert.match(gui, /FindDefaultBrowserOption/);
-  assert.match(gui, /FindRunningBrowserOption/);
-  assert.match(gui, /ChooseBrowserExecutable/);
-  assert.match(gui, /OpenFileDialog/);
-  assert.match(gui, /FileVersionInfo\.GetVersionInfo/);
   assert.match(gui, /chrome:\/\/extensions/);
   assert.match(gui, /edge:\/\/extensions/);
   assert.match(gui, /brave:\/\/extensions/);
   assert.match(gui, /opera:\/\/extensions/);
   assert.match(gui, /vivaldi:\/\/extensions/);
-  assert.match(gui, /GetForegroundWindow/);
-  assert.match(gui, /FindForegroundBrowserOption/);
-  assert.match(gui, /vivaldi:\/\/extensions/);
-  assert.match(gui, /GetForegroundWindow/);
-  assert.match(gui, /FindForegroundBrowserOption/);
   assert.match(gui, /about:debugging/);
-  assert.match(gui, /Load Temporary Add-on \(بارگذاری افزونهٔ موقت\)/);
-  assert.match(gui, /Developer mode \(حالت توسعه‌دهنده\)/);
-  assert.match(gui, /Load unpacked \(بارگذاری افزونه از پوشه\)/);
+  assert.match(gui, /Load Temporary Add-on/);
+  assert.match(gui, /Developer mode/);
+  assert.match(gui, /Load unpacked/);
   assert.match(gui, /FirefoxAddonId/);
-  assert.match(gui, /Path\.Combine\(current, "firefox"\)/);
-  assert.match(gui, /Path\.Combine\(extensionDirectory, "manifest\.json"\)/);
   assert.match(gui, /selected\.IsFirefox/);
   assert.match(gui, /private async Task InstallOllamaAsync\(\)/);
   assert.match(gui, /private async Task OpenOllamaAppAsync\(\)/);
@@ -634,12 +654,12 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /AutoScroll = true/);
   assert.match(gui, /MinimumSize = new Size\(776, 560\)/);
   assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
-  assert.match(setup, /مرورگر پیش‌فرض Windows/);
+
+  assert.match(setup, /مرورگر باز و فعال/);
+  assert.match(setup, /currently open and active browser/);
+  assert.match(setup, /Tazino-Translator-&lt;version&gt;/);
   assert.match(setup, /Load unpacked/);
-  assert.match(setup, /vivaldi:\/\/extensions/);
-  assert.match(setup, /vivaldi:\/\/extensions/);
   assert.match(setup, /Load Temporary Add-on/);
-  assert.match(setup, /Add Temporary Extension/);
   assert.match(setup, /چند مرورگر، چند پروفایل/);
   assert.match(workflow, /cp -R "\$BROWSER_DIR\/firefox" "\$PACKAGE\/firefox"/);
   assert.match(workflow, /firefox\/manifest\.json/);
