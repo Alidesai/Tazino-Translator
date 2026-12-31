@@ -297,9 +297,12 @@ test('release workflow packages the checked-out main branch through manual dispa
   assert.match(workflow, /if: \$\{\{ steps\.version\.outputs\.publish_release == 'true' \}\}/);
   assert.equal(workflow.split('name: Stage and validate the clean end-user package').length - 1, 1);
   assert.match(workflow, /done < release-files\.txt/);
-  assert.match(workflow, /\(cd "\$PACKAGE" && zip -qr "\$ZIP" \*\)/);
+  assert.match(workflow, /PACKAGE_NAME="Tazino-Translator-\$VERSION"/);
+  assert.match(workflow, /\(cd "\$STAGE" && zip -qr "\$ZIP" "\$PACKAGE_NAME"\)/);
   assert.match(workflow, /for required in "manifest\.json" "Tazino Setup\.exe"/);
-  assert.doesNotMatch(workflow, /Tazino-Translator-\$VERSION\/manifest\.json/);
+  assert.match(workflow, /grep -Fxq "\$PACKAGE_NAME\/\$required"/);
+  assert.match(workflow, /grep -Ev "\^\$PACKAGE_NAME/);
+  assert.doesNotMatch(workflow, /grep -Fxq "\$required"/);
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
   assert.match(workflow, /release-files[.]txt/);
   assert.doesNotMatch(workflow, /if find \$PACKAGE[\s\S]{0,160}mkdir -p dist/);
