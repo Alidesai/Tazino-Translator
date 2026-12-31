@@ -222,12 +222,21 @@
     return splitTextParts(text, maxChars);
   }
 
-  function getInputLimit(targetLanguage) {
-    return INPUT_LIMITS[normalizeTarget(targetLanguage)];
+  function normalizeDigits(value) {
+    return String(value ?? '').replace(/[۰-۹٠-٩]/g, character => {
+      const code = character.charCodeAt(0);
+      return String(code >= 0x06F0 && code <= 0x06F9 ? code - 0x06F0 : code - 0x0660);
+    });
   }
 
-  function countParts(text, targetLanguage) {
-    return buildTranslationParts(text, getInputLimit(targetLanguage)).length;
+  function getInputLimit(targetLanguage, customLimit) {
+    const fallback = INPUT_LIMITS[normalizeTarget(targetLanguage)];
+    const requested = Number(customLimit);
+    return Number.isInteger(requested) && requested >= 1000 && requested <= 40000 ? requested : fallback;
+  }
+
+  function countParts(text, targetLanguage, customLimit) {
+    return buildTranslationParts(text, getInputLimit(targetLanguage, customLimit)).length;
   }
 
   global.TAZINO_TEXT = Object.freeze({
@@ -237,6 +246,7 @@
     resolveTargetLanguage,
     splitTextParts,
     buildTranslationParts,
+    normalizeDigits,
     getInputLimit,
     countParts
   });

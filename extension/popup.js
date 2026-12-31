@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 
-const MAX_INPUT_CHARS = 60000;
+let maxInputChars = 60000;
 const READING_SCALE_KEY = 'tazinoReadingScale';
 const DRAFT_KEY = 'tazinoDraft';
 const HISTORY_KEY = 'tazinoHistory';
@@ -34,6 +34,13 @@ let draftWriteQueue = Promise.resolve();
 const HISTORY_PAGE_SIZE = 100;
 let historyDisplayLimit = HISTORY_PAGE_SIZE;
 let renderedHistoryEntries = [];
+
+function normalizeUiDigits(value) {
+  return String(value ?? '').replace(/[۰-۹٠-٩]/g, character => {
+    const code = character.charCodeAt(0);
+    return String(code >= 0x06F0 && code <= 0x06F9 ? code - 0x06F0 : code - 0x0660);
+  });
+}
 
 function t(key, fallback) {
   return TAZINO_I18N.t(uiLang, key, fallback);
@@ -334,8 +341,8 @@ function renderHistory(history) {
 
     const meta = document.createElement('span');
     meta.className = 'history-meta';
-    const when = entry.ts ? new Date(entry.ts).toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' }) : '';
-    meta.textContent = `${languageName(normalizeTarget(entry.target))}${when ? ` · ${when}` : ''}`;
+    const when = entry.ts ? new Date(entry.ts).toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' }) : '';
+    meta.textContent = normalizeUiDigits(`${languageName(normalizeTarget(entry.target))}${when ? ` · ${when}` : ''}`);
     btn.append(src, meta);
     btn.addEventListener('click', () => restoreHistoryEntry(entry));
 
@@ -371,7 +378,7 @@ function restoreHistoryEntry(entry) {
   if (isTranslating) cancelTranslation();
   targetLanguage = normalizeTarget(entry.target);
   actualTarget = targetLanguage;
-  fullResult = typeof entry.translation === 'string' ? entry.translation : '';
+  fullResult = typeof entry.translation === 'string' ? normalizeUiDigits(entry.translation) : '';
   resultIsPartial = false;
   resultPartialReason = '';
   $('source').value = typeof entry.text === 'string' ? entry.text : '';
@@ -468,8 +475,12 @@ function setProgress(visible, ratio = 0) {
 
 function updateCharCount() {
   const count = $('source').value.length;
-  $('charCount').textContent = `${count.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en-US')} / ${MAX_INPUT_CHARS.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en-US')}`;
-  $('charCount').classList.toggle('over-limit', count > MAX_INPUT_CHARS);
+  $('charCount').textContent = maxInputChars > 0
+    ? `${count.toLocaleString('en-US')} / ${maxInputChars.toLocaleString('en-US')}`
+    : tf('charCountNoLimit', count.toLocaleString('en-US'));
+  $('charCount').classList.toggle('over-limit', maxInputChars > 0 && count > maxInputChars);
+  if (maxInputChars > 0) $('source').maxLength = maxInputChars;
+  else $('source').removeAttribute('maxlength');
 }
 
 function updateDirectionHint() {
@@ -611,6 +622,8 @@ async function loadSettings() {
     if (settings?.error) throw new Error(settings.error);
     savedModel = settings.model || '';
     targetLanguage = normalizeTarget(settings.targetLanguage);
+    maxInputChars = Number.isSafeInteger(Number(settings.maxInputChars)) ? Number(settings.maxInputChars) : 60000;
+    updateCharCount();
     applyDirection(false);
   } catch (error) {
     setConnection('bad', t('settingsCouldNotLoad'), error.message || String(error));
@@ -780,8 +793,8 @@ async function beginTranslation() {
     updateClearButton();
     return;
   }
-  if (text.length > MAX_INPUT_CHARS) {
-    $('result').textContent = tf('tooLong', MAX_INPUT_CHARS.toLocaleString(uiLang === 'fa' ? 'fa-IR' : 'en-US'));
+  if (maxInputChars > 0 && text.length > maxInputChars) {
+    $('result').textContent = tf('tooLong', maxInputChars.toLocaleString('en-US'));
     $('result').className = 'result-content error';
     $('copy').disabled = true;
     setResultStatus(t('failed'), 'error');
@@ -837,6 +850,10 @@ async function beginTranslation() {
         setResultLanguage(actualTarget);
         setProgress((message.parts || 1) > 1, 0);
         setResultStatus(tf('translatingTo', languageName(actualTarget)), 'loading');
+      } else if (message.requestNumber === latestRequestNumber && message.type === 'status' && message.status === 'warming') {
+        box.textContent = t('warmingModelLong');
+        box.className = 'result-content muted loading';
+        setResultStatus(t('warmingModel'), 'loading');
       } else if (message.requestNumber === latestRequestNumber && message.type === 'progress') {
         const total = Math.max(1, Number(message.total) || 1);
         const part = Math.min(total, Math.max(1, Number(message.part) || 1));
@@ -882,6 +899,7 @@ async function beginTranslation() {
       } else if (message.requestNumber === latestRequestNumber && message.type === 'error') {
         clearPendingRender();
         collapseThinking();
+        const displayError = message.code === 'timeout' ? t('timeoutHelp') : (message.error || t('failed'));
         resultIsPartial = Boolean(fullResult.trim());
         resultPartialReason = resultIsPartial ? 'interrupted' : '';
         setProgress(false, 0);
@@ -891,9 +909,9 @@ async function beginTranslation() {
           box.className = 'result-content partial';
           $('copy').disabled = false;
           setResultStatus(t('interruptedPartial'), 'warn');
-          $('resultMeta').textContent = message.error || t('failed');
+          $('resultMeta').textContent = displayError;
         } else {
-          box.textContent = message.error || t('failed');
+          box.textContent = displayError;
           box.className = 'result-content error';
           $('copy').disabled = true;
           setResultStatus(t('failed'), 'error');
@@ -1023,7 +1041,7 @@ async function clearAll() {
 async function restoreDraft() {
   const draft = await readDraft();
   const text = typeof draft?.text === 'string' ? draft.text : '';
-  const translation = typeof draft?.translation === 'string' ? draft.translation : '';
+  const translation = typeof draft?.translation === 'string' ? normalizeUiDigits(draft.translation) : '';
   const incomplete = draft?.resultIncomplete === true;
   const partialReason = typeof draft?.resultPartialReason === 'string'
     ? draft.resultPartialReason

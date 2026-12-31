@@ -16,6 +16,9 @@
       thinkUnsupported: 'The selected model does not support thinking',
       thinkOn: 'Think is on for the next translation', thinkOff: 'Think is off for the next translation',
       smaller: 'Smaller text', larger: 'Larger text', ready: 'Ready',
+      warmingModel: 'Preparing the translation model…',
+      warmingModelLong: 'The model is not in memory and is being loaded. The first request, or a request after idle, may take several minutes. Keep Ollama open.',
+      timeoutHelp: 'The model may still be loading or your system may be busy. Keep Ollama open, wait, and retry.',
       placeholder: 'The translation appears here.', openSetup: 'Open setup guide',
       setupHint: 'Ollama may not be running, its connection permission may need setup, or the downloaded GGUF model may not have been imported. Follow the setup guide and try again.',
       viewSource: 'Click to view full source text', collapseSource: 'Click to collapse source text',
@@ -43,6 +46,9 @@
       thinkOn: 'قابلیت تفکر برای ترجمهٔ بعدی روشن است',
       thinkOff: 'قابلیت تفکر برای ترجمهٔ بعدی خاموش است',
       smaller: 'کوچک‌تر کردن متن', larger: 'بزرگ‌تر کردن متن', ready: 'آماده',
+      warmingModel: 'در حال آماده‌سازی مدل ترجمه…',
+      warmingModelLong: 'مدل هنوز در حافظه نیست و در حال بارگذاری است. بار اول یا پس از مدتی بیکاری ممکن است چند دقیقه طول بکشد؛ Ollama را باز نگه دارید.',
+      timeoutHelp: 'مدل ممکن است هنوز در حال بارگذاری باشد یا سیستم مشغول باشد. Ollama را باز نگه دارید، کمی صبر کنید و دوباره تلاش کنید.',
       placeholder: 'ترجمه اینجا نمایش داده می‌شود.', openSetup: 'باز کردن راهنمای راه‌اندازی',
       setupHint: 'ممکن است Ollama اجرا نباشد، مجوز اتصال افزونه تنظیم نشده باشد یا فایل GGUF به Ollama وارد نشده باشد. راهنمای راه‌اندازی را ببینید و دوباره تلاش کنید.',
       viewSource: 'برای دیدن متن کامل کلیک کنید', collapseSource: 'برای بستن متن کامل کلیک کنید',
@@ -172,7 +178,7 @@
     .tz-panel {
       --tz-scale: 1;
       --tz-line: rgba(148, 178, 214, .14);
-      width: min(420px, calc(100vw - 24px)); min-width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 16px);
+      width: min(440px, calc(100vw - 24px)); min-width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 16px);
       max-height: min(82vh, 780px); min-height: 280px;
       display: none; flex-direction: column; overflow: hidden; resize: both;
       color: #edf3fb; border: 1px solid rgba(148, 178, 214, .2); border-radius: 18px;
@@ -186,7 +192,7 @@
       animation: tz-enter .2s cubic-bezier(.2, .7, .3, 1); transform-origin: top right;
     }
     .tz-panel.visible { display: flex; }
-    .tz-panel.wide { width: min(620px, calc(100vw - 24px)); max-height: min(90vh, 960px); }
+    .tz-panel.wide { width: min(660px, calc(100vw - 24px)); max-height: min(90vh, 960px); }
     @keyframes tz-enter { from { opacity: 0; transform: translateY(-6px) scale(.985); } to { opacity: 1; transform: none; } }
     .tz-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px 12px 14px;
       border-bottom: 1px solid var(--tz-line); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0)); cursor: grab; user-select: none; }
@@ -223,18 +229,18 @@
     .tz-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; color: #8ba4c4; font-size: 11px; font-weight: 600; letter-spacing: .2px; }
     .tz-label .tz-hint { color: #7289a7; font-weight: 500; }
     .tz-source { color: #a9bbd3; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: start; cursor: pointer; }
-    .tz-source.expanded { display: block; max-height: 150px; overflow: auto; }
+    .tz-source.expanded { display: block; max-height: 190px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
     .tz-source::-webkit-scrollbar { width: 6px; }
     .tz-source::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
     .tz-source[dir="rtl"] { font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; line-height: 1.85; }
-    .tz-output-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px 16px; }
+    .tz-output-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 12px 16px 16px; }
     .tz-think-box { margin-bottom: 10px; border: 1px solid rgba(164, 147, 255, .2); border-radius: 11px; background: rgba(164, 147, 255, .06); }
     .tz-think-box[hidden] { display: none; }
     .tz-think-box summary { display: flex; align-items: center; gap: 7px; padding: 7px 10px; color: #b9b0ff; font-size: 11px; font-weight: 600; letter-spacing: .2px; cursor: pointer; list-style: none; user-select: none; }
     .tz-think-box summary::-webkit-details-marker { display: none; }
     .tz-think-box summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
     .tz-think-box[open] summary::before { transform: rotate(45deg) translateY(-1px); }
-    .tz-thinking { max-height: 118px; overflow: auto; padding: 0 10px 9px; color: #939fbe; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; user-select: text; }
+    .tz-thinking { max-height: 150px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0 10px 9px; color: #939fbe; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; user-select: text; }
     .tz-thinking::-webkit-scrollbar { width: 6px; }
     .tz-thinking::-webkit-scrollbar-thumb { background: rgba(126, 170, 214, .28); border-radius: 8px; }
     .tz-output-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -248,9 +254,9 @@
     @keyframes tz-pulse { to { opacity: .35; } }
     .tz-result { color: #eef4fd; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
     .tz-result[dir="rtl"] { direction: rtl; text-align: right; font-family: "Vazirmatn", "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
-      font-size: calc(15.5px * var(--tz-scale, 1)); line-height: 2.05; }
+      font-size: calc(16px * var(--tz-scale, 1)); line-height: 2.05; }
     .tz-result[dir="ltr"] { direction: ltr; text-align: left; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
-      font-size: calc(14px * var(--tz-scale, 1)); line-height: 1.8; }
+      font-size: calc(15px * var(--tz-scale, 1)); line-height: 1.85; }
     .tz-result.placeholder, .tz-result.error { direction: ltr; text-align: left; font-family: inherit; font-size: 13px; line-height: 1.7; }
     .tz-result.placeholder { color: #8aa1bf; }
     .tz-result.error { color: #ffb3c1; background: rgba(255, 120, 140, .08); }
@@ -776,12 +782,12 @@
     if (modelSelect) modelSelect.disabled = false;
   }
 
-  function showError(requestId, message) {
+  function showError(requestId, message, errorCode = null) {
     if (!panel || requestId !== currentRequestId || !isTranslating) return;
     flushNow();
     if (thinkBox) thinkBox.open = false;
     setProgress(false, 0);
-    const errorMessage = message || panelText('unknownError');
+    const errorMessage = errorCode === 'timeout' ? panelText('timeoutHelp') : (message || panelText('unknownError'));
     const hasPartial = resultNode.dataset.state === 'loading' &&
       !resultNode.classList.contains('placeholder') &&
       Boolean(resultNode.textContent.trim());
@@ -973,6 +979,13 @@
     if (!message || typeof message !== 'object') return;
     if (message.type === 'TAZINO_TRANSLATE_START') {
       showStart(message.requestId, message.text, message.target, message.model, message.parts, message.think, message.thinkSupported);
+    } else if (message.type === 'TAZINO_TRANSLATE_STATUS' && message.status === 'warming') {
+      if (message.requestId === currentRequestId && isTranslating) {
+        resultNode.textContent = panelText('warmingModelLong');
+        resultNode.className = 'tz-result placeholder';
+        resultNode.dataset.state = 'loading';
+        setStatusI18n('warmingModel', 'loading');
+      }
     } else if (message.type === 'TAZINO_TRANSLATE_PROGRESS') {
       updateProgress(message.requestId, message.part, message.total);
     } else if (message.type === 'TAZINO_TRANSLATE_THINKING') {
@@ -982,7 +995,7 @@
     } else if (message.type === 'TAZINO_TRANSLATE_DONE') {
       finishTranslation(message.requestId, message.translation || '', message.doneReason, message.parts);
     } else if (message.type === 'TAZINO_TRANSLATE_ERROR') {
-      showError(message.requestId, message.error || 'Unknown translation error.');
+      showError(message.requestId, message.error || 'Unknown translation error.', message.code);
     }
   }
 

@@ -12,7 +12,6 @@ const { getTranslationInstruction, buildTranslationMessages } = TAZINO_PROMPTS;
 const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 
 const MENU_ID = 'tazino-translate-selection';
-const MAX_INPUT_CHARS = 60000;
 const HISTORY_KEY = 'tazinoHistory';
 const HISTORY_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const HISTORY_STORAGE_QUOTA_BYTES = Number(chrome.storage?.local?.QUOTA_BYTES);
@@ -28,13 +27,22 @@ const DEFAULT_SETTINGS = Object.freeze({
   keepAlive: '30m',
   temperature: 0.7,
   maxTokens: 4096,
-  timeoutSeconds: 180,
-  think: false
+  timeoutSeconds: 600,
+  think: false,
+  inputLimitMode: 'recommended',
+  maxInputChars: 60000,
+  maxChunkChars: 10000,
+  customNumCtx: 8192,
+  customMaxTokens: 4096
 });
 
-const SETTINGS_VERSION = 1;
+const SETTINGS_VERSION = 2;
 const HEALTH_TIMEOUT_MS = 7000;
 const NUM_CTX = 8192;
+const CUSTOM_TOTAL_LIMITS = new Set([0, 60000, 120000, 300000, 600000]);
+const CUSTOM_CHUNK_LIMITS = new Set([6000, 10000, 16000, 24000, 40000]);
+const CUSTOM_CONTEXT_SIZES = new Set([8192, 16384, 32768, 65536]);
+const CUSTOM_OUTPUT_LIMITS = new Set([4096, 8192, 16384]);
 const CAPABILITIES_TTL_MS = 60000;
 const HY_MT3_MAX_OUTPUT_TOKENS = 4096;
 
@@ -53,7 +61,7 @@ function normalizeModelName(name) {
 }
 
 function isHyMtModel(model) {
-  return /^hy-mt/i.test(String(model || '').trim());
+  return /hy-mt3/i.test(String(model || '').trim());
 }
 
 function modelMatches(models, model) {
@@ -62,18 +70,41 @@ function modelMatches(models, model) {
   return (models || []).some(item => normalizeModelName(item) === wanted);
 }
 
-function userError(message) {
+function userError(message, code = null) {
   const error = new Error(message);
   error.userFacing = true;
+  if (code) error.code = code;
   return error;
 }
 
-function textLimitError(text) {
-  return userError(
-    `Text is too long (${String(text).length.toLocaleString('en-US')} characters). The limit is ${MAX_INPUT_CHARS.toLocaleString('en-US')} characters. Select a shorter part of the page.`
-  );
+function getMaxInputChars(settings = DEFAULT_SETTINGS) {
+  if (settings.inputLimitMode !== 'custom') return DEFAULT_SETTINGS.maxInputChars;
+  const value = Number(settings.maxInputChars);
+  return Number.isSafeInteger(value) && value >= 0 ? value : DEFAULT_SETTINGS.maxInputChars;
 }
 
+function getMaxChunkChars(settings = DEFAULT_SETTINGS, target = 'fa') {
+  return settings.inputLimitMode === 'custom' ? getInputLimit(target, settings.maxChunkChars) : getInputLimit(target);
+}
+
+function getNumCtx(settings = DEFAULT_SETTINGS) {
+  if (settings.inputLimitMode !== 'custom') return NUM_CTX;
+  const value = Number(settings.customNumCtx);
+  return CUSTOM_CONTEXT_SIZES.has(value) ? value : NUM_CTX;
+}
+
+function getMaxOutputTokens(settings = DEFAULT_SETTINGS) {
+  if (settings.inputLimitMode !== 'custom') return DEFAULT_SETTINGS.maxTokens;
+  const value = Number(settings.customMaxTokens);
+  return CUSTOM_OUTPUT_LIMITS.has(value) ? value : DEFAULT_SETTINGS.maxTokens;
+}
+
+function textLimitError(text, limit) {
+  return userError(
+    'Text is too long (' + String(text).length.toLocaleString('en-US') + ' characters). The current Tazino limit is ' + Number(limit).toLocaleString('en-US') + ' characters. Change the text-capacity setting or select a shorter passage.',
+    'input-limit'
+  );
+}
 function abortError() {
   return new DOMException('Aborted', 'AbortError');
 }
@@ -97,29 +128,46 @@ function cleanEndpoint(value) {
 
 async function getSettings() {
   const stored = await chrome.storage.local.get([...Object.keys(DEFAULT_SETTINGS), 'settingsVersion', 'numCtx']);
-  const hadLegacyContextSize = stored.numCtx !== undefined;
+  // numCtx was retired; the advanced value now uses a separate storage key.
   delete stored.numCtx;
-
   if (stored.settingsVersion !== SETTINGS_VERSION) {
-    // Persist the one-time default-model migration before returning settings to callers.
     const migrated = {
       ...DEFAULT_SETTINGS,
       ...stored,
-      model: DEFAULT_SETTINGS.model,
+      model: typeof stored.model === 'string' && stored.model.trim() ? stored.model : DEFAULT_SETTINGS.model,
+      inputLimitMode: 'recommended',
+      maxInputChars: DEFAULT_SETTINGS.maxInputChars,
+      maxChunkChars: DEFAULT_SETTINGS.maxChunkChars,
+      customNumCtx: DEFAULT_SETTINGS.customNumCtx,
+      customMaxTokens: DEFAULT_SETTINGS.customMaxTokens,
       settingsVersion: SETTINGS_VERSION
     };
     await chrome.storage.local.set(migrated);
-    if (hadLegacyContextSize) await chrome.storage.local.remove('numCtx').catch(() => {});
+    await chrome.storage.local.remove('numCtx').catch(() => {});
     return migrated;
   }
-
-  if (hadLegacyContextSize) await chrome.storage.local.remove('numCtx').catch(() => {});
   return { ...DEFAULT_SETTINGS, ...stored };
 }
 
 function normalizeKeepAlive(value) {
   const normalized = String(value ?? DEFAULT_SETTINGS.keepAlive).trim();
   return normalized === '-1' ? -1 : normalized;
+}
+
+async function isSelectedModelLoaded(settings) {
+  const endpoint = cleanEndpoint(settings.endpoint);
+  try {
+    const response = await fetchWithTimeout(endpoint + '/api/ps', { method: 'GET' }, HEALTH_TIMEOUT_MS);
+    if (!response.ok) return null;
+    const data = await response.json();
+    const models = Array.isArray(data?.models) ? data.models :
+      (Array.isArray(data?.running_models) ? data.running_models : null);
+    if (!models) return null;
+    return models.some(item => normalizeModelName(item?.name || item?.model || '') === normalizeModelName(settings.model));
+  } catch {
+    // Older Ollama versions may not expose /api/ps; regular chat requests still load the model.
+    return null;
+  }
 }
 
 function friendlyMessage(error, settings = DEFAULT_SETTINGS) {
@@ -137,7 +185,7 @@ function friendlyMessage(error, settings = DEFAULT_SETTINGS) {
     return 'Ollama is busy or does not have enough memory. Wait a moment and try again.';
   }
   if (/timed out|timeout/i.test(raw)) {
-    return 'The model took too long to respond. Try again or translate a shorter text.';
+    return 'The model may still be loading or your system may be busy. Keep Ollama open, wait a little longer, and try again.';
   }
   return `Translation failed: ${raw.slice(0, 420)}`;
 }
@@ -289,7 +337,7 @@ async function preloadOllamaModel() {
   const health = await getOllamaHealth();
   if (!health.ok || !health.selectedModelFound) throw userError(health.message);
 
-  const timeoutMs = Number(settings.timeoutSeconds || DEFAULT_SETTINGS.timeoutSeconds) * 1000;
+  const timeoutMs = Math.max(600000, Number(settings.timeoutSeconds || DEFAULT_SETTINGS.timeoutSeconds) * 1000);
   let response;
   try {
     // An empty /api/generate request is the documented way to load a model into memory.
@@ -301,7 +349,7 @@ async function preloadOllamaModel() {
         prompt: '',
         stream: false,
         keep_alive: normalizeKeepAlive(settings.keepAlive),
-        options: { num_ctx: NUM_CTX }
+        options: { num_ctx: getNumCtx(settings) }
       })
     }, timeoutMs);
   } catch (error) {
@@ -412,12 +460,12 @@ function estimateTokens(text) {
 
 // Leaves enough room in the context window for the source, the instructions and the answer.
 function fitOutputTokens(settings, instruction, text, maxOutputTokens = Infinity) {
-  const requested = Number(settings.maxTokens ?? DEFAULT_SETTINGS.maxTokens);
+  const requested = getMaxOutputTokens(settings);
   const preferred = Number.isFinite(requested) && requested > 0
     ? Math.floor(requested)
     : DEFAULT_SETTINGS.maxTokens;
   const promptTokens = estimateTokens(instruction) + estimateTokens(text) + 64;
-  const available = NUM_CTX - promptTokens - 128;
+  const available = getNumCtx(settings) - promptTokens - 128;
   if (available < 128) {
     throw userError('This text leaves too little room for a complete translation in the model context. Select a shorter part and try again.');
   }
@@ -446,7 +494,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
         // Match Tencent's published Hy-MT3 1.8B/7B inference settings.
         temperature: hyMt ? 0.7 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature),
         ...(hyMt ? { top_p: 0.6, top_k: 20, repeat_penalty: 1.05 } : {}),
-        num_ctx: NUM_CTX,
+        num_ctx: getNumCtx(settings),
         num_predict: fitOutputTokens(
           settings,
           instruction,
@@ -482,7 +530,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   let doneReason = null;
   let streamCompleted = false;
   const thinkFilter = createThinkFilter(rawChunk => {
-    let chunk = rawChunk;
+    let chunk = TAZINO_TEXT.normalizeDigits(rawChunk);
     if (!started) {
       chunk = chunk.replace(/^\s+/, '');
       if (!chunk) return;
@@ -562,7 +610,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
     // an unfinished or partially received <think> block.
     thinkFilter.flushVisible();
     if (externalSignal?.aborted) throw abortError();
-    if (timedOut) throw userError('The model took too long to respond. Try again or translate a shorter text.');
+    if (timedOut) throw userError('The model may still be loading or your system may be busy. Keep Ollama open, wait a little longer, and try again.', 'timeout');
     if (error?.name === 'AbortError') throw error;
     if (error?.userFacing) throw error;
     throw userError(friendlyMessage(error, settings));
@@ -585,10 +633,11 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   const target = normalizeTarget(targetLanguage);
   const source = normalizeSourceText(text).trim();
   if (!source) throw userError('No text to translate.');
-  if (source.length > MAX_INPUT_CHARS) throw textLimitError(source);
+  const maxInputChars = getMaxInputChars(settings);
+  if (maxInputChars > 0 && source.length > maxInputChars) throw textLimitError(source, maxInputChars);
 
   const endpoint = cleanEndpoint(settings.endpoint);
-  const parts = buildTranslationParts(source, getInputLimit(target));
+  const parts = buildTranslationParts(source, getMaxChunkChars(settings, target));
   const total = parts.length;
   if (typeof events.onProgress === 'function') events.onProgress(1, total);
 
@@ -654,11 +703,12 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
   try {
     settings = await getSettings();
     if (!isCurrent()) return;
-    const overLimit = cleanSource.length > MAX_INPUT_CHARS;
+    const maxInputChars = getMaxInputChars(settings);
+    const overLimit = maxInputChars > 0 && cleanSource.length > maxInputChars;
     const endpoint = !overLimit ? cleanEndpoint(settings.endpoint) : null;
     const requested = normalizeTarget(targetLanguage || settings.targetLanguage);
     const target = resolveTargetLanguage(cleanSource, requested, auto !== false);
-    const parts = overLimit ? 1 : countParts(cleanSource, target);
+    const parts = overLimit ? 1 : countParts(cleanSource, target, settings.inputLimitMode === 'custom' ? settings.maxChunkChars : undefined);
     const thinking = !overLimit
       ? await getThinkingState(endpoint, settings.model, settings.think)
       : { supported: false, enabled: false };
@@ -694,10 +744,13 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       frameSendQueue = queued.catch(() => {});
       return frameSendQueue;
     };
-    if (cleanSource.length > MAX_INPUT_CHARS) {
-      await sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource).message });
+    if (maxInputChars > 0 && cleanSource.length > maxInputChars) {
+      await sendFrame({ type: 'TAZINO_TRANSLATE_ERROR', requestId, error: textLimitError(cleanSource, maxInputChars).message, code: 'input-limit' });
       return;
     }
+    const loaded = await isSelectedModelLoaded(effectiveSettings);
+    if (!isCurrent()) return;
+    if (loaded === false) await sendFrame({ type: 'TAZINO_TRANSLATE_STATUS', requestId, status: 'warming' });
     const result = await streamTranslation(cleanSource, effectiveSettings, target, controller.signal, chunk => {
       sendFrame({ type: 'TAZINO_TRANSLATE_CHUNK', requestId, chunk });
     }, {
@@ -728,7 +781,8 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
       const errorMessage = {
         type: 'TAZINO_TRANSLATE_ERROR',
         requestId,
-        error: message || 'Unknown error'
+        error: message || 'Unknown error',
+        code: error?.code || null
       };
       if (sendFrame) await sendFrame(errorMessage);
       else await sendToFrame(tabId, displayFrameId, errorMessage).catch(() => {});
@@ -955,16 +1009,20 @@ chrome.runtime.onConnect.addListener(port => {
       if (!source) return;
       const requested = message.target || settings.targetLanguage;
       const target = resolveTargetLanguage(source, requested, message.auto !== false);
-      if (source.length > MAX_INPUT_CHARS) {
+      const maxInputChars = getMaxInputChars(settings);
+      if (maxInputChars > 0 && source.length > maxInputChars) {
         safePost({ type: 'start', requestNumber: currentRequest, target, parts: 1 });
-        safePost({ type: 'error', requestNumber: currentRequest, error: textLimitError(source).message });
+        safePost({ type: 'error', requestNumber: currentRequest, error: textLimitError(source, maxInputChars).message, code: 'input-limit' });
         return;
       }
-      const parts = countParts(source, target);
+      const parts = countParts(source, target, settings.inputLimitMode === 'custom' ? settings.maxChunkChars : undefined);
       const thinking = await getThinkingState(endpoint, settings.model, settings.think);
       if (controller !== thisController || disconnected) return;
       const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
       safePost({ type: 'start', requestNumber: currentRequest, target, parts });
+      const loaded = await isSelectedModelLoaded(effectiveSettings);
+      if (controller !== thisController || disconnected) return;
+      if (loaded === false) safePost({ type: 'status', requestNumber: currentRequest, status: 'warming' });
       const result = await streamTranslation(source, effectiveSettings, target, thisController.signal, chunk => {
         if (controller === thisController) safePost({ type: 'chunk', requestNumber: currentRequest, chunk });
       }, {
@@ -993,7 +1051,8 @@ chrome.runtime.onConnect.addListener(port => {
         safePost({
           type: 'error',
           requestNumber: currentRequest,
-          error: error?.userFacing ? error.message : friendlyMessage(error, settings)
+          error: error?.userFacing ? error.message : friendlyMessage(error, settings),
+          code: error?.code || null
         });
       }
     }
@@ -1157,7 +1216,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'TAZINO_GET_SETTINGS') {
     getSettings().then(
-      settings => reply({ ...settings, maxInputChars: MAX_INPUT_CHARS }),
+      settings => reply({ ...settings, maxInputChars: getMaxInputChars(settings) }),
       error => reply({ error: error?.message || 'Unknown error' })
     );
     return true;
@@ -1218,8 +1277,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       }
       const targetLanguage = normalizeTarget(next.targetLanguage);
       const think = next.think === true;
-
-      const saved = { endpoint: next.endpoint, model, keepAlive, targetLanguage, think };
+      if (incoming.inputLimitMode !== undefined && !['recommended', 'custom'].includes(incoming.inputLimitMode)) throw userError('The text-capacity profile is not valid.');
+      const inputLimitMode = next.inputLimitMode === 'custom' ? 'custom' : 'recommended';
+      const maxInputChars = Number(next.maxInputChars);
+      const maxChunkChars = Number(next.maxChunkChars);
+      const customNumCtx = Number(next.customNumCtx);
+      const customMaxTokens = Number(next.customMaxTokens);
+      if (!CUSTOM_TOTAL_LIMITS.has(maxInputChars)) throw userError('The maximum input size is not valid.');
+      if (!CUSTOM_CHUNK_LIMITS.has(maxChunkChars)) throw userError('The per-request text size is not valid.');
+      if (!CUSTOM_CONTEXT_SIZES.has(customNumCtx)) throw userError('The model context size is not valid.');
+      if (!CUSTOM_OUTPUT_LIMITS.has(customMaxTokens)) throw userError('The model output size is not valid.');
+      const saved = { endpoint: next.endpoint, model, keepAlive, targetLanguage, think, inputLimitMode, maxInputChars, maxChunkChars, customNumCtx, customMaxTokens };
       await chrome.storage.local.set(saved);
       return { ok: true, settings: saved };
     })().then(
