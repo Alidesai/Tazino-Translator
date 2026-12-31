@@ -157,7 +157,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -715,6 +715,33 @@ test('deleting one persistent history item leaves other translations intact', as
   assert.equal(result.ok, true);
   assert.deepEqual(JSON.parse(JSON.stringify(result.history.map(item => item.id))), ['keep-one', 'keep-two']);
   assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory.map(item => item.id))), ['keep-one', 'keep-two']);
+});
+
+test('a transient history read failure never overwrites the previously saved list', async () => {
+  const env = await makeEnvironment();
+  const original = [
+    { id: 'preserve-one', text: 'Existing source one', target: 'fa', translation: 'باقی بماند یک', ts: Date.now() - 2000 },
+    { id: 'preserve-two', text: 'Existing source two', target: 'en', translation: 'Keep two', ts: Date.now() - 1000 }
+  ];
+  env.local.values.tazinoHistory = structuredClone(original);
+  const originalGet = env.local.get.bind(env.local);
+  env.local.get = async keys => {
+    if (keys === 'tazinoHistory') throw new Error('Injected history read failure.');
+    return originalGet(keys);
+  };
+
+  const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
+  assert.equal(result.ok, false);
+  await env.context.__tazinoTest.addToHistory('New source', 'fa', 'ترجمهٔ جدید');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(env.local.values.tazinoHistory)),
+    original,
+    'a failed read must not be interpreted as an empty list and overwrite stored entries'
+  );
+
+  const deleted = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'preserve-one' });
+  assert.equal(deleted.ok, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory)), original);
 });
 
 test('failed history deletion preserves the saved list', async () => {
