@@ -281,12 +281,23 @@ function scheduleDraftSave() {
 }
 
 async function fetchHistory() {
-  try {
-    const res = await sendRuntimeMessage({ type: 'TAZINO_GET_HISTORY' });
-    return res?.ok && Array.isArray(res.history) ? res.history : [];
-  } catch {
-    return [];
+  const res = await sendRuntimeMessage({ type: 'TAZINO_GET_HISTORY' });
+  if (!res?.ok || !Array.isArray(res.history)) {
+    throw new Error('Persistent translation history is temporarily unavailable.');
   }
+  return res.history;
+}
+
+function renderHistoryUnavailable(buttonEl) {
+  const previous = renderedHistoryEntries.slice();
+  renderHistory(previous);
+  const list = $('historyList');
+  if (!previous.length) list.replaceChildren();
+  const notice = document.createElement('li');
+  notice.className = 'history-empty history-error';
+  notice.textContent = t('historyUnavailable');
+  list.prepend(notice);
+  if (buttonEl) buttonEl.disabled = false;
 }
 
 function renderHistory(history) {
@@ -348,7 +359,11 @@ function renderHistory(history) {
 
 async function refreshHistory() {
   historyDisplayLimit = HISTORY_PAGE_SIZE;
-  renderHistory(await fetchHistory());
+  try {
+    renderHistory(await fetchHistory());
+  } catch {
+    renderHistoryUnavailable();
+  }
 }
 
 function restoreHistoryEntry(entry) {
@@ -398,8 +413,12 @@ async function clearHistory() {
       renderHistory([]);
       return;
     }
-  } catch { /* restore the visible list below */ }
-  renderHistory(await fetchHistory());
+  } catch { /* retain the visible list below */ }
+  try {
+    renderHistory(await fetchHistory());
+  } catch {
+    renderHistoryUnavailable();
+  }
 }
 
 async function deleteHistoryItem(id, buttonEl) {
@@ -411,8 +430,12 @@ async function deleteHistoryItem(id, buttonEl) {
       renderHistory(res.history);
       return;
     }
-  } catch { /* ignore */ }
-  renderHistory(await fetchHistory());
+  } catch { /* retain the visible list below */ }
+  try {
+    renderHistory(await fetchHistory());
+  } catch {
+    renderHistoryUnavailable(buttonEl);
+  }
 }
 
 function resetThinkingView() {
