@@ -43,3 +43,17 @@ test('translation prompt assembly does not apply keyword-based blocking to sourc
     assert.ok(messages.some(message => message.content.endsWith(sample)));
   }
 });
+
+
+test('bold emphasis markers receive explicit preservation instructions without changing source text', () => {
+  const sample = 'A ⟦TZB0⟧critical phrase⟦/TZB0⟧ remains bold.';
+  const ordinary = prompts.buildTranslationMessages('qwen2.5:7b', 'fa', sample);
+  assert.equal(ordinary[1].content, sample);
+  assert.match(ordinary[0].content, /preserve every marker exactly/i);
+  assert.match(ordinary[0].content, /must remain bold/i);
+
+  const hyMt = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'fa', sample);
+  assert.equal(hyMt.length, 1);
+  assert.match(hyMt[0].content, /preserve every marker exactly/i);
+  assert.ok(hyMt[0].content.endsWith(sample));
+});
