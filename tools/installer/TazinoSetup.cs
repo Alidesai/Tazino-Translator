@@ -9,9 +9,10 @@ using Microsoft.Win32;
 using System.Net;
 using System.Net.Http;
 using System.Runtime.InteropServices;
-using System.Reflection;
+using System.Management;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -131,6 +132,7 @@ internal sealed class SetupForm : Form
     private readonly Label originState = new Label();
     private readonly Label modelDetail = new Label();
     private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
+    private readonly Dictionary<uint, string> browserCommandLines = new Dictionary<uint, string>();
     private string browserSelectionReason = "";
     private CancellationTokenSource operationCancellation;
     private bool busy;
@@ -145,7 +147,29 @@ internal sealed class SetupForm : Form
         public string ExecutablePath;
         public string ExtensionsPage;
         public bool IsFirefox;
-        public override string ToString() { return Name; }
+        public string Version;
+        public bool IsSupported = true;
+        public string CompatibilityNote;
+        public bool IsRunningProfile;
+        public bool HasProfileIdentity;
+        public int ProcessId;
+        public IntPtr WindowHandle;
+        public string ProfileDirectory;
+        public string UserDataDirectory;
+        public string FirefoxProfileName;
+        public string FirefoxProfilePath;
+
+        public override string ToString()
+        {
+            string profile = IsRunningProfile
+                ? (IsFirefox
+                    ? (!String.IsNullOrWhiteSpace(FirefoxProfileName) ? FirefoxProfileName
+                        : !String.IsNullOrWhiteSpace(FirefoxProfilePath) ? Path.GetFileName(FirefoxProfilePath) : "پروفایل فعال")
+                    : (!String.IsNullOrWhiteSpace(ProfileDirectory) ? ProfileDirectory : "Default"))
+                : "پروفایل پیش‌فرض";
+            string version = String.IsNullOrWhiteSpace(Version) ? "" : " · " + Version;
+            return Name + " · " + profile + version + (IsSupported ? "" : " · نسخهٔ پشتیبانی‌نشده");
+        }
     }
 
     private static readonly string[,] EnglishStrings = new string[,]
@@ -241,7 +265,17 @@ internal sealed class SetupForm : Form
         { "فقط مبدأ همین افزونه به تنظیمات کاربر افزوده می‌شود؛ مقدارهای قبلی حفظ می‌شوند.", "Only this extension's origin is added to your user settings; existing values are preserved." },
         { "در حال بررسی API محلی و نسخهٔ Ollama…", "Checking the local Ollama API and Ollama version…" },
         { "ابتدا پاسخ API محلی Ollama بررسی می‌شود.", "First, Setup checks the local Ollama API response." },
-        { "پس از دسترسی به API، فقط ثبت نام دقیق مدل در فهرست Ollama بررسی می‌شود.", "Once the API is available, Setup checks whether the exact model name is registered in Ollama." }
+        { "پس از دسترسی به API، فقط ثبت نام دقیق مدل در فهرست Ollama بررسی می‌شود.", "Once the API is available, Setup checks whether the exact model name is registered in Ollama." },
+        { "پروفایل فعال", "active profile" },
+        { "پروفایل پیش‌فرض", "default profile" },
+        { "نسخهٔ پشتیبانی‌نشده", "unsupported version" },
+        { "نسخهٔ Chrome باید ۱۱۹ یا جدیدتر باشد.", "Chrome 119 or later is required." },
+        { "نسخهٔ Firefox باید ۱۲۸ یا جدیدتر باشد.", "Firefox 128 or later is required." },
+        { "مرورگر بازِ نزدیک به پنجرهٔ فعال Windows و همان پروفایل در اولویت قرار گرفت.", "The supported browser nearest the active Setup window was prioritized, using its detected profile." },
+        { "مرورگر باز و قابل‌استفاده انتخاب شد.", "A running supported browser was selected." },
+        { "مرورگر پیش‌فرض پشتیبانی‌شدهٔ Windows انتخاب شد؛ هیچ مرورگر پشتیبانی‌شده‌ای باز نبود.", "No supported browser was open, so the supported Windows default browser was selected." },
+        { "مرورگر پیش‌فرض پشتیبانی نمی‌شود؛ اولین مرورگر پشتیبانی‌شدهٔ نصب‌شده انتخاب شد.", "The Windows default browser is not supported, so the first supported installed browser was selected." },
+        { "مرورگر نصب‌شده پیدا شد، اما نسخهٔ آن با حداقل نسخهٔ پشتیبانی‌شده سازگار نیست.", "An installed browser was found, but its version is below the supported minimum." }
     };
 
     private string Localize(string value)
@@ -567,12 +601,20 @@ internal sealed class SetupForm : Form
                 : "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.");
             return;
         }
+
+        if (!selected.IsSupported)
+        {
+            SetIndicator(browserState, "نسخهٔ پشتیبانی‌نشده", 2);
+            browserDetail.Text = Localize(selected.ToString() + " · " + selected.CompatibilityNote);
+            return;
+        }
+
         SetIndicator(browserState, selected.IsFirefox ? "Firefox شناسایی شد" : "مرورگر شناسایی شد", 1);
         string packageFolder = GetPackageFolderName();
         string nextAction = selected.IsFirefox
-            ? "در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل زیرپوشهٔ firefox را انتخاب کنید؛ بارگذاری موقت است."
-            : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ استخراج‌شدهٔ «" + packageFolder + "» را انتخاب کنید.";
-        browserDetail.Text = Localize(selected.Name + " · " + browserSelectionReason + " " + nextAction);
+            ? "در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل زیرپوشهٔ firefox را خودتان انتخاب کنید؛ بارگذاری موقت است."
+            : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ استخراج‌شدهٔ «" + packageFolder + "» را خودتان انتخاب کنید.";
+        browserDetail.Text = Localize(selected.ToString() + " · " + browserSelectionReason + " " + nextAction);
     }
 
     private Panel CreateCard(int height)
@@ -673,7 +715,7 @@ internal sealed class SetupForm : Form
         BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
         allowOriginButton.Enabled = !operationActive;
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
-        openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null;
+        openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null && selectedBrowser.IsSupported;
         manualGuideButton.Enabled = !operationActive;
         chooseBrowserButton.Visible = true;
         chooseBrowserButton.Enabled = !operationActive;
@@ -793,35 +835,62 @@ internal sealed class SetupForm : Form
                 JoinPath(programFilesX86, "Mozilla Firefox", "firefox.exe")
             }, true);
 
-        browserSelector.Items.Clear();
-        foreach (BrowserOption option in detectedBrowsers) browserSelector.Items.Add(option);
         if (detectedBrowsers.Count == 0)
         {
+            browserSelector.Items.Clear();
             browserSelectionReason = "";
             UpdateBrowserStatus();
             return;
         }
 
-        BrowserOption preferred = FindForegroundBrowserOption();
-        if (preferred != null)
-            browserSelectionReason = "مرورگر باز و فعال Windows در اولویت قرار گرفت.";
-        else
+        // Capture the foreground browser before adding profile-specific runtime entries.
+        BrowserOption foreground = FindForegroundBrowserOption();
+        List<BrowserOption> runningProfiles = FindRunningBrowserOptions();
+        foreach (BrowserOption running in runningProfiles)
         {
-            preferred = FindRunningBrowserOption();
-            if (preferred != null)
-                browserSelectionReason = "مرورگر در حال اجرا انتخاب شد.";
-            else
-            {
-                preferred = FindDefaultBrowserOption();
-                browserSelectionReason = preferred != null
-                    ? "مرورگر پیش‌فرض Windows انتخاب شد؛ مرورگر بازی پیدا نشد."
-                    : "مرورگر بازی پیدا نشد؛ اولین مرورگر نصب‌شده انتخاب شد.";
-            }
+            string key = GetBrowserOptionKey(running);
+            if (!detectedBrowsers.Any(item => item.IsRunningProfile &&
+                String.Equals(GetBrowserOptionKey(item), key, StringComparison.OrdinalIgnoreCase)))
+                detectedBrowsers.Add(running);
         }
 
-        if (preferred == null) preferred = detectedBrowsers[0];
-        browserSelector.SelectedIndex = detectedBrowsers.FindIndex(item =>
-            String.Equals(item.ExecutablePath, preferred.ExecutablePath, StringComparison.OrdinalIgnoreCase));
+        BrowserOption preferred = null;
+        if (foreground != null)
+        {
+            preferred = detectedBrowsers.FirstOrDefault(item =>
+                String.Equals(GetBrowserOptionKey(item), GetBrowserOptionKey(foreground), StringComparison.OrdinalIgnoreCase));
+            browserSelectionReason = "مرورگر بازِ نزدیک به پنجرهٔ فعال Windows و همان پروفایل در اولویت قرار گرفت.";
+        }
+        else if (runningProfiles.Count > 0)
+        {
+            preferred = detectedBrowsers.FirstOrDefault(item =>
+                String.Equals(GetBrowserOptionKey(item), GetBrowserOptionKey(runningProfiles[0]), StringComparison.OrdinalIgnoreCase));
+            browserSelectionReason = "مرورگر باز و قابل‌استفاده انتخاب شد.";
+        }
+        else
+        {
+            preferred = FindDefaultBrowserOption();
+            browserSelectionReason = preferred != null
+                ? "مرورگر پیش‌فرض پشتیبانی‌شدهٔ Windows انتخاب شد؛ هیچ مرورگر پشتیبانی‌شده‌ای باز نبود."
+                : "مرورگر پیش‌فرض پشتیبانی نمی‌شود؛ اولین مرورگر پشتیبانی‌شدهٔ نصب‌شده انتخاب شد.";
+        }
+
+        if (preferred == null)
+            preferred = detectedBrowsers.FirstOrDefault(item => item.IsSupported && !item.IsRunningProfile);
+        if (preferred == null && detectedBrowsers.Count > 0)
+        {
+            preferred = detectedBrowsers[0];
+            browserSelectionReason = "مرورگر نصب‌شده پیدا شد، اما نسخهٔ آن با حداقل نسخهٔ پشتیبانی‌شده سازگار نیست.";
+        }
+
+        browserSelector.Items.Clear();
+        foreach (BrowserOption option in detectedBrowsers) browserSelector.Items.Add(option);
+        if (preferred != null)
+        {
+            string preferredKey = GetBrowserOptionKey(preferred);
+            browserSelector.SelectedIndex = detectedBrowsers.FindIndex(item =>
+                String.Equals(GetBrowserOptionKey(item), preferredKey, StringComparison.OrdinalIgnoreCase));
+        }
         UpdateBrowserStatus();
     }
 
@@ -856,6 +925,7 @@ internal sealed class SetupForm : Form
             : token.Contains("chrome") ? "Google Chrome"
             : null;
         return browserName == null ? null : detectedBrowsers.FirstOrDefault(item =>
+            !item.IsRunningProfile && item.IsSupported &&
             String.Equals(item.Name, browserName, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -866,8 +936,8 @@ internal sealed class SetupForm : Form
             BrowserOption foregroundBrowser = FindBrowserForWindow(GetForegroundWindow());
             if (foregroundBrowser != null) return foregroundBrowser;
 
-            // Setup may have just been launched from Explorer, so inspect the windows immediately
-            // below it in Z-order and choose the first visible supported browser.
+            // The setup window may be foreground after launch. Walk the visible-window Z-order
+            // so the browser that was open immediately behind Setup is preferred.
             IntPtr window = GetTopWindow(IntPtr.Zero);
             HashSet<IntPtr> visited = new HashSet<IntPtr>();
             int inspected = 0;
@@ -885,56 +955,183 @@ internal sealed class SetupForm : Form
 
     private BrowserOption FindBrowserForWindow(IntPtr windowHandle)
     {
+        return FindBrowserForWindow(windowHandle, false);
+    }
+
+    private BrowserOption FindBrowserForWindow(IntPtr windowHandle, bool includeMinimized)
+    {
         if (windowHandle == IntPtr.Zero) return null;
         try
         {
-            if (!IsWindowVisible(windowHandle) || IsIconic(windowHandle)) return null;
+            if (!IsWindowVisible(windowHandle) || (!includeMinimized && IsIconic(windowHandle))) return null;
             uint processId;
             if (GetWindowThreadProcessId(windowHandle, out processId) == 0 || processId == 0) return null;
 
             using (Process process = Process.GetProcessById((int)processId))
             {
                 string processName = process.ProcessName;
-                foreach (BrowserOption option in detectedBrowsers)
+                BrowserOption installed = detectedBrowsers.FirstOrDefault(option =>
                 {
+                    if (option.IsRunningProfile || !option.IsSupported) return false;
                     string expectedName = Path.GetFileNameWithoutExtension(option.ExecutablePath);
                     if (String.Equals(expectedName, "launcher", StringComparison.OrdinalIgnoreCase))
                         expectedName = "opera";
-                    if (String.Equals(expectedName, processName, StringComparison.OrdinalIgnoreCase))
-                        return option;
-                }
+                    return String.Equals(expectedName, processName, StringComparison.OrdinalIgnoreCase);
+                });
+                return installed == null ? null : CreateRunningBrowserOption(installed, processId, windowHandle);
             }
         }
         catch { }
         return null;
     }
 
-    private BrowserOption FindRunningBrowserOption()
+    private List<BrowserOption> FindRunningBrowserOptions()
     {
-        BrowserOption best = null;
-        DateTime newestStart = DateTime.MinValue;
-        foreach (BrowserOption option in detectedBrowsers)
+        List<BrowserOption> running = new List<BrowserOption>();
+        HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Enumerating top-level windows in Z-order discovers every currently open browser
+        // profile, including multiple Chrome/Edge windows that share one executable.
+        try
         {
-            string processName = option.IsFirefox ? "firefox" : Path.GetFileNameWithoutExtension(option.ExecutablePath);
+            IntPtr window = GetTopWindow(IntPtr.Zero);
+            HashSet<IntPtr> visited = new HashSet<IntPtr>();
+            int inspected = 0;
+            while (window != IntPtr.Zero && inspected < 1024 && visited.Add(window))
+            {
+                BrowserOption candidate = FindBrowserForWindow(window, true);
+                if (candidate != null)
+                {
+                    string key = GetBrowserOptionKey(candidate);
+                    if (seen.Add(key)) running.Add(candidate);
+                }
+                window = GetWindow(window, GW_HWNDNEXT);
+                inspected++;
+            }
+        }
+        catch { }
+
+        // Some minimized windows are not returned reliably by the Z-order walk on every
+        // Windows build. Process.MainWindowHandle is a second, independent discovery path.
+        foreach (BrowserOption installed in detectedBrowsers.ToList())
+        {
+            if (installed.IsRunningProfile || !installed.IsSupported) continue;
+            string processName = Path.GetFileNameWithoutExtension(installed.ExecutablePath);
             if (String.Equals(processName, "launcher", StringComparison.OrdinalIgnoreCase))
                 processName = "opera";
             foreach (Process process in Process.GetProcessesByName(processName))
             {
                 try
                 {
-                    if (process.MainWindowHandle == IntPtr.Zero) continue;
-                    DateTime started = process.StartTime;
-                    if (started > newestStart)
-                    {
-                        newestStart = started;
-                        best = option;
-                    }
+                    IntPtr handle = process.MainWindowHandle;
+                    if (handle == IntPtr.Zero) continue;
+                    BrowserOption candidate = CreateRunningBrowserOption(installed, (uint)process.Id, handle);
+                    string key = GetBrowserOptionKey(candidate);
+                    if (seen.Add(key)) running.Add(candidate);
                 }
                 catch { }
                 finally { process.Dispose(); }
             }
         }
-        return best;
+
+        return running;
+    }
+
+    private BrowserOption CreateRunningBrowserOption(BrowserOption installed, uint processId, IntPtr windowHandle)
+    {
+        BrowserOption option = new BrowserOption();
+        option.Name = installed.Name;
+        option.ExecutablePath = installed.ExecutablePath;
+        option.ExtensionsPage = installed.ExtensionsPage;
+        option.IsFirefox = installed.IsFirefox;
+        option.Version = installed.Version;
+        option.IsSupported = installed.IsSupported;
+        option.CompatibilityNote = installed.CompatibilityNote;
+        option.IsRunningProfile = true;
+        option.ProcessId = (int)processId;
+        option.WindowHandle = windowHandle;
+
+        string commandLine = ReadProcessCommandLine(processId);
+        if (option.IsFirefox)
+        {
+            option.FirefoxProfileName = ReadCommandLineSwitch(commandLine, "P");
+            option.FirefoxProfilePath = ReadCommandLineSwitch(commandLine, "profile");
+            option.HasProfileIdentity =
+                !String.IsNullOrWhiteSpace(option.FirefoxProfileName) ||
+                !String.IsNullOrWhiteSpace(option.FirefoxProfilePath);
+        }
+        else
+        {
+            option.UserDataDirectory = ReadCommandLineSwitch(commandLine, "user-data-dir");
+            option.ProfileDirectory = ReadCommandLineSwitch(commandLine, "profile-directory");
+            if (String.IsNullOrWhiteSpace(option.ProfileDirectory))
+                option.ProfileDirectory = "Default";
+            option.HasProfileIdentity =
+                !String.IsNullOrWhiteSpace(option.UserDataDirectory) ||
+                !String.IsNullOrWhiteSpace(ReadCommandLineSwitch(commandLine, "profile-directory"));
+        }
+        return option;
+    }
+
+    private string ReadProcessCommandLine(uint processId)
+    {
+        string cached;
+        if (browserCommandLines.TryGetValue(processId, out cached)) return cached;
+
+        string commandLine = "";
+        try
+        {
+            string query = "SELECT CommandLine FROM Win32_Process WHERE ProcessId = " +
+                processId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(query))
+            using (ManagementObjectCollection processes = searcher.Get())
+            {
+                foreach (ManagementObject process in processes)
+                {
+                    using (process)
+                        commandLine = Convert.ToString(process["CommandLine"]) ?? "";
+                    break;
+                }
+            }
+        }
+        catch
+        {
+            // Profile detection is best-effort. The browser can still be opened using its default profile.
+        }
+
+        browserCommandLines[processId] = commandLine;
+        return commandLine;
+    }
+
+    private static string ReadCommandLineSwitch(string commandLine, string switchName)
+    {
+        if (String.IsNullOrWhiteSpace(commandLine)) return null;
+        string pattern = @"(?:^|\s)-{1,2}" + Regex.Escape(switchName) +
+            @"(?:=|\s+)(?:""(?<quoted>[^""]*)""|(?<plain>[^\s]+))";
+        Match match = Regex.Match(commandLine, pattern, RegexOptions.IgnoreCase);
+        if (!match.Success) return null;
+        string value = match.Groups["quoted"].Success
+            ? match.Groups["quoted"].Value
+            : match.Groups["plain"].Value;
+        return String.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private static string GetBrowserOptionKey(BrowserOption option)
+    {
+        string executable = (option.ExecutablePath ?? "").ToLowerInvariant();
+        if (!option.IsRunningProfile) return executable + "|default";
+
+        string profile;
+        if (option.IsFirefox)
+        {
+            profile = (option.FirefoxProfilePath ?? "") + "|" + (option.FirefoxProfileName ?? "");
+        }
+        else
+        {
+            profile = (option.UserDataDirectory ?? "") + "|" + (option.ProfileDirectory ?? "Default");
+        }
+        if (!option.HasProfileIdentity) profile += "|pid:" + option.ProcessId.ToString();
+        return executable + "|running|" + profile;
     }
 
     private static string JoinPath(string root, params string[] parts)
@@ -956,15 +1153,47 @@ internal sealed class SetupForm : Form
         if (String.IsNullOrEmpty(path) || !File.Exists(path))
             path = candidates.FirstOrDefault(candidate => !String.IsNullOrEmpty(candidate) && File.Exists(candidate));
         if (String.IsNullOrEmpty(path)) return;
-        if (!detectedBrowsers.Any(item => String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase)))
+        if (detectedBrowsers.Any(item => String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase))) return;
+
+        BrowserOption option = new BrowserOption();
+        option.Name = name;
+        option.ExecutablePath = path;
+        option.ExtensionsPage = page;
+        option.IsFirefox = isFirefox;
+        ApplyBrowserVersionSupport(option);
+        detectedBrowsers.Add(option);
+    }
+
+    private static void ApplyBrowserVersionSupport(BrowserOption option)
+    {
+        option.Version = ReadBrowserVersion(option.ExecutablePath);
+        option.IsSupported = true;
+        option.CompatibilityNote = "";
+
+        Version parsed;
+        if (!Version.TryParse(option.Version, out parsed)) return;
+        if (option.Name.StartsWith("Google Chrome", StringComparison.OrdinalIgnoreCase) && parsed.Major < 119)
         {
-            BrowserOption option = new BrowserOption();
-            option.Name = name;
-            option.ExecutablePath = path;
-            option.ExtensionsPage = page;
-            option.IsFirefox = isFirefox;
-            detectedBrowsers.Add(option);
+            option.IsSupported = false;
+            option.CompatibilityNote = "نسخهٔ Chrome باید ۱۱۹ یا جدیدتر باشد.";
         }
+        else if (option.IsFirefox && parsed.Major < 128)
+        {
+            option.IsSupported = false;
+            option.CompatibilityNote = "نسخهٔ Firefox باید ۱۲۸ یا جدیدتر باشد.";
+        }
+    }
+
+    private static string ReadBrowserVersion(string path)
+    {
+        try
+        {
+            FileVersionInfo info = FileVersionInfo.GetVersionInfo(path);
+            string raw = !String.IsNullOrWhiteSpace(info.ProductVersion) ? info.ProductVersion : info.FileVersion;
+            Match match = Regex.Match(raw ?? "", @"\d+(?:\.\d+){1,3}");
+            return match.Success ? match.Value : "";
+        }
+        catch { return ""; }
     }
 
     private static string ReadAppPath(string executableName)
@@ -1084,6 +1313,7 @@ internal sealed class SetupForm : Form
             option.ExecutablePath = path;
             option.ExtensionsPage = extensionsPage;
             option.IsFirefox = isFirefox;
+            ApplyBrowserVersionSupport(option);
 
             int existing = detectedBrowsers.FindIndex(item =>
                 String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase));
@@ -1097,7 +1327,7 @@ internal sealed class SetupForm : Form
             }
 
             browserSelectionReason = "مسیر مرورگر را خودتان انتخاب کردید.";
-            SetStatus("مرورگر دستی اضافه شد. برای بازکردن صفحهٔ افزونه‌ها و پوشهٔ بسته، دکمهٔ «بازکردن مرورگر و پوشهٔ تازینو» را بزنید.");
+            SetStatus("مرورگر دستی اضافه شد. برای بازکردن صفحهٔ افزونه‌ها، دکمهٔ «بارگذاری افزونه در مرورگر» را بزنید؛ هیچ پوشه‌ای باز نمی‌شود.");
             UpdateBrowserStatus();
             UpdateControls();
         }
@@ -1109,6 +1339,11 @@ internal sealed class SetupForm : Form
         if (selected == null)
         {
             SetStatus("مرورگر پشتیبانی‌شده‌ای پیدا نشد. از گزینهٔ «انتخاب دستی مرورگر» استفاده کنید یا راهنمای نصب دستی را ببینید.");
+            return;
+        }
+        if (!selected.IsSupported)
+        {
+            SetStatus(selected.CompatibilityNote);
             return;
         }
 
@@ -1129,7 +1364,7 @@ internal sealed class SetupForm : Form
                     + "فایل‌های افزونه باید در همان پوشه باشند؛ لازم نیست پوشه یا manifest.json را دستی پیدا کنید.\r\n\r\n"
                     + "مسیر مورد انتظار:\r\n" + expectedPath;
             SetStatus("بستهٔ استخراج‌شده کامل نیست؛ بستهٔ اصلی تازینو را دوباره و کامل استخراج کنید.");
-            ShowMessage( message, "پوشهٔ بستهٔ تازینو پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowMessage(message, "پوشهٔ بستهٔ تازینو پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -1137,8 +1372,10 @@ internal sealed class SetupForm : Form
         {
             ProcessStartInfo browser = new ProcessStartInfo();
             browser.FileName = selected.ExecutablePath;
-            // Reuse the installed browser profile and request a new tab in its existing window.
-            browser.Arguments = (selected.IsFirefox ? "-new-tab " : "--new-tab ") + QuoteArgument(selected.ExtensionsPage);
+            // Chromium opens a command-line URL in a new tab by default. Pass the detected
+            // profile switches so an already-open second Chrome/Edge profile is not bypassed.
+            // Firefox has an explicit --new-tab option and supports -P/--profile targeting.
+            browser.Arguments = BuildBrowserLaunchArguments(selected);
             browser.UseShellExecute = true;
             using (Process browserProcess = Process.Start(browser))
             {
@@ -1146,42 +1383,52 @@ internal sealed class SetupForm : Form
                     throw new InvalidOperationException("مرورگر شروع نشد.");
             }
 
-            bool folderWasAlreadyOpen = IsFolderAlreadyOpenInExplorer(extensionDirectory);
-            if (!folderWasAlreadyOpen)
-            {
-                ProcessStartInfo folder = new ProcessStartInfo();
-                folder.FileName = "explorer.exe";
-                folder.Arguments = QuoteArgument(extensionDirectory);
-                folder.UseShellExecute = true;
-                using (Process folderProcess = Process.Start(folder))
-                {
-                    if (folderProcess == null)
-                        throw new InvalidOperationException("پوشهٔ بسته در File Explorer باز نشد.");
-                }
-            }
-
             string packageFolderName = GetPackageFolderName();
             if (selected.IsFirefox)
             {
-                SetStatus("صفحهٔ Firefox در یک زبانهٔ جدید باز شد؛ " + (folderWasAlreadyOpen
-                    ? "پوشهٔ firefox از قبل باز بود و دوباره باز نشد. "
-                    : "پوشهٔ firefox هم باز شد. ")
-                    + "در This Firefox روی Load Temporary Add-on بزنید و manifest.json داخل همین پوشه را انتخاب کنید.");
+                SetStatus("درخواست بازکردن صفحهٔ about:debugging برای " + selected.Name +
+                    " ارسال شد. هیچ پوشه‌ای باز نشد؛ در This Firefox روی Load Temporary Add-on بزنید و فایل manifest.json داخل پوشهٔ firefox در بستهٔ «"
+                    + packageFolderName + "» را خودتان انتخاب کنید.");
             }
             else
             {
-                SetStatus("صفحهٔ افزونه‌های " + selected.Name + " در یک زبانهٔ جدید باز شد؛ " + (folderWasAlreadyOpen
-                    ? "پوشهٔ «" + packageFolderName + "» از قبل باز بود و دوباره باز نشد. "
-                    : "پوشهٔ «" + packageFolderName + "» هم باز شد. ")
-                    + "Developer mode را روشن کنید، Load unpacked را بزنید و همین پوشه را انتخاب کنید.");
+                SetStatus("درخواست بازکردن صفحهٔ افزونه‌های " + selected.Name +
+                    " ارسال شد. هیچ پوشه‌ای باز نشد؛ Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ «"
+                    + packageFolderName + "» را خودتان انتخاب کنید.");
             }
         }
         catch (Exception ex)
         {
-            SetStatus("بازکردن صفحهٔ مرورگر یا پوشهٔ بسته کامل نشد: " + ex.Message);
-            ShowMessage( "بازکردن صفحهٔ مرورگر یا پوشهٔ بسته انجام نشد.\r\n\r\n" + ex.Message,
+            SetStatus("بازکردن صفحهٔ مرورگر کامل نشد: " + ex.Message);
+            ShowMessage("صفحهٔ افزونه‌های مرورگر باز نشد.\r\n\r\n" + ex.Message,
                 "بازکردن راه‌اندازی مرورگر", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private static string BuildBrowserLaunchArguments(BrowserOption option)
+    {
+        string arguments = "";
+        if (option.IsFirefox)
+        {
+            if (!String.IsNullOrWhiteSpace(option.FirefoxProfilePath))
+                arguments += "-profile " + QuoteArgument(option.FirefoxProfilePath);
+            else if (!String.IsNullOrWhiteSpace(option.FirefoxProfileName))
+                arguments += "-P " + QuoteArgument(option.FirefoxProfileName);
+            if (arguments.Length > 0) arguments += " ";
+            arguments += "-new-tab " + QuoteArgument(option.ExtensionsPage);
+            return arguments;
+        }
+
+        if (!String.IsNullOrWhiteSpace(option.UserDataDirectory))
+            arguments += "--user-data-dir=" + QuoteArgument(option.UserDataDirectory);
+        if (!String.IsNullOrWhiteSpace(option.ProfileDirectory))
+        {
+            if (arguments.Length > 0) arguments += " ";
+            arguments += "--profile-directory=" + QuoteArgument(option.ProfileDirectory);
+        }
+        if (arguments.Length > 0) arguments += " ";
+        arguments += QuoteArgument(option.ExtensionsPage);
+        return arguments;
     }
 
     private void OpenManualGuide()
@@ -1208,61 +1455,6 @@ internal sealed class SetupForm : Form
             ShowMessage( "راهنمای نصب دستی باز نشد.\r\n\r\n" + ex.Message,
                 "خطا در بازکردن راهنما", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
-    }
-
-    private bool IsFolderAlreadyOpenInExplorer(string directory)
-    {
-        object shell = null, windows = null, window = null;
-        try
-        {
-            Type shellType = Type.GetTypeFromProgID("Shell.Application");
-            if (shellType == null) return false;
-            shell = Activator.CreateInstance(shellType);
-            windows = shellType.InvokeMember("Windows", BindingFlags.GetProperty, null, shell, null);
-            if (windows == null) return false;
-            string expected = NormalizeDirectoryPath(directory);
-            Type windowsType = windows.GetType();
-            int count = Convert.ToInt32(windowsType.InvokeMember("Count", BindingFlags.GetProperty, null, windows, null));
-            for (int i = 0; i < count; i++)
-            {
-                window = windowsType.InvokeMember("Item", BindingFlags.InvokeMethod, null, windows, new object[] { i });
-                if (window == null) continue;
-                try
-                {
-                    string location = Convert.ToString(window.GetType().InvokeMember("LocationURL", BindingFlags.GetProperty, null, window, null));
-                    Uri uri;
-                    if (Uri.TryCreate(location, UriKind.Absolute, out uri) && uri.IsFile &&
-                        String.Equals(expected, NormalizeDirectoryPath(uri.LocalPath), StringComparison.OrdinalIgnoreCase))
-                        return true;
-                }
-                finally
-                {
-                    if (Marshal.IsComObject(window)) Marshal.FinalReleaseComObject(window);
-                    window = null;
-                }
-            }
-        }
-        catch
-        {
-            // If Explorer cannot be queried, opening the folder is safer than hiding it.
-            return false;
-        }
-        finally
-        {
-            if (window != null && Marshal.IsComObject(window)) Marshal.FinalReleaseComObject(window);
-            if (windows != null && Marshal.IsComObject(windows)) Marshal.FinalReleaseComObject(windows);
-            if (shell != null && Marshal.IsComObject(shell)) Marshal.FinalReleaseComObject(shell);
-        }
-        return false;
-    }
-
-    private static string NormalizeDirectoryPath(string path)
-    {
-        string fullPath = Path.GetFullPath(path);
-        string root = Path.GetPathRoot(fullPath);
-        return String.Equals(fullPath, root, StringComparison.OrdinalIgnoreCase)
-            ? fullPath
-            : fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
     }
 
     private string GetPackageFolderName()

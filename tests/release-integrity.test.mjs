@@ -572,9 +572,10 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
 });
 
 
-test('Windows setup detects the active browser and loads only after an explicit click', async () => {
+test('Windows setup detects supported browsers, targets the active profile, and never opens a package folder', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
+  const readme = await read('README.md');
   const workflow = await read('.github/workflows/release.yml');
   const quality = await read('.github/workflows/quality.yml');
 
@@ -582,8 +583,8 @@ test('Windows setup detects the active browser and loads only after an explicit 
   const detectStart = gui.indexOf('private void DetectBrowsers()');
   const detectEnd = gui.indexOf('private BrowserOption FindDefaultBrowserOption()', detectStart);
   const detect = gui.slice(detectStart, detectEnd);
-  assert.ok(detect.indexOf('FindForegroundBrowserOption()') < detect.indexOf('FindRunningBrowserOption()'));
-  assert.ok(detect.indexOf('FindRunningBrowserOption()') < detect.indexOf('FindDefaultBrowserOption()'));
+  assert.ok(detect.indexOf('FindForegroundBrowserOption()') < detect.indexOf('FindRunningBrowserOptions()'));
+  assert.ok(detect.indexOf('FindRunningBrowserOptions()') < detect.indexOf('FindDefaultBrowserOption()'));
   assert.match(gui, /private BrowserOption FindForegroundBrowserOption\(\)/);
   assert.match(gui, /FindBrowserForWindow\(GetForegroundWindow\(\)\)/);
   assert.match(gui, /GetTopWindow\(IntPtr\.Zero\)/);
@@ -591,11 +592,54 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /IsWindowVisible\(windowHandle\)/);
   assert.match(gui, /IsIconic\(windowHandle\)/);
   assert.match(gui, /GetWindowThreadProcessId\(windowHandle, out processId\)/);
-  assert.match(gui, /private BrowserOption FindRunningBrowserOption\(\)/);
+  assert.match(gui, /private List<BrowserOption> FindRunningBrowserOptions\(\)/);
   assert.match(gui, /private BrowserOption FindDefaultBrowserOption\(\)/);
+
+  // Separate runtime entries represent distinct open profiles even when they share chrome.exe/msedge.exe.
+  assert.match(gui, /Win32_Process WHERE ProcessId/);
+  assert.match(gui, /ReadProcessCommandLine\(processId\)/);
+  assert.match(gui, /ReadCommandLineSwitch\(commandLine, "user-data-dir"\)/);
+  assert.match(gui, /ReadCommandLineSwitch\(commandLine, "profile-directory"\)/);
+  assert.match(gui, /ReadCommandLineSwitch\(commandLine, "P"\)/);
+  assert.match(gui, /ReadCommandLineSwitch\(commandLine, "profile"\)/);
+  assert.match(gui, /--user-data-dir=/);
+  assert.match(gui, /--profile-directory=/);
+  assert.match(gui, /-profile /);
+  assert.match(gui, /-P /);
+  assert.match(gui, /browserCommandLines\.TryGetValue\(processId, out cached\)/);
+  assert.match(gui, /ProcessId = \(int\)processId/);
+  assert.match(gui, /WindowHandle = windowHandle/);
+
+  // The minimum versions that are explicitly declared by the packages are enforced.
+  assert.match(gui, /option\.Name\.StartsWith\("Google Chrome", StringComparison\.OrdinalIgnoreCase\) && parsed\.Major < 119/);
+  assert.match(gui, /parsed\.Major < 128/);
+  assert.match(gui, /Chrome 119 or later is required/);
+  assert.match(gui, /Firefox 128 or later is required/);
 
   assert.match(gui, /openBrowserSetupButton\.Text = "بارگذاری افزونه در مرورگر"/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
+  assert.match(gui, /openBrowserSetupButton\.Enabled = !operationActive && selectedBrowser != null && selectedBrowser\.IsSupported/);
+  assert.match(gui, /private static string BuildBrowserLaunchArguments\(BrowserOption option\)/);
+  assert.match(gui, /arguments \+= "-new-tab " \+ QuoteArgument\(option\.ExtensionsPage\)/);
+  assert.match(gui, /arguments \+= QuoteArgument\(option\.ExtensionsPage\)/);
+  assert.doesNotMatch(gui, /selected\.IsFirefox \? "-new-tab " : "--new-tab"/);
+
+  const openStart = gui.indexOf('private void OpenBrowserSetup()');
+  const openEnd = gui.indexOf('private static string BuildBrowserLaunchArguments', openStart);
+  const openMethod = gui.slice(openStart, openEnd);
+  assert.match(openMethod, /Process\.Start\(browser\)/);
+  assert.match(openMethod, /BuildBrowserLaunchArguments\(selected\)/);
+  assert.doesNotMatch(openMethod, /explorer\.exe|ProcessStartInfo folder|IsFolderAlreadyOpenInExplorer|Directory\.Open/);
+
+  // Explorer/COM-folder detection was removed entirely, not merely hidden behind a condition.
+  assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|NormalizeDirectoryPath|LocationURL|explorer\.exe|folderWasAlreadyOpen/);
+  assert.doesNotMatch(gui, /using System\.Reflection;/);
+  assert.match(gui, /private string GetExtensionDirectory\(bool firefox\)/);
+  const resolverStart = gui.indexOf('private string GetExtensionDirectory(bool firefox)');
+  const resolverEnd = gui.indexOf('private bool IsValidExtensionDirectory(string directory)', resolverStart);
+  const resolver = gui.slice(resolverStart, resolverEnd);
+  assert.doesNotMatch(resolver, /FolderBrowserDialog|OpenFileDialog|manifest\.json/);
+
   assert.match(gui, /manualGuideButton\.Text = "راهنمای نصب دستی"/);
   assert.match(gui, /class LanguageSelectionDialog : Form/);
   assert.match(gui, /new SetupForm\(language.UseEnglish\)/);
@@ -609,14 +653,7 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.doesNotMatch(gui, /System\.Windows\.Forms\.ShowMessage/);
   assert.doesNotMatch(gui, /refreshModelButton|copyOriginButton/);
   assert.doesNotMatch(gui, /Localize\("[^"]*";/);
-  assert.match(gui, /private void OpenManualGuide\(\)/);
-  assert.match(gui, /private bool IsFolderAlreadyOpenInExplorer\(string directory\)/);
-  assert.match(gui, /LocationURL/);
-  assert.match(gui, /--new-tab/);
-  assert.match(gui, /-new-tab/);
   assert.doesNotMatch(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
-  assert.doesNotMatch(gui, /lastOpenedBrowserPath|lastOpenedExtensionDirectory|browserPageAlreadyPrepared/);
-  assert.doesNotMatch(gui, /openExtensionFolderButton|OpenExtensionFolder/);
   assert.match(gui, /chooseBrowserButton\.Text = "انتخاب مرورگر دیگر…"/);
   assert.match(gui, /chooseBrowserButton\.Visible = true/);
   assert.match(gui, /chooseBrowserButton\.Enabled = !operationActive/);
@@ -624,17 +661,10 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /OpenFileDialog/);
 
   assert.match(gui, /private string GetPackageFolderName\(\)/);
-  assert.match(gui, /private string GetExtensionDirectory\(bool firefox\)/);
   assert.match(gui, /Path\.Combine\(current, "firefox"\)/);
-  const resolverStart = gui.indexOf('private string GetExtensionDirectory(bool firefox)');
-  const resolverEnd = gui.indexOf('private bool IsValidExtensionDirectory(string directory)', resolverStart);
-  const resolver = gui.slice(resolverStart, resolverEnd);
-  assert.doesNotMatch(resolver, /FolderBrowserDialog|OpenFileDialog|manifest\.json/);
   assert.match(gui, /Tazino-Translator/);
   assert.match(gui, /پوشهٔ firefox باید کنار فایل Tazino Setup\.exe باشد/);
-  assert.match(gui, /پوشهٔ استخراج‌شدهٔ «" \+ packageFolder \+ "» را انتخاب کنید/);
-  assert.match(gui, /manifest\.json داخل همین پوشه را انتخاب کنید/);
-  assert.doesNotMatch(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
+  assert.match(gui, /manifest\.json داخل پوشهٔ firefox/);
 
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
@@ -648,14 +678,10 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
-  assert.doesNotMatch(gui, /lastOpenedBrowserPath|lastOpenedExtensionDirectory|browserPageAlreadyPrepared/);
   assert.match(gui, /مجوز Chromium ثبت شده است/);
-  assert.match(gui, /chrome:\/\/extensions/);
-  assert.match(gui, /edge:\/\/extensions/);
-  assert.match(gui, /brave:\/\/extensions/);
-  assert.match(gui, /opera:\/\/extensions/);
-  assert.match(gui, /vivaldi:\/\/extensions/);
-  assert.match(gui, /about:debugging/);
+  for (const browserPage of ['chrome://extensions', 'edge://extensions', 'brave://extensions', 'opera://extensions', 'vivaldi://extensions', 'about:debugging']) {
+    assert.ok(gui.includes(browserPage), 'Setup must have an extension page for ' + browserPage);
+  }
   assert.match(gui, /Load Temporary Add-on/);
   assert.match(gui, /Developer mode/);
   assert.match(gui, /Load unpacked/);
@@ -676,20 +702,23 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /MinimumSize = new Size\(776, 560\)/);
   assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
 
-  assert.match(setup, /مرورگر فعال و قابل‌مشاهده را انتخاب می‌کند/);
-  assert.match(setup, /selects the active, visible browser when possible/);
-  assert.match(setup, /does not open a browser or File Explorer window/);
+  assert.match(setup, /مرورگرهای پشتیبانی‌شدهٔ نصب‌شده/);
+  assert.match(setup, /detects supported installed browsers/);
+  assert.match(setup, /never opens a package folder/);
   assert.match(setup, /بارگذاری افزونه در مرورگر/);
   assert.match(setup, /Tazino-Translator-&lt;version&gt;/);
   assert.match(setup, /Load unpacked/);
   assert.match(setup, /Load Temporary Add-on/);
-  assert.match(setup, /چند مرورگر، چند پروفایل/);
+  assert.match(readme, /چند مرورگر، چند پروفایل/);
+  assert.match(readme, /never opens a package folder/);
   assert.match(workflow, /cp -R "\$BROWSER_DIR\/firefox" "\$PACKAGE\/firefox"/);
   assert.match(workflow, /firefox\/manifest\.json/);
+  assert.match(workflow, /\/reference:System\.Management\.dll/);
   assert.match(quality, /needs: \[tests, browser-packages\]/);
   assert.match(quality, /actions\/download-artifact@v4/);
   assert.match(quality, /Expand-Archive -LiteralPath \$firefoxZip/);
   assert.match(quality, /firefox\/manifest\.json/);
+  assert.match(quality, /\/reference:System\.Management\.dll/);
 });
 
 test('Setup startup has no automatic browser or Explorer side effects', async () => {
@@ -700,7 +729,7 @@ test('Setup startup has no automatic browser or Explorer side effects', async ()
   assert.match(constructor, /Load \+= async delegate \{ await RefreshConnectionAsync\(\); \}/);
   assert.doesNotMatch(constructor, /OpenBrowserSetup\(\)|Process\.Start|explorer\.exe/);
   assert.match(gui, /openBrowserSetupButton\.Click \+= delegate \{ OpenBrowserSetup\(\); \}/);
-  assert.match(gui, /if \(!folderWasAlreadyOpen\)/);
+  assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|explorer\.exe|folderWasAlreadyOpen/);
 });
 
 test('publishing a new version never removes older public releases or tags', async () => {

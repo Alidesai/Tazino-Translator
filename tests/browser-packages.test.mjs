@@ -36,8 +36,32 @@ test('Firefox and Safari packages have browser-specific Manifest V3 backgrounds'
     }
     const firefox = JSON.parse(await readFile(path.join(output, 'firefox', 'manifest.json'), 'utf8'));
     assert.equal(firefox.browser_specific_settings.gecko.id, 'tazino-translator@ali.des.ai');
+    assert.equal(firefox.browser_specific_settings.gecko.strict_min_version, '128.0');
+    assert.equal(firefox.background.persistent, false);
+
     const safari = JSON.parse(await readFile(path.join(output, 'safari', 'manifest.json'), 'utf8'));
     assert.equal(safari.browser_specific_settings, undefined);
     assert.deepEqual(safari.background.scripts, expected);
+    assert.equal(safari.background.persistent, false);
+
+    // Browser-specific packages must keep the same application code as the Chromium source.
+    for (const browser of ['firefox', 'safari']) {
+      const folder = path.join(output, browser);
+      for (const file of [
+        'migration.js', 'text-utils.js', 'translation-prompts.js', 'background.js',
+        'content.js', 'popup.js', 'options.js', 'pages.js', 'strings.js'
+      ]) {
+        const source = await readFile(path.join(root, 'extension', file));
+        const packaged = await readFile(path.join(folder, file));
+        assert.deepEqual(packaged, source, browser + ' package must include the same ' + file);
+      }
+    }
+
+    // Safari 16.4 is the documented floor for APIs used by the shared runtime, including storage.session.
+    const runtime = await readFile(path.join(root, 'extension', 'background.js'), 'utf8');
+    const readme = await readFile(path.join(root, 'README.md'), 'utf8');
+    assert.match(runtime, /chrome\.storage\?\.session/);
+    assert.match(readme, /Firefox 128\+/);
+    assert.match(readme, /Safari 16\.4\+ on macOS/);
   } finally { await rm(output, { recursive: true, force: true }); }
 });
