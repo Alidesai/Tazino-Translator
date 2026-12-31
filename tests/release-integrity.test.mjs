@@ -300,7 +300,7 @@ test('release workflow packages the checked-out main branch through manual dispa
     assert.match(workflow, /^  push:\n    branches:\n      - main/m);
     assert.match(workflow, /PUSH_TRIGGER_PUBLISH_RELEASE/);
     assert.match(workflow, /PUSH_RELEASE_NOTES/);
-    assert.equal(workflow.split("github.event.head_commit.message == 'Publish v1.1.0'").length - 1, 3,
+    assert.equal(workflow.split("github.event.head_commit.message == 'Publish v1.1.1'").length - 1, 3,
       'Any temporary push bridge must be limited to one exact release commit message.');
   } else {
     assert.doesNotMatch(workflow, /PUSH_TRIGGER_PUBLISH_RELEASE|PUSH_RELEASE_NOTES/);
