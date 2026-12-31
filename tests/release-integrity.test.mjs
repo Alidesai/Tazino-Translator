@@ -147,13 +147,14 @@ test('HTML pages contain no duplicate IDs', async () => {
   }
 });
 
-test('setup page shows only the current operating system instructions', async () => {
+test('setup page shows browser-specific manual load and current operating-system instructions', async () => {
   const setup = await read('setup.html');
   const pages = await read('pages.js');
   assert.match(setup, /class="card ollama-origin-instructions" data-lang="fa"/);
   assert.match(setup, /data-os="windows"/);
   assert.match(setup, /data-os="mac"/);
   assert.match(setup, /data-os="linux"/);
+  assert.match(setup, /data-browser="chromium firefox"/);
   assert.match(pages, /note\.hidden = !note\.dataset\.os\.split/);
   assert.match(pages, /card\.hidden = platform === 'windows' && browserName === 'chromium'/);
   assert.match(pages, /safari-web-extension/);
@@ -161,10 +162,14 @@ test('setup page shows only the current operating system instructions', async ()
   assert.match(pages, /copyOriginButton\.disabled = !origin/);
   const persianStep2 = setup.split('<p class="card-kicker">گام ۲</p>')[1]?.split('</section>')[0] || '';
   const englishStep2 = setup.split('<p class="card-kicker">Step 2</p>')[1]?.split('</section>')[0] || '';
-  assert.match(persianStep2, /<ul>[\s\S]*<li><strong>Safari:<\/strong>[\s\S]*<\/ul>/);
-  assert.match(englishStep2, /<ul>[\s\S]*<li><strong>Safari:<\/strong>[\s\S]*<\/ul>/);
-  assert.doesNotMatch(persianStep2, /<\/ul>\s*<li><strong>Safari:/);
-  assert.doesNotMatch(englishStep2, /<\/ul>\s*<li><strong>Safari:/);
+  assert.match(persianStep2, /<li><strong>Safari در macOS:<\/strong>/);
+  assert.match(englishStep2, /<li><strong>Safari on macOS:<\/strong>/);
+  assert.match(persianStep2, /Load Temporary Add-on/);
+  assert.match(englishStep2, /Load Temporary Add-on/);
+  assert.match(persianStep2, /Add Temporary Extension/);
+  assert.match(englishStep2, /Add Temporary Extension/);
+  assert.doesNotMatch(persianStep2, /<\/ul>\s*<li><strong>Safari/);
+  assert.doesNotMatch(englishStep2, /<\/ul>\s*<li><strong>Safari/);
   assert.doesNotMatch(pages, /downloadHelperButton|buildWindowsOllamaHelper|Tazino_Ollama_Access\.bat/);
 });
 
@@ -554,9 +559,10 @@ test('Windows setup can cancel model work without deleting the original GGUF fil
 });
 
 
-test('Windows setup presents clearly labelled independent steps and a guided quick-start action', async () => {
+test('Windows setup detects the default/running browser, guides manual loading, and manages Ollama separately', async () => {
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
+  const workflow = await read('.github/workflows/release.yml');
   assert.match(gui, /راه‌اندازی پیشنهادی/);
   assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /private void UpdateOriginIndicator\(\)/);
@@ -565,24 +571,39 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
   assert.match(gui, /private void DetectBrowsers\(\)/);
+  assert.match(gui, /FindDefaultBrowserOption/);
+  assert.match(gui, /FindRunningBrowserOption/);
   assert.match(gui, /ChooseBrowserExecutable/);
   assert.match(gui, /OpenFileDialog/);
   assert.match(gui, /FileVersionInfo\.GetVersionInfo/);
-  assert.match(gui, /مرورگری به‌طور خودکار پیدا نشد/);
   assert.match(gui, /chrome:\/\/extensions/);
   assert.match(gui, /edge:\/\/extensions/);
   assert.match(gui, /brave:\/\/extensions/);
   assert.match(gui, /opera:\/\/extensions/);
-  assert.match(gui, /private async Task StartOllamaAsync\(\)/);
+  assert.match(gui, /about:debugging/);
+  assert.match(gui, /FirefoxAddonId/);
+  assert.match(gui, /firefox\/manifest\.json/);
+  assert.match(gui, /private async Task InstallOllamaAsync\(\)/);
+  assert.match(gui, /private async Task OpenOllamaAppAsync\(\)/);
+  assert.match(gui, /https:\/\/ollama\.com\/install\.ps1/);
+  assert.match(gui, /OLLAMA_CHANNEL = 'stable'/);
   assert.match(gui, /https:\/\/ollama\.com\/download\/windows/);
+  assert.match(gui, /FindOllamaApplication/);
+  assert.match(gui, /UseShellExecute = true/);
   assert.match(gui, /Registry\.CurrentUser/);
   assert.match(gui, /Registry\.LocalMachine/);
   assert.match(gui, /IsValidExtensionDirectory/);
+  assert.match(gui, /icon128\.png/);
   assert.match(gui, /AutoScroll = true/);
   assert.match(gui, /MinimumSize = new Size\(776, 560\)/);
-  assert.doesNotMatch(gui, /powershell\.exe|ExecutionPolicy|runas/);
-  assert.match(setup, /مرورگرهای Chromium نصب‌شده/);
-  assert.match(setup, /Load unpacked را صریحاً تأیید کنید/);
+  assert.doesNotMatch(gui, /StartOllamaAsync|Arguments\s*=\s*"serve"|OpenOllamaDownload/);
+  assert.match(setup, /مرورگر پیش‌فرض Windows/);
+  assert.match(setup, /Load unpacked/);
+  assert.match(setup, /Load Temporary Add-on/);
+  assert.match(setup, /Add Temporary Extension/);
+  assert.match(setup, /چند مرورگر، پروفایل/);
+  assert.match(workflow, /cp -R "\$BROWSER_DIR\/firefox" "\$PACKAGE\/firefox"/);
+  assert.match(workflow, /firefox\/manifest\.json/);
 });
 
 test('release cleanup removes superseded public entries but preserves their Git tags', async () => {
