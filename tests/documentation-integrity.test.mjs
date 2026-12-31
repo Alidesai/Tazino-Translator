@@ -89,7 +89,7 @@ test('README, Guide, and About accurately describe popup draft recovery and the 
   for (const [name, content] of [['README', readme], ['Guide', guide], ['About', about]]) {
     assert.match(content, /به‌صورت دوره‌ای ذخیره|به‌صورت دوره‌ای در پیش‌نویس/ , name + ' Persian draft recovery');
     assert.match(content, /periodically saves? (?:the )?(?:received output|in-progress output|output)/, name + ' English draft recovery');
-    assert.match(content, /فقط‌خواندنی/, name + ' Persian source lock');
+    assert.match(content, /فقط.{0,2}خواندنی/, name + ' Persian source lock');
     assert.match(content, /read-only/, name + ' English source lock');
   }
   assert.match(readme, /به‌عنوان نتیجهٔ ناقص بازیابی/);

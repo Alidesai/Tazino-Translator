@@ -25,48 +25,26 @@ on:
         required: false
         default: |
           ## فارسی
-          
-          تازینو 1.1.5 با اصلاح مهم در راه‌اندازی افزونه و تشخیص مرورگرها منتشر شده است. هدف این نسخه این است که Setup مرورگر و پروفایل مناسب را پیدا کند و بدون بازکردن پنجره‌های اضافی، کاربر را به صفحهٔ مدیریت افزونه برساند.
-          
+
+          تازینو 1.1.7 موتور ترجمهٔ متن‌های بلند را تطبیقی کرده، پررنگ‌بودن متن انتخاب‌شده را با کد حفظ می‌کند و تاریخچه را با سقف ۵ مگابایت و حذف خودکار قدیمی‌ترین موارد مدیریت می‌کند.
+
           ### تغییرات اصلی
-          
-          - **تشخیص مرورگر و پروفایل فعال:** Setup ابتدا مرورگرهای پشتیبانی‌شده و پنجره‌های بازشان را بررسی می‌کند. در صورت وجود چند نمونه یا پروفایل، پنجرهٔ فعال اولویت دارد و مسیر پروفایل همان فرایند برای بازکردن صفحهٔ افزونه حفظ می‌شود.
-          - **اجرای مرورگر در صورت نیاز:** اگر مرورگر پشتیبانی‌شده‌ای باز نباشد، Setup مرورگر پیش‌فرض Windows را در صورت نصب و پشتیبانی اجرا می‌کند؛ در غیر این صورت از مرورگر پشتیبانی‌شدهٔ نصب‌شده استفاده می‌کند.
-          - **بدون بازکردن پوشه:** دکمهٔ «بارگذاری افزونه در مرورگر» فقط صفحهٔ مدیریت افزونه‌ها را در زبانهٔ جدید باز می‌کند. Setup هیچ پنجرهٔ File Explorer یا پوشهٔ بسته را باز نمی‌کند؛ انتخاب پوشه یا فایل افزونه با خود کاربر است.
-          - **پشتیبانی مرورگرها:** بسته‌های Chromium، Firefox و Safari جداگانه ساخته و اعتبارسنجی می‌شوند. Firefox بسته و شناسهٔ مخصوص خود را دارد؛ Safari نیز به فرایند نصب و امضای مخصوص macOS نیاز دارد.
-          - **کنترل کیفیت:** آزمون‌های رگرسیون، ساخت بسته‌های مرورگر و کامپایل Windows Setup در CI بررسی می‌شوند.
-          
-          ### دریافت فایل‌ها
-          
-          | بسته | کاربرد |
-          |---|---|
-          | [بستهٔ اصلی Tazino](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip) | افزونهٔ Chromium، پوشهٔ Firefox و ابزار Setup ویندوز |
-          | [بستهٔ Firefox](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-firefox.zip) | نصب دستی در Firefox |
-          | [بستهٔ Safari](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-safari-source.zip) | فایل‌های منبع افزونه برای Safari |
-          | [SHA-256 بستهٔ اصلی](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip.sha256) | بررسی صحت فایل دانلودشده |
-          
-          ---
-          
+          - حذف سقف مصنوعی کل ورودی و تقسیم خودکار متن به بخش‌های طبیعی ۱۰٬۰۰۰ نویسه‌ای برای انگلیسی به فارسی و ۶٬۰۰۰ نویسه‌ای برای فارسی به انگلیسی.
+          - کوچک‌سازی و ترجمهٔ دوبارهٔ خودکار بخش‌هایی که به سقف خروجی یا پنجرهٔ بافت مدل می‌رسند؛ خروجی ناقص وارد نتیجهٔ نهایی نمی‌شود.
+          - تشخیص و اعمال امن پررنگ‌بودن متن انتخاب‌شده از صفحه بدون تولید HTML توسط مدل.
+          - حفظ فاصله‌ها و خطوط ورودی، پاک‌شدن نتیجهٔ قدیمی هنگام تغییر متن و نمایش خطای واقعی ذخیره‌سازی تاریخچه.
+          - حذف قدیمی‌ترین رکوردهای تاریخچه هنگام نیاز به فضا؛ تاریخچه محدودیت زمانی ندارد.
+
           ## English
-          
-          Tazino 1.1.5 improves browser detection and the Windows extension-loading flow. Setup now aims to select the right supported browser and profile, then take the user directly to extension management without opening unrelated windows.
-          
+
+          Tazino 1.1.7 adds adaptive long-text translation, code-managed bold preservation for selected webpage text, and a 5 MB rolling history that removes the oldest entries when space is needed.
+
           ### What's changed
-          
-          - **Active browser and profile detection:** Setup inspects supported browsers and their open windows. When multiple instances or profiles are running, the foreground window is preferred and that process's profile path is retained for opening the extension page.
-          - **Launch when needed:** If no supported browser is open, Setup launches the Windows default browser when it is installed and supported; otherwise, it falls back to an installed supported browser.
-          - **No package-folder window:** Clicking **Load extension in browser** opens only the browser's extension-management page in a new tab. Setup never opens File Explorer or a package folder; the user selects the extension folder or manifest in the browser's own loading dialog.
-          - **Browser-specific packages:** Chromium, Firefox, and Safari packages are built and validated separately. Firefox has its own package and extension ID; Safari still requires its macOS-specific packaging and signing process.
-          - **Quality checks:** Regression tests, browser package builds, and Windows Setup compilation run in CI.
-          
-          ### Downloads
-          
-          | Package | Use |
-          |---|---|
-          | [Main Tazino package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip) | Chromium extension, Firefox folder, and Windows setup assistant |
-          | [Firefox package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-firefox.zip) | Manual Firefox installation |
-          | [Safari package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-safari-source.zip) | Safari extension source package |
-          | [Main package SHA-256](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip.sha256) | Verify the downloaded main package |
+          - Removed the artificial total input cap. Text is split at natural boundaries into initial 10,000-character English-to-Persian or 6,000-character Persian-to-English parts.
+          - Automatically split and retry parts that hit model output or context limits; incomplete chunks are never accepted into the final result.
+          - Detect and safely reapply bold formatting from selected webpage text without model-generated HTML.
+          - Preserve source whitespace, clear stale output as soon as the input changes, and report actual history-storage failures.
+          - Keep history without age-based expiry and evict the oldest records first when the 5 MB budget is reached.
         type: string
 permissions:
   contents: write
