@@ -83,58 +83,9 @@
 
       <section class="capacity-section" aria-labelledby="capacityHeading">
         <div class="capacity-heading">
-          <h3 id="capacityHeading" data-i18n="textCapacityTitle">ظرفیت متن و مدل</h3>
-          <p data-i18n="textCapacityIntro">مقادیر پیشنهادی برای بیشتر مدل‌ها مناسب‌اند. تنظیمات فقط روی همین مرورگر ذخیره می‌شوند.</p>
+          <h3 id="capacityHeading" data-i18n="textCapacityTitle">پردازش خودکار متن‌های بلند</h3>
+          <p data-i18n="capacityAutoDescription">Tazino automatically splits long text into natural language segments, adapts to model context and output limits, and joins only completed translations. No manual capacity tuning is required.</p>
         </div>
-        <div class="field">
-          <label for="inputLimitMode" data-i18n="textCapacityMode">نمایهٔ ظرفیت</label>
-          <select id="inputLimitMode">
-            <option value="recommended" data-i18n="capacityRecommended">پیشنهادی</option>
-            <option value="custom" data-i18n="capacityCustom">سفارشی</option>
-          </select>
-        </div>
-        <p class="capacity-warning" data-i18n="capacityResourceWarning">مقادیر بزرگ‌تر می‌توانند RAM/VRAM و زمان بیشتری مصرف کنند.</p>
-        <div id="customCapacityFields" class="capacity-fields" hidden>
-          <div class="field">
-            <label for="maxInputChars" data-i18n="capacityTotalLabel">حداکثر کل ورودی</label>
-            <select id="maxInputChars">
-              <option value="60000" data-i18n="capacityTotal60000">۶۰٬۰۰۰ نویسه</option>
-              <option value="120000" data-i18n="capacityTotal120000">۱۲۰٬۰۰۰ نویسه</option>
-              <option value="300000" data-i18n="capacityTotal300000">۳۰۰٬۰۰۰ نویسه</option>
-              <option value="600000" data-i18n="capacityTotal600000">۶۰۰٬۰۰۰ نویسه</option>
-              <option value="0" data-i18n="capacityUnlimited">بدون سقف کل</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="maxChunkChars" data-i18n="capacityChunkLabel">حداکثر اندازهٔ هر بخش</label>
-            <select id="maxChunkChars">
-              <option value="6000" data-i18n="capacityChunk6000">۶٬۰۰۰ نویسه</option>
-              <option value="10000" data-i18n="capacityChunk10000">۱۰٬۰۰۰ نویسه</option>
-              <option value="16000" data-i18n="capacityChunk16000">۱۶٬۰۰۰ نویسه</option>
-              <option value="24000" data-i18n="capacityChunk24000">۲۴٬۰۰۰ نویسه</option>
-              <option value="40000" data-i18n="capacityChunk40000">۴۰٬۰۰۰ نویسه</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="customNumCtx" data-i18n="capacityContextLabel">پنجرهٔ بافت مدل</label>
-            <select id="customNumCtx">
-              <option value="8192" data-i18n="capacityContext8192">۸٬۱۹۲ توکن</option>
-              <option value="16384" data-i18n="capacityContext16384">۱۶٬۳۸۴ توکن</option>
-              <option value="32768" data-i18n="capacityContext32768">۳۲٬۷۶۸ توکن</option>
-              <option value="65536" data-i18n="capacityContext65536">۶۵٬۵۳۶ توکن</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="customMaxTokens" data-i18n="capacityOutputLabel">حداکثر خروجی</label>
-            <select id="customMaxTokens">
-              <option value="4096" data-i18n="capacityOutput4096">۴٬۰۹۶ توکن</option>
-              <option value="8192" data-i18n="capacityOutput8192">۸٬۱۹۲ توکن</option>
-              <option value="16384" data-i18n="capacityOutput16384">۱۶٬۳۸۴ توکن</option>
-            </select>
-          </div>
-        </div>
-        <p class="capacity-model-note" data-i18n="capacityHyMtNote">خروجی Hy-MT3 در هر درخواست حداکثر ۴٬۰۹۶ توکن است.</p>
-        <p id="capacityStatus" class="capacity-status" role="status" aria-live="polite" hidden></p>
       </section>
       <p class="settings-note" data-i18n="settingsNote">تغییرات بلافاصله ذخیره می‌شوند. فهرست مدل‌ها از Ollama خوانده می‌شود؛ بعد از نصب مدل، فهرست را تازه‌سازی کنید.</p>
     </section>
