@@ -23,7 +23,7 @@ test('long-text handling is automatic and exposes no manual total or chunk capac
   assert.match(html, /data-i18n="capacityAutoDescription"/);
   assert.match(bg, /function getMaxInputChars\(\)\s*\{\s*\/\/ Total input size is not capped/);
   assert.match(bg, /return getInputLimit\(target\)/);
-  assert.doesNotMatch(popup, /maxInputChars|\.maxLength|setAttribute\(['"]maxlength/);
+  assert.doesNotMatch(popup, /maxInputChars|\.maxLength|maxlength/);
   assert.equal(stringsContext.TAZINO_TEXT.getInputLimit('fa'), 10000);
   assert.equal(stringsContext.TAZINO_TEXT.getInputLimit('en'), 6000);
 });

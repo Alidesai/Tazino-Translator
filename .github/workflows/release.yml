@@ -57,7 +57,7 @@ on:
           
           ### Translation and history behavior
           
-          Long input has no artificial total-character cap and is divided at natural boundaries. If the model reaches a real context or output limit, only the affected part is reduced and retried. Incomplete translations are never recorded as completed results. History is retained up to 5 MB, evicting the oldest entries when space is needed for a new translation.
+          Long input has no artificial total-character cap and is divided at natural boundaries. If the model reaches a real context or output limit, the affected part is automatically split smaller and retried. Incomplete translations are never recorded as completed results. History is retained up to 5 MB, evicting the oldest entries when space is needed for a new translation.
         type: string
 permissions:
   contents: write
