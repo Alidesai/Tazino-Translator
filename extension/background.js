@@ -1025,17 +1025,19 @@ function pruneExpiredHistory(history, now = Date.now()) {
 }
 
 function normalizeHistoryEntry(item, index) {
-  const text = typeof item?.text === 'string' ? item.text : '';
-  if (!text) return null;
-  const id = typeof item?.id === 'string' && item.id
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+  const text = typeof item.text === 'string' ? item.text : '';
+  const translation = typeof item.translation === 'string' ? item.translation : '';
+  if (!text.trim() || !translation.trim()) return null;
+  const id = typeof item.id === 'string' && item.id
     ? item.id
-    : `legacy-${Number(item?.ts) || 0}-${index}`;
+    : `legacy-${Number(item.ts) || 0}-${index}`;
   return {
     id,
     text,
-    target: normalizeTarget(item?.target),
-    translation: typeof item?.translation === 'string' ? item.translation : '',
-    ts: Number(item?.ts) || 0
+    target: normalizeTarget(item.target),
+    translation,
+    ts: Number(item.ts) || 0
   };
 }
 
@@ -1052,14 +1054,15 @@ async function readHistoryRaw() {
     const data = await store.get(HISTORY_KEY);
     const raw = data?.[HISTORY_KEY];
     if (!Array.isArray(raw)) return [];
-    const normalized = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean));
+    const newestFirst = pruneExpiredHistory(raw.map(normalizeHistoryEntry).filter(Boolean))
+      .sort((a, b) => b.ts - a.ts);
     const seen = new Set();
-    const unique = normalized.filter(item => {
+    const unique = newestFirst.filter(item => {
       const identity = JSON.stringify([item.target, item.text]);
       if (seen.has(identity)) return false;
       seen.add(identity);
       return true;
-    }).sort((a, b) => b.ts - a.ts);
+    });
     const history = fitHistoryToStorageBudget(unique);
     const needsMigration = history.length !== raw.length || history.some((item, i) =>
       item.id !== raw[i]?.id || item.text !== raw[i]?.text || item.target !== raw[i]?.target ||
