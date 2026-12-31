@@ -1778,7 +1778,7 @@ internal sealed class SetupForm : Form
 
         using (FolderBrowserDialog picker = new FolderBrowserDialog())
         {
-            picker.Description = Localize("محل ذخیرهٔ فایل مدل ۱٫۹۱ گیگابایتی را انتخاب کنید.";
+            picker.Description = Localize("محل ذخیرهٔ فایل مدل ۱٫۹۱ گیگابایتی را انتخاب کنید.");
             picker.ShowNewFolderButton = true;
             if (Directory.Exists(downloadDirectory)) picker.SelectedPath = downloadDirectory;
             if (picker.ShowDialog(this) != DialogResult.OK) return;
@@ -1863,7 +1863,7 @@ internal sealed class SetupForm : Form
         if (busy || !ollamaOnline || !modelStatusKnown || modelInstalled) return;
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = Localize("فایل رسمی Hy-MT3 را انتخاب کنید";
+            picker.Title = Localize("فایل رسمی Hy-MT3 را انتخاب کنید");
             picker.Filter = "GGUF model (*.gguf)|*.gguf|All files (*.*)|*.*";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
