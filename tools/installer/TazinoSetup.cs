@@ -1257,11 +1257,15 @@ internal sealed class SetupForm : Form
 
         bool originWasAdded = !firefoxNeedsManualOrigin && !originWasConfigured;
         await RefreshConnectionAsync();
-        if (ollamaOnline && !modelStatusKnown)
+        if (!ollamaOnline || !modelStatusKnown)
         {
-            SetStatus(originWasAdded
-                ? "مجوز دقیق تازینو ثبت شده است، اما فهرست مدل‌ها قابل‌خواندن نیست. Ollama را دوباره بررسی کنید؛ برای جلوگیری از دانلود تکراری، نصب مدل متوقف شد."
-                : "فهرست مدل‌های Ollama قابل‌خواندن نیست؛ راه‌اندازی مدل تا بررسی دوباره متوقف شد.");
+            SetStatus(!ollamaOnline
+                ? (originWasAdded
+                    ? "مجوز دقیق تازینو ثبت شده است، اما API Ollama در بررسی دوباره پاسخ نداد. Ollama را باز کنید و سپس دوباره بررسی کنید."
+                    : "API Ollama در بررسی دوباره پاسخ نداد؛ راه‌اندازی مدل تا برقراری اتصال متوقف شد.")
+                : (originWasAdded
+                    ? "مجوز دقیق تازینو ثبت شده است، اما فهرست مدل‌ها قابل‌خواندن نیست. Ollama را دوباره بررسی کنید؛ برای جلوگیری از دانلود تکراری، نصب مدل متوقف شد."
+                    : "فهرست مدل‌های Ollama قابل‌خواندن نیست؛ راه‌اندازی مدل تا بررسی دوباره متوقف شد."));
             return;
         }
         if (!modelInstalled)
