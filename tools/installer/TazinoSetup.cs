@@ -1257,6 +1257,13 @@ internal sealed class SetupForm : Form
 
         bool originWasAdded = !firefoxNeedsManualOrigin && !originWasConfigured;
         await RefreshConnectionAsync();
+        if (ollamaOnline && !modelStatusKnown)
+        {
+            SetStatus(originWasAdded
+                ? "مجوز دقیق تازینو ثبت شده است، اما فهرست مدل‌ها قابل‌خواندن نیست. Ollama را دوباره بررسی کنید؛ برای جلوگیری از دانلود تکراری، نصب مدل متوقف شد."
+                : "فهرست مدل‌های Ollama قابل‌خواندن نیست؛ راه‌اندازی مدل تا بررسی دوباره متوقف شد.");
+            return;
+        }
         if (!modelInstalled)
         {
             DialogResult download = MessageBox.Show(this,
@@ -1471,7 +1478,7 @@ internal sealed class SetupForm : Form
 
     private async Task DownloadAndInstallAsync()
     {
-        if (busy || !ollamaOnline || modelInstalled) return;
+        if (busy || !ollamaOnline || !modelStatusKnown || modelInstalled) return;
 
         string downloadDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -1561,7 +1568,7 @@ internal sealed class SetupForm : Form
 
     private async Task ImportExistingAsync()
     {
-        if (busy || !ollamaOnline || modelInstalled) return;
+        if (busy || !ollamaOnline || !modelStatusKnown || modelInstalled) return;
         using (OpenFileDialog picker = new OpenFileDialog())
         {
             picker.Title = "فایل رسمی Hy-MT3 را انتخاب کنید";
@@ -1575,7 +1582,7 @@ internal sealed class SetupForm : Form
 
     private async Task ImportVerifiedFileAsync(string modelPath, bool downloadedByAssistant)
     {
-        if (busy) return;
+        if (busy || !ollamaOnline || !modelStatusKnown || modelInstalled) return;
         try
         {
             SetBusy(true, "در حال بررسی اندازه و SHA-256 فایل مدل…");
