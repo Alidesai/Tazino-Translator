@@ -147,6 +147,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           STAGE="$RUNNER_TEMP/tazino-package"
+          BROWSER_DIR="$RUNNER_TEMP/tazino-browser-packages"
           PACKAGE_NAME="Tazino-Translator-$VERSION"
           PACKAGE="$STAGE/$PACKAGE_NAME"
           mkdir -p "$PACKAGE"
@@ -175,7 +176,6 @@ jobs:
           done
 
           mkdir -p dist
-          BROWSER_DIR="$RUNNER_TEMP/tazino-browser-packages"
           FIREFOX_ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-firefox.zip"
           SAFARI_ZIP="$GITHUB_WORKSPACE/dist/Tazino-Translator-$VERSION-safari-source.zip"
           (cd "$BROWSER_DIR/firefox" && zip -qr "$FIREFOX_ZIP" .)
