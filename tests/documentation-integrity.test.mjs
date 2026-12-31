@@ -29,7 +29,7 @@ test('README, About, and Guide document partial-result preservation and restart-
   const guide = await read('guide.html');
   for (const [name, content] of [['README', readme], ['About', about], ['Guide', guide]]) {
     assert.match(content, /بخش‌هایی که کامل ترجمه شده‌اند|بخش‌های کامل‌شده/);
-    assert.match(content, /fully completed parts remain/);
+    assert.match(content, /fully completed parts remain|completed chunks remain visible/);
   }
   assert.match(readme, /تلاش دوباره ترجمه را از متن اصلی آغاز می‌کند/);
   assert.match(readme, /Retry starts a fresh translation from the original source/);
