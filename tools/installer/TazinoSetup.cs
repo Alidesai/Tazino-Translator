@@ -231,7 +231,7 @@ internal sealed class SetupForm : Form
         openBrowserSetupButton.Click += delegate { OpenBrowserSetup(); };
         browserCard.Controls.Add(openBrowserSetupButton);
 
-        chooseBrowserButton.Text = "انتخاب دستی مرورگر…";
+        chooseBrowserButton.Text = "انتخاب مرورگر دیگر…";
         StyleButton(chooseBrowserButton, false);
         chooseBrowserButton.SetBounds(264, 112, 236, 28);
         chooseBrowserButton.Click += delegate { ChooseBrowserExecutable(); };
@@ -495,8 +495,8 @@ internal sealed class SetupForm : Form
         copyOriginButton.Enabled = !operationActive && (selectedBrowser == null || !selectedBrowser.IsFirefox);
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openBrowserSetupButton.Enabled = !operationActive && selectedBrowser != null;
-        chooseBrowserButton.Visible = detectedBrowsers.Count == 0;
-        chooseBrowserButton.Enabled = !operationActive && detectedBrowsers.Count == 0;
+        chooseBrowserButton.Visible = true;
+        chooseBrowserButton.Enabled = !operationActive;
         quickSetupButton.Enabled = !operationActive;
         installOllamaButton.Enabled = !operationActive;
         manualOllamaButton.Enabled = !operationActive;
