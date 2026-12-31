@@ -1,7 +1,7 @@
 <p align="center">
   <img src="extension/assets/icons/icon128.png" alt="Tazino Translator" width="88" height="88">
 </p>
-<h1 align="center">تازینو | Tazino Translator 1.1.5</h1>
+<h1 align="center">تازینو | Tazino Translator 1.1.6</h1>
 <p align="center"><strong>افزونهٔ رایگان و متن‌باز برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی</strong></p>
 <p align="center">A free, open-source English ↔ Persian browser translator powered by local AI.</p>
 <p align="center">
@@ -10,7 +10,7 @@
   <a href="PRIVACY.md">حریم خصوصی</a> ·
   <a href="https://github.com/Alidesai/Tazino-Translator/issues">گزارش مشکل</a>
 </p>
-<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.5 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
+<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.6 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
 
 ---
 
