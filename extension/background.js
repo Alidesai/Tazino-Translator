@@ -640,6 +640,16 @@ function areBoldMarkersBalanced(text) {
   return stack.length === 0;
 }
 
+function getBoldMarkerSequence(text) {
+  return Array.from(String(text || '').matchAll(/⟦\\/?TZB\\d+⟧/g), match => match[0]);
+}
+
+function areBoldMarkersPreserved(sourceParts, translatedText) {
+  const expected = sourceParts.flatMap(part => getBoldMarkerSequence(part.text));
+  const actual = getBoldMarkerSequence(translatedText);
+  return expected.length === actual.length && expected.every((marker, index) => marker === actual[index]);
+}
+
 function shouldRetrySmaller(error, text, depth) {
   if (depth >= 8 || text.length < 128) return false;
   if (error?.name === 'AbortError') return false;
@@ -650,6 +660,7 @@ function shouldRetrySmaller(error, text, depth) {
 
 async function translatePartAdaptively(text, context, signal, onThinking, depth = 0) {
   if (signal?.aborted) throw abortError();
+  const previousTranslationBeforeAttempt = String(context.previousTranslation || '');
   let buffered = '';
   let result;
   try {
@@ -667,6 +678,9 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     context.previousTranslation = context.previousTranslation.slice(-1200);
     return buffered;
   } catch (error) {
+    // A failed parent attempt must not leak translations from successful child chunks
+    // into the context used by a later retry.
+    context.previousTranslation = previousTranslationBeforeAttempt;
     if (!shouldRetrySmaller(error, text, depth)) throw error;
     const nextLimit = Math.max(64, Math.floor(text.length / 2));
     const smaller = buildTranslationParts(text, nextLimit);
@@ -713,8 +727,8 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   const finalText = translatedParts.reduce((output, partText, index) =>
     output + (index === 0 ? (parts[index].joiner || '') : (parts[index].joiner || '')) + partText, '');
   if (!finalText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
-  if (!areBoldMarkersBalanced(finalText)) {
-    throw userError('The model changed or removed a bold-format marker. The translation was not finalized to avoid losing the original emphasis.');
+  if (!areBoldMarkersBalanced(finalText) || !areBoldMarkersPreserved(parts, finalText)) {
+    throw userError('The model changed, removed, duplicated, or reordered a bold-format marker. The translation was not finalized to avoid losing the original emphasis.');
   }
   return { text: finalText, doneReason: 'stop', parts: total };
 }
@@ -1186,7 +1200,8 @@ function fitHistoryToStorageBudget(history) {
   let usedBytes = 2;
   for (const entry of newestFirst) {
     const entryBytes = estimateHistoryEntryBytes(entry) + (kept.length ? 1 : 0);
-    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) break;
+    // Skip an oversized older record but keep checking: a later, smaller record may fit.
+    if (usedBytes + entryBytes > HISTORY_STORAGE_LIMIT_BYTES) continue;
     kept.push(entry);
     usedBytes += entryBytes;
   }
@@ -1242,7 +1257,13 @@ async function readHistoryRaw() {
     item.id !== raw[i]?.id || item.text !== raw[i]?.text || item.target !== raw[i]?.target ||
     item.translation !== raw[i]?.translation || item.ts !== raw[i]?.ts
   );
-  if (needsMigration) await store.set({ [HISTORY_KEY]: history }).catch(() => {});
+  if (needsMigration) {
+    try {
+      await store.set({ [HISTORY_KEY]: history });
+    } catch (error) {
+      throw new Error('Could not normalize persistent translation history.', { cause: error });
+    }
+  }
   return history;
 }
 

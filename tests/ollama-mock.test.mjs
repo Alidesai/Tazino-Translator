@@ -167,7 +167,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -484,6 +484,31 @@ test('long-text chunks receive the previous completed translation as reference c
   assert.equal(result.text, 'سلام دنیاسلام دنیا');
 });
 
+test('history budget skips an oversized older entry and retains later smaller entries', async () => {
+  const env = await makeEnvironment();
+  const now = Date.now();
+  const entries = [
+    { id: 'newest', text: 'a', target: 'fa', translation: 'b', ts: now },
+    { id: 'too-large', text: 'x'.repeat(2700000), target: 'fa', translation: 'y'.repeat(2700000), ts: now - 1 },
+    { id: 'older-small', text: 'c', target: 'fa', translation: 'd', ts: now - 2 }
+  ];
+  const kept = env.context.__tazinoTest.fitHistoryToStorageBudget(entries);
+  assert.deepEqual(kept.map(item => item.id), ['newest', 'older-small']);
+});
+
+test('history normalization reports a failed persistence write instead of silently hiding it', async () => {
+  const env = await makeEnvironment({
+    initialLocalValues: {
+      tazinoHistory: [
+        { id: 'older', text: 'older', target: 'fa', translation: 'قدیمی', ts: 1 },
+        { id: 'newer', text: 'newer', target: 'fa', translation: 'جدید', ts: 2 }
+      ]
+    }
+  });
+  env.local.set = async () => { throw new Error('simulated storage failure'); };
+  await assert.rejects(env.context.__tazinoTest.readHistoryRaw(), /Could not normalize persistent translation history/i);
+});
+
 test('history evicts the oldest records to make room for a new complete translation', async () => {
   const env = await makeEnvironment();
   const now = Date.now();
@@ -497,6 +522,28 @@ test('history evicts the oldest records to make room for a new complete translat
   assert.ok(ids.some(id => id !== 'newer' && id !== 'oldest'));
   assert.equal(ids.includes('oldest'), false);
   assert.ok(ids[0] !== 'newer', 'the new translation must be the newest saved item');
+});
+
+test('rejects a completed stream that silently drops a complete bold marker pair', async () => {
+  const env = await makeEnvironment();
+  const settings = await env.context.__tazinoTest.getSettings();
+  const source = 'Keep this ⟦TZB7⟧important phrase⟦/TZB7⟧ emphasized.';
+  await assert.rejects(
+    env.context.__tazinoTest.streamTranslation(source, settings, 'fa', null, () => {}),
+    /bold-format marker/i
+  );
+});
+
+test('bold marker validation detects missing, duplicated, reordered, and unbalanced markers', async () => {
+  const env = await makeEnvironment();
+  const tools = env.context.__tazinoTest;
+  const parts = [{ text: 'A ⟦TZB2⟧bold⟦/TZB2⟧ phrase.' }];
+  assert.equal(tools.areBoldMarkersPreserved(parts, 'A ⟦TZB2⟧bold⟦/TZB2⟧ phrase.'), true);
+  assert.equal(tools.areBoldMarkersPreserved(parts, 'A bold phrase.'), false);
+  assert.equal(tools.areBoldMarkersPreserved(parts, 'A ⟦TZB2⟧bold⟦/TZB2⟧ ⟦TZB2⟧phrase⟦/TZB2⟧.'), false);
+  assert.equal(tools.areBoldMarkersPreserved(parts, 'A ⟦/TZB2⟧bold⟦TZB2⟧ phrase.'), false);
+  assert.equal(tools.areBoldMarkersBalanced('A ⟦TZB2⟧bold⟦/TZB2⟧ phrase.'), true);
+  assert.equal(tools.areBoldMarkersBalanced('A ⟦TZB2⟧bold phrase.'), false);
 });
 
 test('rejects a stream that closes after partial output without a terminal completion event', async () => {

@@ -54,7 +54,8 @@
     let usedBytes = 2;
     for (const entry of entries) {
       const entryBytes = historyEntryBytes(entry) + (kept.length ? 1 : 0);
-      if (usedBytes + entryBytes > HISTORY_LIMIT_BYTES) break;
+      // Skip an oversized older record but continue checking smaller entries.
+      if (usedBytes + entryBytes > HISTORY_LIMIT_BYTES) continue;
       kept.push(entry);
       usedBytes += entryBytes;
     }
