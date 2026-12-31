@@ -1125,24 +1125,35 @@ internal sealed class SetupForm : Form
     {
         if (busy || connectionCheckInProgress) return;
         await RefreshConnectionAsync();
+
         if (!ollamaOnline)
         {
-            if (!String.IsNullOrEmpty(FindOllamaExecutable())) await StartOllamaAsync();
-            else { OpenOllamaDownload(); return; }
-        }
-        if (!ollamaOnline)
-        {
-            SetStatus("ابتدا Ollama را نصب یا اجرا کنید؛ سپس راه‌اندازی پیشنهادی را دوباره انتخاب کنید.");
+            if (String.IsNullOrEmpty(FindOllamaApplication()))
+            {
+                await InstallOllamaAsync();
+                return;
+            }
+            SetStatus("Ollama نصب است اما اجرا نشده؛ برای شروع، دکمهٔ «باز کردن Ollama» را بزنید و پس از آماده‌شدن دوباره راه‌اندازی پیشنهادی را اجرا کنید.");
+            MessageBox.Show(this,
+                "Ollama نصب است اما API آن هنوز پاسخ نمی‌دهد.\r\n\r\n" +
+                "۱. روی «باز کردن Ollama» بزنید.\r\n" +
+                "۲. صبر کنید تا برنامه آماده شود.\r\n" +
+                "۳. دوباره «راه‌اندازی پیشنهادی» یا «بررسی دوباره» را انتخاب کنید.",
+                "بازکردن Ollama", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        bool originWasConfigured = IsExtensionOriginConfigured();
-        if (!originWasConfigured) AddExtensionOrigin();
-        if (!IsExtensionOriginConfigured())
+
+        BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
+        bool firefoxNeedsManualOrigin = selectedBrowser != null && selectedBrowser.IsFirefox;
+        bool originWasConfigured = firefoxNeedsManualOrigin || IsExtensionOriginConfigured();
+        if (!firefoxNeedsManualOrigin && !originWasConfigured) AddExtensionOrigin();
+        if (!firefoxNeedsManualOrigin && !IsExtensionOriginConfigured())
         {
             SetStatus("مجوز اتصال تازینو ذخیره نشد؛ راه‌اندازی متوقف شد. تنظیم مجوز را جداگانه بررسی کنید یا از راهنمای دستی استفاده کنید.");
             return;
         }
-        bool originWasAdded = !originWasConfigured;
+
+        bool originWasAdded = !firefoxNeedsManualOrigin && !originWasConfigured;
         await RefreshConnectionAsync();
         if (!modelInstalled)
         {
@@ -1156,12 +1167,16 @@ internal sealed class SetupForm : Form
             }
             await DownloadAndInstallAsync();
         }
+
         if (modelInstalled)
         {
             OpenBrowserSetup();
-            SetStatus(originWasAdded
-                ? "مجوز تازینو ثبت شد؛ Ollama را کاملاً ببندید و دوباره باز کنید، سپس اتصال را بررسی کنید."
-                : "سرویس و مدل بررسی شدند. مرحلهٔ نهایی بارگذاری افزونه را در مرورگر تأیید کنید.");
+            if (firefoxNeedsManualOrigin)
+                SetStatus("Ollama و مدل آماده‌اند. افزونه را در Firefox بارگذاری کنید و مبدأ moz-extension را از صفحهٔ راه‌اندازی کپی و طبق راهنما ثبت کنید.");
+            else
+                SetStatus(originWasAdded
+                    ? "مجوز دقیق تازینو ثبت شد؛ Ollama را کاملاً ببندید و از دکمهٔ «باز کردن Ollama» دوباره اجرا کنید، سپس اتصال را بررسی کنید."
+                    : "سرویس و مدل بررسی شدند. مرحلهٔ نهایی بارگذاری افزونه را در مرورگر تأیید کنید.");
         }
     }
 
@@ -1232,12 +1247,41 @@ internal sealed class SetupForm : Form
 
     private void UpdateOriginIndicator()
     {
+        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
+        if (selected != null && selected.IsFirefox)
+        {
+            SetIndicator(originState, "مبدأ Firefox باید دستی ثبت شود", 2);
+            originValue.Text = "پس از Load، مقدار moz-extension:// همین پروفایل را از صفحهٔ راه‌اندازی کپی کنید.";
+            originValue.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+            originValue.RightToLeft = RightToLeft.Yes;
+            allowOriginButton.Text = "راهنمای مجوز Firefox";
+            return;
+        }
+
+        originValue.Text = ExtensionOrigin;
+        originValue.Font = new Font("Consolas", 8.5F, FontStyle.Regular);
+        originValue.RightToLeft = RightToLeft.No;
         bool configured = IsExtensionOriginConfigured();
         bool broad = HasBroadExtensionOriginPermission();
         SetIndicator(originState,
             broad ? "دسترسی همهٔ افزونه‌ها مجاز است" : configured ? "مجوز دقیق تازینو ثبت شده" : "نیازمند اقدام",
             broad ? 2 : configured ? 1 : 2);
         allowOriginButton.Text = configured ? "بازبینی مجوز" : "تنظیم مجوز اتصال";
+    }
+
+    private void ConfigureSelectedBrowserOrigin()
+    {
+        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
+        if (selected != null && selected.IsFirefox)
+        {
+            MessageBox.Show(this,
+                "پس از بارگذاری تازینو در Firefox، صفحهٔ راه‌اندازی افزونه را باز کنید و مقدار کامل moz-extension:// نمایش‌داده‌شده را کپی کنید.\r\n\r\n" +
+                "آن را طبق بخش OLLAMA_ORIGINS در setup.html به تنظیمات کاربری Ollama اضافه کنید، سپس Ollama را کاملاً ببندید و از دکمهٔ «باز کردن Ollama» دوباره اجرا کنید.\r\n\r\n" +
+                "Setup عمداً moz-extension://* را خودکار اضافه نمی‌کند؛ این الگو به همهٔ افزونه‌های Firefox دسترسی می‌دهد.",
+                "تنظیم مجوز Firefox", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+        AddExtensionOrigin();
     }
 
     private void AddExtensionOrigin()
