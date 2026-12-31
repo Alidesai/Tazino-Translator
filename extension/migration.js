@@ -43,8 +43,9 @@
   }
 
   function normalizeHistoryEntry(item, index) {
-    if (!item || typeof item !== 'object' || typeof item.text !== 'string' || !item.text ||
-        typeof item.translation !== 'string' || !item.translation) return null;
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        typeof item.text !== 'string' || !item.text.trim() ||
+        typeof item.translation !== 'string' || !item.translation.trim()) return null;
     return {
       id: typeof item.id === 'string' && item.id ? item.id : `legacy-${Number(item.ts) || 0}-${index}`,
       text: item.text,
