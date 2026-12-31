@@ -51,6 +51,7 @@ test('the published default model, browser minimum, and local endpoint claims ma
   const manifest = JSON.parse(await read('manifest.json'));
   const readme = await read('README.md');
   const background = await read('background.js');
+  const setup = await read('setup.html');
   assert.equal(manifest.minimum_chrome_version, '119');
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(manifest.description, /Hy-MT3 1\.8B model by default/);
