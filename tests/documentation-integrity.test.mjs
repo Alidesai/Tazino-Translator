@@ -55,6 +55,9 @@ test('the published default model, browser minimum, and local endpoint claims ma
   assert.equal(manifest.minimum_chrome_version, '119');
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(manifest.description, /Hy-MT3 1\.8B model by default/);
+  assert.ok(readme.includes('Tazino Translator ' + manifest.version), 'README title must match the extension version');
+  assert.ok(readme.includes('نسخهٔ سورس در شاخهٔ main: ' + manifest.version), 'Persian source version must match the extension version');
+  assert.match(readme, /Tazino-Translator-&lt;version&gt;/);
   assert.match(readme, /Chrome 119/);
   assert.match(readme, /Vivaldi/);
   assert.match(setup, /vivaldi:\/\/extensions/);
