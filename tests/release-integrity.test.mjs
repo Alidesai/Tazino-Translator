@@ -381,8 +381,8 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /effectiveValue = userValue == null \? machineValue : userValue/);
   assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
   assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
-  assert.match(gui, /API محلی Ollama در دسترس است/);
-  assert.match(gui, /مبدأ دقیق افزونه در OLLAMA_ORIGINS ثبت نشده است/);
+  assert.match(gui, /SetIndicator\(connectionValue, "آماده", 1\)/);
+  assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
   assert.match(gui, /BroadcastEnvironmentChange\(\)/);
   assert.match(gui, /Arguments = "create "/);
   assert.doesNotMatch(gui, /Replace\("\\\\", "\\\\\\\\"\)/);
@@ -542,7 +542,7 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   assert.match(gui, /MinimumSize = new Size\(840, 880\)/);
   assert.doesNotMatch(gui, /powershell\.exe|ExecutionPolicy|runas/);
   assert.match(setup, /مرورگرهای Chromium نصب‌شده/);
-  assert.match(setup, /تأیید Load unpacked/);
+  assert.match(setup, /Load unpacked را صریحاً تأیید کنید/);
 });
 
 test('release cleanup removes superseded public entries but preserves their Git tags', async () => {

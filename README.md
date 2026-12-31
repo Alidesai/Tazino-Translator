@@ -45,7 +45,13 @@
 
 ۳. **مجوز اتصال و مدل در Windows:** دکمهٔ «راه‌اندازی پیشنهادی» مراحل لازم را به‌ترتیب بررسی می‌کند؛ یا هر بخش را جداگانه اجرا کنید. Setup وضعیت Ollama، مجوز دقیق تازینو و وجود مدل را با برچسب روشن نشان می‌دهد. مجوز کاربری فقط برای مبدأ همین افزونه ثبت می‌شود و مقدارهای قبلی حفظ می‌شوند. مدل رسمی حدود ۱٫۹۱ گیگابایت است؛ فایل پیش از ثبت در Ollama با SHA-256 تأیید می‌شود. می‌توانید فایل رسمی موجود را هم انتخاب کنید.
 
-۴. **Firefox، Safari و روش دستی:** Setup ویندوز برای مرورگرهای Chromium است. Firefox و Safari از بسته‌ها و مراحل دستی همین راهنما استفاده می‌کنند. نصب دستی Ollama، بارگذاری افزونه یا نصب مدل مستقل از Setup همچنان امکان‌پذیر است.
+۴. **روش کاملاً دستی در مرورگرهای Chromium:** بدون Setup هم می‌توانید پوشهٔ استخراج‌شدهٔ دارای `manifest.json` را بارگذاری کنید:
+   - Chrome: `chrome://extensions` → Developer mode → **Load unpacked**
+   - Edge: `edge://extensions` → Developer mode → **Load unpacked**
+   - Brave: `brave://extensions` → Developer mode → **Load unpacked**
+   - Opera: `opera://extensions` → Developer Mode → **Load Unpacked Extension**
+
+۵. **Firefox، Safari و روش دستی سایر سیستم‌ها:** Setup ویندوز برای مرورگرهای Chromium است. Firefox و Safari از بسته‌ها و مراحل دستی راهنمای راه‌اندازی استفاده می‌کنند. نصب دستی Ollama، بارگذاری افزونه یا نصب مدل مستقل از Setup همچنان امکان‌پذیر است.
 
 ۵. **بررسی نهایی:** اگر مجوز اتصال تازه ثبت شده، Ollama را کاملاً ببندید و دوباره باز کنید. سپس در افزونه اتصال را بررسی کنید. بخش‌های انجام‌شده دوباره اجرا نمی‌شوند و می‌توانید فقط مرحلهٔ موردنیاز را انتخاب کنید.
 
@@ -133,7 +139,13 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 3. **Configure access and the model:** use **Recommended setup** to check and perform the necessary steps in order, or run each section separately. Setup displays explicit **Ready** and **Action needed** states for the Ollama service, Tazino's exact extension-origin permission, and the model. It adds only this extension origin to the user-level setting and preserves existing values. The official model is about 1.91 GB; its SHA-256 is checked before it is registered with Ollama. You can also select an existing copy of the exact official file.
 
-4. **Firefox, Safari, and manual setup:** the Windows helper supports Chromium browsers. Firefox and Safari use their browser-specific packages and the manual instructions in this guide. Manual installation of Ollama, loading the extension, and installing a model remain independent options.
+4. **Fully manual loading in Chromium browsers:** you can skip Setup and load the extracted folder containing `manifest.json` yourself:
+   - Chrome: `chrome://extensions` → Developer mode → **Load unpacked**
+   - Edge: `edge://extensions` → Developer mode → **Load unpacked**
+   - Brave: `brave://extensions` → Developer mode → **Load unpacked**
+   - Opera: `opera://extensions` → Developer Mode → **Load Unpacked Extension**
+
+5. **Firefox, Safari, and other manual steps:** the Windows helper supports Chromium browsers. Firefox and Safari use their browser-specific packages and the manual instructions in this guide. Manual installation of Ollama, loading the extension, and installing a model remain independent options.
 
 5. **Final check:** after adding a new origin, fully quit and reopen Ollama. Then check the connection in Tazino. Completed parts do not need to be repeated; you can run only the step you need.
 

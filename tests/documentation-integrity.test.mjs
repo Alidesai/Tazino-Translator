@@ -138,7 +138,7 @@ test('README, setup page, quick guide and About accurately describe the Windows 
   const guide = await read('guide.html');
   const about = await read('about.html');
   for (const [name, content] of [['README', readme], ['Setup', setup], ['Guide', guide], ['About', about]]) {
-    assert.match(content, /Tazino Setup\\.exe/, name + ' must mention the Windows helper');
+    assert.match(content, /Tazino Setup\.exe/, name + ' must mention the Windows helper');
     assert.match(content, /Load unpacked/, name + ' must retain the browser confirmation step');
   }
   assert.match(readme, /مرورگرهای Chromium نصب‌شده را شناسایی می‌کند/);
