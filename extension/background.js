@@ -624,6 +624,21 @@ function isCompleteTranslationResult(result) {
   );
 }
 
+function areBoldMarkersBalanced(text) {
+  const stack = [];
+  const pattern = /⟦(\/?)TZB(\d+)⟧/g;
+  let match;
+  while ((match = pattern.exec(String(text || ''))) !== null) {
+    const id = match[2];
+    if (match[1]) {
+      if (stack.pop() !== id) return false;
+    } else {
+      stack.push(id);
+    }
+  }
+  return stack.length === 0;
+}
+
 function shouldRetrySmaller(error, text, depth) {
   if (depth >= 8 || text.length < 128) return false;
   if (error?.name === 'AbortError') return false;
@@ -693,6 +708,9 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   const finalText = translatedParts.reduce((output, partText, index) =>
     output + (index === 0 ? (parts[index].joiner || '') : (parts[index].joiner || '')) + partText, '');
   if (!finalText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
+  if (!areBoldMarkersBalanced(finalText)) {
+    throw userError('The model changed or removed a bold-format marker. The translation was not finalized to avoid losing the original emphasis.');
+  }
   return { text: finalText, doneReason: 'stop', parts: total };
 }
 
@@ -897,7 +915,61 @@ function readSelectionInPage() {
     }
     const selection = typeof root?.getSelection === 'function' ? root.getSelection() : window.getSelection?.();
     const pageText = selection ? selection.toString() : '';
-    if (pageText.trim()) return pageText;
+    if (pageText.trim()) {
+      try {
+        if (selection.rangeCount > 0) {
+          const range = selection.getRangeAt(0);
+          const common = range.commonAncestorContainer;
+          const nodes = [];
+          if (common.nodeType === 3) nodes.push(common);
+          else {
+            const walker = (root.ownerDocument || root).createTreeWalker(common, 4);
+            let node;
+            while ((node = walker.nextNode())) nodes.push(node);
+          }
+          const segments = [];
+          for (const node of nodes) {
+            try { if (!range.intersectsNode(node)) continue; } catch { continue; }
+            const start = node === range.startContainer ? range.startOffset : 0;
+            const end = node === range.endContainer ? range.endOffset : node.nodeValue.length;
+            if (end <= start) continue;
+            const value = node.nodeValue.slice(start, end);
+            let bold = false;
+            let element = node.parentElement;
+            while (element) {
+              const tag = String(element.tagName || '').toLowerCase();
+              const weight = window.getComputedStyle(element).fontWeight;
+              if (tag === 'b' || tag === 'strong' || weight === 'bold' || Number.parseInt(weight, 10) >= 600) {
+                bold = true;
+                break;
+              }
+              if (element === common) break;
+              element = element.parentElement;
+            }
+            segments.push({ value, bold });
+          }
+          if (segments.length && segments.map(item => item.value).join('') === pageText) {
+            let marked = '';
+            let activeBold = false;
+            let markerId = 0;
+            for (const segment of segments) {
+              if (segment.bold && !activeBold) {
+                marked += '⟦TZB' + markerId + '⟧';
+                activeBold = true;
+              } else if (!segment.bold && activeBold) {
+                marked += '⟦/TZB' + markerId + '⟧';
+                markerId++;
+                activeBold = false;
+              }
+              marked += segment.value;
+            }
+            if (activeBold) marked += '⟦/TZB' + markerId + '⟧';
+            return marked;
+          }
+        }
+      } catch { /* If exact range mapping is unavailable, retain the original plain selection. */ }
+      return pageText;
+    }
 
     // Only scan other fields after checking the page selection. A blurred input can
     // retain an old selection and must not override text the user selected on the page.

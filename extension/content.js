@@ -691,6 +691,26 @@
     });
   }
 
+  function stripBoldMarkers(value) {
+    return String(value ?? '').replace(/⟦\\/?TZB\\d+⟧/g, '');
+  }
+
+  function renderBoldText(node, value) {
+    const source = String(value ?? '');
+    const pattern = /⟦TZB(\\d+)⟧([\\s\\S]*?)⟦\\/TZB\\1⟧/g;
+    let cursor = 0;
+    let match;
+    node.replaceChildren();
+    while ((match = pattern.exec(source)) !== null) {
+      if (match.index > cursor) node.appendChild(document.createTextNode(stripBoldMarkers(source.slice(cursor, match.index))));
+      const strong = document.createElement('strong');
+      strong.textContent = match[2];
+      node.appendChild(strong);
+      cursor = pattern.lastIndex;
+    }
+    if (cursor < source.length) node.appendChild(document.createTextNode(stripBoldMarkers(source.slice(cursor))));
+  }
+
   function showStart(requestId, text, target, model, parts, think = false, thinkSupported = false) {
     buildPanel();
     clearPendingChunk();
@@ -704,7 +724,7 @@
 
     sourceExpanded = false;
     sourceNode.classList.remove('expanded');
-    sourceNode.textContent = currentSource;
+    sourceNode.textContent = stripBoldMarkers(currentSource);
     sourceNode.title = panelText('viewSource');
     if (currentModel) setModelPicker(currentModel);
     if (modelSelect) modelSelect.disabled = true;
@@ -766,7 +786,7 @@
     if (thinkBox) thinkBox.open = false;
     if (Number(parts) > 0) currentParts = Number(parts);
     const finalText = translation || '';
-    if (finalText) resultNode.textContent = finalText;
+    if (finalText) renderBoldText(resultNode, finalText);
     resultNode.classList.remove('placeholder', 'error');
     errorHelpNode.hidden = true;
     const limited = doneReason === 'length';

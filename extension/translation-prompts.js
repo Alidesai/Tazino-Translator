@@ -20,14 +20,21 @@
     return isHyMt ? HY_MT3_INSTRUCTIONS[language] : SYSTEM_PROMPTS[language];
   }
 
+  const BOLD_MARKER_INSTRUCTION = 'The source contains special inline markers ⟦TZB0⟧ and ⟦/TZB0⟧ (the number may vary). These markers delimit text that must remain bold. Preserve every marker exactly, keep each opening marker paired with its matching closing marker, and do not translate, remove, duplicate, or explain the markers.';
+
+  function hasBoldMarkers(source) {
+    return /⟦\/?TZB\d+⟧/.test(String(source || ''));
+  }
+
   function buildTranslationMessages(model, target, sourceText) {
     const language = target === 'en' ? 'en' : 'fa';
     const source = String(sourceText ?? '');
+    const markerInstruction = hasBoldMarkers(source) ? '\\n\\n' + BOLD_MARKER_INSTRUCTION : '';
     if (/^hy-mt/i.test(String(model || '').trim())) {
-      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}\n\n${source}` }];
+      return [{ role: 'user', content: `${HY_MT3_INSTRUCTIONS[language]}${markerInstruction}\\n\\n${source}` }];
     }
     return [
-      { role: 'system', content: SYSTEM_PROMPTS[language] },
+      { role: 'system', content: SYSTEM_PROMPTS[language] + markerInstruction },
       { role: 'user', content: source }
     ];
   }

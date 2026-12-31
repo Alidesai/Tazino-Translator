@@ -35,6 +35,26 @@ const HISTORY_PAGE_SIZE = 100;
 let historyDisplayLimit = HISTORY_PAGE_SIZE;
 let renderedHistoryEntries = [];
 
+function stripBoldMarkers(value) {
+  return String(value ?? '').replace(/⟦\\/?TZB\\d+⟧/g, '');
+}
+
+function renderBoldText(node, value) {
+  const source = String(value ?? '');
+  const pattern = /⟦TZB(\\d+)⟧([\\s\\S]*?)⟦\\/TZB\\1⟧/g;
+  let cursor = 0;
+  let match;
+  node.replaceChildren();
+  while ((match = pattern.exec(source)) !== null) {
+    if (match.index > cursor) node.appendChild(document.createTextNode(stripBoldMarkers(source.slice(cursor, match.index))));
+    const strong = document.createElement('strong');
+    strong.textContent = match[2];
+    node.appendChild(strong);
+    cursor = pattern.lastIndex;
+  }
+  if (cursor < source.length) node.appendChild(document.createTextNode(stripBoldMarkers(source.slice(cursor))));
+}
+
 function normalizeUiDigits(value) {
   return String(value ?? '').replace(/[۰-۹٠-٩]/g, character => {
     const code = character.charCodeAt(0);
@@ -336,7 +356,7 @@ function renderHistory(history) {
 
     const src = document.createElement('span');
     src.className = 'history-src';
-    const text = String(entry.text || '').trim();
+    const text = stripBoldMarkers(String(entry.text || '')).trim();
     src.textContent = text.length > 92 ? `${text.slice(0, 92).trimEnd()}…` : text;
 
     const meta = document.createElement('span');
@@ -386,7 +406,7 @@ function restoreHistoryEntry(entry) {
   applyDirection(false);
   setResultLanguage(targetLanguage);
   const box = $('result');
-  box.textContent = fullResult;
+  renderBoldText(box, fullResult);
   box.className = 'result-content';
   $('copy').disabled = !fullResult;
   setResultStatus(t('restored'), 'ok');
@@ -552,7 +572,7 @@ function showStoredResult(translation, target, incomplete = false, partialReason
   setProgress(false, 0);
   setResultLanguage(target);
   const box = $('result');
-  box.textContent = translation;
+  renderBoldText(box, translation);
   box.className = resultIsPartial ? 'result-content partial' : 'result-content';
   $('copy').disabled = false;
   $('copy').classList.remove('copied');
@@ -726,7 +746,7 @@ function finishPort(port) {
 function flushResultRender() {
   resultFrame = 0;
   const box = $('result');
-  box.textContent = fullResult;
+  renderBoldText(box, fullResult);
   box.className = resultIsPartial ? 'result-content partial' : 'result-content';
   if (box.scrollHeight - box.scrollTop - box.clientHeight < 70) box.scrollTop = box.scrollHeight;
 }
@@ -882,7 +902,7 @@ async function beginTranslation() {
         }
         resultPartialReason = message.doneReason === 'length' ? 'output-limit' : '';
         resultIsPartial = Boolean(resultPartialReason);
-        box.textContent = fullResult;
+        renderBoldText(box, fullResult);
         box.className = resultIsPartial ? 'result-content partial' : 'result-content';
         if (parts > 1) setProgress(true, 1); else setProgress(false, 0);
         $('copy').disabled = !fullResult;
@@ -905,7 +925,7 @@ async function beginTranslation() {
         setProgress(false, 0);
         setResultLanguage(actualTarget);
         if (resultIsPartial) {
-          box.textContent = fullResult;
+          renderBoldText(box, fullResult);
           box.className = 'result-content partial';
           $('copy').disabled = false;
           setResultStatus(t('interruptedPartial'), 'warn');
@@ -960,7 +980,7 @@ async function beginTranslation() {
     resultIsPartial = Boolean(fullResult.trim());
     resultPartialReason = resultIsPartial ? 'interrupted' : '';
     if (resultIsPartial) {
-      box.textContent = fullResult;
+      renderBoldText(box, fullResult);
       box.className = 'result-content partial';
       $('copy').disabled = false;
       setResultStatus(t('interruptedPartial'), 'warn');
@@ -988,7 +1008,7 @@ async function swapDirection() {
 }
 
 async function copyResult() {
-  const text = fullResult;
+  const text = stripBoldMarkers(fullResult);
   if (!text.trim()) return;
   let copied = false;
   try {

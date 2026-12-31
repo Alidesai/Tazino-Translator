@@ -146,12 +146,17 @@
   }
 
   function splitGraphemes(text, maxChars) {
-    let graphemes;
-    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-      const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      graphemes = Array.from(segmenter.segment(text), item => item.segment);
-    } else {
-      graphemes = Array.from(text);
+    const graphemes = [];
+    const pieces = String(text).split(/(⟦\\/?TZB\\d+⟧)/g).filter(Boolean);
+    for (const piece of pieces) {
+      if (/^⟦\\/?TZB\\d+⟧$/.test(piece)) {
+        graphemes.push(piece);
+      } else if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        graphemes.push(...Array.from(segmenter.segment(piece), item => item.segment));
+      } else {
+        graphemes.push(...Array.from(piece));
+      }
     }
 
     const chunks = [];
@@ -212,11 +217,36 @@
     return parts;
   }
 
+  function balanceBoldMarkerChunks(parts) {
+    const output = [];
+    let active = [];
+    const marker = /⟦(\\/?)TZB(\\d+)⟧/g;
+    for (const original of parts) {
+      const part = { ...original, text: original.text };
+      const prefix = active.map(id => '⟦TZB' + id + '⟧').join('');
+      part.text = prefix + part.text;
+      const stack = [];
+      let match;
+      while ((match = marker.exec(part.text)) !== null) {
+        if (match[1]) {
+          if (stack[stack.length - 1] === match[2]) stack.pop();
+        } else {
+          stack.push(match[2]);
+        }
+      }
+      active = stack;
+      if (active.length) part.text += active.slice().reverse().map(id => '⟦/TZB' + id + '⟧').join('');
+      output.push(part);
+      marker.lastIndex = 0;
+    }
+    return output;
+  }
+
   function splitTextParts(text, maxChars) {
     const normalized = normalizeSourceText(text);
     if (!normalized.trim()) return [];
     const limit = Math.max(64, Number(maxChars) || 8000);
-    return packUnits(toUnits(normalized, limit), limit);
+    return balanceBoldMarkerChunks(packUnits(toUnits(normalized, limit), limit));
   }
 
   function buildTranslationParts(text, maxChars) {
