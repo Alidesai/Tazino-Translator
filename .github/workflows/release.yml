@@ -1,3 +1,4 @@
+# The versioned package is built and published from the exact main commit.
 name: Build and publish Tazino
 # A manifest version change on main deliberately creates the matching public release.
 # A manifest version change on main deliberately creates the matching public release.
