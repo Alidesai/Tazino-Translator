@@ -237,7 +237,11 @@ internal sealed class SetupForm : Form
         { "در حال لغو…", "Cancelling…" },
         { "لغو عملیات", "Cancel operation" },
         { "شروع سریع", "Quick setup" },
-        { "نصب دستی", "Manual download" }
+        { "نصب دستی", "Manual download" },
+        { "فقط مبدأ همین افزونه به تنظیمات کاربر افزوده می‌شود؛ مقدارهای قبلی حفظ می‌شوند.", "Only this extension's origin is added to your user settings; existing values are preserved." },
+        { "در حال بررسی API محلی و نسخهٔ Ollama…", "Checking the local Ollama API and Ollama version…" },
+        { "ابتدا پاسخ API محلی Ollama بررسی می‌شود.", "First, Setup checks the local Ollama API response." },
+        { "پس از دسترسی به API، فقط ثبت نام دقیق مدل در فهرست Ollama بررسی می‌شود.", "Once the API is available, Setup checks whether the exact model name is registered in Ollama." }
     };
 
     private string Localize(string value)

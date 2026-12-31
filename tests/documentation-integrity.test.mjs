@@ -169,7 +169,7 @@ test('README, setup page, quick guide and About accurately describe the Windows 
   assert.match(setup, /بارگذاری افزونه در مرورگر/);
   assert.match(setup, /Tazino-Translator-&lt;version&gt;/);
   assert.match(setup, /زیرپوشهٔ <code>firefox<\/code>/);
-  assert.match(setup, /Open browser and Tazino folder/);
+  assert.match(setup, /Load extension in browser/);
   assert.match(setup, /Install Ollama/);
   assert.match(setup, /Open Ollama/);
 });

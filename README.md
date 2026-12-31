@@ -5,10 +5,10 @@
 <p align="center"><strong>افزونهٔ رایگان و متن‌باز برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی</strong></p>
 <p align="center">A free, open-source English ↔ Persian browser translator powered by local AI.</p>
 <p align="center">
-  <a href="https://github.com/lm9198810-design/Tazino-Translator/releases">دریافت تازینو</a> ·
+  <a href="https://github.com/Alidesai/Tazino-Translator/releases">دریافت تازینو</a> ·
   <a href="extension/setup.html">راهنمای نصب</a> ·
   <a href="PRIVACY.md">حریم خصوصی</a> ·
-  <a href="https://github.com/lm9198810-design/Tazino-Translator/issues">گزارش مشکل</a>
+  <a href="https://github.com/Alidesai/Tazino-Translator/issues">گزارش مشکل</a>
 </p>
 <p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.3 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
 
@@ -48,7 +48,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ## دریافت و نصب افزونهٔ تازینو
 
-از [صفحهٔ Releases](https://github.com/lm9198810-design/Tazino-Translator/releases) بستهٔ مناسب را دریافت و استخراج کنید. بستهٔ اصلی در پوشه‌ای با نام <code>Tazino-Translator-&lt;version&gt;</code> قرار می‌گیرد؛ این پوشه را در محل دائمی نگه دارید و بعداً جابه‌جا یا حذف نکنید، چون مرورگر افزونه را از همین مسیر بارگذاری می‌کند.
+از [صفحهٔ Releases](https://github.com/Alidesai/Tazino-Translator/releases) بستهٔ مناسب را دریافت و استخراج کنید. بستهٔ اصلی در پوشه‌ای با نام <code>Tazino-Translator-&lt;version&gt;</code> قرار می‌گیرد؛ این پوشه را در محل دائمی نگه دارید و بعداً جابه‌جا یا حذف نکنید، چون مرورگر افزونه را از همین مسیر بارگذاری می‌کند.
 
 ### کدام فایل را دریافت کنم؟
 
@@ -110,7 +110,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 ## تماس و پشتیبانی
 
-برای سؤال و گفت‌وگوی عمومی از [Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) استفاده کنید. برای گزارش مشکل، [فرم گزارش باگ](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) را تکمیل کنید؛ برای پیشنهاد قابلیت یا درخواست تغییر، [فرم درخواست قابلیت](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) را بفرستید. فرم‌ها اطلاعات لازم برای بررسی را می‌گیرند. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گزارش عمومی قرار ندهید.
+برای سؤال و گفت‌وگوی عمومی از [Discussions](https://github.com/Alidesai/Tazino-Translator/discussions) استفاده کنید. برای گزارش مشکل، [فرم گزارش باگ](https://github.com/Alidesai/Tazino-Translator/issues/new?template=bug_report.yml) را تکمیل کنید؛ برای پیشنهاد قابلیت یا درخواست تغییر، [فرم درخواست قابلیت](https://github.com/Alidesai/Tazino-Translator/issues/new?template=feature_request.yml) را بفرستید. فرم‌ها اطلاعات لازم برای بررسی را می‌گیرند. متن خصوصی، اطلاعات شخصی، رمزها و کلیدهای دسترسی را در گزارش عمومی قرار ندهید.
 
 ## دربارهٔ سازنده
 
@@ -164,7 +164,7 @@ Setup is optional and works only on Windows for the currently signed-in Windows 
 
 ## Install the Tazino extension
 
-Download the main package from the [Releases page](https://github.com/lm9198810-design/Tazino-Translator/releases) and extract it. The extracted project folder is named <code>Tazino-Translator-&lt;version&gt;</code>. Keep it in a permanent location; the browser loads the extension from that path.
+Download the main package from the [Releases page](https://github.com/Alidesai/Tazino-Translator/releases) and extract it. The extracted project folder is named <code>Tazino-Translator-&lt;version&gt;</code>. Keep it in a permanent location; the browser loads the extension from that path.
 
 ### Which package should I download?
 
@@ -224,7 +224,7 @@ Tazino's developer does not collect, receive, store, sell, or share your transla
 
 ## Contact and support
 
-Use [GitHub Discussions](https://github.com/lm9198810-design/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature request](https://github.com/lm9198810-design/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
+Use [GitHub Discussions](https://github.com/Alidesai/Tazino-Translator/discussions) for general questions and conversation. Submit a [bug report](https://github.com/Alidesai/Tazino-Translator/issues/new?template=bug_report.yml) for a reproducible problem, or a [feature request](https://github.com/Alidesai/Tazino-Translator/issues/new?template=feature_request.yml) to suggest a capability or request a change. The forms collect the details needed for review. Do not post private source text, personal information, passwords, access tokens, or sensitive logs publicly.
 
 ## About the creator
 

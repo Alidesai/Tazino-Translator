@@ -600,6 +600,10 @@ test('Windows setup detects the active browser and loads only after an explicit 
   assert.match(gui, /class LanguageSelectionDialog : Form/);
   assert.match(gui, /new SetupForm\(language.UseEnglish\)/);
   assert.match(gui, /EnglishStrings/);
+  assert.match(gui, /Only this extension's origin is added to your user settings/);
+  assert.match(gui, /Checking the local Ollama API and Ollama version/);
+  assert.match(gui, /First, Setup checks the local Ollama API response/);
+  assert.match(gui, /exact model name is registered in Ollama/);
   assert.match(gui, /private DialogResult ShowMessage\(/);
   assert.match(gui, /System\.Windows\.Forms\.MessageBox\.Show\(this,\s+Localize/);
   assert.doesNotMatch(gui, /System\.Windows\.Forms\.ShowMessage/);
