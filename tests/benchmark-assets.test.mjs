@@ -61,6 +61,10 @@ test('benchmark is local-only and never pulls models',async()=>{
   assert.match(runner,/buildTranslationMessages/);
   assert.match(runner,/buildTranslationParts/);
   assert.match(runner,/parts_are_separate_requests/);
+  assert.match(runner,/done_reason === 'length'/);
+  assert.match(runner,/previousTranslation/);
+  assert.match(runner,/translatePartAdaptively/);
+  assert.match(runner,/adaptive_output_and_context_retry/);
   assert.ok(runner.includes("const maxPartChars = target === 'fa' ? 10000 : 6000;"));
   assert.doesNotMatch(runner,/\/api\/pull/);
   assert.match(runner,/never (?:downloads|pulls) models/i);

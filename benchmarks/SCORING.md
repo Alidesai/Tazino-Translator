@@ -2,7 +2,7 @@
 
 ## What it measures
 
-The fixed corpus contains 11 paired cases across five categories: everyday conversation, fiction/dialogue, idioms/irony, technical/formal writing, and long multi-paragraph text. Each model receives both directions for every case: 20 translations per model.
+The fixed corpus contains 11 paired cases across five categories: everyday conversation, fiction/dialogue, idioms/irony, technical/formal writing, and long multi-paragraph text. Each model receives both directions for every case: 22 translations per model.
 
 The references are review guides, not the only valid translations. They are hand-authored starter references and should be checked by a bilingual reviewer before publishing numeric claims.
 
@@ -14,10 +14,10 @@ The references are review guides, not the only valid translations. They are hand
 
    `node benchmarks/run.mjs --models "Hy-MT3-1.8B-Q8_0:latest,qwen2.5:3b"`
 
-4. The runner uses only `127.0.0.1` or `localhost`; it rejects remote and cloud endpoints, never pulls models, warms each model once, then runs the same 20 cases sequentially.
+4. The runner uses only `127.0.0.1` or `localhost`; it rejects remote and cloud endpoints, never pulls models, warms each model once, then runs the same 22 translations sequentially.
 5. The result is saved to `benchmarks/results.json`. Use `--output` to choose another path. Result files are ignored by Git so private source text is not committed accidentally.
 
-The runner loads Tazino's production translation prompts and production text chunker. It sends each chunk as a separate, sequential request, preserves the source separators between returned parts, and records per-part character counts, durations, and completion reasons. Earlier parts are not passed as hidden memory to later requests. The `long-03-cross-chunk-continuity` case deliberately exceeds the default part limit in both translation directions and repeats names, identifiers, terminology, dates, and measurements to expose cross-part consistency failures. All models use the same context, output and temperature settings; Hy-MT3 retains its model-specific sampling options.
+The runner loads Tazino's production translation prompts and production text chunker. It sends each chunk as a separate, sequential request and supplies a short reference-only tail of the previous completed translation, matching the production continuity behavior. Output-limit and context-window failures trigger bounded adaptive splitting and retry; incomplete outputs are never scored as successful. It records every attempt, completion reason, duration, and token metric. The `long-03-cross-chunk-continuity` case deliberately exceeds the default part limit in both directions and repeats names, identifiers, terminology, dates, and measurements. Requests use the production context estimate and output ceiling; Hy-MT3 retains its model-specific sampling options. This runner uses non-streaming Ollama requests, so it does not test the browser streaming UI.
 
 ## Human review
 
@@ -37,4 +37,4 @@ Report score distributions and severe errors, not only a single average. Compare
 
 ## Limitations
 
-This starter corpus is not a certified gold dataset. Human bilingual review remains necessary; no live model is run by CI and no quality score is fabricated automatically.
+This runner mirrors production chunking, reference context, adaptive retries, and bold-marker integrity checks, but it uses non-streaming Ollama requests and does not exercise browser UI, DOM selection extraction, or persistent history. This starter corpus is not a certified gold dataset. Human bilingual review remains necessary; no live model is run by CI and no quality score is fabricated automatically.

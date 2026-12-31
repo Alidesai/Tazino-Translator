@@ -51,79 +51,184 @@ const [versionInfo,tags] = await Promise.all([getJson('/api/version'),getJson('/
 const installed = new Set((tags.models || []).map(x => x.name));
 for (const model of models) if (!installed.has(model)) throw new Error('Model "' + model + '" is not installed. This runner never downloads models.');
 
-async function translate(model,target,source) {
-  const isHy = /hy-mt3/i.test(model.trim());
-  const maxPartChars = target === 'fa' ? 10000 : 6000;
-  const parts = textTools.buildTranslationParts(source,maxPartChars);
-  const outputParts = [];
-  const partMetrics = [];
-  let promptTokens = 0;
-  let outputTokens = 0;
-  let promptDuration = 0;
-  let outputDuration = 0;
-  let elapsed = 0;
-  let doneReason = null;
+function estimateTokens(text) {
+  return Math.ceil(String(text || '').length / 2.6);
+}
 
-  for (let index=0; index<parts.length; index++) {
-    const part = parts[index];
+function markerSequence(text) {
+  return Array.from(String(text || '').matchAll(/⟦\/?TZB\d+⟧/g), match => match[0]);
+}
+
+function areBoldMarkersBalanced(text) {
+  const stack = [];
+  for (const marker of markerSequence(text)) {
+    const match = marker.match(/^⟦(\/?)TZB(\d+)⟧$/);
+    if (match[1]) {
+      if (stack.pop() !== match[2]) return false;
+    } else {
+      stack.push(match[2]);
+    }
+  }
+  return stack.length === 0;
+}
+
+function areBoldMarkersPreserved(source, output) {
+  const expected = markerSequence(source);
+  const actual = markerSequence(output);
+  return expected.length === actual.length && expected.every((marker, index) => marker === actual[index]);
+}
+
+function shouldRetrySmaller(error, text, depth) {
+  if (depth >= 8 || text.length < 128) return false;
+  return /model output reached its limit|text is longer than the model.?s context window|too little room for a complete translation|context length|maximum context|too many tokens|exceeds the available context|context window|prompt input length/i.test(String(error?.message || error));
+}
+
+async function translatePartAdaptively(model, target, source, context, stats, depth = 0) {
+  const previousBeforeAttempt = String(context.previousTranslation || '');
+  const record = {
+    attempt: stats.attempts.length + 1,
+    depth,
+    input_characters: source.length,
+    elapsed_ms: 0,
+    done_reason: null,
+    completed: false
+  };
+  stats.attempts.push(record);
+
+  try {
+    const isHy = /hy-mt3/i.test(model.trim());
+    const instruction = promptContext.TAZINO_PROMPTS.getTranslationInstruction(model, target);
+    const promptTokens = estimateTokens(instruction) + estimateTokens(source) +
+      estimateTokens(previousBeforeAttempt) + 64;
+    const available = 8192 - promptTokens - 128;
+    if (available < 128) throw new Error('This text leaves too little room for a complete translation in the model context.');
+    const numPredict = Math.min(4096, Math.floor(available));
     const body = {
       model,
-      // Each part is a fresh translation request; earlier parts are not hidden memory.
-      messages: promptContext.TAZINO_PROMPTS.buildTranslationMessages(model,target,part.text),
-      stream:false,
-      keep_alive:'30m',
-      options:{
-        temperature:0.7,
-        num_ctx:8192,
-        num_predict:4096,
-        ...(isHy ? {top_p:0.6,top_k:20,repeat_penalty:1.05} : {})
+      messages: promptContext.TAZINO_PROMPTS.buildTranslationMessages(
+        model, target, source, previousBeforeAttempt
+      ),
+      stream: false,
+      keep_alive: '30m',
+      options: {
+        temperature: 0.7,
+        num_ctx: 8192,
+        num_predict: numPredict,
+        ...(isHy ? { top_p: 0.6, top_k: 20, repeat_penalty: 1.05 } : {})
       }
     };
+
     const started = Date.now();
-    const response = await fetch(baseUrl + '/api/chat',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),
-      signal:AbortSignal.timeout(240000)
+    const response = await fetch(baseUrl + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(240000)
     });
-    const partElapsed = Date.now()-started;
-    elapsed += partElapsed;
+    record.elapsed_ms = Date.now() - started;
+    stats.elapsed_ms += record.elapsed_ms;
+
     let data;
-    try { data=await response.json(); } catch { throw new Error('Ollama returned a non-JSON response (HTTP '+response.status+').'); }
-    if (!response.ok) throw new Error(data.error || 'Ollama returned HTTP '+response.status);
-    const output = data && data.message && data.message.content;
-    if (typeof output!=='string' || !output.trim()) throw new Error('Ollama returned an empty response for part '+(index+1)+'.');
-    outputParts.push((index ? part.joiner : '') + output);
-    if (Number.isFinite(data.prompt_eval_count)) promptTokens += data.prompt_eval_count;
-    if (Number.isFinite(data.eval_count)) outputTokens += data.eval_count;
-    if (Number.isFinite(data.prompt_eval_duration)) promptDuration += data.prompt_eval_duration;
-    if (Number.isFinite(data.eval_duration)) outputDuration += data.eval_duration;
-    if (data.done_reason === 'length') doneReason = 'length';
-    else if (data.done_reason) doneReason = doneReason || data.done_reason;
-    partMetrics.push({part:index+1,input_characters:part.text.length,elapsed_ms:partElapsed,done_reason:data.done_reason ?? null});
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error('Ollama returned a non-JSON response (HTTP ' + response.status + ').');
+    }
+    record.done_reason = data?.done_reason ?? null;
+    if (Number.isFinite(data?.prompt_eval_count)) stats.prompt_eval_count += data.prompt_eval_count;
+    if (Number.isFinite(data?.eval_count)) stats.output_eval_count += data.eval_count;
+    if (Number.isFinite(data?.prompt_eval_duration)) stats.prompt_eval_duration_ns += data.prompt_eval_duration;
+    if (Number.isFinite(data?.eval_duration)) stats.output_eval_duration_ns += data.eval_duration;
+
+    if (!response.ok) throw new Error(data.error || 'Ollama returned HTTP ' + response.status);
+    if (data.done_reason === 'length') throw new Error('The model output reached its limit.');
+
+    const output = data?.message?.content;
+    if (typeof output !== 'string' || !output.trim()) {
+      throw new Error('The model returned an empty response for a translation part.');
+    }
+    if (!areBoldMarkersBalanced(output) || !areBoldMarkersPreserved(source, output)) {
+      throw new Error('The model changed, removed, duplicated, or reordered a bold-format marker.');
+    }
+
+    const prior = previousBeforeAttempt;
+    context.previousTranslation = ((prior ? prior + '\n' : '') + output.replace(/⟦\/?TZB\d+⟧/g, '')).slice(-1200);
+    record.completed = true;
+    stats.completed_parts++;
+    return output;
+  } catch (error) {
+    context.previousTranslation = previousBeforeAttempt;
+    record.error = String(error?.message || error);
+    if (!shouldRetrySmaller(error, source, depth)) throw error;
+
+    record.retry = 'adaptive-split';
+    const nextLimit = Math.max(64, Math.floor(source.length / 2));
+    const smaller = textTools.buildTranslationParts(source, nextLimit);
+    if (smaller.length < 2 || smaller.some(part => part.text.length >= source.length)) {
+      throw new Error('The model cannot fit even a smaller part of this text in its context. ' + record.error);
+    }
+
+    // Keep the retry tree isolated until every child has completed successfully.
+    const retryContext = { previousTranslation: previousBeforeAttempt };
+    let combined = smaller[0]?.joiner || '';
+    for (let index = 0; index < smaller.length; index++) {
+      if (index > 0) combined += smaller[index].joiner || '';
+      combined += await translatePartAdaptively(
+        model, target, smaller[index].text, retryContext, stats, depth + 1
+      );
+    }
+    if (!areBoldMarkersBalanced(combined) || !areBoldMarkersPreserved(source, combined)) {
+      throw new Error('Adaptive retry changed or lost a bold-format marker.');
+    }
+    context.previousTranslation = retryContext.previousTranslation;
+    return combined;
   }
+}
+
+async function translate(model, target, source) {
+  const maxPartChars = target === 'fa' ? 10000 : 6000;
+  const parts = textTools.buildTranslationParts(source, maxPartChars);
+  const outputParts = [];
+  const context = { previousTranslation: '' };
+  const stats = {
+    attempts: [],
+    completed_parts: 0,
+    prompt_eval_count: 0,
+    output_eval_count: 0,
+    prompt_eval_duration_ns: 0,
+    output_eval_duration_ns: 0,
+    elapsed_ms: 0
+  };
+
+  for (let index = 0; index < parts.length; index++) {
+    const translated = await translatePartAdaptively(
+      model, target, parts[index].text, context, stats
+    );
+    outputParts.push((parts[index].joiner || '') + translated);
+  }
+
   return {
-    output:outputParts.join('').trim(),
-    elapsed_ms:elapsed,
-    prompt_eval_count:promptTokens || null,
-    eval_count:outputTokens || null,
-    prompt_eval_duration_ns:promptDuration || null,
-    eval_duration_ns:outputDuration || null,
-    done_reason:doneReason,
-    part_count:parts.length,
-    parts:partMetrics
+    output: outputParts.join('').trim(),
+    elapsed_ms: stats.elapsed_ms,
+    prompt_eval_count: stats.prompt_eval_count || null,
+    eval_count: stats.output_eval_count || null,
+    prompt_eval_duration_ns: stats.prompt_eval_duration_ns || null,
+    eval_duration_ns: stats.output_eval_duration_ns || null,
+    done_reason: 'stop',
+    part_count: stats.completed_parts,
+    parts: stats.attempts
   };
 }
 
 const result = {
-  tool_version:'1.0.0',
+  tool_version:'1.1.0',
   corpus_version:corpus.corpus_version,
   created_at:new Date().toISOString(),
   ollama_version:versionInfo.version || null,
   endpoint:baseUrl,
   machine:{platform:platform(),platform_release:release(),architecture:arch(),cpu:cpus()[0]?.model || null,logical_cpu_count:cpus().length,total_memory_bytes:totalmem(),free_memory_bytes:freemem()},
   models,
-  request_settings:{stream:false,temperature:0.7,num_ctx:8192,num_predict:4096,keep_alive:'30m',part_limits:{en_to_fa:10000,fa_to_en:6000},parts_are_separate_requests:true},
+  request_settings:{stream:false,temperature:0.7,num_ctx:8192,max_num_predict:4096,keep_alive:'30m',part_limits:{en_to_fa:10000,fa_to_en:6000},parts_are_separate_requests:true,adaptive_output_and_context_retry:true,previous_translation_reference_chars:1200,bold_marker_integrity_check:true},
   note:'All requests were sent to local Ollama. Quality is not scored automatically.',
   translations:[]
 };
