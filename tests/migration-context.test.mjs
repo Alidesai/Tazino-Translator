@@ -38,7 +38,7 @@ test('page-context preference migration never touches session storage', async ()
   await sandbox.TAZINO_MIGRATION.migrateLocalPreferences();
 
   assert.deepEqual(calls.map(([name]) => name), ['local.get', 'local.set', 'local.remove']);
-  assert.deepEqual(calls[1][1], { tazinoPanelReadingScale: 1.2 });
+  assert.equal(JSON.stringify(calls[1][1]), JSON.stringify({ tazinoPanelReadingScale: 1.2 }));
 });
 
 test('content script only requests local-preference migration, never history/session migration', () => {
