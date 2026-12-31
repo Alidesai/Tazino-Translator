@@ -1,5 +1,8 @@
 name: Build and publish Tazino
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       publish_release:
@@ -18,55 +21,54 @@ on:
         default: |
           ## فارسی
           
-          تازینو 1.1.4 با بازنگری دستورهای ترجمه منتشر شده است. هدف این نسخه، ساده‌ترکردن دستورهای ارسالی به مدل و کاهش احتمال بازگویی دستور به‌جای ترجمه است.
+          تازینو 1.1.5 با اصلاح مهم در راه‌اندازی افزونه و تشخیص مرورگرها منتشر شده است. هدف این نسخه این است که Setup مرورگر و پروفایل مناسب را پیدا کند و بدون بازکردن پنجره‌های اضافی، کاربر را به صفحهٔ مدیریت افزونه برساند.
           
           ### تغییرات اصلی
           
-          - **دستور انگلیسی و کوتاه برای Hy-MT3:** تازینو از قالب پیش‌فرض انگلیسی معرفی‌شده در مستندات Tencent استفاده می‌کند. دستور ترجمه و متن انتخاب‌شده در یک پیام کاربر قرار می‌گیرند؛ این مدل System Prompt پیش‌فرض ندارد.
-          - **پرامپت ساده‌تر برای سایر مدل‌ها:** مدل‌های عمومی یک دستور سیستمی کوتاه دربارهٔ زبان مقصد و حفظ معنا، لحن، جزئیات، نام‌ها و قالب‌بندی دریافت می‌کنند. تأکیدهای تکراری دربارهٔ دستور زبان و نشانه‌گذاری حذف شده‌اند تا مدل بتواند از توانایی زبانی خودش استفاده کند.
-          - **حفظ جدایی دستور و متن منبع:** در مدل‌های عمومی، دستور سیستم و متن انتخاب‌شده در پیام‌های جداگانه ارسال می‌شوند. متن منبع بدون فیلتر واژه‌محور باقی می‌ماند.
-          - **آزمون‌های رگرسیون:** آزمون‌ها قالب درخواست هر مدل، هر دو جهت ترجمه و حفظ متن‌های منبعی را بررسی می‌کنند که عبارت‌های شبیه دستور دارند.
-          
-          تغییر پرامپت احتمال بازگویی دستور را کاهش می‌دهد؛ بااین‌حال، شکل پاسخ نهایی همچنان به مدل انتخاب‌شده وابسته است.
+          - **تشخیص مرورگر و پروفایل فعال:** Setup ابتدا مرورگرهای پشتیبانی‌شده و پنجره‌های بازشان را بررسی می‌کند. در صورت وجود چند نمونه یا پروفایل، پنجرهٔ فعال اولویت دارد و مسیر پروفایل همان فرایند برای بازکردن صفحهٔ افزونه حفظ می‌شود.
+          - **اجرای مرورگر در صورت نیاز:** اگر مرورگر پشتیبانی‌شده‌ای باز نباشد، Setup مرورگر پیش‌فرض Windows را در صورت نصب و پشتیبانی اجرا می‌کند؛ در غیر این صورت از مرورگر پشتیبانی‌شدهٔ نصب‌شده استفاده می‌کند.
+          - **بدون بازکردن پوشه:** دکمهٔ «بارگذاری افزونه در مرورگر» فقط صفحهٔ مدیریت افزونه‌ها را در زبانهٔ جدید باز می‌کند. Setup هیچ پنجرهٔ File Explorer یا پوشهٔ بسته را باز نمی‌کند؛ انتخاب پوشه یا فایل افزونه با خود کاربر است.
+          - **پشتیبانی مرورگرها:** بسته‌های Chromium، Firefox و Safari جداگانه ساخته و اعتبارسنجی می‌شوند. Firefox بسته و شناسهٔ مخصوص خود را دارد؛ Safari نیز به فرایند نصب و امضای مخصوص macOS نیاز دارد.
+          - **کنترل کیفیت:** آزمون‌های رگرسیون، ساخت بسته‌های مرورگر و کامپایل Windows Setup در CI بررسی می‌شوند.
           
           ### دریافت فایل‌ها
           
           | بسته | کاربرد |
           |---|---|
-          | [بستهٔ اصلی Tazino](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4.zip) | افزونهٔ Chromium، پوشهٔ Firefox و ابزار Setup ویندوز |
-          | [بستهٔ Firefox](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4-firefox.zip) | نصب دستی در Firefox |
-          | [بستهٔ Safari](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4-safari-source.zip) | فایل‌های منبع افزونه برای Safari |
-          | [SHA-256 بستهٔ اصلی](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4.zip.sha256) | بررسی صحت فایل دانلودشده |
+          | [بستهٔ اصلی Tazino](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip) | افزونهٔ Chromium، پوشهٔ Firefox و ابزار Setup ویندوز |
+          | [بستهٔ Firefox](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-firefox.zip) | نصب دستی در Firefox |
+          | [بستهٔ Safari](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-safari-source.zip) | فایل‌های منبع افزونه برای Safari |
+          | [SHA-256 بستهٔ اصلی](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip.sha256) | بررسی صحت فایل دانلودشده |
           
           ---
           
           ## English
           
-          Tazino 1.1.4 refines translation prompts to make them shorter and more consistent across local models. The goal is to reduce unnecessary instruction overhead and the chance that a model repeats the task instruction instead of translating.
+          Tazino 1.1.5 improves browser detection and the Windows extension-loading flow. Setup now aims to select the right supported browser and profile, then take the user directly to extension management without opening unrelated windows.
           
           ### What's changed
           
-          - **Concise English instruction for Hy-MT3:** Tazino uses Tencent's documented default English translation format. The task instruction and selected source text are sent in a single user message, matching the model's no-default-system-prompt design.
-          - **Lean prompts for other models:** General models receive a short system instruction focused on the target language and preserving meaning, tone, details, names, and formatting. Repetitive grammar and punctuation rules have been removed so models can rely on their native language capabilities.
-          - **Source text stays separate:** For general models, the system instruction and selected source are sent as separate messages. Source text is not modified by keyword-based filtering.
-          - **Regression coverage:** Tests verify model-specific message formats, both translation directions, and that instruction-like phrases in source text remain intact.
-          
-          The prompt changes reduce the likelihood of instruction echo, but the final output still depends on the selected model.
+          - **Active browser and profile detection:** Setup inspects supported browsers and their open windows. When multiple instances or profiles are running, the foreground window is preferred and that process's profile path is retained for opening the extension page.
+          - **Launch when needed:** If no supported browser is open, Setup launches the Windows default browser when it is installed and supported; otherwise, it falls back to an installed supported browser.
+          - **No package-folder window:** Clicking **Load extension in browser** opens only the browser's extension-management page in a new tab. Setup never opens File Explorer or a package folder; the user selects the extension folder or manifest in the browser's own loading dialog.
+          - **Browser-specific packages:** Chromium, Firefox, and Safari packages are built and validated separately. Firefox has its own package and extension ID; Safari still requires its macOS-specific packaging and signing process.
+          - **Quality checks:** Regression tests, browser package builds, and Windows Setup compilation run in CI.
           
           ### Downloads
           
           | Package | Use |
           |---|---|
-          | [Main Tazino package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4.zip) | Chromium extension, Firefox folder, and Windows setup assistant |
-          | [Firefox package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4-firefox.zip) | Manual Firefox installation |
-          | [Safari package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4-safari-source.zip) | Safari extension source package |
-          | [Main package SHA-256](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.4/Tazino-Translator-1.1.4.zip.sha256) | Verify the downloaded main package |
+          | [Main Tazino package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip) | Chromium extension, Firefox folder, and Windows setup assistant |
+          | [Firefox package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-firefox.zip) | Manual Firefox installation |
+          | [Safari package](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5-safari-source.zip) | Safari extension source package |
+          | [Main package SHA-256](https://github.com/Alidesai/Tazino-Translator/releases/download/v1.1.5/Tazino-Translator-1.1.5.zip.sha256) | Verify the downloaded main package |
         type: string
 permissions:
   contents: write
 
 jobs:
   build-windows-setup:
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: publish') }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -93,6 +95,7 @@ jobs:
           retention-days: 1
 
   package:
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: publish') }}
     name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest
@@ -124,6 +127,7 @@ jobs:
           DISPATCH_PUBLISH_RELEASE: ${{ inputs.publish_release }}
           DISPATCH_REPLACE_EXISTING_TAG: ${{ inputs.replace_existing_tag }}
           DISPATCH_RELEASE_NOTES: ${{ inputs.release_notes }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -138,9 +142,17 @@ jobs:
             exit 1
           fi
 
-          PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
-          REPLACE_EXISTING_TAG="${DISPATCH_REPLACE_EXISTING_TAG:-false}"
-          RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            PUBLISH_RELEASE="true"
+            REPLACE_EXISTING_TAG="false"
+            NOTES_FILE="release-notes/v$VERSION.md"
+            test -f "$NOTES_FILE" || { echo "Release notes are missing: $NOTES_FILE" >&2; exit 1; }
+            RELEASE_NOTES="$(cat "$NOTES_FILE")"
+          else
+            PUBLISH_RELEASE="${DISPATCH_PUBLISH_RELEASE:-false}"
+            REPLACE_EXISTING_TAG="${DISPATCH_REPLACE_EXISTING_TAG:-false}"
+            RELEASE_NOTES="${DISPATCH_RELEASE_NOTES:-}"
+          fi
           if [[ "$PUBLISH_RELEASE" == "true" && -z "$RELEASE_NOTES" ]]; then
             echo "Public release notes are required when publishing." >&2
             exit 1
@@ -268,3 +280,16 @@ jobs:
           else
             gh release create "$TAG" "$ZIP" "$CHECKSUM" "dist/Tazino-Translator-$VERSION-firefox.zip" "dist/Tazino-Translator-$VERSION-safari-source.zip" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
           fi
+
+          # Verify the new release before removing superseded public versions.
+          RELEASE_ASSET_COUNT="$(gh release view "$TAG" --json assets --jq '.assets | length')"
+          [[ "$RELEASE_ASSET_COUNT" == "4" ]] || { echo "The new release does not have all four expected assets." >&2; exit 1; }
+          git fetch --tags --force
+          while IFS= read -r old_tag; do
+            [[ -z "$old_tag" || "$old_tag" == "$TAG" ]] && continue
+            if gh release view "$old_tag" >/dev/null 2>&1; then
+              gh release delete "$old_tag" --yes
+            fi
+            git push origin ":refs/tags/$old_tag"
+            echo "Removed superseded release/tag: $old_tag"
+          done < <(git tag --list 'v*' | sort -V)

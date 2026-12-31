@@ -178,7 +178,7 @@ test('README, setup page, quick guide and About accurately describe the Windows 
 
 test('release workflow embeds the current bilingual release notes and links to canonical discussions', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  const notes = await read('../release-notes/v1.1.4.md');
+  const notes = await read('../release-notes/v1.1.5.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
   const newline = String.fromCharCode(10);
   const marker = '        default: |' + newline;
@@ -191,10 +191,10 @@ test('release workflow embeds the current bilingual release notes and links to c
     .join(newline)
     .trimEnd();
   assert.equal(embeddedNotes, notes.trimEnd(), 'Workflow defaults and versioned release notes must stay identical.');
-  assert.ok(notes.includes('Tazino 1.1.4 refines translation prompts'));
-  assert.ok(notes.includes("Tencent's documented default English translation format"));
-  assert.ok(notes.includes('Source text is not modified by keyword-based filtering'));
-  assert.ok(notes.includes('final output still depends on the selected model'));
+  assert.ok(notes.includes('Tazino 1.1.5 improves browser detection'));
+  assert.ok(notes.includes("the active browser and profile are detected"));
+  assert.ok(notes.includes('Setup never opens File Explorer or a package folder'));
+  assert.ok(notes.includes('the user selects the extension folder or manifest in the browser's own loading dialog'));
   assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
   assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
 });

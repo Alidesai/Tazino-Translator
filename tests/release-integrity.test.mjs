@@ -732,13 +732,15 @@ test('Setup startup has no automatic browser or Explorer side effects', async ()
   assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|explorer\.exe|folderWasAlreadyOpen/);
 });
 
-test('publishing a new version never removes older public releases or tags', async () => {
+test('release workflow publishes only from an explicit release commit and cleans up older versions after success', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  assert.doesNotMatch(workflow, /Remove superseded public releases/);
-  assert.doesNotMatch(workflow, /gh release delete/);
-  assert.doesNotMatch(workflow, /gh release list[^\n]*(?:delete|cleanup)/i);
-  assert.match(workflow, /gh release view "\$TAG"/);
-  assert.match(workflow, /gh release upload "\$TAG"[^\n]*--clobber/, 'only assets for the same version tag may be replaced');
-  assert.match(workflow, /gh release create "\$TAG"[^\n]*--target "\$GITHUB_SHA"/);
-  assert.doesNotMatch(workflow, /git tag -d|git push[^\n]*--delete/i);
+  assert.ok(workflow.includes("push:\n    branches:\n      - main"));
+  assert.ok(workflow.includes("startsWith(github.event.head_commit.message, 'release: publish')"));
+  assert.ok(workflow.includes('EVENT_NAME: ${{ github.event_name }}'));
+  assert.ok(workflow.includes('RELEASE_NOTES="$(cat "$NOTES_FILE")"'));
+  assert.ok(workflow.includes('gh release create "$TAG"'));
+  assert.ok(workflow.includes('gh release view "$TAG"'));
+  assert.ok(workflow.includes('gh release delete "$old_tag" --yes'));
+  assert.ok(workflow.includes('git push origin ":refs/tags/$old_tag"'));
+  assert.ok(workflow.includes('[[ -z "$old_tag" || "$old_tag" == "$TAG" ]]'));
 });
