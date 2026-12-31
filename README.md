@@ -1,6 +1,6 @@
 # تازینو | Tazino Translator 1.1.2
 
-**نسخهٔ سورس و نسخهٔ عمومی: 1.1.2.** این نسخه منتشر شده و بسته‌های قابل دریافت در صفحهٔ Releases قرار دارند.
+**نسخهٔ سورس شاخهٔ اصلی: 1.1.2.** انتشار عمومی پس از تکمیل بررسی‌های نهایی در صفحهٔ Releases قرار می‌گیرد.
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -116,7 +116,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 # English
 
-**Main branch source version: 1.1.2.** Public release 1.1.2 is available on the Releases page.
+**Main branch source version: 1.1.2.** The public package will be available on the Releases page after final validation.
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
