@@ -58,6 +58,7 @@ internal sealed class SetupForm : Form
     private readonly Button startOllamaButton = new Button();
     private readonly Button openBrowserSetupButton = new Button();
     private readonly Button openExtensionFolderButton = new Button();
+    private readonly Button chooseBrowserButton = new Button();
     private readonly ComboBox browserSelector = new ComboBox();
     private readonly Label browserState = new Label();
     private readonly Label browserDetail = new Label();
@@ -187,14 +188,20 @@ internal sealed class SetupForm : Form
         browserCard.Controls.Add(browserDetail);
         openBrowserSetupButton.Text = "بازکردن صفحهٔ افزونه‌ها";
         StyleButton(openBrowserSetupButton, true);
-        openBrowserSetupButton.SetBounds(18, 98, 210, 28);
+        openBrowserSetupButton.SetBounds(18, 98, 170, 28);
         openBrowserSetupButton.Click += delegate { OpenBrowserSetup(); };
         browserCard.Controls.Add(openBrowserSetupButton);
         openExtensionFolderButton.Text = "بازکردن پوشهٔ افزونه";
         StyleButton(openExtensionFolderButton, false);
-        openExtensionFolderButton.SetBounds(238, 98, 210, 28);
+        openExtensionFolderButton.SetBounds(196, 98, 170, 28);
         openExtensionFolderButton.Click += delegate { OpenExtensionFolder(); };
         browserCard.Controls.Add(openExtensionFolderButton);
+
+        chooseBrowserButton.Text = "انتخاب مسیر مرورگر";
+        StyleButton(chooseBrowserButton, false);
+        chooseBrowserButton.SetBounds(374, 98, 170, 28);
+        chooseBrowserButton.Click += delegate { ChooseBrowserExecutable(); };
+        browserCard.Controls.Add(chooseBrowserButton);
 
         Panel connectionCard = CreateCard(122);
         connectionCard.SetBounds(12, 228, 780, 122);
@@ -332,8 +339,8 @@ internal sealed class SetupForm : Form
         BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
         if (detectedBrowsers.Count == 0)
         {
-            SetIndicator(browserState, "مرورگر پشتیبانی‌شده پیدا نشد", 2);
-            browserDetail.Text = "مرورگر را نصب کنید یا افزونه را طبق راهنمای دستی بارگذاری کنید.";
+            SetIndicator(browserState, "مسیر خودکار پیدا نشد", 2);
+            browserDetail.Text = "از «انتخاب مسیر مرورگر» برای یک مرورگر Chromium سفارشی استفاده کنید یا روش دستی را انجام دهید.";
             return;
         }
         SetIndicator(browserState, "مرورگر شناسایی شد", 1);
@@ -432,6 +439,7 @@ internal sealed class SetupForm : Form
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openBrowserSetupButton.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openExtensionFolderButton.Enabled = !operationActive;
+        chooseBrowserButton.Enabled = !operationActive;
         quickSetupButton.Enabled = !operationActive;
         installOllamaButton.Enabled = !operationActive && !ollamaOnline;
         startOllamaButton.Enabled = !operationActive && !ollamaOnline;
@@ -584,6 +592,94 @@ internal sealed class SetupForm : Form
             }
         }
         return null;
+    }
+
+    private void ChooseBrowserExecutable()
+    {
+        using (OpenFileDialog picker = new OpenFileDialog())
+        {
+            picker.Title = "فایل اجرایی مرورگر Chromium را انتخاب کنید";
+            picker.Filter = "Windows applications (*.exe)|*.exe";
+            picker.CheckFileExists = true;
+            picker.Multiselect = false;
+            if (picker.ShowDialog(this) != DialogResult.OK) return;
+
+            string path = picker.FileName;
+            string fileName = Path.GetFileName(path).ToLowerInvariant();
+            string product = "";
+            string description = "";
+            try
+            {
+                FileVersionInfo version = FileVersionInfo.GetVersionInfo(path);
+                product = (version.ProductName ?? "").ToLowerInvariant();
+                description = (version.FileDescription ?? "").ToLowerInvariant();
+            }
+            catch { }
+
+            string identity = product + " " + description + " " + fileName;
+            string browserName = "مرورگر Chromium سفارشی";
+            string extensionsPage = "chrome://extensions";
+            bool knownChromium = false;
+
+            if (identity.Contains("microsoft edge") || fileName == "msedge.exe")
+            {
+                browserName = "Microsoft Edge (مسیر انتخاب‌شده)";
+                extensionsPage = "edge://extensions";
+                knownChromium = true;
+            }
+            else if (identity.Contains("brave") || fileName == "brave.exe")
+            {
+                browserName = "Brave (مسیر انتخاب‌شده)";
+                extensionsPage = "brave://extensions";
+                knownChromium = true;
+            }
+            else if (identity.Contains("opera") || fileName == "opera.exe")
+            {
+                browserName = "Opera (مسیر انتخاب‌شده)";
+                extensionsPage = "opera://extensions";
+                knownChromium = true;
+            }
+            else if (identity.Contains("google chrome") || fileName == "chrome.exe")
+            {
+                browserName = "Google Chrome (مسیر انتخاب‌شده)";
+                extensionsPage = "chrome://extensions";
+                knownChromium = true;
+            }
+            else if (identity.Contains("chromium") || identity.Contains("vivaldi") ||
+                     identity.Contains("thorium") || identity.Contains("ungoogled"))
+            {
+                browserName = String.IsNullOrWhiteSpace(product) ? browserName : product + " (مسیر انتخاب‌شده)";
+                extensionsPage = "chrome://extensions";
+                knownChromium = true;
+            }
+
+            if (!knownChromium)
+            {
+                DialogResult confirm = MessageBox.Show(this,
+                    "اطلاعات فایل، مرورگر Chromium را به‌طور قطعی شناسایی نکرد. فقط در صورتی ادامه دهید که این فایل متعلق به یک مرورگر Chromium باشد.\r\n\r\n" + path + "\r\n\r\nادامه می‌دهید؟",
+                    "تأیید مرورگر انتخاب‌شده", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+                if (confirm != DialogResult.Yes) return;
+            }
+
+            BrowserOption option = new BrowserOption();
+            option.Name = browserName;
+            option.ExecutablePath = path;
+            option.ExtensionsPage = extensionsPage;
+
+            int existing = detectedBrowsers.FindIndex(item =>
+                String.Equals(item.ExecutablePath, path, StringComparison.OrdinalIgnoreCase));
+            if (existing >= 0)
+                browserSelector.SelectedIndex = existing;
+            else
+            {
+                detectedBrowsers.Add(option);
+                browserSelector.Items.Add(option);
+                browserSelector.SelectedIndex = browserSelector.Items.Count - 1;
+            }
+
+            SetStatus("مسیر مرورگر انتخاب شد. برای بازکردن صفحهٔ افزونه‌ها، دکمهٔ همان مرحله را بزنید.");
+            UpdateBrowserStatus();
+        }
     }
 
     private void OpenBrowserSetup()

@@ -25,7 +25,7 @@
 - برنامهٔ [Ollama](https://ollama.com/download) که روی رایانهٔ شما اجرا شود.
 - مدل پیش‌فرض `Hy-MT3-1.8B-Q8_0`؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
-مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی `Tazino Setup.exe` مرورگرهای Chromium نصب‌شده را شناسایی می‌کند، صفحهٔ مدیریت افزونه‌ها و پوشهٔ درست تازینو را باز می‌کند، اجرای Ollama و مجوز اتصال را بررسی می‌کند و مدل رسمی را با بررسی SHA-256 دریافت یا از فایل معتبر موجود وارد می‌کند. اگر Ollama نصب نباشد، صفحهٔ رسمی دریافت آن را باز می‌کند. Setup افزونهٔ Chrome را خودکار نصب نمی‌کند؛ تأیید Load unpacked در مرورگر با شماست.
+مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی `Tazino Setup.exe` مرورگرهای Chromium نصب‌شده را شناسایی می‌کند (برای مسیرهای سفارشی و قابل‌حمل می‌توان فایل اجرایی مرورگر را دستی انتخاب کرد)، صفحهٔ مدیریت افزونه‌ها و پوشهٔ درست تازینو را باز می‌کند، اجرای Ollama و مجوز اتصال را بررسی می‌کند و مدل رسمی را با بررسی SHA-256 دریافت یا از فایل معتبر موجود وارد می‌کند. اگر Ollama نصب نباشد، صفحهٔ رسمی دریافت آن را باز می‌کند. Setup افزونهٔ Chrome را خودکار نصب نمی‌کند؛ تأیید Load unpacked در مرورگر با شماست.
 
 ## دریافت و نصب افزونهٔ تازینو
 
@@ -119,7 +119,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 - [Ollama](https://ollama.com/download), installed and running on your computer.
 - The default `Hy-MT3-1.8B-Q8_0` GGUF model (about 1.91 GB).
 
-The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup detects installed Chromium browsers, opens the browser's extension-management page and the correct package folder, checks Ollama and the extension-origin permission, and downloads or imports the official model after SHA-256 verification. If Ollama is missing, it opens the official download page. Setup does not install the Chrome extension automatically; the browser's Load unpacked confirmation remains your action.
+The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup detects installed Chromium browsers (with manual executable selection for custom or portable installs), opens the browser's extension-management page and the correct package folder, checks Ollama and the extension-origin permission, and downloads or imports the official model after SHA-256 verification. If Ollama is missing, it opens the official download page. Setup does not install the Chrome extension automatically; the browser's Load unpacked confirmation remains your action.
 
 ## Install the Tazino extension
 

@@ -529,6 +529,10 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
   assert.match(gui, /private void DetectBrowsers\(\)/);
+  assert.match(gui, /ChooseBrowserExecutable/);
+  assert.match(gui, /OpenFileDialog/);
+  assert.match(gui, /FileVersionInfo\.GetVersionInfo/);
+  assert.match(gui, /مسیر خودکار پیدا نشد/);
   assert.match(gui, /chrome:\/\/extensions/);
   assert.match(gui, /edge:\/\/extensions/);
   assert.match(gui, /brave:\/\/extensions/);
