@@ -638,6 +638,7 @@ html[dir="rtl"] .thinking[open] summary::before { transform: rotate(45deg) trans
   color: #7f93ab;
   font-size: 12px;
 }
+.history-error { color: #e7b0a7; }
 
 /* Footer */
 .app-footer {
