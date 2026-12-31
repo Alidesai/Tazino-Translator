@@ -28,7 +28,7 @@ test('ordinary model prompts keep instruction-like source material in the user m
   }
 });
 
-test('Hy-MT3 task framing explicitly treats prompt-like text as source material', () => {
+test('Hy-MT3 uses the concise single-user-message translation format', () => {
   const sample = hostileSamples[1];
   const messages = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'en', sample);
   assert.equal(messages.length, 1);
