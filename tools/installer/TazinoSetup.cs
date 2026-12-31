@@ -969,7 +969,7 @@ internal sealed class SetupForm : Form
         catch { return false; }
     }
 
-    private void OpenOllamaDownload()
+    private void OpenOllamaManualDownload()
     {
         try
         {
@@ -978,46 +978,141 @@ internal sealed class SetupForm : Form
                 FileName = "https://ollama.com/download/windows",
                 UseShellExecute = true
             });
-            SetStatus("صفحهٔ رسمی دریافت Ollama باز شد. پس از نصب، به این پنجره برگردید و «بررسی دوباره» را بزنید.");
+            SetStatus("صفحهٔ رسمی دریافت دستی Ollama باز شد.");
         }
-        catch (Exception ex) { SetStatus("بازکردن صفحهٔ دریافت Ollama انجام نشد: " + ex.Message); }
+        catch (Exception ex) { SetStatus("بازکردن صفحهٔ دریافت دستی Ollama انجام نشد: " + ex.Message); }
     }
 
-    private async Task StartOllamaAsync()
+    private async Task InstallOllamaAsync()
     {
         if (busy || connectionCheckInProgress) return;
-        if (ollamaOnline) { SetStatus("Ollama همین حالا فعال است."); return; }
-        string executable = FindOllamaExecutable();
+        DialogResult answer = MessageBox.Show(this,
+            "تازینو اسکریپت رسمی نصب Ollama را از ollama.com دریافت و اجرا می‌کند. کانال stable انتخاب می‌شود تا آخرین نسخهٔ پایدار نصب یا جایگزین شود؛ نصب‌کنندهٔ دریافت‌شده نیز در اسکریپت رسمی از نظر امضای دیجیتال بررسی می‌شود.\r\n\r\n" +
+            "این کار ممکن است برنامهٔ Ollama را برای نصب ببندد. ترجمه‌های فعال را تمام کنید. خود برنامه پس از پایان از طرف تازینو باز نمی‌شود؛ برای اجرای آن از دکمهٔ «باز کردن Ollama» استفاده کنید.\r\n\r\n" +
+            "ادامه می‌دهید؟",
+            "نصب خودکار Ollama", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        connectionCheckInProgress = true;
+        progress.Style = ProgressBarStyle.Marquee;
+        SetIndicator(connectionValue, "در حال نصب…", 3);
+        connectionDetail.Text = "دریافت آخرین نسخهٔ پایدار از منبع رسمی و اجرای نصب‌کنندهٔ تأییدشده.";
+        SetStatus("در حال دریافت و نصب نسخهٔ پایدار Ollama از منبع رسمی…");
+        UpdateControls();
+        try
+        {
+            string powershell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+            if (!File.Exists(powershell)) powershell = "powershell.exe";
+            string command = "$ErrorActionPreference = 'Stop'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; $env:OLLAMA_CHANNEL = 'stable'; irm 'https://ollama.com/install.ps1' | iex";
+            ProcessStartInfo info = new ProcessStartInfo();
+            info.FileName = powershell;
+            info.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command " + QuoteArgument(command);
+            info.UseShellExecute = false;
+            info.CreateNoWindow = true;
+            info.WindowStyle = ProcessWindowStyle.Hidden;
+            info.RedirectStandardOutput = true;
+            info.RedirectStandardError = true;
+            using (Process installer = new Process())
+            {
+                installer.StartInfo = info;
+                installer.OutputDataReceived += delegate(object sender, DataReceivedEventArgs e)
+                {
+                    if (String.IsNullOrWhiteSpace(e.Data)) return;
+                    try { BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) SetStatus("نصب Ollama: " + e.Data); }); } catch { }
+                };
+                installer.ErrorDataReceived += delegate(object sender, DataReceivedEventArgs e)
+                {
+                    if (String.IsNullOrWhiteSpace(e.Data)) return;
+                    try { BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) SetStatus("پیام نصب Ollama: " + e.Data); }); } catch { }
+                };
+                if (!installer.Start()) throw new InvalidOperationException("PowerShell did not start.");
+                installer.BeginOutputReadLine();
+                installer.BeginErrorReadLine();
+                await Task.Run(delegate { installer.WaitForExit(); });
+                installer.WaitForExit();
+                if (installer.ExitCode != 0)
+                    throw new InvalidOperationException("نصب‌کنندهٔ رسمی با کد " + installer.ExitCode + " پایان یافت.");
+            }
+
+            string app = FindOllamaApplication();
+            if (String.IsNullOrEmpty(app))
+            {
+                SetIndicator(connectionValue, "نصب نیازمند بررسی است", 2);
+                connectionDetail.Text = "فرایند رسمی پایان یافت، اما فایل برنامه در مسیرهای استاندارد پیدا نشد.";
+                SetStatus("فرایند نصب پایان یافت، اما برنامه پیدا نشد. روش نصب دستی را امتحان کنید.");
+                MessageBox.Show(this,
+                    "فرایند نصب پایان یافت، اما فایل اصلی برنامه در مسیرهای شناخته‌شده پیدا نشد. نصب دستی را از وب‌سایت رسمی انجام دهید.",
+                    "بررسی نصب Ollama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                SetIndicator(connectionValue, "نصب شده؛ هنوز اجرا نشده", 2);
+                connectionDetail.Text = "برنامهٔ Ollama نصب است؛ API تا زمان بازکردن برنامه در دسترس نخواهد بود.";
+                SetStatus("Ollama با نسخهٔ پایدار رسمی نصب/به‌روزرسانی شد. برای اجرای برنامه، «باز کردن Ollama» را بزنید.");
+                MessageBox.Show(this,
+                    "نصب Ollama کامل شد. تازینو برنامه را خودکار اجرا نمی‌کند. برای بازکردن برنامهٔ اصلی و شروع سرویس، روی «باز کردن Ollama» بزنید.",
+                    "نصب Ollama کامل شد", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetIndicator(connectionValue, "نصب کامل نشد", 2);
+            connectionDetail.Text = "نصب خودکار ناموفق بود؛ امکان نصب دستی همچنان وجود دارد.";
+            SetStatus("نصب خودکار Ollama ناموفق بود: " + ex.Message);
+            MessageBox.Show(this,
+                "نصب خودکار Ollama انجام نشد. اتصال اینترنت و دسترسی PowerShell را بررسی کنید یا از گزینهٔ نصب دستی استفاده کنید.\r\n\r\n" + ex.Message,
+                "خطا در نصب Ollama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            connectionCheckInProgress = false;
+            progress.Style = ProgressBarStyle.Continuous;
+            progress.Value = 0;
+            UpdateControls();
+        }
+    }
+
+    private async Task OpenOllamaAppAsync()
+    {
+        if (busy || connectionCheckInProgress) return;
+        string executable = FindOllamaApplication();
         if (String.IsNullOrEmpty(executable))
         {
-            SetStatus("Ollama نصب‌شده پیدا نشد؛ ابتدا نسخهٔ رسمی را دریافت و نصب کنید.");
-            OpenOllamaDownload();
+            SetStatus("برنامهٔ گرافیکی Ollama پیدا نشد؛ ابتدا از «نصب خودکار Ollama» استفاده کنید.");
+            MessageBox.Show(this,
+                "برنامهٔ اصلی Ollama پیدا نشد. ابتدا نصب خودکار یا نصب دستی Ollama را انجام دهید.",
+                "Ollama نصب نیست", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        connectionCheckInProgress = true;
-        UpdateControls();
-        SetIndicator(connectionValue, "در حال اجرا…", 3);
-        connectionDetail.Text = "سرویس محلی Ollama در حال راه‌اندازی است.";
         try
         {
             ProcessStartInfo start = new ProcessStartInfo();
             start.FileName = executable;
-            start.Arguments = "serve";
-            start.UseShellExecute = false;
-            start.CreateNoWindow = true;
-            start.WindowStyle = ProcessWindowStyle.Hidden;
+            start.UseShellExecute = true;
+            if (File.Exists(executable) && !executable.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+                start.WorkingDirectory = Path.GetDirectoryName(executable);
             Process.Start(start);
+            connectionCheckInProgress = true;
+            UpdateControls();
+            SetIndicator(connectionValue, "در حال بازشدن…", 3);
+            connectionDetail.Text = "برنامهٔ اصلی Ollama باز شد؛ در انتظار آماده‌شدن سرویس محلی.";
             bool ready = false;
             for (int attempt = 0; attempt < 20; attempt++)
             {
-                await Task.Delay(1200);
+                await Task.Delay(1000);
                 try { await GetApiTextAsync("/api/version", 1800); ready = true; break; }
-                catch { SetStatus("در انتظار پاسخ Ollama… (" + (attempt + 1) + "/20)"); }
+                catch { SetStatus("در انتظار آماده‌شدن Ollama… (" + (attempt + 1) + "/20)"); }
             }
-            SetStatus(ready ? "سرویس Ollama اجرا شد؛ در حال بررسی مدل و مجوز اتصال."
-                : "فرایند اجرا شد، اما API هنوز پاسخ نمی‌دهد. وضعیت را دوباره بررسی کنید.");
+            SetStatus(ready
+                ? "برنامهٔ Ollama باز است و API محلی پاسخ می‌دهد."
+                : "برنامهٔ Ollama باز شد، اما API هنوز پاسخ نمی‌دهد. مطمئن شوید برنامه در حال اجراست و دوباره بررسی کنید.");
         }
-        catch (Exception ex) { SetStatus("اجرای Ollama ناموفق بود: " + ex.Message); }
+        catch (Exception ex)
+        {
+            SetStatus("بازکردن برنامهٔ Ollama ناموفق بود: " + ex.Message);
+            MessageBox.Show(this, "برنامهٔ Ollama باز نشد.\r\n\r\n" + ex.Message,
+                "خطا در بازکردن Ollama", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
         finally
         {
             connectionCheckInProgress = false;
@@ -1466,6 +1561,38 @@ internal sealed class SetupForm : Form
         {
             try { Directory.Delete(tempDirectory, true); } catch { }
         }
+    }
+
+    private static string FindOllamaApplication()
+    {
+        string registered = ReadAppPath("ollama app.exe");
+        if (!String.IsNullOrEmpty(registered) && File.Exists(registered)) return registered;
+
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        string[] candidates = new string[]
+        {
+            JoinPath(local, "Programs", "Ollama", "ollama app.exe"),
+            JoinPath(local, "Ollama", "ollama app.exe"),
+            JoinPath(programFiles, "Ollama", "ollama app.exe"),
+            JoinPath(programFilesX86, "Ollama", "ollama app.exe")
+        };
+        string found = candidates.FirstOrDefault(candidate => !String.IsNullOrEmpty(candidate) && File.Exists(candidate));
+        if (!String.IsNullOrEmpty(found)) return found;
+
+        string cli = FindOllamaExecutable();
+        if (!String.IsNullOrEmpty(cli))
+        {
+            string sibling = Path.Combine(Path.GetDirectoryName(cli), "ollama app.exe");
+            if (File.Exists(sibling)) return sibling;
+        }
+
+        string startMenu = JoinPath(
+            Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
+            "Programs", "Ollama", "Ollama.lnk");
+        if (!String.IsNullOrEmpty(startMenu) && File.Exists(startMenu)) return startMenu;
+        return null;
     }
 
     private static string FindOllamaExecutable()
