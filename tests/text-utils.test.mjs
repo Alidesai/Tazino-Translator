@@ -204,3 +204,24 @@ test('reassembles varied deterministic inputs without loss, duplication, or empt
     assert.equal(reassemble(parts), sourceText);
   }
 });
+
+
+test('bold marker pairs stay balanced inside each translation chunk', () => {
+  const bold = 'important emphasized words '.repeat(80);
+  const sourceText = 'Before ⟦TZB7⟧' + bold + '⟦/TZB7⟧ after.';
+  const parts = Array.from(text.buildTranslationParts(sourceText, 180));
+  assert.ok(parts.length > 2);
+  const strip = value => value.replace(/⟦\\/?TZB\\d+⟧/g, '');
+  for (const part of parts) {
+    const stack = [];
+    const markers = /⟦(\\/?)TZB(\\d+)⟧/g;
+    let match;
+    while ((match = markers.exec(part.text)) !== null) {
+      if (match[1]) assert.equal(stack.pop(), match[2]);
+      else stack.push(match[2]);
+    }
+    assert.equal(stack.length, 0, 'each model request must receive balanced emphasis markers');
+  }
+  const reassembled = parts.map((part, index) => (index ? part.joiner : (part.joiner || '')) + part.text).join('');
+  assert.equal(strip(reassembled), strip(sourceText));
+});

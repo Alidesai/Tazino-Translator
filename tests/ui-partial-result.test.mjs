@@ -15,7 +15,7 @@ test('popup error handling retains streamed text instead of clearing it', () => 
   assert.ok(start >= 0 && end > start);
   const handler = popup.slice(start, end);
   assert.match(handler, /resultIsPartial = Boolean\(fullResult\.trim\(\)\)/);
-  assert.match(handler, /box\.textContent = fullResult/);
+  assert.match(handler, /renderBoldText\(box, fullResult\)/);
   assert.doesNotMatch(handler, /fullResult\s*=\s*''/);
   assert.match(handler, /showRetry\(\)/);
 });

@@ -55,7 +55,8 @@ async function makeEnvironment({
   initialLocalValues = {},
   initialSessionValues = {},
   runningModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'],
-  apiPsStatus = 200
+  apiPsStatus = 200,
+  doneReasons = []
 } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
@@ -70,6 +71,7 @@ async function makeEnvironment({
   const runtimeMessages = makeEvent();
   const calls = [];
   const sentTabMessages = [];
+  let chatResponseIndex = 0;
   const chrome = {
     storage: { local, ...(sessionStorage ? { session } : {}), onChanged: makeEvent() },
     runtime: {
@@ -112,6 +114,7 @@ async function makeEnvironment({
       return makeJsonResponse({ thinking: { values: ['enabled'] } });
     }
     if (target.endsWith('/api/chat')) {
+      const doneReason = doneReasons[chatResponseIndex++] || 'stop';
       const encoder = new TextEncoder();
       const stream = new ReadableStream({
         start(controller) {
@@ -122,7 +125,7 @@ async function makeEnvironment({
           controller.enqueue(encoder.encode(JSON.stringify({
             message: { content: ' دنیا' },
             done: streamCompleted,
-            ...(streamCompleted ? { done_reason: 'stop' } : {})
+            ...(streamCompleted ? { done_reason: doneReason } : {})
           }) + '\n'));
           controller.close();
         }
@@ -468,6 +471,40 @@ test('translation request uses the selected local model and consumes mocked Olla
   assert.equal(Object.hasOwn(chatCall.body, 'think'), false);
 });
 
+
+
+
+test('automatically retries output-limited chunks and publishes only complete subtranslations', async () => {
+  const env = await makeEnvironment({ doneReasons: ['length', 'stop', 'stop'] });
+  let output = '';
+  const result = await env.context.__tazinoTest.streamTranslation(
+    'A'.repeat(300),
+    testTranslationSettings(),
+    'fa',
+    null,
+    chunk => { output += chunk; }
+  );
+  assert.equal(env.calls.filter(call => call.url.endsWith('/api/chat')).length, 3);
+  assert.equal(result.doneReason, 'stop');
+  assert.equal(result.parts, 1);
+  assert.equal(result.text, 'سلام دنیاسلام دنیا');
+  assert.equal(output, result.text);
+});
+
+test('history evicts the oldest records to make room for a new complete translation', async () => {
+  const env = await makeEnvironment();
+  const now = Date.now();
+  env.local.values.tazinoHistory = [
+    { id: 'oldest', text: 'a'.repeat(1000000), target: 'fa', translation: 'b'.repeat(1000000), ts: now - 2000 },
+    { id: 'newer', text: 'c'.repeat(1000000), target: 'fa', translation: 'd'.repeat(1000000), ts: now - 1000 }
+  ];
+  await env.context.__tazinoTest.addToHistory('new source', 'fa', 'new translation');
+  const ids = env.local.values.tazinoHistory.map(item => item.id);
+  assert.ok(ids.includes('newer'));
+  assert.ok(ids.some(id => id !== 'newer' && id !== 'oldest'));
+  assert.equal(ids.includes('oldest'), false);
+  assert.ok(ids[0] !== 'newer', 'the new translation must be the newest saved item');
+});
 
 test('rejects a stream that closes after partial output without a terminal completion event', async () => {
   const env = await makeEnvironment({ streamCompleted: false });
