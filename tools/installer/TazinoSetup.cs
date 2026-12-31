@@ -76,6 +76,7 @@ internal sealed class SetupForm : Form
     private bool connectionCheckInProgress;
     private bool ollamaOnline;
     private bool modelInstalled;
+    private bool modelStatusKnown;
 
     private sealed class BrowserOption
     {
@@ -504,8 +505,8 @@ internal sealed class SetupForm : Form
         installOllamaButton.Enabled = !operationActive;
         manualOllamaButton.Enabled = !operationActive;
         startOllamaButton.Enabled = !operationActive && !String.IsNullOrEmpty(FindOllamaApplication());
-        downloadButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
-        importButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
+        downloadButton.Enabled = !operationActive && ollamaOnline && modelStatusKnown && !modelInstalled;
+        importButton.Enabled = !operationActive && ollamaOnline && modelStatusKnown && !modelInstalled;
         cancelOperationButton.Visible = busy;
         cancelOperationButton.Enabled = busy && operationCancellation != null && !operationCancellation.IsCancellationRequested;
     }
@@ -526,6 +527,7 @@ internal sealed class SetupForm : Form
             List<string> models = await GetModelsAsync();
             ollamaOnline = true;
             modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
+            modelStatusKnown = true;
             BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
             bool firefoxOriginNeedsManualCheck = selectedBrowser != null && selectedBrowser.IsFirefox;
             bool originConfigured = !firefoxOriginNeedsManualCheck && IsExtensionOriginConfigured();
@@ -549,7 +551,7 @@ internal sealed class SetupForm : Form
         }
         catch (Exception ex)
         {
-            modelInstalled = false;
+            modelStatusKnown = false;
             UpdateOriginIndicator();
             if (apiResponded)
             {
@@ -563,6 +565,7 @@ internal sealed class SetupForm : Form
             else
             {
                 ollamaOnline = false;
+                modelInstalled = false;
                 SetIndicator(connectionValue, "API پاسخ نمی‌دهد", 2);
                 connectionDetail.Text = "سرویس محلی در دسترس نیست. می‌توانید آن را اجرا کنید یا نسخهٔ رسمی را دریافت کنید.";
                 SetIndicator(modelValue, "وضعیت نامشخص", 2);
@@ -1190,6 +1193,15 @@ internal sealed class SetupForm : Form
             return;
         }
 
+        if (ollamaOnline && !modelStatusKnown)
+        {
+            SetStatus("API Ollama پاسخ می‌دهد، اما فهرست مدل‌ها قابل‌خواندن نیست؛ تا مشخص‌شدن وضعیت مدل، دانلود یا واردکردن مدل پیشنهاد نمی‌شود.");
+            MessageBox.Show(this,
+                "Ollama در دسترس است، اما فهرست مدل‌ها پاسخ معتبر نداد. ابتدا «بررسی دوباره» را بزنید یا Ollama را بررسی و دوباره اجرا کنید. تازینو برای جلوگیری از ثبت تکراری، در این وضعیت مدل دیگری دانلود نمی‌کند.",
+                "وضعیت مدل نامشخص است", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
         bool firefoxNeedsManualOrigin = selectedBrowser != null && selectedBrowser.IsFirefox;
         bool originWasConfigured = firefoxNeedsManualOrigin || IsExtensionOriginConfigured();
@@ -1254,8 +1266,8 @@ internal sealed class SetupForm : Form
         List<string> names = new List<string>();
         object raw;
         IEnumerable items;
-        if (root == null || !root.TryGetValue("models", out raw) || (items = raw as IEnumerable) == null)
-            return names;
+        if (root == null || !root.TryGetValue("models", out raw) || raw == null || raw is string || raw is IDictionary || (items = raw as IEnumerable) == null)
+            throw new InvalidDataException("فهرست مدل‌های Ollama در قالب مورد انتظار دریافت نشد.");
 
         foreach (object item in items)
         {
