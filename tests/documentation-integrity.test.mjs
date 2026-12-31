@@ -173,3 +173,17 @@ test('README, setup page, quick guide and About accurately describe the Windows 
   assert.match(setup, /Install Ollama/);
   assert.match(setup, /Open Ollama/);
 });
+
+
+test('release workflow defaults to the current bilingual release notes and canonical discussion link', async () => {
+  const workflow = await read('.github/workflows/release.yml');
+  const notes = await read('../release-notes/v1.1.3.md');
+  const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
+  assert.match(workflow, /Tazino 1\.1\.3 improves the Windows setup assistant/);
+  assert.match(workflow, /Setup asks whether to use Persian or English/);
+  assert.match(workflow, /does not open a browser or File Explorer window at startup/);
+  assert.match(workflow, /Tazino 1\.1\.3/);
+  assert.match(notes, /Tazino 1\.1\.3/);
+  assert.match(issueConfig, /https:\/\/github\.com\/Alidesai\/Tazino-Translator\/discussions/);
+  assert.doesNotMatch(issueConfig, /lm9198810-design\/Tazino-Translator/);
+});
