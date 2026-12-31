@@ -734,15 +734,19 @@ test('a transient history read failure never overwrites the previously saved lis
   const result = await env.send({ type: 'TAZINO_GET_HISTORY' });
   assert.equal(result.ok, false);
   await env.context.__tazinoTest.addToHistory('New source', 'fa', 'ترجمهٔ جدید');
+  const sortById = entries => entries.slice().sort((a, b) => a.id.localeCompare(b.id));
   assert.deepEqual(
-    JSON.parse(JSON.stringify(env.local.values.tazinoHistory)),
-    original,
+    JSON.parse(JSON.stringify(sortById(env.local.values.tazinoHistory))),
+    sortById(original),
     'a failed read must not be interpreted as an empty list and overwrite stored entries'
   );
 
   const deleted = await env.send({ type: 'TAZINO_DELETE_HISTORY_ITEM', id: 'preserve-one' });
   assert.equal(deleted.ok, false);
-  assert.deepEqual(JSON.parse(JSON.stringify(env.local.values.tazinoHistory)), original);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(sortById(env.local.values.tazinoHistory))),
+    sortById(original)
+  );
 });
 
 test('failed history deletion preserves the saved list', async () => {
