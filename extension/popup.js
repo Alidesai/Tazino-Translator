@@ -36,12 +36,12 @@ let historyDisplayLimit = HISTORY_PAGE_SIZE;
 let renderedHistoryEntries = [];
 
 function stripBoldMarkers(value) {
-  return String(value ?? '').replace(/⟦\\/?TZB\\d+⟧/g, '');
+  return String(value ?? '').replace(/⟦\/?TZB\d+⟧/g, '');
 }
 
 function renderBoldText(node, value) {
   const source = String(value ?? '');
-  const pattern = /⟦TZB(\\d+)⟧([\\s\\S]*?)⟦\\/TZB\\1⟧/g;
+  const pattern = /⟦TZB(\d+)⟧([\s\S]*?)⟦\/TZB\1⟧/g;
   let cursor = 0;
   let match;
   node.replaceChildren();

@@ -147,9 +147,9 @@
 
   function splitGraphemes(text, maxChars) {
     const graphemes = [];
-    const pieces = String(text).split(/(⟦\\/?TZB\\d+⟧)/g).filter(Boolean);
+    const pieces = String(text).split(/(⟦\/?TZB\d+⟧)/g).filter(Boolean);
     for (const piece of pieces) {
-      if (/^⟦\\/?TZB\\d+⟧$/.test(piece)) {
+      if (/^⟦\/?TZB\d+⟧$/.test(piece)) {
         graphemes.push(piece);
       } else if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
         const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -220,7 +220,7 @@
   function balanceBoldMarkerChunks(parts) {
     const output = [];
     let active = [];
-    const marker = /⟦(\\/?)TZB(\\d+)⟧/g;
+    const marker = /⟦(\/?)TZB(\d+)⟧/g;
     for (const original of parts) {
       const part = { ...original, text: original.text };
       const prefix = active.map(id => '⟦TZB' + id + '⟧').join('');
