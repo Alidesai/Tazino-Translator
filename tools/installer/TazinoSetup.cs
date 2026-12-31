@@ -998,7 +998,7 @@ internal sealed class SetupForm : Form
     {
         using (OpenFileDialog picker = new OpenFileDialog())
         {
-            picker.Title = Localize("فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید";
+            picker.Title = Localize("فایل اجرایی Chrome، Edge، Brave، Opera، Vivaldi یا Firefox را انتخاب کنید");
             picker.Filter = "Windows applications (*.exe)|*.exe";
             picker.CheckFileExists = true;
             picker.Multiselect = false;
