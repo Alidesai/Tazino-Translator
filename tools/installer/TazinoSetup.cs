@@ -38,6 +38,7 @@ internal sealed class SetupForm : Form
     private const long MinimumBytes = 1800000000L;
     private const string OllamaEndpoint = "http://127.0.0.1:11434";
     private const string ExtensionOrigin = "chrome-extension://dldampaeegconaepckacncgffjngkpmp";
+    private const string FirefoxAddonId = "tazino-translator@ali.des.ai";
 
     private readonly HttpClient http = new HttpClient();
     private readonly JavaScriptSerializer json = new JavaScriptSerializer();
@@ -55,6 +56,7 @@ internal sealed class SetupForm : Form
     private readonly Button cancelOperationButton = new Button();
     private readonly Button quickSetupButton = new Button();
     private readonly Button installOllamaButton = new Button();
+    private readonly Button manualOllamaButton = new Button();
     private readonly Button startOllamaButton = new Button();
     private readonly Button openBrowserSetupButton = new Button();
     private readonly Button openExtensionFolderButton = new Button();
@@ -65,6 +67,7 @@ internal sealed class SetupForm : Form
     private readonly Label originState = new Label();
     private readonly Label modelDetail = new Label();
     private readonly List<BrowserOption> detectedBrowsers = new List<BrowserOption>();
+    private string browserSelectionReason = "";
     private CancellationTokenSource operationCancellation;
     private Button refreshModelButton;
     private bool busy;
@@ -77,6 +80,7 @@ internal sealed class SetupForm : Form
         public string Name;
         public string ExecutablePath;
         public string ExtensionsPage;
+        public bool IsFirefox;
         public override string ToString() { return Name; }
     }
 
@@ -131,18 +135,35 @@ internal sealed class SetupForm : Form
         header.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         header.BackColor = Color.FromArgb(20, 28, 44);
         Controls.Add(header);
+        PictureBox logo = new PictureBox();
+        logo.SizeMode = PictureBoxSizeMode.Zoom;
+        logo.BackColor = Color.Transparent;
+        logo.SetBounds(18, 12, 58, 58);
+        header.Controls.Add(logo);
+        string logoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "icons", "icon128.png");
+        if (File.Exists(logoPath))
+        {
+            try
+            {
+                using (FileStream logoStream = File.OpenRead(logoPath))
+                using (Image sourceImage = Image.FromStream(logoStream)) logo.Image = new Bitmap(sourceImage);
+            }
+            catch { logo.Visible = false; }
+        }
+        else logo.Visible = false;
+
         Label title = new Label();
         title.Text = "تازینو | دستیار راه‌اندازی";
         title.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
         title.ForeColor = Color.FromArgb(243, 247, 255);
         title.TextAlign = ContentAlignment.MiddleRight;
-        title.SetBounds(22, 8, 778, 36);
+        title.SetBounds(92, 8, 708, 36);
         header.Controls.Add(title);
         Label caption = new Label();
         caption.Text = "هر مرحله جداگانه قابل اجراست؛ یا راه‌اندازی پیشنهادی را انتخاب کنید.";
         caption.ForeColor = Color.FromArgb(157, 174, 197);
         caption.TextAlign = ContentAlignment.MiddleRight;
-        caption.SetBounds(22, 46, 778, 24);
+        caption.SetBounds(92, 46, 708, 24);
         header.Controls.Add(caption);
 
         Panel workspace = new Panel();
@@ -184,7 +205,7 @@ internal sealed class SetupForm : Form
         AddCardTitle(browserCard, "۱. مرورگر و بارگذاری افزونه", 10);
         browserSelector.DropDownStyle = ComboBoxStyle.DropDownList;
         browserSelector.SetBounds(18, 42, 300, 30);
-        browserSelector.SelectedIndexChanged += delegate { UpdateBrowserStatus(); };
+        browserSelector.SelectedIndexChanged += delegate { UpdateBrowserStatus(); UpdateOriginIndicator(); UpdateControls(); };
         browserCard.Controls.Add(browserSelector);
         browserState.SetBounds(338, 42, 420, 28);
         browserState.TextAlign = ContentAlignment.MiddleCenter;
@@ -229,16 +250,21 @@ internal sealed class SetupForm : Form
         refreshButton.SetBounds(614, 38, 144, 32);
         refreshButton.Click += async delegate { await RefreshConnectionAsync(); };
         connectionCard.Controls.Add(refreshButton);
-        installOllamaButton.Text = "دریافت Ollama";
-        StyleButton(installOllamaButton, false);
-        installOllamaButton.SetBounds(18, 86, 176, 28);
-        installOllamaButton.Click += delegate { OpenOllamaDownload(); };
+        installOllamaButton.Text = "نصب خودکار Ollama";
+        StyleButton(installOllamaButton, true);
+        installOllamaButton.SetBounds(18, 86, 184, 28);
+        installOllamaButton.Click += async delegate { await InstallOllamaAsync(); };
         connectionCard.Controls.Add(installOllamaButton);
-        startOllamaButton.Text = "اجرای Ollama";
+        startOllamaButton.Text = "باز کردن Ollama";
         StyleButton(startOllamaButton, true);
-        startOllamaButton.SetBounds(208, 86, 176, 28);
-        startOllamaButton.Click += async delegate { await StartOllamaAsync(); };
+        startOllamaButton.SetBounds(210, 86, 176, 28);
+        startOllamaButton.Click += async delegate { await OpenOllamaAppAsync(); };
         connectionCard.Controls.Add(startOllamaButton);
+        manualOllamaButton.Text = "نصب دستی";
+        StyleButton(manualOllamaButton, false);
+        manualOllamaButton.SetBounds(394, 86, 130, 28);
+        manualOllamaButton.Click += delegate { OpenOllamaManualDownload(); };
+        connectionCard.Controls.Add(manualOllamaButton);
 
         Panel accessCard = CreateCard(116);
         accessCard.SetBounds(12, 360, cardWidth, 116);
@@ -264,7 +290,7 @@ internal sealed class SetupForm : Form
         allowOriginButton.Text = "تنظیم مجوز اتصال";
         StyleButton(allowOriginButton, true);
         allowOriginButton.SetBounds(614, 38, 144, 32);
-        allowOriginButton.Click += delegate { AddExtensionOrigin(); };
+        allowOriginButton.Click += delegate { ConfigureSelectedBrowserOrigin(); };
         accessCard.Controls.Add(allowOriginButton);
         copyOriginButton.Text = "کپی مبدأ";
         StyleButton(copyOriginButton, false);
@@ -361,12 +387,15 @@ internal sealed class SetupForm : Form
         {
             SetIndicator(browserState, "مرورگر انتخاب نشده است", 2);
             browserDetail.Text = detectedBrowsers.Count == 0
-                ? "مرورگری به‌طور خودکار پیدا نشد؛ مسیر فایل اجرایی Chromium را انتخاب کنید یا راهنمای دستی را انجام دهید."
+                ? "مرورگر پشتیبانی‌شده‌ای پیدا نشد؛ مسیر فایل اجرایی Chrome، Edge، Brave، Opera یا Firefox را انتخاب کنید یا راهنمای دستی را انجام دهید."
                 : "از فهرست مرورگرهای پیدا‌شده یکی را انتخاب کنید.";
             return;
         }
-        SetIndicator(browserState, "فایل اجرایی مرورگر پیدا شد", 3);
-        browserDetail.Text = selected.Name + " · فقط مسیر برنامه شناسایی شده است؛ Setup نمی‌تواند بارگذاری یا فعال‌بودن افزونه را تأیید کند.";
+        SetIndicator(browserState, selected.IsFirefox ? "Firefox شناسایی شد" : "مرورگر شناسایی شد", 1);
+        string nextAction = selected.IsFirefox
+            ? "در صفحهٔ Firefox روی Load Temporary Add-on بزنید و manifest.json داخل پوشهٔ firefox را انتخاب کنید؛ نصب موقت است."
+            : "Developer mode را روشن کنید، Load unpacked را بزنید و پوشهٔ بازشده را انتخاب کنید.";
+        browserDetail.Text = selected.Name + " · " + browserSelectionReason + " " + nextAction;
     }
 
     private Panel CreateCard(int height)
@@ -455,15 +484,17 @@ internal sealed class SetupForm : Form
         bool operationActive = busy || connectionCheckInProgress;
         refreshButton.Enabled = !operationActive;
         if (refreshModelButton != null) refreshModelButton.Enabled = !operationActive;
+        BrowserOption selectedBrowser = browserSelector.SelectedItem as BrowserOption;
         allowOriginButton.Enabled = !operationActive;
-        copyOriginButton.Enabled = !operationActive;
+        copyOriginButton.Enabled = !operationActive && (selectedBrowser == null || !selectedBrowser.IsFirefox);
         browserSelector.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openBrowserSetupButton.Enabled = !operationActive && detectedBrowsers.Count > 0;
         openExtensionFolderButton.Enabled = !operationActive;
         chooseBrowserButton.Enabled = !operationActive;
         quickSetupButton.Enabled = !operationActive;
-        installOllamaButton.Enabled = !operationActive && !ollamaOnline;
-        startOllamaButton.Enabled = !operationActive && !ollamaOnline;
+        installOllamaButton.Enabled = !operationActive;
+        manualOllamaButton.Enabled = !operationActive;
+        startOllamaButton.Enabled = !operationActive && !String.IsNullOrEmpty(FindOllamaApplication());
         downloadButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
         importButton.Enabled = !operationActive && ollamaOnline && !modelInstalled;
         cancelOperationButton.Visible = busy;
