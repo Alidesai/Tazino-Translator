@@ -402,7 +402,7 @@ function restoreHistoryEntry(entry) {
   fullResult = typeof entry.translation === 'string' ? normalizeUiDigits(entry.translation) : '';
   resultIsPartial = false;
   resultPartialReason = '';
-  sourceFormattingSnapshot = typeof entry.text === 'string' && /⟦TZB\\d+⟧/.test(entry.text) ? entry.text : null;
+  sourceFormattingSnapshot = typeof entry.text === 'string' && /⟦TZB\d+⟧/.test(entry.text) ? entry.text : null;
   $('source').value = stripBoldMarkers(sourceFormattingSnapshot || (typeof entry.text === 'string' ? entry.text : ''));
   sourceTouched = true;
   applyDirection(false);
@@ -1076,7 +1076,7 @@ async function restoreDraft() {
     ? draft.resultPartialReason
     : (incomplete ? 'interrupted' : '');
   if (!sourceTouched && text) {
-    sourceFormattingSnapshot = /⟦TZB\\d+⟧/.test(text) ? text : null;
+    sourceFormattingSnapshot = /⟦TZB\d+⟧/.test(text) ? text : null;
     $('source').value = stripBoldMarkers(text);
   }
   if (!isTranslating) {
