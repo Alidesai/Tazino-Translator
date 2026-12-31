@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+    paths:
+      - extension/manifest.json
   workflow_dispatch:
     inputs:
       publish_release:
@@ -68,7 +70,6 @@ permissions:
 
 jobs:
   build-windows-setup:
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: publish') }}
     name: Compile graphical Windows setup assistant
     runs-on: windows-latest
     steps:
@@ -95,7 +96,6 @@ jobs:
           retention-days: 1
 
   package:
-    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: publish') }}
     name: Test, package, and optionally publish the approved version
     needs: build-windows-setup
     runs-on: ubuntu-latest

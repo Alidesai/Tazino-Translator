@@ -732,10 +732,9 @@ test('Setup startup has no automatic browser or Explorer side effects', async ()
   assert.doesNotMatch(gui, /IsFolderAlreadyOpenInExplorer|explorer\.exe|folderWasAlreadyOpen/);
 });
 
-test('release workflow publishes only from an explicit release commit and cleans up older versions after success', async () => {
+test('release workflow publishes only on manifest version changes and cleans up older versions after success', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  assert.ok(workflow.includes("push:\n    branches:\n      - main"));
-  assert.ok(workflow.includes("startsWith(github.event.head_commit.message, 'release: publish')"));
+  assert.ok(workflow.includes("push:\n    branches:\n      - main\n    paths:\n      - extension/manifest.json"));
   assert.ok(workflow.includes('EVENT_NAME: ${{ github.event_name }}'));
   assert.ok(workflow.includes('RELEASE_NOTES="$(cat "$NOTES_FILE")"'));
   assert.ok(workflow.includes('gh release create "$TAG"'));
