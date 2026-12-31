@@ -1218,7 +1218,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'TAZINO_RETRANSLATE' && sender.frameId === 0 && Number.isInteger(tabId)) {
-    const text = normalizeSourceText(message.text).trim();
+    const text = normalizeSourceText(message.text);
     if (!text) {
       reply({ ok: false, error: 'No text to translate.' });
       return false;

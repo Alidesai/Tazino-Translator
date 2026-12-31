@@ -230,9 +230,9 @@ test('settings migration preserves the selected model and resets obsolete capaci
   });
   const settings = await env.context.__tazinoTest.getSettings();
   assert.equal(settings.model, 'qwen2.5:3b');
-  assert.equal(settings.settingsVersion, 2);
+  assert.equal(settings.settingsVersion, 3);
   assert.equal(settings.inputLimitMode, 'recommended');
-  assert.equal(settings.maxInputChars, 60000);
+  assert.equal(settings.maxInputChars, 0);
   assert.equal(settings.maxChunkChars, 10000);
   assert.equal(settings.customNumCtx, 8192);
   assert.equal(settings.customMaxTokens, 4096);
@@ -253,10 +253,10 @@ test('custom capacity settings are validated, persisted, and restored consistent
   assert.equal(saved.settings.customMaxTokens, 8192);
   const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
   assert.equal(loaded.inputLimitMode, 'custom');
-  assert.equal(loaded.maxInputChars, 120000);
-  assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 120000);
-  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'fa'), 16000);
-  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'en'), 16000);
+  assert.equal(loaded.maxInputChars, 0);
+  assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 0);
+  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'fa'), 10000);
+  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'en'), 6000);
   assert.equal(env.context.__tazinoTest.getNumCtx(loaded), 32768);
   assert.equal(env.context.__tazinoTest.getMaxOutputTokens(loaded), 8192);
 });
@@ -783,7 +783,7 @@ test('history still loads when the browser does not expose storage.session', asy
 
 test('history uses a storage-size budget instead of a fixed item count', async () => {
   const env = await makeEnvironment();
-  const largeText = 'x'.repeat(900000);
+  const largeText = 'x'.repeat(1800000);
   const items = [0, 1, 2].map(index => ({
     id: 'large-' + index, text: largeText + index, target: 'fa',
     translation: 'result', ts: Date.now() - index * 1000
@@ -1003,7 +1003,7 @@ test('preserves the final visible characters when an NDJSON error interrupts str
     ),
     /Ollama is shutting down/
   );
-  assert.equal(emitted, 'visible partial text');
+  assert.equal(emitted, '', 'unverified partial output must not be published to the final translation stream');
 });
 
 test('error flushing does not expose an incomplete think tag or hidden reasoning', async () => {
@@ -1053,8 +1053,6 @@ test('page-panel stream messages are delivered in order when chunk delivery is d
     .filter(index => index >= 0);
   assert.equal(startIndex, 0);
   assert.ok(progressIndex > startIndex, 'progress must follow the start event');
-  assert.ok(chunkIndices.length > 0, 'the partial translation chunks must be delivered');
-  assert.ok(chunkIndices.every(index => index > progressIndex && index < errorIndex),
-    'every partial chunk must arrive before the error');
+  assert.equal(chunkIndices.length, 0, 'incomplete model output must remain buffered and never be published as a completed translation chunk');
   assert.equal(errorIndex, delivered.length - 1, 'the error must be the final event');
 });

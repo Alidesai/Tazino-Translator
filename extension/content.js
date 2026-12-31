@@ -696,7 +696,7 @@
     clearPendingChunk();
     currentRequestId = requestId;
     currentTarget = normalizeTarget(target);
-    currentSource = String(text || '').replace(/\r\n?/g, '\n').trim();
+    currentSource = String(text || '').replace(/\r\n?/g, '\n');
     currentParts = Math.max(1, Number(parts) || 1);
     isTranslating = true;
     if (model) currentModel = String(model);

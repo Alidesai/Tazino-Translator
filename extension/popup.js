@@ -784,8 +784,8 @@ async function beginTranslation() {
     setResultStatus(t('failed'), 'error');
     return;
   }
-  const text = $('source').value.trim();
-  if (!text) {
+  const text = $('source').value;
+  if (!text.trim()) {
     $('result').textContent = t('noText');
     $('result').className = 'result-content error';
     $('copy').disabled = true;

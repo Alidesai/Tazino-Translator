@@ -141,6 +141,7 @@
 
     const tail = text.slice(cursor);
     if (tail) units.push({ text: tail, joiner: pendingSeparator });
+    else if (pendingSeparator && units.length) units[units.length - 1].text += pendingSeparator;
     return units;
   }
 
