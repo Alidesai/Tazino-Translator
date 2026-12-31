@@ -21,7 +21,7 @@
 
 ## چه چیزهایی لازم دارید؟
 
-- Chrome 119+، Microsoft Edge، Brave، Opera، Firefox 128+ یا Safari 16.4+ در macOS.
+- Chrome 119+، Microsoft Edge، Brave، Opera، Vivaldi، Firefox 128+ یا Safari 16.4+ در macOS.
 - برنامهٔ [Ollama](https://ollama.com/download) که هنگام ترجمه در حال اجرا باشد.
 - مدل پیش‌فرض <code>Hy-MT3-1.8B-Q8_0</code>؛ فایل GGUF آن حدود ۱٫۹۱ گیگابایت است.
 
@@ -37,7 +37,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ### کدام فایل را دریافت کنم؟
 
-- **Chrome، Edge، Brave و Opera:** بستهٔ Chromium با نام <code>Tazino-Translator-1.0.9.zip</code>.
+- **Chrome، Edge، Brave، Opera و Vivaldi:** بستهٔ Chromium با نام <code>Tazino-Translator-1.0.9.zip</code>.
 - **Firefox:** بستهٔ <code>Tazino-Translator-1.0.9-firefox.zip</code>. بارگذاری از <code>about:debugging</code> موقت است و تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند. برای نصب پایدار، فایل افزونه باید امضای Mozilla داشته باشد؛ امضا می‌تواند برای توزیع غیرعمومی هم صادر شود.
 - **Safari در macOS:** بستهٔ <code>Tazino-Translator-1.0.9-safari-source.zip</code>. در Safari 18.4 و جدیدتر، برای آزمایش موقت پوشهٔ استخراج‌شده یا ZIP را مستقیماً از تنظیمات Developer اضافه کنید؛ Xcode لازم نیست و Safari پس از ۲۴ ساعت یا خروج از برنامه آن را حذف می‌کند. در Safari 16.4 تا 18.3 باید بسته را با ابزار Safari به پروژهٔ Xcode تبدیل و اجرا کنید. توزیع پایدار نیز به برنامهٔ میزبان و امضای مناسب نیاز دارد.
 
@@ -51,7 +51,7 @@ Setup فقط برای Windows و حساب کاربری فعلی است. اگر �
 
 ۴. وقتی API محلی Ollama پاسخ داد، **راه‌اندازی پیشنهادی** را انتخاب کنید. Setup مبدأ دقیق تازینو را برای Chromium به تنظیمات کاربری Ollama اضافه می‌کند و مقدارهای قبلی را حفظ می‌کند؛ سپس در صورت نیاز، دانلود مدل را با تأیید شما آغاز می‌کند. پس از آماده‌شدن مدل، صفحهٔ بارگذاری مرورگر و مسیر پوشه یا فایل افزونه باز می‌شود.
 
-۵. **در Chrome، Edge، Brave یا Opera:** Developer mode را روشن کنید، **Load unpacked** را بزنید و پوشهٔ بازشدهٔ تازینو را انتخاب کنید. Setup افزونه را خودش نصب یا بارگذاری نمی‌کند؛ تأیید نهایی با شماست.
+۵. **در Chrome، Edge، Brave، Opera یا Vivaldi:** Developer mode را روشن کنید، **Load unpacked** را بزنید و پوشهٔ بازشدهٔ تازینو را انتخاب کنید. Setup افزونه را خودش نصب یا بارگذاری نمی‌کند؛ تأیید نهایی با شماست.
 
 ۶. **در Firefox:** صفحهٔ <code>about:debugging</code> باز می‌شود و Setup فایل <code>firefox/manifest.json</code> را در Explorer مشخص می‌کند. در Firefox بخش **This Firefox** را باز کنید، روی **Load Temporary Add-on** بزنید و همان فایل <code>manifest.json</code> را انتخاب کنید. این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox باید تکرار شود. مبدأ <code>moz-extension://</code> برای هر پروفایل متفاوت است؛ پس از بارگذاری، آن را از صفحهٔ راه‌اندازی افزونه کپی کنید و طبق بخش <code>OLLAMA_ORIGINS</code> در راهنما به تنظیمات Ollama بیفزایید. Setup این مجوز را برای همهٔ افزونه‌های Firefox باز نمی‌کند.
 
@@ -65,6 +65,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 - **Edge:** <code>edge://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
 - **Brave:** <code>brave://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
 - **Opera:** <code>opera://extensions</code> ← Developer Mode ← **Load Unpacked Extension** ← انتخاب پوشهٔ افزونه.
+- **Vivaldi:** <code>vivaldi://extensions</code> ← Developer mode ← **Load unpacked** ← انتخاب پوشهٔ افزونه.
 - **Firefox:** <code>about:debugging</code> ← **This Firefox** ← **Load Temporary Add-on** ← انتخاب فایل <code>manifest.json</code> از بستهٔ Firefox. نصب تا راه‌اندازی دوبارهٔ Firefox باقی می‌ماند.
 - **Safari در macOS 15.4 و جدیدتر (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…** و انتخاب پوشه یا ZIP افزونه. اگر برگهٔ Developer دیده نمی‌شود، در Safari → Settings → Advanced گزینهٔ نمایش قابلیت‌های توسعه‌دهندگان وب را فعال کنید. Safari افزونهٔ موقت را پس از ۲۴ ساعت یا با خروج از Safari حذف می‌کند. **Safari 16.4 تا 18.3:** بستهٔ Safari را با دستور `xcrun safari-web-extension-packager` به پروژهٔ Xcode تبدیل کنید و برنامه را از Xcode اجرا کنید.
 
@@ -133,7 +134,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 ## Requirements
 
-- Chrome 119+, Microsoft Edge, Brave, Opera, Firefox 128+, or Safari 16.4+ on macOS.
+- Chrome 119+, Microsoft Edge, Brave, Opera, Vivaldi, Firefox 128+, or Safari 16.4+ on macOS.
 - [Ollama](https://ollama.com/download), running while you translate.
 - The default <code>Hy-MT3-1.8B-Q8_0</code> GGUF model (about 1.91 GB).
 
@@ -149,7 +150,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 ### Which package should I download?
 
-- **Chrome, Edge, Brave, and Opera:** Chromium package <code>Tazino-Translator-1.0.9.zip</code>.
+- **Chrome, Edge, Brave, Opera, and Vivaldi:** Chromium package <code>Tazino-Translator-1.0.9.zip</code>.
 - **Firefox:** <code>Tazino-Translator-1.0.9-firefox.zip</code>. Loading through <code>about:debugging</code> is temporary and lasts until Firefox restarts. A persistent installation needs a Mozilla-signed add-on; it can be signed for unlisted distribution.
 - **Safari on macOS:** <code>Tazino-Translator-1.0.9-safari-source.zip</code>. On Safari 18.4 or later, add the extracted folder or ZIP directly through Safari's Developer settings for temporary testing; Xcode is not required, and Safari removes it after 24 hours or when you quit. Safari 16.4 through 18.3 needs the Safari package converted to an Xcode project and run from Xcode. Persistent distribution also requires a containing app and appropriate signing.
 
@@ -163,7 +164,7 @@ Download and extract the browser-specific ZIP from the [Releases page](https://g
 
 4. When the local Ollama API responds, choose **Recommended setup**. Setup adds Tazino's exact origin to the current user's Ollama setting for Chromium while preserving existing values. If needed, it then asks for confirmation before downloading the model. Once the model is ready, Setup opens the browser's extension page and the correct extension folder or file.
 
-5. **Chrome, Edge, Brave, or Opera:** enable Developer mode, choose **Load unpacked**, and select the opened Tazino folder. Setup does not install or load the extension for you; you confirm the final action.
+5. **Chrome, Edge, Brave, Opera, or Vivaldi:** enable Developer mode, choose **Load unpacked**, and select the opened Tazino folder. Setup does not install or load the extension for you; you confirm the final action.
 
 6. **Firefox:** Setup opens <code>about:debugging</code> and highlights <code>firefox/manifest.json</code> in File Explorer. In Firefox, open **This Firefox**, choose **Load Temporary Add-on**, and select that <code>manifest.json</code> file. This is temporary; repeat the step after Firefox restarts. Each profile has its own <code>moz-extension://</code> origin. After loading the extension, copy the origin from its setup page and add it to Ollama under <code>OLLAMA_ORIGINS</code>, as described in the guide. Setup does not enable access for every Firefox extension.
 
@@ -177,6 +178,7 @@ Setup is optional. You can load the extension yourself on any supported operatin
 - **Edge:** <code>edge://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
 - **Brave:** <code>brave://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
 - **Opera:** <code>opera://extensions</code> → Developer Mode → **Load Unpacked Extension** → select the extension folder.
+- **Vivaldi:** <code>vivaldi://extensions</code> → Developer mode → **Load unpacked** → select the extension folder.
 - **Firefox:** <code>about:debugging</code> → **This Firefox** → **Load Temporary Add-on** → select <code>manifest.json</code> from the Firefox package. The add-on remains until Firefox restarts.
 - **Safari on macOS 15.4+ (Safari 18.4+):** Safari → Settings → Developer → **Add Temporary Extension…**, then select the extension folder or ZIP. If the Developer tab is missing, enable web developer features in Safari → Settings → Advanced. Safari removes temporary extensions after 24 hours or when you quit Safari. **Safari 16.4–18.3:** convert the Safari package to an Xcode project with `xcrun safari-web-extension-packager` and run the app from Xcode.
 
