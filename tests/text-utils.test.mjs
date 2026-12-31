@@ -88,14 +88,14 @@ test('hard-splitting respects complete grapheme clusters, including joined emoji
     assert.equal(hasUnpairedSurrogate(part.text), false);
     assert.equal(hasUnpairedSurrogate(part.joiner), false);
   }
-  assert.deepEqual(outputGraphemes, graphemes(sourceText.trim()));
+  assert.deepEqual(outputGraphemes, graphemes(sourceText));
 });
 
 test('keeps Persian text and punctuation intact across splits', () => {
   const sourceText = ('این یک جملهٔ فارسی است؛ با نشانه‌گذاری و فاصله. ').repeat(20);
   const parts = Array.from(text.buildTranslationParts(sourceText, 200));
   assert.ok(parts.length > 1);
-  assert.equal(reassemble(parts), sourceText.trim());
+  assert.equal(reassemble(parts), sourceText);
 });
 
 test('combines short paragraphs when they fit while preserving separators', () => {
@@ -110,7 +110,7 @@ test('does not split after common abbreviations, dotted initialisms, or decimal 
   const sourceText = sentence.repeat(9);
   const parts = Array.from(text.splitTextParts(sourceText, 200));
   assert.ok(parts.length > 1);
-  assert.equal(reassemble(parts), sourceText.trim());
+  assert.equal(reassemble(parts), sourceText);
   for (let index = 1; index < parts.length; index++) {
     const previous = parts[index - 1].text;
     assert.doesNotMatch(previous, /(?:^|\s)(?:Dr|Mr|Mrs|Ms|Prof|U\.S|e\.g|i\.e|a\.m|p\.m)\.$/i);
@@ -123,7 +123,7 @@ test('recognizes sentence endings before closing quotation marks and brackets', 
   const sourceText = sentence.repeat(9);
   const parts = Array.from(text.splitTextParts(sourceText, 200));
   assert.ok(parts.length > 1);
-  assert.equal(reassemble(parts), sourceText.trim());
+  assert.equal(reassemble(parts), sourceText);
   for (let index = 1; index < parts.length; index++) {
     const previous = parts[index - 1].text;
     assert.ok(!/[!?\.]$/.test(previous), 'A sentence boundary must not detach closing quotation marks.');
@@ -136,7 +136,7 @@ test('falls back to word boundaries before emergency grapheme splitting', () => 
   const parts = Array.from(text.splitTextParts(sourceText, 200));
   assert.ok(parts.length > 1);
   assert.ok(parts.every(part => part.text.length <= 200));
-  assert.equal(reassemble(parts), sourceText.trim());
+  assert.equal(reassemble(parts), sourceText);
 });
 
 test('does not split a grapheme cluster even when a single cluster exceeds the preferred chunk length', () => {
@@ -201,6 +201,6 @@ test('reassembles varied deterministic inputs without loss, duplication, or empt
     const parts = Array.from(text.buildTranslationParts(sourceText, 200));
     assert.ok(parts.length > 0);
     assert.ok(parts.every(part => part.text.length > 0 && part.text.length <= 200));
-    assert.equal(reassemble(parts), sourceText.trim());
+    assert.equal(reassemble(parts), sourceText);
   }
 });

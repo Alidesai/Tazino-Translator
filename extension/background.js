@@ -14,6 +14,7 @@ const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 const MENU_ID = 'tazino-translate-selection';
 const HISTORY_KEY = 'tazinoHistory';
 const HISTORY_STORAGE_LIMIT_BYTES = 5 * 1024 * 1024;
+const HISTORY_RETENTION_MS = 0; // Deprecated compatibility constant; history never expires by age.
 const DEFAULT_SETTINGS = Object.freeze({
   endpoint: 'http://127.0.0.1:11434',
   model: 'Hy-MT3-1.8B-Q8_0:latest',
