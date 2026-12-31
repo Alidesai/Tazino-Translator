@@ -722,6 +722,11 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
       externalSignal,
       events.onThinking || null
     );
+    // Validate this complete source part before publishing it to the UI. A later
+    // final-output check alone would be too late because the chunk is already visible.
+    if (!areBoldMarkersBalanced(translated) || !areBoldMarkersPreserved([parts[index]], translated)) {
+      throw userError('The model changed, removed, duplicated, or reordered a bold-format marker. This part was withheld to preserve the original emphasis.');
+    }
     translatedParts.push(translated);
     // Publish only verified-complete chunks. Failed/limited partial output is never exposed.
     if (parts[index].joiner) onChunk(parts[index].joiner);

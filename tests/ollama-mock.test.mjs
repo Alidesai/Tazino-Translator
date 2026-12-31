@@ -550,6 +550,19 @@ test('failed recursive retries do not leak successful child translations into th
   assert.equal(context.previousTranslation, 'stable prior context');
 });
 
+test('withholds a completed chunk when its bold markers are missing before publishing it', async () => {
+  const env = await makeEnvironment();
+  const settings = await env.context.__tazinoTest.getSettings();
+  const source = 'A'.repeat(10000) + ' ⟦TZB1⟧bold⟦/TZB1⟧';
+  const published = [];
+  await assert.rejects(
+    env.context.__tazinoTest.streamTranslation(source, settings, 'fa', null, chunk => published.push(chunk)),
+    /bold-format marker/i
+  );
+  assert.equal(published.length, 1, 'only the earlier validated part may be published');
+  assert.equal(published[0], 'سلام دنیا');
+});
+
 test('rejects a completed stream that silently drops a complete bold marker pair', async () => {
   const env = await makeEnvironment();
   const settings = await env.context.__tazinoTest.getSettings();
