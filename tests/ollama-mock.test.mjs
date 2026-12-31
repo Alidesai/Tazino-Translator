@@ -239,6 +239,30 @@ test('health check reads the selected alternative model and its capabilities fro
   assert.equal(showCall.body.model, 'qwen2.5:3b');
 });
 
+test('health check treats a malformed Ollama model list as unknown, not as a missing model', async () => {
+  const env = await makeEnvironment();
+  const originalFetch = env.context.fetch;
+  env.context.fetch = async (url, options = {}) => {
+    if (String(url).endsWith('/api/tags')) return makeJsonResponse({ models: 'not-an-array' });
+    return originalFetch(url, options);
+  };
+
+  const health = await env.send({ type: 'TAZINO_GET_HEALTH' });
+  assert.equal(health.ok, true);
+  assert.equal(health.state, 'tags-error');
+  assert.equal(health.selectedModelFound, false);
+  assert.match(health.message, /invalid model list/i);
+});
+
+test('health checks reuse model capabilities within the cache window', async () => {
+  const env = await makeEnvironment();
+  const first = await env.send({ type: 'TAZINO_GET_HEALTH' });
+  const second = await env.send({ type: 'TAZINO_GET_HEALTH' });
+  assert.equal(first.state, 'ready');
+  assert.equal(second.state, 'ready');
+  assert.equal(env.calls.filter(call => call.url.endsWith('/api/show')).length, 1);
+});
+
 test('health check identifies an installed Ollama server with a missing selected model', async () => {
   const env = await makeEnvironment({ installedModels: ['Hy-MT3-1.8B-Q8_0:latest'] });
   const saved = await env.send({
