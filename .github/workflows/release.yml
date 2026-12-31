@@ -8,7 +8,7 @@ on:
         default: false
         type: boolean
       replace_existing_tag:
-        description: Replace the existing tag and package files for this version
+        description: Allow replacing this version’s public packages while preserving its existing tag
         required: true
         default: false
         type: boolean
@@ -234,19 +234,9 @@ jobs:
 
           ZIP="dist/Tazino-Translator-$VERSION.zip"
           CHECKSUM="$ZIP.sha256"
-          if git ls-remote --exit-code origin "refs/tags/$TAG" >/dev/null 2>&1; then
-            EXISTING_TAG_COMMIT="$(git rev-list -n 1 "$TAG")"
-            if [[ "$EXISTING_TAG_COMMIT" != "$GITHUB_SHA" ]]; then
-              if [[ "$REPLACE_EXISTING_TAG" != "true" ]]; then
-                echo "Refusing to replace tag $TAG without explicit approval." >&2
-                exit 1
-              fi
-              git tag -f "$TAG" "$GITHUB_SHA"
-              git push --force origin "refs/tags/$TAG"
-            fi
-          fi
-
+          # Keep the published version tag stable; replace only the downloadable assets and notes.
           if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Keeping existing tag $TAG and replacing its public package assets."
             gh release upload "$TAG" "$ZIP" "$CHECKSUM" "dist/Tazino-Translator-$VERSION-firefox.zip" "dist/Tazino-Translator-$VERSION-safari-source.zip" --clobber
             gh release edit "$TAG" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES"
           else
