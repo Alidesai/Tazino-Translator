@@ -30,21 +30,23 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
   assert.match(continuity.persian_source,/P-\d{3}/);
 });
 
-test('benchmark reuses Tazino production prompt selection',()=>{
-  const short = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
-  const long = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601);
-  assert.match(short,/^Translate the following text into Persian/);
-  assert.match(short,/statement, question, command, fragment, heading, or lacks ending punctuation/);
-  assert.match(short,/Read the entire provided passage/i);
-  assert.match(short,/resolve word senses, idioms, pronouns, references, tone, and register/i);
-  assert.match(short,/Infer whether each utterance is a statement, a genuine question/i);
-  assert.match(short,/question mark \((?:؟|\?)\) only when the intended meaning is interrogative/i);
-  assert.match(prompts.getTranslationInstruction('other-model','fa',500),/Make that interpretation visible in the translated wording and punctuation/i);
-  assert.equal(short,long);
-  assert.match(prompts.getTranslationInstruction('other-model','en',500),/professional Persian-to-English translator/);
+test('translation prompts stay concise and follow the model-specific format',()=>{
+  const hyInstruction = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
+  assert.equal(hyInstruction, 'Translate the following text into Persian. Output only the translated result without any additional explanation:');
+  assert.equal(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','en',500), 'Translate the following text into English. Output only the translated result without any additional explanation:');
+  const generalInstruction = prompts.getTranslationInstruction('other-model','fa',500);
+  assert.ok(generalInstruction.length < 300);
+  assert.match(generalInstruction, /natural, fluent Persian/);
+  assert.match(generalInstruction, /Preserve its meaning, tone, details, names, and formatting/);
+  assert.doesNotMatch(generalInstruction, /question mark|terminal punctuation|read the entire provided passage/i);
+  assert.equal(hyInstruction, prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',601));
   assert.deepEqual(
     Array.from(prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest','fa','A plain statement'), message=>message.role),
     ['user']
+  );
+  assert.equal(
+    prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest','fa','A plain statement')[0].content,
+    hyInstruction + '\n\nA plain statement'
   );
   assert.deepEqual(
     Array.from(prompts.buildTranslationMessages('other-model','en','A plain statement'), message=>message.role),

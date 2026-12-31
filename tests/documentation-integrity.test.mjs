@@ -177,13 +177,13 @@ test('README, setup page, quick guide and About accurately describe the Windows 
 
 test('release workflow defaults to the current bilingual release notes and canonical discussion link', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  const notes = await read('../release-notes/v1.1.3.md');
+  const notes = await read('../release-notes/v1.1.4.md');
   const issueConfig = await read('../.github/ISSUE_TEMPLATE/config.yml');
-  assert.match(workflow, /Tazino 1\.1\.3 focuses on a clearer Windows setup assistant/);
-  assert.match(workflow, /Bilingual interface:\*\* Setup asks whether to use Persian or English/);
-  assert.match(workflow, /Starting Setup does not launch a browser or File Explorer/);
-  assert.match(workflow, /Tazino 1\.1\.3/);
-  assert.match(notes, /Tazino 1\.1\.3/);
+  assert.match(workflow, /Tazino 1\.1\.4 focuses on fixing translation behavior/);
+  assert.match(workflow, /Hy-MT3 now receives a concise translation instruction/);
+  assert.match(workflow, /Lighter prompts/);
+  assert.match(workflow, /Tazino 1\.1\.4/);
+  assert.match(notes, /Tazino 1\.1\.4/);
   assert.match(issueConfig, /https:\/\/github\.com\/Alidesai\/Tazino-Translator\/discussions/);
   assert.doesNotMatch(issueConfig, /lm9198810-design\/Tazino-Translator/);
 });
