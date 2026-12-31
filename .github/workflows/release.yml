@@ -30,6 +30,10 @@ on:
           ## English
           - English–Persian translation runs through local Ollama.
           - Translation history is stored persistently on the device, with entries expiring after 90 days.
+          - Fixed a migration warning caused by requesting session storage from a webpage content-script context; history migration remains in the extension background context.
+          - Fixed a migration warning caused by requesting session storage from a webpage content-script context; history migration remains in the extension background context.
+          - Fixed a migration warning caused by requesting session storage from a webpage content-script context; history migration remains in the extension background context.
+          - Fixed a migration warning caused by requesting session storage from a webpage content-script context; history migration remains in the extension background context.
           - Separate packages are provided for Chromium, Firefox, and Safari.
           - The model infers sentence intent from grammar and context and reflects it in translated punctuation; missing terminal punctuation alone does not turn a statement into a question.
           - Word senses and idioms are interpreted using the full supplied text part.
