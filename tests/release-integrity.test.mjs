@@ -571,6 +571,7 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /private async Task DownloadAndInstallAsync\(\)/);
   assert.match(gui, /private async Task ImportExistingAsync\(\)/);
   assert.match(gui, /private void DetectBrowsers\(\)/);
+  assert.match(gui, /Shown \+= delegate[\s\S]*?OpenBrowserSetup\(\)/);
   assert.match(gui, /FindDefaultBrowserOption/);
   assert.match(gui, /FindRunningBrowserOption/);
   assert.match(gui, /ChooseBrowserExecutable/);
