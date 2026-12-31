@@ -474,7 +474,7 @@
   async function loadPanelReadingScale() {
     try {
       if (!chrome.runtime?.id) return;
-      await TAZINO_MIGRATION.migrateStorage();
+      await TAZINO_MIGRATION.migrateLocalPreferences();
       const result = await chrome.storage.local.get(PANEL_SCALE_KEY);
       const stored = Number(result?.[PANEL_SCALE_KEY]);
       if (Number.isFinite(stored) && stored >= 0.9 && stored <= 1.5) {
