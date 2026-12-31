@@ -1323,8 +1323,10 @@ internal sealed class SetupForm : Form
         {
             Dictionary<string, object> model = item as Dictionary<string, object>;
             object value;
-            if (model != null && model.TryGetValue("name", out value) && value != null)
-                names.Add(Convert.ToString(value));
+            if (model == null || !model.TryGetValue("name", out value) ||
+                String.IsNullOrWhiteSpace(Convert.ToString(value)))
+                throw new InvalidDataException("یکی از موارد فهرست مدل‌های Ollama قالب معتبری ندارد.");
+            names.Add(Convert.ToString(value));
         }
         return names;
     }
