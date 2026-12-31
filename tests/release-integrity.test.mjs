@@ -572,6 +572,9 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(gui, /modelInstalled \? "مدل ثبت شده است" : "مدل نصب نیست"/);
   assert.match(gui, /private bool modelStatusKnown/);
   assert.match(gui, /ollamaOnline && modelStatusKnown && !modelInstalled/);
+  assert.match(gui, /busy \|\| !ollamaOnline \|\| !modelStatusKnown \|\| modelInstalled/);
+  assert.match(gui, /if \(ollamaOnline && !modelStatusKnown\)/);
+  assert.match(gui, /یکی از موارد فهرست مدل‌های Ollama قالب معتبری ندارد/);
   assert.match(gui, /if \(ollamaOnline && !modelStatusKnown\)/);
   assert.match(gui, /فهرست مدل‌های Ollama در قالب مورد انتظار دریافت نشد/);
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
