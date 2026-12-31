@@ -247,11 +247,17 @@ test('health check treats a malformed Ollama model list as unknown, not as a mis
     return originalFetch(url, options);
   };
 
-  const health = await env.send({ type: 'TAZINO_GET_HEALTH' });
-  assert.equal(health.ok, true);
-  assert.equal(health.state, 'tags-error');
-  assert.equal(health.selectedModelFound, false);
-  assert.match(health.message, /invalid model list/i);
+  for (const payload of ['not-an-array', [{}], [null]]) {
+    env.context.fetch = async (url, options = {}) => {
+      if (String(url).endsWith('/api/tags')) return makeJsonResponse({ models: payload });
+      return originalFetch(url, options);
+    };
+    const health = await env.send({ type: 'TAZINO_GET_HEALTH' });
+    assert.equal(health.ok, true);
+    assert.equal(health.state, 'tags-error');
+    assert.equal(health.selectedModelFound, false);
+    assert.match(health.message, /invalid model/i);
+  }
 });
 
 test('health checks reuse model capabilities within the cache window', async () => {
