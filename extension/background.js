@@ -663,7 +663,7 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     }
     if (!buffered.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
     const priorContext = String(context.previousTranslation || '');
-    context.previousTranslation = (priorContext ? priorContext + '\n' : '') + buffered;
+    context.previousTranslation = (priorContext ? priorContext + '\n' : '') + buffered.replace(/⟦\/?TZB\d+⟧/g, '');
     context.previousTranslation = context.previousTranslation.slice(-1200);
     return buffered;
   } catch (error) {
