@@ -53,7 +53,9 @@ async function makeEnvironment({
   streamCompleted = true,
   sessionStorage = true,
   initialLocalValues = {},
-  initialSessionValues = {}
+  initialSessionValues = {},
+  runningModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'],
+  apiPsStatus = 200
 } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
@@ -67,6 +69,7 @@ async function makeEnvironment({
   const session = makeStorage(initialSessionValues);
   const runtimeMessages = makeEvent();
   const calls = [];
+  const sentTabMessages = [];
   const chrome = {
     storage: { local, ...(sessionStorage ? { session } : {}), onChanged: makeEvent() },
     runtime: {
@@ -87,7 +90,7 @@ async function makeEnvironment({
     tabs: {
       onRemoved: makeEvent(),
       onUpdated: makeEvent(),
-      async sendMessage() { return {}; },
+      async sendMessage(tabId, message, options) { sentTabMessages.push({ tabId, message, options }); return {}; },
       async query() { return []; }
     },
     scripting: { async executeScript() { return []; } }
@@ -100,6 +103,10 @@ async function makeEnvironment({
     if (target.endsWith('/api/version')) return makeJsonResponse({ version: '0.6.1' });
     if (target.endsWith('/api/tags')) {
       return makeJsonResponse({ models: installedModels.map(name => ({ name })) });
+    }
+    if (target.endsWith('/api/ps')) {
+      if (apiPsStatus !== 200) return makeJsonResponse({ error: 'endpoint unavailable' }, apiPsStatus);
+      return makeJsonResponse({ models: runningModels.map(name => ({ name })) });
     }
     if (target.endsWith('/api/show')) {
       return makeJsonResponse({ thinking: { values: ['enabled'] } });
@@ -157,7 +164,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -178,8 +185,108 @@ async function makeEnvironment({
     });
   }
 
-  return { context, send, local, session, calls, chrome };
+  return { context, send, local, session, calls, sentTabMessages, chrome };
 }
+
+
+test('Ollama running-model status distinguishes loaded, cold, and unsupported API states', async () => {
+  const loaded = await makeEnvironment({ runningModels: ['Hy-MT3-1.8B-Q8_0'] });
+  const cold = await makeEnvironment({ runningModels: [] });
+  const unsupported = await makeEnvironment({ apiPsStatus: 404 });
+  const loadedSettings = await loaded.context.__tazinoTest.getSettings();
+  const coldSettings = await cold.context.__tazinoTest.getSettings();
+  const unsupportedSettings = await unsupported.context.__tazinoTest.getSettings();
+  assert.equal(await loaded.context.__tazinoTest.isSelectedModelLoaded(loadedSettings), true);
+  assert.equal(await cold.context.__tazinoTest.isSelectedModelLoaded(coldSettings), false);
+  assert.equal(await unsupported.context.__tazinoTest.isSelectedModelLoaded(unsupportedSettings), null);
+  assert.ok(loaded.calls.some(call => call.url.endsWith('/api/ps')));
+});
+
+test('cold model emits the warming state before translation chunks, while a loaded model does not', async () => {
+  const cold = await makeEnvironment({ runningModels: [] });
+  await cold.context.__tazinoTest.runFrameTranslation(44, 'Hello world.', 'fa', false);
+  const coldTypes = cold.sentTabMessages.map(item => item.message.type);
+  const warmingIndex = coldTypes.indexOf('TAZINO_TRANSLATE_STATUS');
+  const chunkIndex = coldTypes.indexOf('TAZINO_TRANSLATE_CHUNK');
+  assert.ok(warmingIndex >= 0, 'A cold model should expose its warm-up state.');
+  assert.ok(chunkIndex > warmingIndex, 'The warm-up state must appear before the first output chunk.');
+
+  const loaded = await makeEnvironment({ runningModels: ['Hy-MT3-1.8B-Q8_0:latest'] });
+  await loaded.context.__tazinoTest.runFrameTranslation(45, 'Hello world.', 'fa', false);
+  assert.equal(loaded.sentTabMessages.some(item => item.message.type === 'TAZINO_TRANSLATE_STATUS'), false);
+});
+
+
+test('settings migration preserves the selected model and resets obsolete capacity values safely', async () => {
+  const env = await makeEnvironment({
+    initialLocalValues: {
+      settingsVersion: 1,
+      model: 'qwen2.5:3b',
+      numCtx: 32768,
+      inputLimitMode: 'custom',
+      maxInputChars: 300000,
+      maxChunkChars: 24000
+    }
+  });
+  const settings = await env.context.__tazinoTest.getSettings();
+  assert.equal(settings.model, 'qwen2.5:3b');
+  assert.equal(settings.settingsVersion, 2);
+  assert.equal(settings.inputLimitMode, 'recommended');
+  assert.equal(settings.maxInputChars, 60000);
+  assert.equal(settings.maxChunkChars, 10000);
+  assert.equal(settings.customNumCtx, 8192);
+  assert.equal(settings.customMaxTokens, 4096);
+  assert.equal(Object.hasOwn(env.local.values, 'numCtx'), false);
+});
+
+test('custom capacity settings are validated, persisted, and restored consistently', async () => {
+  const env = await makeEnvironment();
+  const saved = await env.send({
+    type: 'TAZINO_SAVE_SETTINGS',
+    settings: { inputLimitMode: 'custom', maxInputChars: 120000, maxChunkChars: 16000, customNumCtx: 32768, customMaxTokens: 8192 }
+  });
+  assert.equal(saved.ok, true);
+  assert.equal(saved.settings.inputLimitMode, 'custom');
+  assert.equal(saved.settings.maxInputChars, 120000);
+  assert.equal(saved.settings.maxChunkChars, 16000);
+  assert.equal(saved.settings.customNumCtx, 32768);
+  assert.equal(saved.settings.customMaxTokens, 8192);
+  const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
+  assert.equal(loaded.inputLimitMode, 'custom');
+  assert.equal(loaded.maxInputChars, 120000);
+  assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 120000);
+  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'fa'), 16000);
+  assert.equal(env.context.__tazinoTest.getMaxChunkChars(loaded, 'en'), 16000);
+  assert.equal(env.context.__tazinoTest.getNumCtx(loaded), 32768);
+  assert.equal(env.context.__tazinoTest.getMaxOutputTokens(loaded), 8192);
+});
+
+test('zero total-input limit is preserved as no total cap', async () => {
+  const env = await makeEnvironment();
+  const saved = await env.send({
+    type: 'TAZINO_SAVE_SETTINGS',
+    settings: { inputLimitMode: 'custom', maxInputChars: 0, maxChunkChars: 10000, customNumCtx: 8192, customMaxTokens: 4096 }
+  });
+  assert.equal(saved.ok, true);
+  const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
+  assert.equal(loaded.maxInputChars, 0);
+  assert.equal(env.context.__tazinoTest.getMaxInputChars(loaded), 0);
+});
+
+test('invalid custom capacity values are rejected without overwriting valid saved settings', async () => {
+  const env = await makeEnvironment();
+  const first = await env.send({
+    type: 'TAZINO_SAVE_SETTINGS',
+    settings: { inputLimitMode: 'custom', maxInputChars: 60000, maxChunkChars: 10000, customNumCtx: 8192, customMaxTokens: 4096 }
+  });
+  assert.equal(first.ok, true);
+  const invalid = await env.send({ type: 'TAZINO_SAVE_SETTINGS', settings: { maxChunkChars: 9999 } });
+  assert.equal(invalid.ok, false);
+  assert.match(invalid.error, /per-request text size is not valid/i);
+  const loaded = await env.send({ type: 'TAZINO_GET_SETTINGS' });
+  assert.equal(loaded.maxChunkChars, 10000);
+  assert.equal(loaded.inputLimitMode, 'custom');
+});
 
 test('saving an alternative model persists and is returned by settings', async () => {
   const env = await makeEnvironment();

@@ -13,6 +13,15 @@ let savedEndpoint = DEFAULT_ENDPOINT;
 let savedModel = '';
 let lastHealth = null;
 let healthRequestId = 0;
+let savedCapacity = {
+  inputLimitMode: 'recommended',
+  maxInputChars: 60000,
+  maxChunkChars: 10000,
+  customNumCtx: 8192,
+  customMaxTokens: 4096
+};
+let capacitySaveQueue = Promise.resolve();
+let capacityRevision = 0;
 
 function sendMessage(message) {
   return new Promise(resolve => {
@@ -146,7 +155,70 @@ function applyHealth(health, rebuildModelList = true) {
   }
 }
 
-function setConnection(state, title, detail) {
+function readCapacityControls() {
+  return {
+    inputLimitMode: $('inputLimitMode').value === 'custom' ? 'custom' : 'recommended',
+    maxInputChars: Number($('maxInputChars').value),
+    maxChunkChars: Number($('maxChunkChars').value),
+    customNumCtx: Number($('customNumCtx').value),
+    customMaxTokens: Number($('customMaxTokens').value)
+  };
+}
+
+function applyCapacityControls(settings = savedCapacity) {
+  $('inputLimitMode').value = settings.inputLimitMode === 'custom' ? 'custom' : 'recommended';
+  $('maxInputChars').value = String(settings.maxInputChars);
+  $('maxChunkChars').value = String(settings.maxChunkChars);
+  $('customNumCtx').value = String(settings.customNumCtx);
+  $('customMaxTokens').value = String(settings.customMaxTokens);
+  updateCapacityVisibility();
+}
+
+function updateCapacityVisibility() {
+  const custom = $('inputLimitMode').value === 'custom';
+  $('customCapacityFields').hidden = !custom;
+  $('customCapacityFields').setAttribute('aria-hidden', String(!custom));
+}
+
+function setCapacityStatus(message, failed = false) {
+  const status = $('capacityStatus');
+  status.hidden = !message;
+  status.textContent = message || '';
+  status.classList.toggle('error', failed);
+}
+
+function setCapacityControlsDisabled(disabled) {
+  for (const id of ['inputLimitMode', 'maxInputChars', 'maxChunkChars', 'customNumCtx', 'customMaxTokens']) {
+    $(id).disabled = disabled;
+  }
+}
+
+function onCapacityChange() {
+  updateCapacityVisibility();
+  const revision = ++capacityRevision;
+  const snapshot = readCapacityControls();
+  capacitySaveQueue = capacitySaveQueue.catch(() => {}).then(async () => {
+    if (revision !== capacityRevision) return;
+    setCapacityControlsDisabled(true);
+    setCapacityStatus('');
+    try {
+      const result = await saveSettingsPatch(snapshot);
+      if (revision !== capacityRevision) return;
+      if (!result?.ok) throw new Error(result?.error || 'Settings could not be saved.');
+      savedCapacity = { ...snapshot };
+      setCapacityStatus(t('capacitySaved'));
+    } catch (error) {
+      if (revision !== capacityRevision) return;
+      applyCapacityControls(savedCapacity);
+      setCapacityStatus(t('capacitySaveFailed') + (error?.message ? ' ' + error.message : ''), true);
+    } finally {
+      if (revision === capacityRevision) setCapacityControlsDisabled(false);
+    }
+  });
+  return capacitySaveQueue;
+}
+
+function setConnection(state, title, detail)
   $('connectionDot').className = `connection-dot ${state}`.trim();
   $('connectionTitle').textContent = title;
   $('connectionDetail').textContent = detail;
@@ -179,6 +251,15 @@ async function loadSettings() {
     savedEndpoint = settings.endpoint;
     savedModel = settings.model;
     thinkPreference = settings.think === true;
+    savedCapacity = {
+      inputLimitMode: settings.inputLimitMode === 'custom' ? 'custom' : 'recommended',
+      maxInputChars: Number.isInteger(Number(settings.maxInputChars)) ? Number(settings.maxInputChars) : 60000,
+      maxChunkChars: Number.isInteger(Number(settings.maxChunkChars)) ? Number(settings.maxChunkChars) : 10000,
+      customNumCtx: Number.isInteger(Number(settings.customNumCtx)) ? Number(settings.customNumCtx) : 8192,
+      customMaxTokens: Number.isInteger(Number(settings.customMaxTokens)) ? Number(settings.customMaxTokens) : 4096
+    };
+    applyCapacityControls(savedCapacity);
+    setCapacityStatus('');
     $('endpoint').value = savedEndpoint;
     await checkConnection();
   } catch (error) {
@@ -258,6 +339,9 @@ async function preloadModel() {
 $('endpoint').addEventListener('change', onEndpointChange);
 $('model').addEventListener('change', onModelChange);
 $('think').addEventListener('change', onThinkChange);
+for (const id of ['inputLimitMode', 'maxInputChars', 'maxChunkChars', 'customNumCtx', 'customMaxTokens']) {
+  $(id).addEventListener('change', onCapacityChange);
+}
 $('refreshConnection').addEventListener('click', checkConnection);
 $('preloadModel').addEventListener('click', preloadModel);
 $('uiLanguage').addEventListener('change', async event => {

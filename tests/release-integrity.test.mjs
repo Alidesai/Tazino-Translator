@@ -641,14 +641,13 @@ test('Windows setup detects the default/running browser, guides manual loading, 
   assert.match(quality, /firefox\/manifest\.json/);
 });
 
-test('release cleanup removes superseded public entries but preserves their Git tags', async () => {
+test('publishing a new version never removes older public releases or tags', async () => {
   const workflow = await read('.github/workflows/release.yml');
-  const cleanupStart = workflow.indexOf('      - name: Remove superseded public releases');
-  assert.ok(cleanupStart >= 0, 'the optional release cleanup step must be present');
-  const cleanup = workflow.slice(cleanupStart);
-  assert.ok(cleanup.includes("if: ${{ steps.version.outputs.publish_release == \'true\' }}"));
-  assert.ok(cleanup.includes("gh release list --repo \"$GITHUB_REPOSITORY\" --limit 1000 --json tagName --jq '.[].tagName'"));
-  assert.ok(cleanup.includes('[[ -z "$old_tag" || "$old_tag" == "$TAG" ]] '));
-  assert.ok(cleanup.includes('gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes'));
-  assert.doesNotMatch(cleanup, /--cleanup-tag/, 'historical Git tags must not be deleted');
+  assert.doesNotMatch(workflow, /Remove superseded public releases/);
+  assert.doesNotMatch(workflow, /gh release delete/);
+  assert.doesNotMatch(workflow, /gh release list[^\n]*(?:delete|cleanup)/i);
+  assert.match(workflow, /gh release view "\$TAG"/);
+  assert.match(workflow, /gh release upload "\$TAG"[^\n]*--clobber/, 'only assets for the same version tag may be replaced');
+  assert.match(workflow, /gh release create "\$TAG"[^\n]*--target "\$GITHUB_SHA"/);
+  assert.doesNotMatch(workflow, /git tag -d|git push[^\n]*--delete/i);
 });

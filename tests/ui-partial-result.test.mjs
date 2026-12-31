@@ -28,8 +28,8 @@ test('popup draft records whether a restored translation is incomplete', () => {
 });
 
 test('floating panel retains partial output and exposes retry and copy', () => {
-  const start = panel.indexOf('function showError(requestId, message)');
-  const end = panel.indexOf('\n  function hidePanel()', start);
+  const start = panel.indexOf('function showError(requestId, message, errorCode = null)');
+  const end = panel.indexOf('\n  async function retryTranslation()', start);
   assert.ok(start >= 0 && end > start);
   const handler = panel.slice(start, end);
   assert.match(handler, /const hasPartial =/);

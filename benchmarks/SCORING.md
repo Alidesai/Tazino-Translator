@@ -2,7 +2,7 @@
 
 ## What it measures
 
-The fixed corpus contains 10 paired cases across five categories: everyday conversation, fiction/dialogue, idioms/irony, technical/formal writing, and long multi-paragraph text. Each model receives both directions for every case: 20 translations per model.
+The fixed corpus contains 11 paired cases across five categories: everyday conversation, fiction/dialogue, idioms/irony, technical/formal writing, and long multi-paragraph text. Each model receives both directions for every case: 20 translations per model.
 
 The references are review guides, not the only valid translations. They are hand-authored starter references and should be checked by a bilingual reviewer before publishing numeric claims.
 
@@ -17,7 +17,7 @@ The references are review guides, not the only valid translations. They are hand
 4. The runner uses only `127.0.0.1` or `localhost`; it rejects remote and cloud endpoints, never pulls models, warms each model once, then runs the same 20 cases sequentially.
 5. The result is saved to `benchmarks/results.json`. Use `--output` to choose another path. Result files are ignored by Git so private source text is not committed accidentally.
 
-The runner loads Tazino's production translation prompts from `translation-prompts.js`. These instructions ask the model to use the full supplied passage to resolve word meanings and to reflect its best-supported interpretation of sentence intent in target-language punctuation. Each benchmark case is one request; like the app, separate long-text parts do not share conversational memory. All models use the same context, output and temperature settings; Hy-MT3 retains its model-specific sampling options.
+The runner loads Tazino's production translation prompts and production text chunker. It sends each chunk as a separate, sequential request, preserves the source separators between returned parts, and records per-part character counts, durations, and completion reasons. Earlier parts are not passed as hidden memory to later requests. The `long-03-cross-chunk-continuity` case deliberately exceeds the default part limit in both translation directions and repeats names, identifiers, terminology, dates, and measurements to expose cross-part consistency failures. All models use the same context, output and temperature settings; Hy-MT3 retains its model-specific sampling options.
 
 ## Human review
 

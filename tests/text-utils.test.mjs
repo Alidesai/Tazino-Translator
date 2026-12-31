@@ -172,6 +172,20 @@ test('counts the same parts that the translator will send', () => {
   assert.equal(text.countParts(sourceText, 'fa'), text.buildTranslationParts(sourceText, 10000).length);
 });
 
+test('keeps names, terminology, identifiers and numeric values intact across many chunk boundaries', () => {
+  const paragraph = index =>
+    `Audit ${String(index).padStart(2,'0')} for Project Northstar was signed by Leila Farzan at Cedar Observatory. The Aster-4 sensor recorded ${(12.4 + index / 10).toFixed(1)} C at station ST-${String(index).padStart(3,'0')}, parcel P-${String(400 + index).padStart(3,'0')}, on 2026-04-${String((index % 27) + 1).padStart(2,'0')}. The reviewer must preserve 17.25 as the reference threshold and must not confuse a measured value with an estimate.`;
+  const sourceText = Array.from({ length: 50 }, (_, index) => paragraph(index + 1)).join('\n\n');
+  const parts = Array.from(text.buildTranslationParts(sourceText, 600));
+  assert.ok(parts.length >= 20);
+  assert.ok(parts.every(part => part.text.length <= 600));
+  assert.equal(reassemble(parts), sourceText);
+  const joined = reassemble(parts);
+  for (const term of ['Northstar','Leila Farzan','Cedar Observatory','Aster-4','17.25','ST-050','P-450','2026-04-24']) {
+    assert.ok(joined.includes(term), 'Missing source token after chunk reassembly: ' + term);
+  }
+});
+
 test('reassembles varied deterministic inputs without loss, duplication, or empty chunks', () => {
   const fragments = [
     'Short sentence.',

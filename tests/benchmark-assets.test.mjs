@@ -11,7 +11,8 @@ vm.runInContext(promptSource,context);
 const prompts=context.TAZINO_PROMPTS;
 
 test('benchmark corpus covers five translation domains in both directions',()=>{
-  assert.equal(corpus.cases.length,10);
+  assert.equal(corpus.cases.length,11);
+  assert.equal(corpus.corpus_version,'1.1.0');
   assert.deepEqual([...new Set(corpus.cases.map(x=>x.category))].sort(),[...corpus.categories].sort());
   for(const item of corpus.cases){
     assert.ok(item.id && item.english_source && item.persian_source && item.reference_fa && item.reference_en);
@@ -19,6 +20,14 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
   }
   assert.ok(corpus.cases.some(x=>x.english_source.includes('\n\n')));
   assert.ok(corpus.cases.some(x=>x.persian_source.includes('\n\n')));
+  const continuity = corpus.cases.find(x=>x.id==='long-03-cross-chunk-continuity');
+  assert.ok(continuity, 'A dedicated cross-chunk continuity case must exist.');
+  assert.ok(continuity.english_source.length > 10000, 'English source must exceed the production English-to-Persian part limit.');
+  assert.ok(continuity.persian_source.length > 6000, 'Persian source must exceed the production Persian-to-English part limit.');
+  for (const term of ['Leila Farzan','Cedar Observatory','Northstar','Aster-4','ST-']) assert.ok(continuity.english_source.includes(term));
+  for (const term of ['لیلا فرزان','رصدخانهٔ سدر','نورث‌استار','Aster-4','ST-']) assert.ok(continuity.persian_source.includes(term));
+  assert.match(continuity.english_source,/P-\\d{3}/);
+  assert.match(continuity.persian_source,/P-\\d{3}/);
 });
 
 test('benchmark reuses Tazino production prompt selection',()=>{
@@ -48,6 +57,9 @@ test('benchmark is local-only and never pulls models',async()=>{
   assert.match(runner,/127\.0\.0\.1/);
   assert.match(runner,/localhost/);
   assert.match(runner,/buildTranslationMessages/);
+  assert.match(runner,/buildTranslationParts/);
+  assert.match(runner,/parts_are_separate_requests/);
+  assert.ok(runner.includes("const maxPartChars = target === 'fa' ? 10000 : 6000;"));
   assert.doesNotMatch(runner,/\/api\/pull/);
   assert.match(runner,/never (?:downloads|pulls) models/i);
 });

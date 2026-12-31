@@ -1,6 +1,6 @@
-# تازینو | Tazino Translator 1.0.9
+# تازینو | Tazino Translator 1.1.0
 
-**نسخهٔ سورس در شاخهٔ main: 1.0.9.** صفحهٔ Releases آخرین نسخهٔ عمومی منتشرشده را نشان می‌دهد؛ بستهٔ این نسخه تا زمان انتشار جداگانه در آن صفحه در دسترس نیست.
+**نسخهٔ سورس در شاخهٔ main: 1.1.0.** صفحهٔ Releases آخرین نسخهٔ عمومی منتشرشده را نشان می‌دهد؛ بستهٔ این نسخه تا زمان انتشار جداگانه در آن صفحه در دسترس نیست.
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -13,7 +13,8 @@
 - **ترجمهٔ رفت‌وبرگشت:** متن را در پنجرهٔ افزونه وارد کنید یا از صفحه انتخاب کنید و با راست‌کلیک یا `Alt + T` ترجمه بگیرید.
 - **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
 - **برداشت معنایی و نشانه‌گذاری:** مدل از دستور زبان و بافت متن برای تشخیص خبری، پرسشی، امری یا تعجبی بودن جمله استفاده می‌کند و برداشت خود را در واژه‌گزینی و نشانه‌گذاری ترجمه نشان می‌دهد؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
-- **متن‌های بلند:** ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود و به بخش‌های کوچک‌تر تقسیم می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است. هر بخش جداگانه پردازش می‌شود؛ مدل بافت داخل همان بخش را می‌بیند، اما بخش قبلی به‌عنوان حافظه به درخواست بعدی منتقل نمی‌شود.
+- **متن‌های بلند:** در نمایهٔ پیشنهادی، ورودی تا ۶۰ هزار نویسه پذیرفته می‌شود؛ سقف هر بخش ۱۰ هزار نویسه برای انگلیسی به فارسی و ۶ هزار نویسه برای فارسی به انگلیسی است. هر بخش جداگانه پردازش می‌شود و بخش قبلی به‌عنوان حافظه به درخواست بعدی منتقل نمی‌شود.
+- **ظرفیت سفارشی:** از تنظیمات می‌توانید سقف کل ورودی، اندازهٔ هر بخش، پنجرهٔ بافت و سقف خروجی را تغییر دهید. مقادیر بزرگ‌تر ممکن است RAM/VRAM و زمان بیشتری بخواهند؛ توان واقعی مدل و حافظهٔ دستگاه همچنان محدودکننده‌اند. سقف خروجی Hy-MT3 در هر درخواست ۴٬۰۹۶ توکن باقی می‌ماند.
 - **پنجره و پنل شناور:** رابط فارسی و انگلیسی، نمایش تدریجی نتیجه، توقف، تلاش دوباره و کپی خروجی در دسترس‌اند.
 - **تاریخچهٔ ماندگار:** ترجمه‌های کامل روی دستگاه شما باقی می‌مانند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز نگهداری می‌شوند. در مرورگرهایی که سهمیهٔ ثابت فضای افزونه را گزارش می‌کنند، تا ۸۰٪ آن برای تاریخچه قابل استفاده است؛ در مرورگرهای بدون سهمیهٔ ثابتِ قابل گزارش، سقف محافظه‌کارانهٔ ۴ مگابایت اعمال می‌شود. موارد منقضی هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند.
 
@@ -115,7 +116,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 # English
 
-**Main branch source version: 1.0.9.** The Releases page shows the latest public release; this source version is not available there until it is published separately.
+**Main branch source version: 1.1.0.** The Releases page shows the latest public release; this source version is not available there until it is published separately.
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
@@ -128,7 +129,8 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Two-way translation:** type or paste text into the popup, or select webpage text and use the context menu or `Alt + T`.
 - **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
 - **Semantic punctuation:** the model infers whether a sentence is a statement, question, command, or exclamation from grammar and context, then reflects that interpretation in the translation's wording and punctuation. Missing terminal punctuation alone does not turn a statement into a question.
-- **Long input:** accepts up to 60,000 characters and splits it into smaller requests, with a 10,000-character part limit for English-to-Persian and 6,000 for Persian-to-English. Each part is processed separately: the model sees the context within that part, but a previous part is not carried into the next request as conversational memory.
+- **Long input:** the recommended profile accepts up to 60,000 characters, with 10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English. Parts are processed separately; a previous part is not carried into the next request as conversational memory.
+- **Custom capacity:** Settings can adjust the total input cap, per-part size, model context window, and output limit. Larger values may require substantially more RAM/VRAM and time; the model and available memory remain the practical limits. Hy-MT3 remains capped at 4,096 output tokens per request.
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
 - **Persistent history:** completed translations survive browser restarts and are retained for up to 90 days. The history budget uses up to 80% of a fixed extension-storage quota when the browser exposes one; browsers without an exposed fixed quota use a conservative 4 MiB cap. Expired entries are pruned when the extension or history is opened.
 

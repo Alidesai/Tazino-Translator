@@ -244,18 +244,3 @@ jobs:
           else
             gh release create "$TAG" "$ZIP" "$CHECKSUM" "dist/Tazino-Translator-$VERSION-firefox.zip" "dist/Tazino-Translator-$VERSION-safari-source.zip" --title "Tazino Translator $VERSION" --notes "$RELEASE_NOTES" --target "$GITHUB_SHA"
           fi
-
-      - name: Remove superseded public releases
-        if: ${{ steps.version.outputs.publish_release == 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.version.outputs.tag }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          OLD_RELEASE_TAGS="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')"
-          while IFS= read -r old_tag; do
-            [[ -z "$old_tag" || "$old_tag" == "$TAG" ]] && continue
-            echo "Removing superseded public release: $old_tag"
-            gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --yes
-          done <<< "$OLD_RELEASE_TAGS"
