@@ -446,19 +446,20 @@ internal sealed class SetupForm : Form
         if (busy || connectionCheckInProgress) return;
         connectionCheckInProgress = true;
         UpdateControls();
-        connectionValue.Text = "در حال بررسی اتصال…";
-        connectionValue.ForeColor = Color.FromArgb(129, 199, 255);
-        connectionDetail.Text = "در حال خواندن وضعیت سرویس و فهرست مدل‌ها";
+        SetIndicator(connectionValue, "در حال بررسی…", 3);
+        connectionDetail.Text = "در حال بررسی پاسخ API محلی و فهرست مدل‌ها.";
+        bool apiResponded = false;
         try
         {
             string versionJson = await GetApiTextAsync("/api/version", 8000);
+            apiResponded = true;
             string version = ReadVersion(versionJson);
             List<string> models = await GetModelsAsync();
             ollamaOnline = true;
             modelInstalled = models.Any(name => NormalizeModelName(name) == NormalizeModelName(ModelName));
             bool originConfigured = IsExtensionOriginConfigured();
 
-            SetIndicator(connectionValue, "آماده", 1);
+            SetIndicator(connectionValue, "API فعال است", 1);
             connectionDetail.Text = "API محلی Ollama پاسخ می‌دهد" + (String.IsNullOrEmpty(version) ? "." : " · نسخه " + version + ".");
             SetIndicator(originState, originConfigured ? "مجوز ثبت شده" : "نیازمند اقدام", originConfigured ? 1 : 2);
             allowOriginButton.Text = originConfigured ? "بازبینی مجوز" : "تنظیم مجوز اتصال";
@@ -474,15 +475,27 @@ internal sealed class SetupForm : Form
         }
         catch (Exception ex)
         {
-            ollamaOnline = false;
             modelInstalled = false;
-            SetIndicator(connectionValue, "Ollama در دسترس نیست", 2);
-            connectionDetail.Text = "سرویس محلی پاسخ نداد. می‌توانید آن را اجرا کنید یا نسخهٔ رسمی را دریافت کنید.";
             bool originOk = IsExtensionOriginConfigured();
             SetIndicator(originState, originOk ? "مجوز ثبت شده" : "نیازمند اقدام", originOk ? 1 : 2);
-            SetIndicator(modelValue, "وضعیت نامشخص", 2);
-            modelDetail.Text = "برای بررسی مدل، ابتدا API محلی Ollama باید در دسترس باشد.";
-            SetStatus("بررسی اتصال کامل نشد: " + ex.Message);
+            if (apiResponded)
+            {
+                ollamaOnline = true;
+                SetIndicator(connectionValue, "API فعال است", 1);
+                connectionDetail.Text = "API پاسخ می‌دهد، اما فهرست مدل‌ها خوانده نشد.";
+                SetIndicator(modelValue, "وضعیت نامشخص", 2);
+                modelDetail.Text = "بررسی مدل کامل نشد؛ اتصال API را حفظ کنید و دوباره وضعیت را بررسی کنید.";
+                SetStatus("Ollama پاسخ می‌دهد، اما خواندن فهرست مدل‌ها ناموفق بود: " + ex.Message);
+            }
+            else
+            {
+                ollamaOnline = false;
+                SetIndicator(connectionValue, "API پاسخ نمی‌دهد", 2);
+                connectionDetail.Text = "سرویس محلی در دسترس نیست. می‌توانید آن را اجرا کنید یا نسخهٔ رسمی را دریافت کنید.";
+                SetIndicator(modelValue, "وضعیت نامشخص", 2);
+                modelDetail.Text = "برای بررسی مدل، ابتدا API محلی Ollama باید در دسترس باشد.";
+                SetStatus("بررسی API محلی کامل نشد: " + ex.Message);
+            }
         }
         finally
         {

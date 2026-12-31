@@ -381,7 +381,7 @@ test('Windows setup uses a native double-click GUI, not generated shell scripts'
   assert.match(gui, /effectiveValue = userValue == null \? machineValue : userValue/);
   assert.match(gui, /private bool IsExtensionOriginConfigured\(\)/);
   assert.match(gui, /chrome-extension:\/\/\*.*StringComparison\.OrdinalIgnoreCase/);
-  assert.match(gui, /SetIndicator\(connectionValue, "آماده", 1\)/);
+  assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
   assert.match(gui, /BroadcastEnvironmentChange\(\)/);
   assert.match(gui, /Arguments = "create "/);
@@ -522,7 +522,7 @@ test('Windows setup presents clearly labelled independent steps and a guided qui
   const gui = await read('tools/installer/TazinoSetup.cs');
   const setup = await read('setup.html');
   assert.match(gui, /راه‌اندازی پیشنهادی/);
-  assert.match(gui, /SetIndicator\(connectionValue, "آماده", 1\)/);
+  assert.match(gui, /SetIndicator\(connectionValue, "API فعال است", 1\)/);
   assert.match(gui, /SetIndicator\(originState, originConfigured \? "مجوز ثبت شده" : "نیازمند اقدام"/);
   assert.match(gui, /SetIndicator\(modelValue, modelInstalled \? "مدل آماده است" : "مدل نصب نیست"/);
   assert.match(gui, /private async Task RunQuickSetupAsync\(\)/);
