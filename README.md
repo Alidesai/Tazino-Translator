@@ -1,6 +1,6 @@
 # تازینو | Tazino Translator 1.1.1
 
-**نسخهٔ سورس در شاخهٔ main: 1.1.1.** این نسخه هنوز در حال آماده‌سازی است؛ نسخهٔ قابل دریافت برای کاربران از صفحهٔ Releases مشخص می‌شود.
+**نسخهٔ سورس در شاخهٔ main: 1.1.1.** این نسخه در حال آماده‌سازی است؛ آخرین نسخهٔ عمومی فعلی 1.1.0 است و فایل‌های قابل دریافت در صفحهٔ Releases قرار دارند.
 
 **ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی با مدل محلی Ollama**
 
@@ -30,7 +30,7 @@
 
 مدل همراه افزونه نیست و جداگانه دریافت می‌شود. در Windows، دستیار گرافیکی <code>Tazino Setup.exe</code> نصب Ollama و آماده‌سازی مرورگر را ساده می‌کند. اگر Ollama نصب نباشد، پس از تأیید شما آخرین نسخهٔ پایدار را از نصب‌کنندهٔ رسمی Ollama دریافت و نصب می‌کند؛ برای اجرای برنامه، خودتان دکمهٔ **باز کردن Ollama** را می‌زنید. نصب دستی هم همیشه در دسترس است.
 
-Setup مرورگری را که پنجرهٔ فعال و قابل‌مشاهده دارد در اولویت قرار می‌دهد؛ اگر خودش از پنجرهٔ دیگری اجرا شده باشد، پنجره‌های باز Windows را بررسی می‌کند. اگر هیچ مرورگری باز نباشد، مرورگر پیش‌فرض و سپس اولین مرورگر شناسایی‌شده انتخاب می‌شود. صفحهٔ افزونه‌ها و پوشهٔ دقیق بستهٔ استخراج‌شده را با یک اقدام باز می‌کند: برای Chromium پوشهٔ <code>Tazino-Translator-&lt;version&gt;</code> و برای Firefox زیرپوشهٔ <code>firefox</code>. Setup افزونه را خودش بارگذاری نمی‌کند؛ تأیید نهایی همچنان داخل مرورگر انجام می‌شود.
+Setup مرورگری را که پنجرهٔ فعال و قابل‌مشاهده دارد در اولویت قرار می‌دهد؛ اگر خودش از پنجرهٔ دیگری اجرا شده باشد، پنجره‌های باز Windows را بررسی می‌کند. اگر هیچ مرورگری باز نباشد، مرورگر پیش‌فرض و سپس اولین مرورگر شناسایی‌شده انتخاب می‌شود. صفحهٔ افزونه‌ها و پوشهٔ دقیق بستهٔ استخراج‌شده را با یک اقدام باز می‌کند: برای Chromium پوشهٔ <code>Tazino-Translator-&lt;version&gt;</code> و برای Firefox زیرپوشهٔ <code>firefox</code>. Setup افزونه را خودش نصب یا بارگذاری نمی‌کند؛ تأیید نهایی همچنان داخل مرورگر انجام می‌شود.
 
 Setup فقط برای Windows و حساب کاربری فعلی است. اگر تازینو را در چند مرورگر، چند پروفایل یک مرورگر یا حساب Windows دیگری می‌خواهید، باید بارگذاری افزونه را در هرکدام جداگانه انجام دهید. لازم نیست برای این کار همهٔ مرورگرها را در Setup نصب کنید؛ مسیر دستی کاملاً مستقل است. Setup وضعیت API محلی Ollama، مجوز مبدأ و وجود مدل را جداگانه نشان می‌دهد. فایل مدل فقط پس از تطبیق SHA-256 ثبت می‌شود و می‌توانید نسخهٔ رسمی موجود را هم وارد کنید.
 
@@ -146,7 +146,7 @@ If a stream is interrupted by an error, the received portion is preserved and ca
 
 The model is downloaded separately; it is not bundled with the extension. On Windows, Tazino Setup simplifies Ollama installation and browser preparation. With your approval, it downloads and runs Ollama's official installer on the stable channel, installing the latest stable version available at that time. You then start the desktop app yourself with **Open Ollama**. A manual download option is always available.
 
-Setup prioritizes the browser window that is currently active and visible. If Setup was launched from another window, it checks the visible Windows browser windows; only when no browser is open does it fall back to the Windows default browser and then the first detected installation. One action opens both the extension page and the correct extracted package folder: <code>Tazino-Translator-&lt;version&gt;</code> for Chromium or its <code>firefox</code> subfolder for Firefox. Setup does not load the extension for you; you confirm the final action in the browser.
+Setup prioritizes the browser window that is currently active and visible. If Setup was launched from another window, it checks the visible Windows browser windows; only when no browser is open does it fall back to the Windows default browser and then the first detected installation. One action opens both the extension page and the correct extracted package folder: <code>Tazino-Translator-&lt;version&gt;</code> for Chromium or its <code>firefox</code> subfolder for Firefox. Setup does not install or load the extension for you; you confirm the final action in the browser.
 
 Setup is optional and works only on Windows for the currently signed-in Windows account. To use Tazino in multiple browsers, browser profiles, or another Windows account, load the extension separately in each one. The manual path remains fully independent. Setup reports the local Ollama API, origin permission, and model status separately. The official model is registered only after its SHA-256 check; you can also import an existing copy of the exact official file.
 
