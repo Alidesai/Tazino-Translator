@@ -131,7 +131,7 @@ test('the creator-written Persian About introduction remains intact', async () =
     '    </section>'
   ].join('\n');
   assert.ok(about.includes(expected), 'the creator-written Persian introduction must not be rewritten');
-  assert.match(about, /Tazino Setup\.exe[\s\S]*?does not install the Chrome extension or Ollama/);
+  assert.match(about, /Tazino Setup\\.exe[\\s\\S]*?does not install or load the extension/);
 });
 
 
