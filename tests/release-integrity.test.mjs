@@ -49,10 +49,10 @@ test('Manifest V3 metadata is valid and matches the README release version', asy
   assert.equal(manifest.name, 'Tazino Translator');
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.match(readme, new RegExp('Tazino Translator ' + manifest.version.replace(/\./g, '\\.')));
-  for (const suffix of ['', '-firefox', '-safari-source']) {
-    assert.ok(readme.includes('Tazino-Translator-' + manifest.version + suffix + '.zip'), 'README package links must use the current manifest version.');
-  }
-  assert.match(bugTemplate, new RegExp('placeholder: ' + manifest.version.replace(/\./g, '\\.')));
+  assert.ok(readme.includes('Tazino-Translator-&lt;version&gt;.zip'), 'README must describe versioned Chromium packages without pinning a stale asset name.');
+  assert.ok(readme.includes('Tazino-Translator-&lt;version&gt;-firefox.zip'), 'README must describe versioned Firefox packages.');
+  assert.ok(readme.includes('Tazino-Translator-&lt;version&gt;-safari-source.zip'), 'README must describe versioned Safari packages.');
+  assert.match(bugTemplate, /placeholder: Version shown on the extension details page/);
   assert.ok(manifest.key, 'The fixed extension key must remain present to preserve the extension ID.');
   assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*', 'http://localhost/*']);
   assert.ok(manifest.permissions.includes('activeTab'));
