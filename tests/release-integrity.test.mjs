@@ -306,6 +306,12 @@ test('release workflow packages the checked-out main branch through manual dispa
   assert.match(workflow, /unzip -Z1 "\$ZIP" \| grep -E/);
   assert.match(workflow, /release-files[.]txt/);
   assert.doesNotMatch(workflow, /if find \$PACKAGE[\s\S]{0,160}mkdir -p dist/);
+
+  const quality = await read('.github/workflows/quality.yml');
+  assert.match(quality, /Compress-Archive -Path \$packageRoot -DestinationPath \$zipPath/);
+  assert.match(quality, /StartsWith\(\$expectedPrefix/);
+  assert.match(quality, /"\$expectedPrefix\$required"/);
+  assert.doesNotMatch(quality, /Compress-Archive -Path \(Join-Path \$packageRoot '\*'\)/);
 });
 
 test('one shared release-files manifest drives both test and release ZIP creation', async () => {
