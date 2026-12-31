@@ -154,7 +154,7 @@ test('README, setup page, quick guide and About accurately describe the Windows 
   assert.match(readme, /مرورگری را که پنجرهٔ فعال و قابل‌مشاهده دارد در اولویت قرار می‌دهد/);
   assert.match(readme, /prioritizes the browser window that is currently active and visible/);
   assert.match(readme, /Tazino-Translator-&lt;version&gt;/);
-  assert.match(readme, /پوشهٔ firefox/);
+  assert.match(readme, /زیرپوشهٔ.*firefox/);
   assert.match(readme, /one action opens both the extension page and the correct extracted package folder/);
   assert.match(readme, /Setup خود افزونه را نصب یا بارگذاری نمی‌کند/);
   assert.match(readme, /Setup does not install or load the extension/);
