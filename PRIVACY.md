@@ -1,6 +1,6 @@
 # Tazino Translator — Privacy Policy
 
-**Document date: December 31, 2026**
+**Document date: January 1, 2027**
 
 ## Persian
 
@@ -16,11 +16,11 @@
 ### چه اطلاعاتی روی دستگاه ذخیره می‌شود؟
 - **تنظیمات افزونه:** آدرس Ollama، نام مدل انتخاب‌شده، زبان و جهت ترجمه، تنظیم Think، ترجیح‌های نمایش/اندازهٔ متن و نمایه و مقادیر ظرفیت متن و مدل در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند.
 - **زبان رابط:** انتخاب زبان رابط در فضای محلی افزونه و یک حافظهٔ کمکی محلی برای بازیابی سریع آن ذخیره می‌شود.
-- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود، با بستن مرورگر پاک نمی‌شود و پس از ۹۰ روز منقضی می‌شود. اگر مرورگر سهمیهٔ ثابت فضای محلی افزونه را گزارش کند، تازینو تا ۸۰٪ آن را به تاریخچه اختصاص می‌دهد؛ در مرورگرهایی که سهمیهٔ ثابتی گزارش نمی‌کنند، سقف محافظه‌کارانهٔ ۴ مگابایت به کار می‌رود. موارد منقضی هنگام راه‌اندازی افزونه یا بازکردن تاریخچه حذف می‌شوند. کاربر می‌تواند تاریخچه را زودتر هم پاک کند.
+- **پیش‌نویس و تاریخچه:** پیش‌نویس پنجره و وضعیت صریح کامل یا ناقص‌بودن نتیجهٔ فعلی در فضای نشست مرورگر نگهداری می‌شوند و ممکن است با پایان نشست پاک شوند. تاریخچهٔ ترجمه‌های کامل در فضای محلی و پایدار افزونه ذخیره می‌شود و با بستن مرورگر پاک نمی‌شود. سقف کل تاریخچه ۵ مگابایت است؛ وقتی ذخیرهٔ ترجمهٔ تازه به فضای بیشتری نیاز داشته باشد، قدیمی‌ترین رکوردها به‌ترتیب حذف می‌شوند تا رکورد جدید جا بگیرد. تاریخچه محدودیت زمانی ندارد و کاربر می‌تواند آن را هر زمان دستی پاک کند.
 - **کلیپ‌بورد:** تازینو فقط وقتی دکمهٔ Copy را می‌زنید نتیجه را در کلیپ‌بورد می‌نویسد؛ محتوای کلیپ‌بورد را نمی‌خواند.
 
 ### پاک کردن اطلاعات
-متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار پس از ۹۰ روز منقضی می‌شود و می‌توان آن را زودتر هم به‌صورت دستی پاک کرد. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
+متن و نتیجهٔ فعلی را با دکمهٔ پاک کردن حذف کنید؛ تاریخچه دکمهٔ پاک کردن جداگانه دارد. پیش‌نویس موقت ممکن است با پایان نشست مرورگر پاک شود؛ تاریخچهٔ پایدار تا زمان پاک‌کردن دستی باقی می‌ماند، اما برای نگه‌داشتن سقف ۵ مگابایت، قدیمی‌ترین رکوردها هنگام نیاز به فضای تازه حذف می‌شوند. تنظیمات را می‌توانید با پاک کردن داده‌های افزونه در مرورگر حذف کنید.
 
 ## English
 
@@ -36,8 +36,8 @@ The default Hy-MT3 model runs locally in Ollama; with this model, the text and r
 ### What is stored on your device?
 - **Extension settings:** the Ollama address, selected model, interface and translation direction, Think preference, reading/display preferences, and text/model capacity profile and values are kept in the extension's local storage.
 - **Interface language:** the selected UI language is stored in extension storage and in a small local cache for quick restoration.
-- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage, survives browser restarts, and expires after 90 days. If the browser exposes a fixed local-extension quota, Tazino uses up to 80% of it for history. Browsers that do not expose a fixed quota use a conservative 4 MiB cap. Expired entries are removed when the extension starts or history is opened. You can also clear history earlier with the extension's Clear History action.
+- **Draft and history:** the popup draft and an explicit flag indicating whether its current result is complete or incomplete are stored in browser session storage and may be cleared when the session ends. Completed translation history is kept in persistent local extension storage and survives browser restarts. The history has a 5 MB total size limit. When a new translation needs space, the oldest records are removed first to make room. History does not expire by age and can also be cleared manually with the extension's Clear History action.
 - **Clipboard:** Tazino writes a result to the clipboard only when you click Copy; it does not read clipboard contents.
 
 ### Deleting information
-Use the Clear button to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. Completed history expires after 90 days and can also be cleared earlier with the extension's Clear History action. You can remove saved settings by clearing the extension's data in your browser.
+Use the Clear button to remove the current text and result; history has its own clear action. The popup draft and its complete/incomplete status may be cleared when the browser session ends. History has no age-based expiry. When it reaches 5 MB, the oldest entries are removed to make room for new translations; you can also clear it manually with the extension's Clear History action. You can remove saved settings by clearing the extension's data in your browser.

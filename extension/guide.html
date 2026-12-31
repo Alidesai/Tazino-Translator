@@ -110,7 +110,7 @@
       <ul>
         <li><strong>توقف:</strong> هنگام ترجمه، همان دکمهٔ اصلی درخواست را لغو می‌کند. تا وقتی درخواست فعال است، متن اصلی فقط‌خواندنی است؛ برای ویرایش، ابتدا ترجمه را متوقف کنید.</li>
         <li><strong>کپی:</strong> خروجی را در کلیپ‌بورد قرار می‌دهد.</li>
-        <li><strong>تاریخچه:</strong> ترجمه‌های کامل در فضای محلی و پایدار مرورگر ذخیره می‌شوند، با بستن مرورگر پاک نمی‌شوند و حداکثر ۹۰ روز باقی می‌مانند. در مرورگرهایی که سهمیهٔ ثابت فضای افزونه را گزارش می‌کنند، تا ۸۰٪ آن به تاریخچه اختصاص می‌یابد؛ در مرورگرهایی که چنین سهمیه‌ای گزارش نمی‌کنند، سقف محافظه‌کارانهٔ ۴ مگابایت اعمال می‌شود. موارد منقضی‌شده هنگام بازشدن افزونه یا تاریخچه پاک می‌شوند. پاک‌کردن دستی هم در دسترس است.</li>
+        <li><strong>تاریخچه:</strong> ترجمه‌های کامل در فضای محلی و پایدار مرورگر ذخیره می‌شوند و با بستن مرورگر پاک نمی‌شوند. سقف تاریخچه ۵ مگابایت است؛ وقتی ترجمهٔ جدید به فضای بیشتری نیاز داشته باشد، قدیمی‌ترین موارد خودکار حذف می‌شوند. تاریخچه محدودیت زمانی ندارد و پاک‌کردن دستی هم در دسترس است.</li>
         <li><strong>پاک کردن:</strong> متن و نتیجهٔ فعلی را حذف می‌کند.</li>
         <li><strong>خطا و نتیجهٔ ناقص:</strong> اگر جریان قطع شود، بخش دریافت‌شده حفظ و قابل کپی است. خروجی در حال دریافت به‌صورت دوره‌ای در پیش‌نویس Popup ذخیره و در بازکردن دوباره، با وضعیت ناقص بازیابی می‌شود. تلاش دوباره از متن اصلی شروع می‌شود. فقط ترجمه‌های کامل در تاریخچه ذخیره می‌شوند.</li>
       </ul>
@@ -127,7 +127,7 @@
       <ul>
         <li><strong>Stop:</strong> the main button cancels the current request while it is running. The source field is read-only during translation; stop the request before editing the source.</li>
         <li><strong>Copy:</strong> copies the result to your clipboard.</li>
-        <li><strong>History:</strong> completed translations are stored in persistent local extension storage, survive browser restarts, and expire after 90 days. The history budget uses up to 80% of a fixed extension-storage quota when the browser exposes one; otherwise, a conservative 4 MiB cap is used. Expired entries are removed when the extension or history is opened. You can also clear history manually.</li>
+        <li><strong>History:</strong> completed translations are stored in persistent local extension storage and survive browser restarts. History has a 5 MB total size limit; when a new translation needs space, the oldest records are removed first. History does not expire by age and can be cleared manually.</li>
         <li><strong>Clear:</strong> removes the current text and result.</li>
         <li><strong>Errors and partial results:</strong> if the stream is interrupted, the received text is preserved and can be copied. The popup periodically saves in-progress output in its draft and restores it as incomplete when reopened. Retry starts again from the original source. Only completed translations are saved in history.</li>
       </ul>
@@ -150,9 +150,9 @@
       <p class="card-kicker">متن بلند و تنظیمات</p>
       <h2>نکته‌های کاربردی</h2>
       <ul>
-        <li><strong>متن بلند:</strong> نمایهٔ پیشنهادی حداکثر ۶۰ هزار نویسه برای کل ورودی، ۱۰ هزار نویسه برای هر بخش انگلیسی به فارسی و ۶ هزار نویسه برای هر بخش فارسی به انگلیسی دارد. تازینو تا حد امکان مرز پاراگراف، جمله و واژه را حفظ می‌کند و بخش‌ها را به‌ترتیب می‌فرستد.</li>
-        <li><strong>ظرفیت سفارشی:</strong> در تنظیمات می‌توانید نمایهٔ سفارشی را فعال و سقف کل ورودی، اندازهٔ هر بخش، پنجرهٔ بافت مدل و سقف خروجی را تغییر دهید. گزینهٔ «بدون سقف کل» می‌تواند ترجمه‌های بسیار طولانی و زمان‌بر ایجاد کند؛ آن را فقط با آگاهی از محدودیت حافظه و توان مدل انتخاب کنید. مقدار بیشتر همیشه به معنی ترجمهٔ بهتر نیست و ممکن است باعث کندی یا خطای حافظه شود. خروجی Hy-MT3 همچنان در هر درخواست به ۴٬۰۹۶ توکن محدود است.</li>
-        <li><strong>سقف خروجی مدل:</strong> اگر مدل به سقف تولید پاسخ برسد، نتیجه ناقص علامت می‌خورد و قابل کپی است. متن را کوتاه‌تر کنید یا مدل سازگار دیگری را انتخاب کنید؛ این وضعیت با خطای قطع اتصال فرق دارد.</li>
+        <li><strong>متن بلند:</strong> سقف مصنوعی برای کل ورودی وجود ندارد. تازینو متن را با حفظ مرز پاراگراف، جمله و واژه به بخش‌های ۱۰ هزار نویسه‌ای برای انگلیسی به فارسی و ۶ هزار نویسه‌ای برای فارسی به انگلیسی تقسیم می‌کند. اگر مدل به سقف خروجی یا پنجرهٔ بافت برسد، همان بخش خودکار کوچک‌تر و دوباره ترجمه می‌شود؛ بخش ناقص وارد خروجی نهایی نمی‌شود. اگر محدودیت واقعی مدل همچنان مانع باشد، پیام خطای روشن نمایش داده می‌شود.</li>
+        <li><strong>ظرفیت سفارشی:</strong> نیازی به تغییر دستی اندازهٔ بخش‌ها یا سقف ورودی نیست؛ تازینو به‌صورت خودکار متن را با محدودیت واقعی مدل سازگار می‌کند. اندازهٔ اولیهٔ بخش‌ها بر اساس جهت ترجمه تعیین می‌شود و در صورت نیاز کوچک‌تر خواهد شد.</li>
+        <li><strong>سقف خروجی مدل:</strong> اگر مدل به سقف تولید یا پنجرهٔ بافت برسد، تازینو همان بخش را کوچک‌تر و دوباره ترجمه می‌کند. اگر پس از چند تلاش هم مدل نتواند آن بخش را کامل کند، ترجمه با خطای مشخص متوقف می‌شود و خروجی ناقص به‌عنوان نتیجهٔ کامل یا تاریخچه ذخیره نمی‌شود.</li>
         <li><strong>انتخاب مدل:</strong> Hy-MT3 مدل پیش‌فرض است، اما می‌توانید هر مدل نصب‌شده و سازگار با API گفت‌وگوی Ollama را از <a href="options.html">تنظیمات</a> انتخاب کنید. انتخاب مدل ذخیره می‌شود؛ کیفیت، سرعت و پشتیبانی زبان‌ها به مدل بستگی دارد. برای دریافت و ثبت مدل پیش‌فرض، دستیار گرافیکی <code>Tazino Setup.exe</code> را از پوشهٔ بستهٔ استخراج‌شده اجرا کنید.</li>
         <li><strong>Think:</strong> فقط برای مدل‌هایی که این قابلیت را پشتیبانی می‌کنند فعال می‌شود. مدل پیش‌فرض Hy-MT3 به Think نیاز ندارد.</li>
         <li><strong>بارگذاری مدل:</strong> اگر Ollama تازه باز شده است، می‌توانید مدل را از تنظیمات از قبل بارگذاری کنید تا ترجمهٔ اول سریع‌تر شروع شود.</li>
@@ -162,9 +162,9 @@
       <p class="card-kicker">Long text and settings</p>
       <h2>Useful notes</h2>
       <ul>
-        <li><strong>Long text:</strong> the recommended profile accepts up to 60,000 characters in total, with 10,000-character parts for English-to-Persian and 6,000-character parts for Persian-to-English. Tazino tries to preserve paragraph, sentence, and word boundaries and sends parts in order.</li>
-        <li><strong>Custom capacity:</strong> Settings can adjust the total input cap, per-part size, model context window, and output limit. The “No total cap” option can create very long jobs; use it only with an understanding of model and memory limits. Larger values do not guarantee better translation and may cause slowdowns or memory errors. Hy-MT3 remains capped at 4,096 output tokens per request.</li>
-        <li><strong>Model output limit:</strong> if the model reaches its generation limit, the result is marked partial and remains copyable. Shorten the source or choose another compatible model; this differs from a connection interruption.</li>
+        <li><strong>Long text:</strong> there is no artificial total-character cap. Tazino splits text at paragraph, sentence, and word boundaries into 10,000-character English-to-Persian or 6,000-character Persian-to-English parts. If the model reaches its output or context limit, the affected part is automatically split smaller and retried; incomplete chunks are never accepted into the final result. If the model still cannot handle a part, a clear error is shown.</li>
+        <li><strong>Custom capacity:</strong> No manual input or chunk-size tuning is required. Tazino adapts the part size automatically to the selected model's actual limits.</li>
+        <li><strong>Model output limit:</strong> if the model reaches its output or context limit, Tazino automatically retries the affected text in smaller parts. If it still cannot complete, it shows a clear error and never treats truncated output as a complete translation.</li>
         <li><strong>Choose a model:</strong> Hy-MT3 is the default, but you can select any installed model compatible with Ollama's chat API in <a href="options.html">Settings</a>. The selection is saved; quality, speed, and language coverage depend on the selected model. Run <code>Tazino Setup.exe</code> from the extracted package folder to download and register the default model.</li>
         <li><strong>Think:</strong> available only when the selected model supports it. The default Hy-MT3 model does not need Think.</li>
         <li><strong>Load model:</strong> after opening Ollama, you can preload the model from Settings to make the first translation start faster.</li>
