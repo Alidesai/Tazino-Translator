@@ -816,7 +816,7 @@ internal sealed class SetupForm : Form
             SetStatus("مرورگر پشتیبانی‌شده‌ای شناسایی نشد؛ از روش دستی استفاده کنید.");
             return;
         }
-        string extensionDirectory = GetExtensionDirectory(true);
+        string extensionDirectory = GetExtensionDirectory(true, selected.IsFirefox);
         if (String.IsNullOrEmpty(extensionDirectory)) return;
         try
         {
@@ -825,12 +825,36 @@ internal sealed class SetupForm : Form
             browser.Arguments = QuoteArgument(selected.ExtensionsPage);
             browser.UseShellExecute = false;
             Process.Start(browser);
+
+            string manifestPath = Path.Combine(extensionDirectory, "manifest.json");
             ProcessStartInfo folder = new ProcessStartInfo();
             folder.FileName = "explorer.exe";
-            folder.Arguments = QuoteArgument(extensionDirectory);
+            folder.Arguments = selected.IsFirefox
+                ? "/select," + QuoteArgument(manifestPath)
+                : QuoteArgument(extensionDirectory);
             folder.UseShellExecute = true;
             Process.Start(folder);
-            SetStatus("صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ معتبر تازینو باز شدند. Developer mode و Load unpacked را در خود مرورگر تأیید کنید؛ این تأیید امنیتی قابل دورزدن نیست.");
+
+            if (selected.IsFirefox)
+            {
+                string message = "صفحهٔ about:debugging در Firefox و فایل manifest.json مخصوص Firefox باز شدند.\r\n\r\n" +
+                    "۱. در صفحهٔ Firefox بخش This Firefox را باز کنید.\r\n" +
+                    "۲. روی Load Temporary Add-on بزنید.\r\n" +
+                    "۳. فایل manifest.json انتخاب‌شده در پنجرهٔ Explorer را باز کنید.\r\n\r\n" +
+                    "این نصب موقت است و با راه‌اندازی دوبارهٔ Firefox حذف می‌شود. برای اتصال به Ollama، مبدأ moz-extension را از صفحهٔ راه‌اندازی خود افزونه کپی و طبق راهنما ثبت کنید.";
+                SetStatus("صفحهٔ بارگذاری موقت Firefox و فایل manifest.json مخصوص آن باز شدند؛ مراحل Load Temporary Add-on را کامل کنید.");
+                MessageBox.Show(this, message, "گام بعدی در Firefox", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                string message = "صفحهٔ افزونه‌های " + selected.Name + " و پوشهٔ مخصوص تازینو باز شدند.\r\n\r\n" +
+                    "۱. کلید Developer mode را روشن کنید.\r\n" +
+                    "۲. روی Load unpacked بزنید.\r\n" +
+                    "۳. پوشهٔ بازشدهٔ تازینو را انتخاب کنید.\r\n\r\n" +
+                    "تأیید نهایی بارگذاری باید داخل خود مرورگر انجام شود.";
+                SetStatus("صفحهٔ افزونه‌ها و پوشهٔ معتبر تازینو باز شدند؛ Developer mode و Load unpacked را در مرورگر انجام دهید.");
+                MessageBox.Show(this, message, "گام بعدی در " + selected.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
         catch (Exception ex)
         {
@@ -842,36 +866,48 @@ internal sealed class SetupForm : Form
 
     private void OpenExtensionFolder()
     {
-        string extensionDirectory = GetExtensionDirectory(true);
+        BrowserOption selected = browserSelector.SelectedItem as BrowserOption;
+        bool firefox = selected != null && selected.IsFirefox;
+        string extensionDirectory = GetExtensionDirectory(true, firefox);
         if (String.IsNullOrEmpty(extensionDirectory)) return;
         try
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = QuoteArgument(extensionDirectory),
-                UseShellExecute = true
-            });
-            SetStatus("پوشهٔ معتبر افزونه باز شد؛ همین پوشه را در Load unpacked انتخاب کنید.");
+            ProcessStartInfo folder = new ProcessStartInfo();
+            folder.FileName = "explorer.exe";
+            folder.Arguments = firefox
+                ? "/select," + QuoteArgument(Path.Combine(extensionDirectory, "manifest.json"))
+                : QuoteArgument(extensionDirectory);
+            folder.UseShellExecute = true;
+            Process.Start(folder);
+            SetStatus(firefox
+                ? "فایل manifest.json مخصوص Firefox انتخاب شد؛ همین فایل را در Load Temporary Add-on باز کنید."
+                : "پوشهٔ معتبر افزونه باز شد؛ همین پوشه را در Load unpacked انتخاب کنید.");
         }
         catch (Exception ex) { SetStatus("بازکردن پوشه انجام نشد: " + ex.Message); }
     }
 
-    private string GetExtensionDirectory(bool askForFolder)
+    private string GetExtensionDirectory(bool askForFolder, bool firefox)
     {
         string current = AppDomain.CurrentDomain.BaseDirectory;
-        if (IsValidExtensionDirectory(current)) return current;
+        string preferred = firefox ? Path.Combine(current, "firefox") : current;
+        if (IsValidExtensionDirectory(preferred, firefox)) return preferred;
+        if (IsValidExtensionDirectory(current, firefox)) return current;
         if (!askForFolder) return null;
         using (FolderBrowserDialog picker = new FolderBrowserDialog())
         {
-            picker.Description = "پوشه‌ای را انتخاب کنید که manifest.json افزونه مستقیماً داخل آن باشد.";
+            picker.Description = firefox
+                ? "پوشهٔ بستهٔ Firefox را انتخاب کنید؛ manifest.json مخصوص Firefox باید مستقیماً داخل آن باشد."
+                : "پوشه‌ای را انتخاب کنید که manifest.json افزونهٔ Chromium مستقیماً داخل آن باشد.";
             picker.ShowNewFolderButton = false;
-            if (Directory.Exists(current)) picker.SelectedPath = current;
+            if (Directory.Exists(preferred)) picker.SelectedPath = preferred;
+            else if (Directory.Exists(current)) picker.SelectedPath = current;
             if (picker.ShowDialog(this) != DialogResult.OK) return null;
-            if (!IsValidExtensionDirectory(picker.SelectedPath))
+            if (!IsValidExtensionDirectory(picker.SelectedPath, firefox))
             {
                 MessageBox.Show(this,
-                    "این پوشه بستهٔ معتبر تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json همان نسخه مستقیماً داخل آن باشد.",
+                    firefox
+                        ? "این پوشه بستهٔ معتبر Firefox تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json مخصوص Firefox مستقیماً داخل آن باشد."
+                        : "این پوشه بستهٔ معتبر Chromium تازینو نیست. پوشه‌ای را انتخاب کنید که manifest.json همان نسخه مستقیماً داخل آن باشد.",
                     "پوشهٔ نامعتبر", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return null;
             }
@@ -881,25 +917,44 @@ internal sealed class SetupForm : Form
 
     private bool IsValidExtensionDirectory(string directory)
     {
+        return IsValidExtensionDirectory(directory, false);
+    }
+
+    private bool IsValidExtensionDirectory(string directory, bool firefox)
+    {
         try
         {
             string manifestPath = Path.Combine(directory, "manifest.json");
             if (!File.Exists(manifestPath)) return false;
             Dictionary<string, object> manifest = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(manifestPath, Encoding.UTF8));
             object nameValue;
-            object keyValue;
             object manifestVersionValue;
             object versionValue;
             if (manifest == null ||
                 !manifest.TryGetValue("name", out nameValue) ||
                 !String.Equals(Convert.ToString(nameValue), "Tazino Translator", StringComparison.Ordinal) ||
-                !manifest.TryGetValue("key", out keyValue) ||
                 !manifest.TryGetValue("manifest_version", out manifestVersionValue) ||
                 Convert.ToString(manifestVersionValue) != "3" ||
                 !manifest.TryGetValue("version", out versionValue) ||
                 String.IsNullOrWhiteSpace(Convert.ToString(versionValue)) ||
                 !File.Exists(Path.Combine(directory, "background.js")) ||
                 !File.Exists(Path.Combine(directory, "popup.html"))) return false;
+
+            if (firefox)
+            {
+                object browserSettingsValue;
+                object geckoValue;
+                object addonIdValue;
+                if (!manifest.TryGetValue("browser_specific_settings", out browserSettingsValue)) return false;
+                Dictionary<string, object> browserSettings = browserSettingsValue as Dictionary<string, object>;
+                if (browserSettings == null || !browserSettings.TryGetValue("gecko", out geckoValue)) return false;
+                Dictionary<string, object> gecko = geckoValue as Dictionary<string, object>;
+                return gecko != null && gecko.TryGetValue("id", out addonIdValue) &&
+                    String.Equals(Convert.ToString(addonIdValue), FirefoxAddonId, StringComparison.Ordinal);
+            }
+
+            object keyValue;
+            if (!manifest.TryGetValue("key", out keyValue)) return false;
             byte[] publicKey = Convert.FromBase64String(Convert.ToString(keyValue));
             byte[] digest;
             using (SHA256 sha = SHA256.Create()) digest = sha.ComputeHash(publicKey);
