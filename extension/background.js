@@ -1253,8 +1253,12 @@ async function readHistoryRaw() {
 
   const raw = data?.[HISTORY_KEY];
   if (!Array.isArray(raw)) return [];
+  const now = Date.now();
+  // Clock changes can leave persisted entries dated in the future. Normalize those
+  // timestamps before sorting so a newly saved translation can still be newest.
   const newestFirst = raw.map(normalizeHistoryEntry).filter(Boolean)
-    .sort((a, b) => b.ts - a.ts);
+    .sort((a, b) => b.ts - a.ts)
+    .map(item => item.ts > now ? { ...item, ts: now } : item);
   const seen = new Set();
   const unique = newestFirst.filter(item => {
     const identity = JSON.stringify([item.target, item.text]);

@@ -1,7 +1,7 @@
 <p align="center">
   <img src="extension/assets/icons/icon128.png" alt="Tazino Translator" width="88" height="88">
 </p>
-<h1 align="center">تازینو | Tazino Translator 1.1.9</h1>
+<h1 align="center">تازینو | Tazino Translator 1.1.10</h1>
 <p align="center"><strong>افزونهٔ رایگان و متن‌باز برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی</strong></p>
 <p align="center">A free, open-source English ↔ Persian browser translator powered by local AI.</p>
 <p align="center">
@@ -10,7 +10,7 @@
   <a href="PRIVACY.md">حریم خصوصی</a> ·
   <a href="https://github.com/Alidesai/Tazino-Translator/issues">گزارش مشکل</a>
 </p>
-<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.9 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
+<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.10 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
 
 ---
 
@@ -106,7 +106,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 با مدل محلی پیش‌فرض، متن برای پردازش به Ollama روی همان دستگاه فرستاده می‌شود و سرور تازینو آن را دریافت نمی‌کند. اگر در Ollama یک مدل ابری یا متصل به سرویس‌دهندهٔ راه‌دور انتخاب کنید، متن ممکن است برای پردازش به آن سرویس‌دهنده ارسال شود؛ سیاست حریم خصوصی همان سرویس اعمال می‌شود.
 
-تنظیمات در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند. پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ جاری در فضای نشست مرورگر ذخیره می‌شود و ممکن است با پایان نشست پاک شود؛ اما تاریخچهٔ ترجمه‌های کامل در فضای محلی و ماندگار افزونه با سقف حجمی حدود ۴ مگابایت ذخیره می‌شود و با بستن مرورگر پاک نمی‌شود. تاریخچه را می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
+تنظیمات در فضای ذخیره‌سازی محلی افزونه نگهداری می‌شوند. پیش‌نویس پنجره و وضعیت کامل یا ناقص‌بودن نتیجهٔ جاری در فضای نشست مرورگر ذخیره می‌شود و ممکن است با پایان نشست پاک شود؛ اما تاریخچهٔ ترجمه‌های کامل در فضای محلی و ماندگار افزونه با سقف حجمی حدود ۵ مگابایت ذخیره می‌شود و با بستن مرورگر پاک نمی‌شود. تاریخچه را می‌توان از داخل تازینو پاک کرد. تازینو صفحه‌ها را در پس‌زمینه اسکن نمی‌کند و فقط پس از انتخاب متن و اجرای دستور ترجمه به آن دسترسی پیدا می‌کند. جزئیات در [سیاست حریم خصوصی](PRIVACY.md) آمده است.
 
 ## تماس و پشتیبانی
 
@@ -128,7 +128,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 # English
 
-**Main branch source version: 1.1.9.** The public package is available on the [Releases page](https://github.com/Alidesai/Tazino-Translator/releases).
+**Main branch source version: 1.1.10.** The public package is available on the [Releases page](https://github.com/Alidesai/Tazino-Translator/releases).
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
@@ -146,7 +146,7 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.
 - **Persistent history:** completed translations survive browser restarts. History is limited to 5 MB; when space is needed for a new translation, the oldest entries are removed first. There is no age-based expiry.
 
-If a stream is interrupted by an error, completed chunks remain visible in the draft, but an incomplete result is never presented or stored as a completed history item. While the popup is translating, the source field is temporarily read-only; stop the request before editing. While a translation is running, the source field is temporarily read-only; edit it after the request finishes or is stopped. Changing or pasting new source text clears the stale result immediately. The popup periodically saves in-progress output and restores it as incomplete if reopened. Retry starts a fresh translation from the original source.
+If a stream is interrupted by an error, completed chunks remain visible in the draft, but an incomplete result is never presented or stored as a completed history item. While a translation is running, the source field is temporarily read-only; edit it after the request finishes or is stopped. Changing or pasting new source text clears the stale result immediately. The popup periodically saves in-progress output and restores it as incomplete if reopened. Retry starts a fresh translation from the original source.
 
 > Speed and quality depend on the selected model, hardware, and source text. A model may reach its output limit on long passages; shorten the source or try another model.
 

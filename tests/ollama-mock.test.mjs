@@ -513,6 +513,29 @@ test('history normalization reports a failed persistence write instead of silent
   await assert.rejects(env.context.__tazinoTest.readHistoryRaw(), /Could not normalize persistent translation history/i);
 });
 
+test('future-dated history entries from a clock change do not block saving a new translation', async () => {
+  const env = await makeEnvironment();
+  await env.context.__tazinoTest.storageMigrationReady;
+  env.local.values.tazinoHistory = [
+    {
+      id: 'clock-skewed-entry',
+      text: 'An earlier source',
+      target: 'fa',
+      translation: 'ترجمهٔ قبلی',
+      ts: Date.now() + 24 * 60 * 60 * 1000
+    }
+  ];
+
+  const saved = await env.context.__tazinoTest.addToHistory('New source', 'fa', 'ترجمهٔ تازه');
+  const history = env.local.values.tazinoHistory;
+  assert.equal(saved.saved, true);
+  assert.equal(history.length, 2);
+  assert.equal(history[0].text, 'New source', 'the new translation must remain the newest entry');
+  assert.equal(history[1].id, 'clock-skewed-entry', 'the existing complete record must be preserved');
+  assert.ok(history[1].ts <= Date.now(), 'future timestamps are normalized to the current clock');
+  assert.ok(history[0].ts >= history[1].ts, 'history order must remain newest-first');
+});
+
 test('history evicts the oldest records to make room for a new complete translation', async () => {
   const env = await makeEnvironment();
   const now = Date.now();

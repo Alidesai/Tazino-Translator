@@ -203,3 +203,18 @@ test('release workflow embeds the current bilingual release notes and links to c
   assert.ok(issueConfig.includes('https://github.com/Alidesai/Tazino-Translator/discussions'));
   assert.ok(!issueConfig.includes('lm9198810-design/Tazino-Translator'));
 });
+
+
+test('README and quick guide match the actual persistent 5 MB history budget', async () => {
+  const background = await read('background.js');
+  const readme = await read('README.md');
+  const guide = await read('guide.html');
+
+  assert.match(background, /HISTORY_STORAGE_LIMIT_BYTES = 5 \* 1024 \* 1024/);
+  assert.match(readme, /سقف تاریخچه ۵ مگابایت/);
+  assert.match(readme, /سقف حجمی حدود ۵ مگابایت/);
+  assert.match(readme, /History is limited to 5 MB/);
+  assert.doesNotMatch(readme, /حدود ۴ مگابایت|about 4 MB/i);
+  assert.match(guide, /سقف تاریخچه ۵ مگابایت/);
+  assert.match(guide, /History has a 5 MB total size limit/);
+});
