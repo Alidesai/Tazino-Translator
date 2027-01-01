@@ -391,7 +391,8 @@ test('three processing levels are selected from model capability and source comp
   assert.equal(choose('general-instruct', 'A short sentence.'), 'quality');
   assert.equal(choose('reasoning', 'A'.repeat(800)), 'deep');
 });
-\ntest('settings migration enables the quality-first thinking preference by default', async () => {
+
+test('settings migration enables the quality-first thinking preference by default', async () => {
   const env = await makeEnvironment();
   const settings = await env.context.__tazinoTest.getSettings();
   assert.equal(settings.think, true);

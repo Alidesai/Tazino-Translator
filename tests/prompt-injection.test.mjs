@@ -123,7 +123,8 @@ test('the previous source/translation pair is reference-only terminology context
   }
 });
 
-\ntest('quality and deep processing levels add targeted guidance without changing source text', () => {
+
+test('quality and deep processing levels add targeted guidance without changing source text', () => {
   const source = 'Although the guard had left, the gate remained locked.';
   const quality = prompts.buildTranslationMessages('llama3.2:3b', 'fa', source, '', '', 'quality');
   const deep = prompts.buildTranslationMessages('qwen3:8b', 'fa', source, '', '', 'deep');
