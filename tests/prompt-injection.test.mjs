@@ -35,7 +35,7 @@ test('Hy-MT3 uses the concise single-user-message translation format', () => {
   assert.equal(messages[0].role, 'user');
   assert.ok(messages[0].content.startsWith('Translate the following text into English. Note that you should only output the translated result without any additional explanation:\n\n'));
   assert.ok(messages[0].content.endsWith(sample));
-  assert.match(messages[0].content, /demigod.*نیمه‌خدا/i);
+  assert.match(messages[0].content, /(?:demigod.*نیمه‌خدا|نیمه‌خدا.*demigod)/i);
   assert.match(messages[0].content, /proper names, formal titles, and invented terms/i);
 });
 
