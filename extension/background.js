@@ -553,6 +553,13 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking,
   );
   const outputCeiling = Number.isFinite(requestOptions.maxOutputTokens) && requestOptions.maxOutputTokens > 0
     ? Math.floor(requestOptions.maxOutputTokens) : (hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity);
+  // Review/correction messages already contain their source, draft, and feedback.
+  // Count that assembled prompt once instead of double-counting the source argument.
+  const budgetInstruction = requestOptions.messages
+    ? messages.map(message => String(message.content || '')).join('\n\n') : instruction;
+  const budgetText = requestOptions.messages ? '' : text;
+  const budgetContext = requestOptions.messages ? '' :
+    [context.previousSource || '', context.previousTranslation || ''].filter(Boolean).join('\n');
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
@@ -566,10 +573,10 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking,
         num_ctx: getNumCtx(settings),
         num_predict: fitOutputTokens(
           settings,
-          instruction,
-          text,
+          budgetInstruction,
+          budgetText,
           outputCeiling,
-          [context.previousSource || '', context.previousTranslation || ''].filter(Boolean).join('\n')
+          budgetContext
         )
       }
     };
