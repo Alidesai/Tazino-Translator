@@ -122,3 +122,14 @@ test('the previous source/translation pair is reference-only terminology context
     }
   }
 });
+
+\ntest('quality and deep processing levels add targeted guidance without changing source text', () => {
+  const source = 'Although the guard had left, the gate remained locked.';
+  const quality = prompts.buildTranslationMessages('llama3.2:3b', 'fa', source, '', '', 'quality');
+  const deep = prompts.buildTranslationMessages('qwen3:8b', 'fa', source, '', '', 'deep');
+  assert.equal(quality.at(-1).content, source);
+  assert.equal(deep.at(-1).content, source);
+  assert.match(quality[0].content, /Prioritize accurate meaning over speed/i);
+  assert.match(deep[0].content, /scope of negation/i);
+  assert.match(deep[0].content, /do not expose analysis/i);
+});

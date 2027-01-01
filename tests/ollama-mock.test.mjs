@@ -59,7 +59,8 @@ async function makeEnvironment({
   doneReasons = [],
   chatResponses = [],
   thinkingValues = ['enabled'],
-  thinkingDefault = 'enabled'
+  thinkingDefault = 'enabled',
+  modelMetadata = { details: { family: 'qwen2', families: ['qwen2'], parameter_size: '3B' }, model_info: { 'general.architecture': 'qwen2' } }
 } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
@@ -114,7 +115,7 @@ async function makeEnvironment({
       return makeJsonResponse({ models: runningModels.map(name => ({ name })) });
     }
     if (target.endsWith('/api/show')) {
-      return makeJsonResponse({ thinking: { values: thinkingValues, default: thinkingDefault } });
+      return makeJsonResponse({ ...structuredClone(modelMetadata), thinking: { values: thinkingValues, default: thinkingDefault } });
     }
     if (target.endsWith('/api/chat')) {
       const responseIndex = chatResponseIndex++;
@@ -175,7 +176,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, translatePartAdaptively, getOllamaHealth, getSettings, getThinkingState, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, translatePartAdaptively, getOllamaHealth, getSettings, getThinkingState, getModelProcessingProfile, classifyModelProfile, chooseProcessingLevel, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -364,7 +365,33 @@ test('Hy-MT3 is correctly reported as not supporting model thinking', async () =
   );
 });
 
-test('settings migration enables the quality-first thinking preference by default', async () => {
+
+test('model metadata selects specialist, general, and reasoning translation strategies', async () => {
+  const hy = await makeEnvironment();
+  const specialist = await hy.context.__tazinoTest.getModelProcessingProfile('http://127.0.0.1:11434', 'Hy-MT3-1.8B-Q8_0:latest');
+  assert.equal(specialist.kind, 'translation-specialist');
+  assert.equal(specialist.supportsThinking, false);
+
+  const general = await makeEnvironment({ thinkingValues: [false] });
+  const generalProfile = await general.context.__tazinoTest.getModelProcessingProfile('http://127.0.0.1:11434', 'llama3.2:3b');
+  assert.equal(generalProfile.kind, 'general-instruct');
+  assert.equal(generalProfile.supportsThinking, false);
+
+  const reasoning = await makeEnvironment({ thinkingValues: ['low', 'medium', 'high'] });
+  const reasoningProfile = await reasoning.context.__tazinoTest.getModelProcessingProfile('http://127.0.0.1:11434', 'qwen3:8b');
+  assert.equal(reasoningProfile.kind, 'reasoning');
+  assert.equal(reasoningProfile.supportsThinking, true);
+});
+
+test('three processing levels are selected from model capability and source complexity', async () => {
+  const env = await makeEnvironment();
+  const choose = (kind, source) => env.context.__tazinoTest.chooseProcessingLevel({ kind }, source);
+  assert.equal(choose('translation-specialist', 'A short sentence.'), 'balanced');
+  assert.equal(choose('translation-specialist', 'A'.repeat(800)), 'quality');
+  assert.equal(choose('general-instruct', 'A short sentence.'), 'quality');
+  assert.equal(choose('reasoning', 'A'.repeat(800)), 'deep');
+});
+\ntest('settings migration enables the quality-first thinking preference by default', async () => {
   const env = await makeEnvironment();
   const settings = await env.context.__tazinoTest.getSettings();
   assert.equal(settings.think, true);

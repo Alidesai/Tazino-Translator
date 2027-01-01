@@ -22,10 +22,20 @@
     return /^hy-mt/i.test(String(model || '').trim());
   }
 
-  function getTranslationInstruction(model, target) {
+  const QUALITY_GUIDANCE = Object.freeze({
+    fa: 'Prioritize accurate meaning over speed or literal word substitution. Read each sentence in the context of the passage; preserve who did what to whom, tense, negation, modality, cause and effect, emphasis, uncertainty, and clause relationships. Use natural contemporary Persian while preserving the source voice and register. Translate idioms by meaning only when clear. Do not add explanations, omit details, simplify ideas, or make uncertain claims more definite.',
+    en: 'Prioritize accurate meaning over speed or literal word substitution. Read each sentence in the context of the passage; preserve who did what to whom, tense, negation, modality, cause and effect, emphasis, uncertainty, and clause relationships. Use natural contemporary English while preserving the source voice and register. Translate idioms by meaning only when clear. Do not add explanations, omit details, simplify ideas, or make uncertain claims more definite.'
+  });
+  const DEEP_GUIDANCE = Object.freeze({
+    fa: 'For difficult passages, resolve sentence structure, pronoun references, scope of negation, temporal relations, and the intended sense of polysemous words from context before translating. Prefer a faithful, readable translation over a fluent but speculative rewrite. If context does not resolve a name or coined term, preserve its source spelling. Output only the final translation; do not expose analysis.',
+    en: 'For difficult passages, resolve sentence structure, pronoun references, scope of negation, temporal relations, and the intended sense of polysemous words from context before translating. Prefer a faithful, readable translation over a fluent but speculative rewrite. If context does not resolve a name or coined term, preserve its source spelling. Output only the final translation; do not expose analysis.'
+  });
+  function getTranslationInstruction(model, target, processingLevel = 'balanced') {
     const language = target === 'en' ? 'en' : 'fa';
     const base = isHyMtModel(model) ? HY_MT3_INSTRUCTIONS[language] : SYSTEM_PROMPTS[language];
-    return base + '\n\n' + TERM_ACCURACY_RULES[language];
+    const effort = processingLevel === 'deep' ? DEEP_GUIDANCE[language]
+      : processingLevel === 'quality' ? QUALITY_GUIDANCE[language] : '';
+    return [base, TERM_ACCURACY_RULES[language], effort].filter(Boolean).join('\n\n');
   }
 
   const BOLD_MARKER_INSTRUCTION = 'The source contains special inline markers ⟦TZB0⟧ and ⟦/TZB0⟧ (the number may vary). These markers delimit text that must remain bold. Preserve every marker exactly, keep each opening marker paired with its matching closing marker, and do not translate, remove, duplicate, or explain the markers.';
@@ -34,12 +44,12 @@
     return /⟦\/?TZB\d+⟧/.test(String(source || ''));
   }
 
-  function buildTranslationMessages(model, target, sourceText, previousTranslation = '', previousSourceText = '') {
+  function buildTranslationMessages(model, target, sourceText, previousTranslation = '', previousSourceText = '', processingLevel = 'balanced') {
     const language = target === 'en' ? 'en' : 'fa';
     const source = String(sourceText ?? '');
     const previous = String(previousTranslation || '').slice(-1200);
     const previousSource = String(previousSourceText || '').slice(-1200);
-    const instruction = getTranslationInstruction(model, language);
+    const instruction = getTranslationInstruction(model, language, processingLevel);
     const markerInstruction = hasBoldMarkers(source) ? '\n\n' + BOLD_MARKER_INSTRUCTION : '';
     let contextMessage = '';
 
@@ -75,6 +85,8 @@
     SYSTEM_PROMPTS,
     HY_MT3_INSTRUCTIONS,
     TERM_ACCURACY_RULES,
+    QUALITY_GUIDANCE,
+    DEEP_GUIDANCE,
     getTranslationInstruction,
     buildTranslationMessages
   });

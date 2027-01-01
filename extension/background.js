@@ -208,7 +208,8 @@ function chooseThinkingValue(values, defaultValue) {
   if (!strings.length) return null;
 
   // Send named values exactly as Ollama advertises them.
-  const priority = ['max', 'xhigh', 'high', 'medium', 'low', 'enabled', 'on'];
+  // High is the default quality/performance balance; max remains an explicit opt-in.
+  const priority = ['high', 'medium', 'max', 'xhigh', 'low', 'enabled', 'on'];
   for (const level of priority) {
     const match = strings.find(value => value.trim().toLowerCase() === level);
     if (match) return match;
@@ -236,20 +237,19 @@ async function fetchModelCapabilities(endpoint, model) {
       return null;
     }
     const data = await response.json();
-    let capabilities = null;
+    let capabilities = Array.isArray(data?.capabilities) ? [...data.capabilities] : null;
     let thinkValue = null;
-
-    // Ollama can advertise a boolean switch or named levels such as low/medium/high.
     if (Array.isArray(data?.thinking?.values)) {
       thinkValue = chooseThinkingValue(data.thinking.values, data.thinking.default);
-      capabilities = thinkValue !== null ? ['thinking'] : [];
-    } else if (Array.isArray(data.capabilities)) {
-      capabilities = data.capabilities;
+      capabilities = capabilities || [];
+      if (thinkValue !== null && !capabilities.includes('thinking')) capabilities.push('thinking');
+      if (thinkValue === null) capabilities = capabilities.filter(value => value !== 'thinking');
+    } else if (capabilities) {
       thinkValue = capabilities.includes('thinking') ? true : null;
     }
-
-    if (capabilities !== null) {
-      capabilitiesCache.set(key, { capabilities, thinkValue, at: Date.now() });
+    const modelProfile = classifyModelProfile(model, data);
+    if (capabilities !== null || modelProfile.kind !== 'unknown') {
+      capabilitiesCache.set(key, { capabilities: capabilities || [], thinkValue, modelProfile, at: Date.now() });
     } else {
       capabilitiesCache.delete(key);
     }
@@ -263,6 +263,45 @@ async function getModelCapabilities(endpoint, model) {
   const cached = capabilitiesCache.get(capabilityKey(endpoint, model));
   if (cached && Date.now() - cached.at < CAPABILITIES_TTL_MS) return cached.capabilities;
   return fetchModelCapabilities(endpoint, model);
+}
+
+function classifyModelProfile(model, metadata = {}) {
+  if (isHyMtModel(model)) return { kind: 'translation-specialist', family: 'hy-mt3', supportsThinking: false, source: 'known-model' };
+  const values = metadata?.thinking?.values;
+  const supportsThinking = Array.isArray(values)
+    ? values.some(value => value === true || (typeof value === 'string' && value.trim()))
+    : Array.isArray(metadata?.capabilities) && metadata.capabilities.includes('thinking');
+  const family = String(metadata?.details?.family || '').toLowerCase();
+  const families = Array.isArray(metadata?.details?.families) ? metadata.details.families.map(v => String(v).toLowerCase()) : [];
+  const architectures = Object.entries(metadata?.model_info || {})
+    .filter(([key]) => /(?:^|\\.)architecture$/i.test(key)).map(([, value]) => String(value).toLowerCase());
+  const familyText = [family, ...families, ...architectures].join(' ');
+  if (/(?:nllb|m2m|madlad|marian|opus-mt|seamless)/i.test(familyText)) {
+    return { kind: 'translation-specialist', family: family || families[0] || 'metadata', supportsThinking: false, source: 'model-metadata' };
+  }
+  if (supportsThinking) return { kind: 'reasoning', family: family || families[0] || 'unknown', supportsThinking: true, source: 'ollama-thinking-metadata' };
+  if (family || families.length || architectures.length) return { kind: 'general-instruct', family: family || families[0] || 'unknown', supportsThinking: false, source: 'model-metadata' };
+  return { kind: 'general-instruct', family: 'unknown', supportsThinking: false, source: 'safe-fallback' };
+}
+
+async function getModelProcessingProfile(endpoint, model) {
+  const key = capabilityKey(endpoint, model);
+  const cached = capabilitiesCache.get(key);
+  if (cached && Date.now() - cached.at < CAPABILITIES_TTL_MS && cached.modelProfile) return cached.modelProfile;
+  await getModelCapabilities(endpoint, model);
+  return capabilitiesCache.get(key)?.modelProfile || classifyModelProfile(model);
+}
+
+function chooseProcessingLevel(profile, sourceText) {
+  const source = String(sourceText || '');
+  const sentenceCount = (source.match(/[.!?؟。！？](?:[”’\"')\\]]*)?(?:\\s|$)/g) || []).length;
+  const complex = source.length >= 700 || sentenceCount >= 4 ||
+    /\\b(?:although|whereas|unless|despite|nevertheless|therefore|however|meanwhile)\\b/i.test(source) ||
+    /[«»“”‘’]/.test(source) ||
+    /(?:اگرچه|هرچند|بااین‌حال|درحالی‌که|بنابراین|مگراینکه)/.test(source);
+  if (profile?.kind === 'reasoning' && complex) return 'deep';
+  if (profile?.kind === 'translation-specialist' && !complex) return 'balanced';
+  return 'quality';
 }
 
 // Older Ollama builds do not report capabilities. In that case nothing is blocked.
@@ -323,6 +362,7 @@ async function getOllamaHealth() {
     });
     const selectedModelFound = modelMatches(models, settings.model);
     const capabilities = selectedModelFound ? await getModelCapabilities(endpoint, settings.model) : null;
+    const modelProfile = selectedModelFound ? await getModelProcessingProfile(endpoint, settings.model) : null;
     return {
       ok: true,
       state: selectedModelFound ? 'ready' : 'model-missing',
@@ -333,7 +373,8 @@ async function getOllamaHealth() {
       models,
       selectedModel: settings.model,
       selectedModelFound,
-      capabilities
+      capabilities,
+      modelProfile
     };
   } catch (error) {
     const detail = error?.name === 'AbortError' ? 'request timed out' : error.message;
@@ -502,7 +543,9 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const mayUseThinkField = settings.thinkSupported !== false && !hyMt;
   // Hy-MT3 gets its task instruction and source in one user message, matching
   // Tencent's documented inference format. Other models keep the system prompt.
-  const instruction = getTranslationInstruction(settings.model, target);
+  const modelProfile = context.processingProfile || classifyModelProfile(settings.model);
+  const processingLevel = chooseProcessingLevel(modelProfile, text);
+  const instruction = getTranslationInstruction(settings.model, target, processingLevel);
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
@@ -511,7 +554,8 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
         target,
         text,
         context.previousTranslation || '',
-        context.previousSource || ''
+        context.previousSource || '',
+        processingLevel
       ),
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
@@ -750,7 +794,11 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   if (!parts.length) throw userError('No text to translate.');
   const total = parts.length;
   const translatedParts = [];
-  const translationContext = { endpoint, settings, target, previousTranslation: '', previousSource: '' };
+  const translationContext = {
+    endpoint, settings, target,
+    processingProfile: settings.processingProfile || classifyModelProfile(settings.model),
+    previousTranslation: '', previousSource: ''
+  };
 
   for (let index = 0; index < parts.length; index++) {
     if (externalSignal?.aborted) throw abortError();
@@ -813,11 +861,13 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     const parts = countParts(cleanSource, target);
     const thinking = await getThinkingState(endpoint, settings.model, settings.think);
     if (!isCurrent()) return;
+    const modelProfile = await getModelProcessingProfile(endpoint, settings.model);
     const effectiveSettings = {
       ...settings,
       think: thinking.enabled,
       thinkSupported: thinking.supported,
-      thinkValue: thinking.value
+      thinkValue: thinking.value,
+      processingProfile: modelProfile
     };
     const startMessage = {
       type: 'TAZINO_TRANSLATE_START',
