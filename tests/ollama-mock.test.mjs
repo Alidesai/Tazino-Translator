@@ -383,13 +383,15 @@ test('model metadata selects specialist, general, and reasoning translation stra
   assert.equal(reasoningProfile.supportsThinking, true);
 });
 
-test('three processing levels are selected from model capability and source complexity', async () => {
+test('four processing levels depend on source complexity, not Thinking capability or model family', async () => {
   const env = await makeEnvironment();
   const choose = (kind, source) => env.context.__tazinoTest.chooseProcessingLevel({ kind }, source);
-  assert.equal(choose('translation-specialist', 'A short sentence.'), 'balanced');
-  assert.equal(choose('translation-specialist', 'A'.repeat(800)), 'quality');
-  assert.equal(choose('general-instruct', 'A short sentence.'), 'quality');
-  assert.equal(choose('reasoning', 'A'.repeat(800)), 'deep');
+  for (const kind of ['translation-specialist', 'general-instruct', 'reasoning']) {
+    assert.equal(choose(kind, 'A short sentence.'), 'standard');
+    assert.equal(choose(kind, 'Two short sentences. Another sentence.'), 'enhanced');
+    assert.equal(choose(kind, 'A'.repeat(800)), 'intensive');
+    assert.equal(choose(kind, 'A'.repeat(2600)), 'maximum');
+  }
 });
 
 test('settings migration enables the quality-first thinking preference by default', async () => {
@@ -1276,4 +1278,59 @@ test('page-panel stream messages are delivered in order when chunk delivery is d
   assert.ok(progressIndex > startIndex, 'progress must follow the start event');
   assert.equal(chunkIndices.length, 0, 'incomplete model output must remain buffered and never be published as a completed translation chunk');
   assert.equal(errorIndex, delivered.length - 1, 'the error must be the final event');
+});
+
+
+test('intensive processing performs a separate review pass without exposing it in translation output', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'ترجمهٔ اولیه', secondContent: '' }, { firstContent: 'PASS', secondContent: '' }
+  ] });
+  const emitted = [];
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(800), testTranslationSettings(), 'fa', null, chunk => emitted.push(chunk));
+  const calls = env.calls.filter(call => call.url.endsWith('/api/chat'));
+  assert.equal(calls.length, 2);
+  assert.equal(result.text, 'ترجمهٔ اولیه');
+  assert.deepEqual(emitted, ['ترجمهٔ اولیه']);
+  assert.match(calls[1].body.messages[0].content, /strict bilingual translation quality reviewer/i);
+  assert.equal(result.processing.inferenceCalls, 2);
+  assert.equal(result.processing.levels.intensive, 1);
+});
+test('maximum processing revises reviewed issues and verifies the corrected result', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'دمیگود رسید.', secondContent: '' },
+    { firstContent: '1. Translate the common noun demigod as نیمه‌خدا.', secondContent: '' },
+    { firstContent: 'یک نیمه‌خدا رسید.', secondContent: '' },
+    { firstContent: 'PASS', secondContent: '' }
+  ] });
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(2600), testTranslationSettings(), 'fa', null, () => {});
+  assert.equal(env.calls.filter(call => call.url.endsWith('/api/chat')).length, 4);
+  assert.equal(result.text, 'یک نیمه‌خدا رسید.');
+  assert.equal(result.processing.inferenceCalls, 4);
+  assert.deepEqual(result.processing.verificationOutcomes, ['pass-revision']);
+});
+test('maximum processing verifies a clean draft independently', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'ترجمهٔ درست', secondContent: '' }, { firstContent: 'PASS', secondContent: '' }, { firstContent: 'PASS', secondContent: '' }
+  ] });
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(2600), testTranslationSettings(), 'fa', null, () => {});
+  assert.equal(result.text, 'ترجمهٔ درست');
+  assert.equal(result.processing.inferenceCalls, 3);
+  assert.deepEqual(result.processing.verificationOutcomes, ['pass-original']);
+});
+test('unverified maximum-level corrections are discarded in favor of the original draft', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'پیش‌نویس', secondContent: '' }, { firstContent: '1. Minor issue.', secondContent: '' },
+    { firstContent: 'بازنویسی', secondContent: '' }, { firstContent: 'CRITICAL ISSUE: unsupported change.', secondContent: '' }
+  ] });
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(2600), testTranslationSettings(), 'fa', null, () => {});
+  assert.equal(result.text, 'پیش‌نویس');
+  assert.deepEqual(result.processing.verificationOutcomes, ['not-confirmed']);
+});
+test('instruction-like model output is withheld rather than shown as a translation', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'Translate clear common nouns by meaning. Return only the translation.', secondContent: '' }
+  ] });
+  const emitted = [];
+  await assert.rejects(env.context.__tazinoTest.streamTranslation('A demigod arrived.', testTranslationSettings(), 'fa', null, chunk => emitted.push(chunk)), /returned its translation instructions/i);
+  assert.deepEqual(emitted, []);
 });

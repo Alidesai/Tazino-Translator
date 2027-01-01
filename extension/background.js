@@ -8,7 +8,7 @@ const {
   getInputLimit,
   countParts
 } = TAZINO_TEXT;
-const { getTranslationInstruction, buildTranslationMessages } = TAZINO_PROMPTS;
+const { getTranslationInstruction, buildTranslationMessages, buildQualityCheckMessages } = TAZINO_PROMPTS;
 const storageMigrationReady = TAZINO_MIGRATION.migrateStorage();
 
 const MENU_ID = 'tazino-translate-selection';
@@ -293,15 +293,15 @@ async function getModelProcessingProfile(endpoint, model) {
 }
 
 function chooseProcessingLevel(profile, sourceText) {
-  const source = String(sourceText || '');
-  const sentenceCount = (source.match(/[.!?؟。！？](?:[”’\"')\\]]*)?(?:\\s|$)/g) || []).length;
-  const complex = source.length >= 700 || sentenceCount >= 4 ||
-    /\\b(?:although|whereas|unless|despite|nevertheless|therefore|however|meanwhile)\\b/i.test(source) ||
-    /[«»“”‘’]/.test(source) ||
-    /(?:اگرچه|هرچند|بااین‌حال|درحالی‌که|بنابراین|مگراینکه)/.test(source);
-  if (profile?.kind === 'reasoning' && complex) return 'deep';
-  if (profile?.kind === 'translation-specialist' && !complex) return 'balanced';
-  return 'quality';
+  const source = String(sourceText || '').trim();
+  const sentenceCount = (source.match(/[.!?؟。！？](?:[”’"')\]]*)?(?:\s|$)/g) || []).length;
+  const complex = /\b(?:although|whereas|unless|despite|nevertheless|therefore|however|meanwhile|provided that|even though)\b/i.test(source) ||
+    /(?:اگرچه|هرچند|بااین‌حال|درحالی‌که|بنابراین|مگراینکه)/.test(source) || /[«»“”‘’]/.test(source);
+  // Processing effort is independent of model family and Thinking support.
+  if (source.length >= 2400 || sentenceCount >= 12 || (source.length >= 1500 && complex)) return 'maximum';
+  if (source.length >= 700 || sentenceCount >= 5 || complex) return 'intensive';
+  if (source.length >= 100 || sentenceCount >= 2) return 'enhanced';
+  return 'standard';
 }
 
 // Older Ollama builds do not report capabilities. In that case nothing is blocked.
@@ -510,7 +510,9 @@ function parseStreamLine(line, onChunk, onThinking) {
   const message = item?.message || {};
   if (typeof message.thinking === 'string' && message.thinking) onThinking?.(message.thinking);
   if (typeof message.content === 'string' && message.content) onChunk(message.content);
-  return { done: Boolean(item?.done), doneReason: item?.done_reason || null };
+  return { done: Boolean(item?.done), doneReason: item?.done_reason || null,
+    promptEvalCount: Number.isFinite(item?.prompt_eval_count) ? item.prompt_eval_count : null,
+    evalCount: Number.isFinite(item?.eval_count) ? item.eval_count : null };
 }
 
 function estimateTokens(text) {
@@ -535,7 +537,7 @@ function fitOutputTokens(settings, instruction, text, maxOutputTokens = Infinity
   return Math.min(preferred, Math.floor(available), ceiling);
 }
 
-async function streamSinglePart(text, context, externalSignal, emit, onThinking) {
+async function streamSinglePart(text, context, externalSignal, emit, onThinking, requestOptions = {}) {
   const { endpoint, settings, target } = context;
   const thinkEnabled = settings.think === true;
   const thoughtSink = thinkEnabled && typeof onThinking === 'function' ? onThinking : null;
@@ -544,36 +546,34 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   // Hy-MT3 gets its task instruction and source in one user message, matching
   // Tencent's documented inference format. Other models keep the system prompt.
   const modelProfile = context.processingProfile || classifyModelProfile(settings.model);
-  const processingLevel = chooseProcessingLevel(modelProfile, text);
-  const instruction = getTranslationInstruction(settings.model, target, processingLevel);
+  const processingLevel = requestOptions.processingLevel || chooseProcessingLevel(modelProfile, text);
+  const instruction = requestOptions.instruction || getTranslationInstruction(settings.model, target, processingLevel);
+  const messages = requestOptions.messages || buildTranslationMessages(
+    settings.model, target, text, context.previousTranslation || '', context.previousSource || '', processingLevel
+  );
+  const outputCeiling = Number.isFinite(requestOptions.maxOutputTokens) && requestOptions.maxOutputTokens > 0
+    ? Math.floor(requestOptions.maxOutputTokens) : (hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity);
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
-      messages: buildTranslationMessages(
-        settings.model,
-        target,
-        text,
-        context.previousTranslation || '',
-        context.previousSource || '',
-        processingLevel
-      ),
+      messages,
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
         // Match Tencent's published Hy-MT3 1.8B/7B inference settings.
-        temperature: hyMt ? 0.7 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature),
+        temperature: Number.isFinite(requestOptions.temperature) ? requestOptions.temperature : (hyMt ? 0.7 : Number(settings.temperature ?? DEFAULT_SETTINGS.temperature)),
         ...(hyMt ? { top_p: 0.6, top_k: 20, repeat_penalty: 1.05 } : {}),
         num_ctx: getNumCtx(settings),
         num_predict: fitOutputTokens(
           settings,
           instruction,
           text,
-          hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity,
+          outputCeiling,
           [context.previousSource || '', context.previousTranslation || ''].filter(Boolean).join('\n')
         )
       }
     };
-    if (useThinkField && mayUseThinkField) body.think = settings.thinkValue ?? thinkEnabled;
+    if (useThinkField && mayUseThinkField && requestOptions.allowThinking !== false) body.think = settings.thinkValue ?? thinkEnabled;
     return body;
   };
 
@@ -599,6 +599,8 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   let started = false;
   let doneReason = null;
   let streamCompleted = false;
+  let promptEvalCount = 0;
+  let evalCount = 0;
   const thinkFilter = createThinkFilter(rawChunk => {
     let chunk = TAZINO_TEXT.normalizeDigits(rawChunk);
     if (!started) {
@@ -617,6 +619,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
     const thinkAttempts = mayUseThinkField ? [true, false] : [false];
     for (const useThinkField of thinkAttempts) {
       armIdleTimer();
+      if (context.processingStats) context.processingStats.inferenceCalls++;
       response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -651,6 +654,8 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
       } : null);
       if (result.done) streamCompleted = true;
       if (result.doneReason) doneReason = result.doneReason;
+      if (Number.isFinite(result.promptEvalCount)) promptEvalCount += result.promptEvalCount;
+      if (Number.isFinite(result.evalCount)) evalCount += result.evalCount;
     };
 
     try {
@@ -674,7 +679,8 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
     }
 
     if (!fullText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
-    return { text: fullText, doneReason };
+    if (context.processingStats) { context.processingStats.promptTokens += promptEvalCount; context.processingStats.outputTokens += evalCount; }
+    return { text: fullText, doneReason, promptEvalCount, evalCount };
   } catch (error) {
     // Preserve visible text held back for split-tag detection without exposing
     // an unfinished or partially received <think> block.
@@ -732,54 +738,148 @@ function shouldRetrySmaller(error, text, depth) {
     /text is longer than the model.?s context window|too little room for a complete translation|context length|maximum context|too many tokens|exceeds the available context|context window|prompt input length/i.test(String(error?.message || ''));
 }
 
+function isSafeTranslationCandidate(source, candidate) {
+  return typeof candidate === 'string' && candidate.trim() && areBoldMarkersBalanced(candidate) &&
+    areBoldMarkersPreserved([{ text: source }], candidate);
+}
+function isLikelyInstructionLeak(source, candidate) {
+  const src = String(source || '').toLowerCase(), out = String(candidate || '').toLowerCase();
+  return [
+    'translate clear common nouns by meaning',
+    'you are a strict bilingual translation quality reviewer',
+    'translate the following text into persian',
+    'translate the following text into english',
+    "translate the user's text into natural, fluent persian",
+    "translate the user's text into natural, fluent english"
+  ].some(signature => out.includes(signature) && !src.includes(signature));
+}
+function isReviewPass(value) { return /^\s*PASS[.\s]*$/i.test(String(value || '')); }
+
+async function runQualityPass(text, draft, context, signal, level) {
+  if (level !== 'intensive' && level !== 'maximum') return draft;
+  const model = context.settings.model;
+  const isolated = { ...context, previousTranslation: '', previousSource: '' };
+  const stats = context.processingStats;
+  let review = '';
+  try {
+    const messages = buildQualityCheckMessages(model, context.target, 'review', text, draft);
+    const response = await streamSinglePart(text, isolated, signal, chunk => { review += chunk; }, null, {
+      messages, instruction: messages.map(m => m.content).join('\n'), maxOutputTokens: 512, temperature: 0.1
+    });
+    if (response.doneReason === 'length' || !review.trim() || review.length > 1400) {
+      if (stats) stats.reviewOutcomes.push(!review.trim() ? 'empty' : 'inconclusive');
+      return draft;
+    }
+    if (isReviewPass(review)) {
+      if (stats) stats.reviewOutcomes.push('pass');
+      if (level !== 'maximum') return draft;
+      let check = '';
+      try {
+        const verify = buildQualityCheckMessages(model, context.target, 'verify', text, draft);
+        const result = await streamSinglePart(text, isolated, signal, chunk => { check += chunk; }, null, {
+          messages: verify, instruction: verify.map(m => m.content).join('\n'), maxOutputTokens: 384, temperature: 0.05
+        });
+        if (result.doneReason !== 'length' && isReviewPass(check)) {
+          if (stats) stats.verificationOutcomes.push('pass-original');
+          return draft;
+        }
+        if (!/^\s*CRITICAL ISSUE:/i.test(check)) {
+          if (stats) stats.verificationOutcomes.push('not-confirmed');
+          return draft;
+        }
+        review = check;
+      } catch (error) {
+        if (signal?.aborted) throw abortError();
+        if (stats) stats.verificationOutcomes.push('verification-error');
+        return draft;
+      }
+    } else if (stats) stats.reviewOutcomes.push('findings');
+  } catch (error) {
+    if (signal?.aborted) throw abortError();
+    if (stats) stats.reviewOutcomes.push('review-error');
+    return draft;
+  }
+
+  let revised = '';
+  try {
+    const messages = buildQualityCheckMessages(model, context.target, 'correct', text, draft, review.trim());
+    const result = await streamSinglePart(text, isolated, signal, chunk => { revised += chunk; }, null, {
+      messages, instruction: messages.map(m => m.content).join('\n'), temperature: 0.15
+    });
+    if (result.doneReason === 'length' || !isSafeTranslationCandidate(text, revised)) {
+      if (stats) stats.revisionOutcomes.push('rejected');
+      return draft;
+    }
+    if (stats) stats.revisionOutcomes.push('candidate');
+  } catch (error) {
+    if (signal?.aborted) throw abortError();
+    if (stats) stats.revisionOutcomes.push('revision-error');
+    return draft;
+  }
+
+  if (level === 'maximum') {
+    let check = '';
+    try {
+      const verify = buildQualityCheckMessages(model, context.target, 'verify', text, revised);
+      const result = await streamSinglePart(text, isolated, signal, chunk => { check += chunk; }, null, {
+        messages: verify, instruction: verify.map(m => m.content).join('\n'), maxOutputTokens: 384, temperature: 0.05
+      });
+      if (result.doneReason !== 'length' && isReviewPass(check)) {
+        if (stats) stats.verificationOutcomes.push('pass-revision');
+        return revised;
+      }
+      if (stats) stats.verificationOutcomes.push('not-confirmed');
+      return draft;
+    } catch (error) {
+      if (signal?.aborted) throw abortError();
+      if (stats) stats.verificationOutcomes.push('verification-error');
+      return draft;
+    }
+  }
+  return revised;
+}
+
 async function translatePartAdaptively(text, context, signal, onThinking, depth = 0) {
   if (signal?.aborted) throw abortError();
-  const previousTranslationBeforeAttempt = String(context.previousTranslation || '');
-  const previousSourceBeforeAttempt = String(context.previousSource || '');
+  const oldTranslation = String(context.previousTranslation || '');
+  const oldSource = String(context.previousSource || '');
   let buffered = '';
-  let result;
   try {
-    result = await streamSinglePart(text, context, signal, chunk => { buffered += chunk; }, onThinking);
+    const profile = context.processingProfile || classifyModelProfile(context.settings.model);
+    const level = chooseProcessingLevel(profile, text);
+    if (context.processingStats) context.processingStats.levels[level]++;
+    const result = await streamSinglePart(text, context, signal, chunk => { buffered += chunk; }, onThinking, { processingLevel: level });
     if (result.doneReason === 'length') {
       const limited = userError('The model output reached its limit.');
-      if (!shouldRetrySmaller(limited, text, depth)) {
-        throw userError('The model repeatedly reached its output limit. The translation could not be completed safely.');
-      }
+      if (!shouldRetrySmaller(limited, text, depth)) throw userError('The model repeatedly reached its output limit. The translation could not be completed safely.');
       throw limited;
     }
     if (!buffered.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
-    const priorContext = String(context.previousTranslation || '');
-    context.previousTranslation = (priorContext ? priorContext + '\n' : '') + buffered.replace(/⟦\/?TZB\d+⟧/g, '');
-    context.previousTranslation = context.previousTranslation.slice(-1200);
-    const priorSource = String(context.previousSource || '');
-    context.previousSource = (priorSource ? priorSource + '\n' : '') + text.replace(/⟦\/?TZB\d+⟧/g, '');
-    context.previousSource = context.previousSource.slice(-1200);
+    if (isLikelyInstructionLeak(text, buffered)) {
+      throw userError('The model returned its translation instructions instead of a translation. That output was withheld; try again or select another model.');
+    }
+    buffered = await runQualityPass(text, buffered, context, signal, level);
+    if (!isSafeTranslationCandidate(text, buffered)) throw userError('The model changed, removed, duplicated, or reordered a bold-format marker. This part was withheld.');
+    context.previousTranslation = ((oldTranslation ? oldTranslation + '\n' : '') + buffered.replace(/⟦\/?TZB\d+⟧/g, '')).slice(-1200);
+    context.previousSource = ((oldSource ? oldSource + '\n' : '') + text.replace(/⟦\/?TZB\d+⟧/g, '')).slice(-1200);
     return buffered;
   } catch (error) {
-    // A failed parent attempt must not leak translations from successful child chunks
-    // into the context used by a later retry.
-    context.previousTranslation = previousTranslationBeforeAttempt;
-    context.previousSource = previousSourceBeforeAttempt;
+    context.previousTranslation = oldTranslation;
+    context.previousSource = oldSource;
     if (!shouldRetrySmaller(error, text, depth)) throw error;
-    const nextLimit = Math.max(64, Math.floor(text.length / 2));
-    const smaller = buildTranslationParts(text, nextLimit);
+    const smaller = buildTranslationParts(text, Math.max(64, Math.floor(text.length / 2)));
     if (smaller.length < 2 || smaller.some(part => part.text.length >= text.length)) {
       throw userError('The model cannot fit even a smaller part of this text in its context. No incomplete translation was added.');
     }
-    // Translate the retry tree against an isolated context. Commit its accumulated
-    // reference text only after every child succeeds; otherwise no partial attempt leaks.
-    const retryContext = {
-      ...context,
-      previousTranslation: previousTranslationBeforeAttempt,
-      previousSource: previousSourceBeforeAttempt
-    };
+    const retry = { ...context, previousTranslation: oldTranslation, previousSource: oldSource };
     let combined = smaller[0]?.joiner || '';
-    for (let index = 0; index < smaller.length; index++) {
+    for (let i = 0; i < smaller.length; i++) {
       if (signal?.aborted) throw abortError();
-      if (index > 0) combined += smaller[index].joiner || '';
-      combined += await translatePartAdaptively(smaller[index].text, retryContext, signal, onThinking, depth + 1);
+      if (i > 0) combined += smaller[i].joiner || '';
+      combined += await translatePartAdaptively(smaller[i].text, retry, signal, onThinking, depth + 1);
     }
-    context.previousTranslation = retryContext.previousTranslation;
+    context.previousTranslation = retry.previousTranslation;
+    context.previousSource = retry.previousSource;
     return combined;
   }
 }
@@ -797,7 +897,10 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   const translationContext = {
     endpoint, settings, target,
     processingProfile: settings.processingProfile || classifyModelProfile(settings.model),
-    previousTranslation: '', previousSource: ''
+    previousTranslation: '', previousSource: '',
+    processingStats: { inferenceCalls: 0, promptTokens: 0, outputTokens: 0,
+      levels: { standard: 0, enhanced: 0, intensive: 0, maximum: 0 },
+      reviewOutcomes: [], revisionOutcomes: [], verificationOutcomes: [] }
   };
 
   for (let index = 0; index < parts.length; index++) {
@@ -826,7 +929,7 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   if (!areBoldMarkersBalanced(finalText) || !areBoldMarkersPreserved(parts, finalText)) {
     throw userError('The model changed, removed, duplicated, or reordered a bold-format marker. The translation was not finalized to avoid losing the original emphasis.');
   }
-  return { text: finalText, doneReason: 'stop', parts: total };
+  return { text: finalText, doneReason: 'stop', parts: total, processing: { ...translationContext.processingStats } };
 }
 
 async function sendToFrame(tabId, frameId, message) {
