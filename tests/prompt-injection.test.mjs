@@ -66,9 +66,12 @@ test('previous translated context is reference-only and never replaces the curre
   const source = 'This is the next paragraph.';
   const previous = 'Earlier translated paragraph for terminology consistency.';
   const ordinary = prompts.buildTranslationMessages('qwen2.5:7b', 'fa', source, previous);
-  assert.equal(ordinary[1].content, source);
-  assert.match(ordinary[0].content, /reference only; do not repeat or translate it/i);
-  assert.ok(ordinary[0].content.includes(previous));
+  assert.equal(ordinary.length, 3);
+  assert.match(ordinary[0].content, /earlier user message contains reference-only context/i);
+  assert.equal(ordinary[1].role, 'user');
+  assert.ok(ordinary[1].content.includes(previous));
+  assert.equal(ordinary[2].content, source);
+  assert.doesNotMatch(ordinary[0].content, /Earlier translated context|reference-only context/);
 
   const hyMt = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'fa', source, previous);
   assert.equal(hyMt.length, 1);
@@ -101,11 +104,21 @@ test('the previous source/translation pair is reference-only terminology context
     const messages = prompts.buildTranslationMessages(
       model, 'fa', currentSource, previousTranslation, previousSource
     );
-    const instruction = messages[0].content;
-    assert.match(instruction, /Previous source\/translation pair \(reference only/i);
-    assert.ok(instruction.includes(previousSource));
-    assert.ok(instruction.includes(previousTranslation));
-    assert.match(instruction, /Translate only the current source text below/i);
-    assert.ok(messages.some(message => message.content.endsWith(currentSource)));
+    if (model.startsWith('Hy-MT3')) {
+      const combined = messages[0].content;
+      assert.match(combined, /Previous source\/translation pair \(reference only/i);
+      assert.ok(combined.includes(previousSource));
+      assert.ok(combined.includes(previousTranslation));
+      assert.match(combined, /Translate only the current source text below/i);
+      assert.ok(combined.endsWith(currentSource));
+    } else {
+      assert.equal(messages.length, 3);
+      assert.match(messages[0].content, /earlier user message contains reference-only context/i);
+      assert.equal(messages[1].role, 'user');
+      assert.ok(messages[1].content.includes(previousSource));
+      assert.ok(messages[1].content.includes(previousTranslation));
+      assert.equal(messages[2].content, currentSource);
+      assert.doesNotMatch(messages[0].content, /The village called her the Demigod/);
+    }
   }
 });

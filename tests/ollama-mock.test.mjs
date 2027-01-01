@@ -533,9 +533,12 @@ test('long-text chunks receive the previous completed translation as reference c
   const first = requests[0].body.messages;
   const second = requests[1].body.messages;
   assert.doesNotMatch(first[0].content, /Previous source\/translation pair/);
-  assert.match(second[0].content, /Previous source\/translation pair \(reference only/);
-  assert.match(second[0].content, /Source:\nA{1200}\nTranslation:\nسلام دنیا/);
-  assert.match(second[0].content, /Translate only the current source text below/);
+  assert.equal(first[1].content, 'A'.repeat(10000));
+  assert.match(second[0].content, /earlier user message contains reference-only context/i);
+  assert.match(second[1].content, /Previous source\/translation pair \(reference only/);
+  assert.match(second[1].content, /Source:\nA{1200}\nTranslation:\nسلام دنیا/);
+  assert.equal(second[2].content, 'A'.repeat(1000));
+  assert.match(second[0].content, /Translate only the final user message/i);
   assert.equal(result.text, 'سلام دنیاسلام دنیا');
 });
 
