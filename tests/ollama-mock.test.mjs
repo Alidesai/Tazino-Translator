@@ -1339,3 +1339,28 @@ test('instruction-like model output is withheld rather than shown as a translati
   await assert.rejects(env.context.__tazinoTest.streamTranslation('A demigod arrived.', testTranslationSettings(), 'fa', null, chunk => emitted.push(chunk)), /returned its translation instructions/i);
   assert.deepEqual(emitted, []);
 });
+
+
+test('inconclusive reviewer prose cannot trigger an unnecessary rewrite', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'ترجمهٔ اولیه', secondContent: '' },
+    { firstContent: 'The translation seems fine to me.', secondContent: '' }
+  ] });
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(800), testTranslationSettings(), 'fa', null, () => {});
+  assert.equal(env.calls.filter(call => call.url.endsWith('/api/chat')).length, 2);
+  assert.equal(result.text, 'ترجمهٔ اولیه');
+  assert.deepEqual(Array.from(result.processing.reviewOutcomes), ['inconclusive']);
+  assert.ok(result.processing.elapsedMs >= 0);
+});
+
+test('Persian prompt echoes are withheld as well as English instruction echoes', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'عبارات را با استفاده از جمله کامل و متن اطراف ترجمه کنید.', secondContent: '' }
+  ] });
+  const emitted = [];
+  await assert.rejects(
+    env.context.__tazinoTest.streamTranslation('A demigod arrived.', testTranslationSettings(), 'fa', null, chunk => emitted.push(chunk)),
+    /returned its translation instructions/i
+  );
+  assert.deepEqual(emitted, []);
+});
