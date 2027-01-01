@@ -1364,3 +1364,16 @@ test('Persian prompt echoes are withheld as well as English instruction echoes',
   );
   assert.deepEqual(emitted, []);
 });
+
+
+test('maximum review keeps a near-limit source inside the context budget without double-counting it', async () => {
+  const env = await makeEnvironment({ chatResponses: [
+    { firstContent: 'ترجمهٔ اولیه', secondContent: '' },
+    { firstContent: 'PASS', secondContent: '' },
+    { firstContent: 'PASS', secondContent: '' }
+  ] });
+  const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(9500), testTranslationSettings(), 'fa', null, () => {});
+  assert.equal(result.parts, 1);
+  assert.equal(result.processing.inferenceCalls, 3);
+  assert.deepEqual(Array.from(result.processing.verificationOutcomes), ['pass-original']);
+});
