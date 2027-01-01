@@ -1,7 +1,7 @@
 <p align="center">
   <img src="extension/assets/icons/icon128.png" alt="Tazino Translator" width="88" height="88">
 </p>
-<h1 align="center">تازینو | Tazino Translator 1.1.10</h1>
+<h1 align="center">تازینو | Tazino Translator 1.1.11</h1>
 <p align="center"><strong>افزونهٔ رایگان و متن‌باز برای ترجمهٔ رفت‌وبرگشت انگلیسی و فارسی</strong></p>
 <p align="center">A free, open-source English ↔ Persian browser translator powered by local AI.</p>
 <p align="center">
@@ -10,7 +10,7 @@
   <a href="PRIVACY.md">حریم خصوصی</a> ·
   <a href="https://github.com/Alidesai/Tazino-Translator/issues">گزارش مشکل</a>
 </p>
-<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.10 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
+<p align="center"><sub>نسخهٔ سورس و نسخهٔ عمومی: 1.1.11 · Chrome، Edge، Brave، Opera، Vivaldi، Firefox و Safari در macOS</sub></p>
 
 ---
 
@@ -24,6 +24,7 @@
 
 - **ترجمهٔ رفت‌وبرگشت:** متن را در پنجرهٔ افزونه وارد کنید یا از صفحه انتخاب کنید و با راست‌کلیک یا `Alt + T` ترجمه بگیرید.
 - **مدل محلی پیش‌فرض:** تازینو به‌طور پیش‌فرض از `Hy-MT3-1.8B-Q8_0` در Ollama استفاده می‌کند؛ می‌توانید مدل سازگار دیگری را نیز از تنظیمات انتخاب کنید.
+- **پردازش هوشمند متناسب با مدل:** تازینو اطلاعات مدل را از Ollama می‌خواند و میان مدل ترجمه‌محور، مدل عمومی و مدل دارای قابلیت استدلال تفاوت می‌گذارد. سپس برای هر بخش یکی از سه سطح متوازن، دقیق یا عمیق را متناسب با نوع مدل و پیچیدگی متن انتخاب می‌کند؛ مدل‌های استدلالی فقط در متن‌های دشوار از سطح عمیق و قابلیت Thinking پشتیبانی‌شده استفاده می‌کنند. این مسیر بدون درخواست بازبینی دوم برای همهٔ ترجمه‌ها، کیفیت را بالا می‌برد و از هزینه و تأخیر بی‌دلیل جلوگیری می‌کند.
 - **برداشت معنایی و نشانه‌گذاری:** مدل از دستور زبان و بافت متن برای تشخیص خبری، پرسشی، امری یا تعجبی بودن جمله استفاده می‌کند و برداشت خود را در واژه‌گزینی و نشانه‌گذاری ترجمه نشان می‌دهد؛ نبودن علامت پایانی به‌تنهایی جمله را پرسشی نمی‌کند.
 - **متن‌های بلند و تطبیقی:** سقف مصنوعی برای کل متن وجود ندارد. تازینو متن را با حفظ مرز پاراگراف، جمله و واژه به بخش‌های ۱۰ هزار نویسه‌ای برای انگلیسی به فارسی و ۶ هزار نویسه‌ای برای فارسی به انگلیسی تقسیم می‌کند. اگر مدل به سقف خروجی یا پنجرهٔ بافت برسد، همان بخش خودکار کوچک‌تر و دوباره ترجمه می‌شود؛ بخش ناقص وارد خروجی نهایی نمی‌شود. برای پیوستگی واژگان و اصطلاحات، دنبالهٔ کوتاهی از متن مبدأِ بخش قبلی همراه با ترجمهٔ کامل همان بخش به درخواست بعدی داده می‌شود و هیچ‌کدام دوباره به خروجی اضافه نمی‌شوند. در صورت ناتوانی واقعی مدل، خطای روشن نمایش داده می‌شود.
 - **مدیریت دقیق اصطلاحات:** تازینو میان واژهٔ عمومی، نام خاص، عنوان، رتبهٔ داستانی و اصطلاح ساختگی تمایز می‌گذارد؛ معادل روشن را ترجمه می‌کند و واژهٔ واقعاً مبهمی را که از متن قابل تشخیص نیست حدس نمی‌زند.
@@ -129,7 +130,7 @@ Setup اختیاری است. می‌توانید افزونه را در هر س�
 
 # English
 
-**Main branch source version: 1.1.10.** The public package is available on the [Releases page](https://github.com/Alidesai/Tazino-Translator/releases).
+**Main branch source version: 1.1.11.** The public package is available on the [Releases page](https://github.com/Alidesai/Tazino-Translator/releases).
 
 **Two-way English–Persian translation powered by Ollama, with a local model by default.**
 
@@ -143,6 +144,7 @@ With the default local model, translation runs on your own computer. After Ollam
 - **Local model by default:** Tazino uses `Hy-MT3-1.8B-Q8_0` through Ollama by default. You can select another compatible installed model in Settings.
 - **Semantic punctuation:** the model infers whether a sentence is a statement, question, command, or exclamation from grammar and context, then reflects that interpretation in the translation's wording and punctuation. Missing terminal punctuation alone does not turn a statement into a question.
 - **Adaptive long-text translation:** there is no artificial total-character cap. Tazino splits text at paragraph, sentence, and word boundaries into 10,000-character English-to-Persian or 6,000-character Persian-to-English parts. If the model reaches its output or context limit, the affected part is automatically split smaller and retried; incomplete chunks are never accepted into the final result. A short tail of the previous completed source segment and its translation is supplied together as reference context for terminology continuity; neither is repeated in the output. If the model still cannot handle a part, a clear error is shown.
+- **Model-aware translation effort:** Tazino reads model metadata from Ollama and distinguishes translation-specialist models, general instruction models, and models that explicitly advertise reasoning support. It automatically selects balanced, quality, or deep processing for each part based on model capability and source complexity. Reasoning-capable models use their advertised Thinking control for difficult passages; ordinary translations do not incur an unconditional second review request.
 - **Terminology accuracy:** Tazino distinguishes ordinary terms from proper names, titles, fictional ranks, and coined expressions; it translates clear meanings and preserves genuinely ambiguous terms rather than guessing.
 - **Bold preservation:** selected webpage text is inspected by code for bold spans; the model preserves internal markers, and Tazino safely reapplies bold formatting to the translated text without asking the model to generate HTML.
 - **Popup and floating panel:** bilingual interface, streaming output, stop, retry, and copy controls.

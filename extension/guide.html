@@ -162,6 +162,7 @@
       <p class="card-kicker">Long text and settings</p>
       <h2>Useful notes</h2>
       <ul>
+        <li><strong>Model-aware processing:</strong> Tazino reads model metadata from Ollama and selects balanced, quality, or deep effort based on the model's capabilities and source complexity. Deep effort is reserved for difficult text on models that explicitly advertise Thinking support; Tazino does not send an extra review request for every translation.</li>
         <li><strong>Long text:</strong> there is no artificial total-character cap. Tazino splits text at paragraph, sentence, and word boundaries into 10,000-character English-to-Persian or 6,000-character Persian-to-English parts. If the model reaches its output or context limit, the affected part is automatically split smaller and retried; incomplete chunks are never accepted into the final result. A short tail of the previous completed translation is supplied as reference context for terminology continuity and is never repeated. If the model still cannot handle a part, a clear error is shown.</li>
         <li><strong>Automatic model fit:</strong> No manual input or chunk-size tuning is required. Tazino adapts the part size automatically to the selected model's actual limits.</li>
         <li><strong>Model output limit:</strong> if the model reaches its output or context limit, Tazino automatically retries the affected text in smaller parts. If it still cannot complete, it shows a clear error and never treats truncated output as a complete translation.</li>

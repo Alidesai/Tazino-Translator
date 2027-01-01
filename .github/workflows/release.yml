@@ -26,47 +26,48 @@ on:
         description: Public release notes
         required: false
         default: |
-          # تازینو 1.1.10 | ثبت مطمئن‌تر تاریخچه پس از تغییر ساعت دستگاه
+          # تازینو 1.1.11 | ترجمهٔ باکیفیت‌تر با پردازش آگاه از مدل
           
           ## فارسی
           
-          تازینو 1.1.10 یک خطای لبه‌ای در مرتب‌سازی تاریخچه را برطرف می‌کند. اگر ساعت دستگاه به عقب برگردد یا رکوردی timestamp آینده داشته باشد، آن زمان دیگر باعث نمی‌شود ترجمهٔ تازه اشتباهاً بزرگ‌تر از سقف ۵ مگابایت تشخیص داده شود و از تاریخچه جا بماند. رکوردهای کامل قبلی حفظ می‌شوند و در صورت نیاز، همان سیاست حذف قدیمی‌ترین موارد برای آزادکردن فضا ادامه دارد.
+          تازینو 1.1.11 موتور ترجمه را از یک مسیر تقریباً یکسان برای همهٔ مدل‌ها به پردازش آگاه از قابلیت مدل تبدیل می‌کند. هدف این نسخه افزایش دقت معنایی، انتخاب واژگان و حفظ لحن و روابط جمله‌هاست؛ بدون اینکه برای هر ترجمه یک درخواست اضافی و پرهزینه ارسال شود.
           
           ### تغییرات اصلی
           
-          - **اصلاح تاریخچه در برابر تغییر ساعت:** timestampهای جلوتر از زمان فعلی، هنگام خواندن و یکدست‌سازی تاریخچه به زمان فعلی محدود می‌شوند. این کار ترتیب ثبت ترجمهٔ تازه را حفظ می‌کند و مانع رد اشتباه آن می‌شود.
-          - **اعتبارسنجی قالب‌بندی پیش از نمایش:** نشانگرهای پررنگ‌بودن هر بخش همچنان از نظر تعداد، شناسه و ترتیب بررسی می‌شوند؛ بخش نامعتبر وارد خروجی قابل‌مشاهده نمی‌شود.
-          - **تلاش مجدد ایزوله برای متن بلند:** ترجمه‌های موفقِ تلاش ناموفق وارد زمینهٔ تلاش بعدی نمی‌شوند؛ زمینه فقط پس از موفقیت همهٔ زیر‌بخش‌ها ثبت می‌شود.
-          - **حذف منظم تاریخچه:** سقف تاریخچه ۵ مگابایت است و هنگام نیاز به فضا، رکوردهای قدیمی‌تر حذف می‌شوند؛ ترتیب جدیدترین تا قدیمی‌ترین حفظ می‌شود.
-          - **هماهنگی مستندات:** اشارهٔ اشتباه به سقف حدود ۴ مگابایت در README اصلاح شد و جملهٔ تکراری مربوط به فقط‌خواندنی بودن ورودی حذف شد.
+          - **سه سطح پردازش تطبیقی:** تازینو برای هر بخش یکی از سطح‌های متوازن، دقیق یا عمیق را با توجه به نوع مدل و پیچیدگی متن انتخاب می‌کند. مدل ترجمه‌محور برای متن ساده مسیر متوازن را می‌گیرد؛ مدل عمومی با دستورالعمل دقیق‌تر کار می‌کند؛ مدل دارای Thinking اعلام‌شده برای متن دشوار می‌تواند از سطح عمیق استفاده کند.
+          - **تشخیص مبتنی بر فراداده:** مشخصات مدل از `/api/show` در Ollama خوانده می‌شود. قابلیت Thinking فقط بر اساس اطلاعاتی فعال می‌شود که خود Ollama اعلام کرده است؛ نام مدل به‌تنهایی دلیل پشتیبانی محسوب نمی‌شود. نتیجهٔ تشخیص برای کاهش درخواست‌های تکراری در حافظهٔ موقت نگه‌داری می‌شود.
+          - **کیفیت معنایی در اولویت:** دستورالعمل ترجمه روی نقش واژه در بافت، فاعل و مفعول، زمان، نفی، وجه، رابطهٔ علت و معلول، لحن و اصطلاحات چندمعنا تأکید می‌کند. نام‌های ناشناخته و اصطلاحات واقعاً مبهم بدون حدس‌زدن حفظ می‌شوند.
+          - **Thinking متعادل:** برای مدل‌هایی که سطح‌های نام‌دار Thinking را اعلام می‌کنند، تازینو سطح بالای متعادل را به‌جای انتخاب خودکار بیشترین حالت ممکن ترجیح می‌دهد. مدل فاقد این قابلیت، به‌اشتباه مجبور به دریافت پارامتر Thinking نمی‌شود.
+          - **بدون بازبینی اجباری دومرحله‌ای:** ترجمه به‌طور پیش‌فرض با یک درخواست انجام می‌شود. این نسخه درخواست دوم را برای همهٔ متن‌ها اجرا نمی‌کند؛ بنابراین تأخیر و مصرف توکن بی‌دلیل اضافه نمی‌شود.
+          - **حفظ ایمنی و پیوستگی:** متن مبدأ همچنان دادهٔ ترجمه است و وارد پیام سیستمی نمی‌شود. زمینهٔ بخش قبلی فقط مرجع واژگانی است. اعتبارسنجی قالب‌بندی پیش از نمایش، تلاش مجدد تطبیقی ایزوله و سیاست تاریخچهٔ ۵ مگابایتی حفظ شده‌اند.
           
           ### بررسی کیفیت و سازگاری
           
-          - تست رگرسیون برای رکوردهای تاریخ‌دار در آینده و جلوگیری از ردشدن ترجمهٔ جدید اضافه شد.
-          - تست مستندات، عدد ۵ مگابایت را با مقدار واقعی کد و README و راهنمای استفاده تطبیق می‌دهد.
-          - اجرای CI این نسخه باید همهٔ ۱۴۹ تست خودکار را با موفقیت بگذراند و بسته‌های مرورگر و Setup ویندوز را بسازد و بررسی کند.
-          
-          تست‌های خودکار مسیرهای کدنویسی و بسته‌بندی را بررسی می‌کنند؛ کیفیت زبانی ترجمه با مدل زنده و روی دستگاه‌های واقعی همچنان به آزمون عملی نیاز دارد.
+          - تست‌های جدید برای تشخیص مدل ترجمه‌محور، عمومی و استدلالی و انتخاب خودکار سه سطح پردازش اضافه شدند.
+          - تست‌های پرامپت، حفظ متن مبدأ، راهنمای کیفیت و سطح عمیق را بررسی می‌کنند.
+          - تست‌های رگرسیون و ساخت بسته‌های Firefox و Safari اجرا می‌شوند؛ بستهٔ تمیز Windows نیز در فرایند انتشار ساخته و بررسی می‌شود.
+          - تست خودکار، سازگاری مکانیک را می‌سنجد؛ کیفیت زبانی واقعی همچنان به آزمون عملی با مدل‌های مختلف و نمونه‌های ترجمهٔ واقعی نیاز دارد و صرفاً از سبزشدن CI نتیجه‌گیری نمی‌شود.
           
           ## English
           
-          Tazino 1.1.10 focuses on making multi-part translation more reliable while fixing an edge case in history ordering. When the device clock moves backwards or a saved record has a future timestamp, that timestamp can no longer cause a new translation to be incorrectly rejected as larger than the 5 MB history limit. Existing complete records are preserved, and the normal oldest-first eviction policy remains in place when space is needed.
+          Tazino 1.1.11 improves multi-part translation reliability and introduces model-aware translation effort. The goal is better semantic accuracy, terminology, tone, and sentence relationships without adding an unconditional extra inference request to every translation.
           
           ### What's changed
           
-          - **History recovery after clock changes:** timestamps later than the current time are normalized when history is read, keeping a newly saved translation at the top instead of falsely rejecting it.
-          - **Formatting validation before display:** bold markers continue to be checked for exact count, identity, and order before a part is shown; invalid parts are withheld.
-          - **Isolated adaptive retries:** successful child parts from a failed retry do not leak into the next attempt's context; context is committed only after all children succeed.
-          - **Consistent history eviction:** history remains limited to 5 MB, and older entries are removed when space is needed while preserving newest-to-oldest order.
-          - **Documentation alignment:** the stale README reference to an approximately 4 MB history limit was corrected, and a duplicated read-only sentence was removed.
+          - **Three adaptive processing levels:** Tazino selects balanced, quality, or deep effort for each part based on model type and source complexity. A translation specialist uses its balanced path for straightforward text; general instruction models receive stronger translation guidance; models with advertised Thinking support can use deep effort for difficult passages.
+          - **Metadata-based model detection:** Tazino reads model information from Ollama's `/api/show`. Thinking support is enabled only when Ollama explicitly advertises it; a model name alone is not treated as proof. Detected profiles are cached to avoid repeated metadata requests.
+          - **Semantic accuracy first:** Translation guidance emphasizes context, grammatical roles, tense, negation, modality, cause and effect, tone, and polysemous terms. Unfamiliar names and genuinely ambiguous coined expressions are preserved instead of guessed.
+          - **Balanced Thinking:** When a model advertises named Thinking levels, Tazino prefers a high-but-balanced level instead of automatically choosing the maximum possible setting. Models without this capability are not sent an unsupported Thinking option.
+          - **No mandatory second-pass review:** Translation remains a single-request operation by default. A second review is not added to every passage, avoiding unnecessary latency and token use.
+          - **Safety and continuity retained:** Source text remains translation data and is never moved into the system message. Previous chunks are reference-only terminology context. Formatting validation before display, Isolated adaptive retries, and Consistent history eviction remain in place.
           
           ### Quality and compatibility checks
           
-          - Regression coverage was added for future-dated history records and for saving a new translation after a clock change.
-          - A documentation check now compares the stated 5 MB limit with the actual implementation and quick guide.
-          - This version's CI run is expected to pass all 149 automated tests and build and check the browser packages and Windows Setup.
+          - Regression coverage now checks translation-specialist, general, and reasoning model classification and automatic selection of all three processing levels.
+          - Prompt tests verify source preservation and the added quality/deep guidance.
+          - Automated regression tests and Firefox/Safari package builds run in CI; the clean Windows package is also built and validated by the release workflow.
+          - Automated tests validate the processing mechanics, not linguistic quality from a live model. Practical translation samples across different installed models are still required before claiming a measured quality gain.
           
-          Automated tests verify code paths and packaging; linguistic quality with a live model and on real devices still requires practical testing.
         type: string
 permissions:
   contents: write
