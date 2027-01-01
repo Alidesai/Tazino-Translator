@@ -512,8 +512,8 @@ test('models without Think support never receive a think request field', async (
   const background = await read('background.js');
   assert.match(background, /const mayUseThinkField = settings\.thinkSupported !== false && !hyMt;/);
   assert.match(background, /const thinkAttempts = mayUseThinkField \? \[true, false\] : \[false\];/);
-  assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = thinkEnabled;/);
-  assert.equal(background.split('effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported').length - 1, 2);
+  assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = settings\.thinkValue \?\? thinkEnabled;/);
+  assert.equal((background.match(/thinkValue: thinking\.value/g) || []).length, 2);
 });
 
 test('graphical setup source and benchmark assets are present', async () => {

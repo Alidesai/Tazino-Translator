@@ -241,7 +241,7 @@ test('settings migration preserves the selected model and resets obsolete capaci
   });
   const settings = await env.context.__tazinoTest.getSettings();
   assert.equal(settings.model, 'qwen2.5:3b');
-  assert.equal(settings.settingsVersion, 4);
+  assert.equal(settings.settingsVersion, 5);
   assert.equal(settings.inputLimitMode, 'recommended');
   assert.equal(settings.maxInputChars, 0);
   assert.equal(settings.maxChunkChars, 10000);
@@ -451,10 +451,14 @@ test('Hy-MT3 requests use Tencent\'s concise English instruction format in both 
     assert.deepEqual(prompt.map(message => message.role), ['user']);
     const targetName = samples[index].target === 'en' ? 'English' : 'Persian';
     const instruction = `Translate the following text into ${targetName}. Note that you should only output the translated result without any additional explanation:`;
-    assert.equal(
-      prompt[0].content,
-      instruction + '\n\n' + samples[index].text,
-      'Hy-MT3 must receive the concise documented English instruction and the complete source text.'
+    assert.ok(
+      prompt[0].content.startsWith(instruction + '\n\n'),
+      'Hy-MT3 must receive Tencent’s documented task instruction first.'
+    );
+    assert.match(prompt[0].content, /genuinely ambiguous expressions/i);
+    assert.ok(
+      prompt[0].content.endsWith(samples[index].text),
+      'The complete source text must remain at the end of the single user message.'
     );
     assert.equal(calls[index].body.options.temperature, 0.7);
     assert.equal(calls[index].body.options.top_p, 0.6);
@@ -528,9 +532,10 @@ test('long-text chunks receive the previous completed translation as reference c
   assert.equal(requests.length, 2);
   const first = requests[0].body.messages;
   const second = requests[1].body.messages;
-  assert.doesNotMatch(first[0].content, /Previous translated context/);
-  assert.match(second[0].content, /Previous translated context \(reference only/);
-  assert.match(second[0].content, /سلام دنیا/);
+  assert.doesNotMatch(first[0].content, /Previous source\/translation pair/);
+  assert.match(second[0].content, /Previous source\/translation pair \(reference only/);
+  assert.match(second[0].content, /Source:\nA{1200}\nTranslation:\nسلام دنیا/);
+  assert.match(second[0].content, /Translate only the current source text below/);
   assert.equal(result.text, 'سلام دنیاسلام دنیا');
 });
 
