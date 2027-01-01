@@ -475,9 +475,10 @@ test('Hy-MT3 requests use Tencent\'s concise English instruction format in both 
   }
 
   const calls = env.calls.filter(call => call.url.endsWith('/api/chat'));
-  assert.equal(calls.length, samples.length);
+  const translationCalls = calls.filter(call => call.body.messages[0]?.content.startsWith('Translate the following text into'));
+  assert.equal(translationCalls.length, samples.length);
   for (let index = 0; index < samples.length; index++) {
-    const prompt = calls[index].body.messages;
+    const prompt = translationCalls[index].body.messages;
     assert.deepEqual(prompt.map(message => message.role), ['user']);
     const targetName = samples[index].target === 'en' ? 'English' : 'Persian';
     const instruction = `Translate the following text into ${targetName}. Note that you should only output the translated result without any additional explanation:`;
@@ -485,14 +486,14 @@ test('Hy-MT3 requests use Tencent\'s concise English instruction format in both 
       prompt[0].content.startsWith(instruction + '\n\n'),
       'Hy-MT3 must receive Tencent’s documented task instruction first.'
     );
-    assert.match(prompt[0].content, /genuinely ambiguous expressions/i);
+    assert.match(prompt[0].content, /Translate clear common nouns by meaning/i);
     assert.ok(
       prompt[0].content.endsWith(samples[index].text),
       'The complete source text must remain at the end of the single user message.'
     );
-    assert.equal(calls[index].body.options.temperature, 0.7);
-    assert.equal(calls[index].body.options.top_p, 0.6);
-    assert.equal(calls[index].body.options.top_k, 20);
+    assert.equal(translationCalls[index].body.options.temperature, 0.7);
+    assert.equal(translationCalls[index].body.options.top_p, 0.6);
+    assert.equal(translationCalls[index].body.options.top_k, 20);
   }
 });
 
@@ -558,7 +559,8 @@ test('long-text chunks receive the previous completed translation as reference c
     null,
     () => {}
   );
-  const requests = env.calls.filter(call => call.url.endsWith('/api/chat'));
+  const requests = env.calls.filter(call => call.url.endsWith('/api/chat') &&
+    call.body.messages[0]?.content.startsWith('Translate the following text into'));
   assert.equal(requests.length, 2);
   const first = requests[0].body.messages;
   const second = requests[1].body.messages;
@@ -1306,7 +1308,7 @@ test('maximum processing revises reviewed issues and verifies the corrected resu
   assert.equal(env.calls.filter(call => call.url.endsWith('/api/chat')).length, 4);
   assert.equal(result.text, 'یک نیمه‌خدا رسید.');
   assert.equal(result.processing.inferenceCalls, 4);
-  assert.deepEqual(result.processing.verificationOutcomes, ['pass-revision']);
+  assert.deepEqual(Array.from(result.processing.verificationOutcomes), ['pass-revision']);
 });
 test('maximum processing verifies a clean draft independently', async () => {
   const env = await makeEnvironment({ chatResponses: [
@@ -1315,7 +1317,7 @@ test('maximum processing verifies a clean draft independently', async () => {
   const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(2600), testTranslationSettings(), 'fa', null, () => {});
   assert.equal(result.text, 'ترجمهٔ درست');
   assert.equal(result.processing.inferenceCalls, 3);
-  assert.deepEqual(result.processing.verificationOutcomes, ['pass-original']);
+  assert.deepEqual(Array.from(result.processing.verificationOutcomes), ['pass-original']);
 });
 test('unverified maximum-level corrections are discarded in favor of the original draft', async () => {
   const env = await makeEnvironment({ chatResponses: [
@@ -1324,7 +1326,7 @@ test('unverified maximum-level corrections are discarded in favor of the origina
   ] });
   const result = await env.context.__tazinoTest.streamTranslation('A'.repeat(2600), testTranslationSettings(), 'fa', null, () => {});
   assert.equal(result.text, 'پیش‌نویس');
-  assert.deepEqual(result.processing.verificationOutcomes, ['not-confirmed']);
+  assert.deepEqual(Array.from(result.processing.verificationOutcomes), ['not-confirmed']);
 });
 test('instruction-like model output is withheld rather than shown as a translation', async () => {
   const env = await makeEnvironment({ chatResponses: [
