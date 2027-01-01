@@ -35,10 +35,10 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
 test('translation prompts stay concise and follow the model-specific format',()=>{
   const hyInstruction = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
   assert.ok(hyInstruction.startsWith('Translate the following text into Persian. Note that you should only output the translated result without any additional explanation:'));
-  assert.match(hyInstruction, /genuinely ambiguous expressions/i);
+  assert.match(hyInstruction, /demigod.*نیمه‌خدا/i);
   const hyEnglishInstruction = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','en',500);
   assert.ok(hyEnglishInstruction.startsWith('Translate the following text into English. Note that you should only output the translated result without any additional explanation:'));
-  assert.match(hyEnglishInstruction, /genuinely ambiguous expressions/i);
+  assert.match(hyEnglishInstruction, /نیمه‌خدا.*demigod/i);
   const generalInstruction = prompts.getTranslationInstruction('other-model','fa',500);
   assert.ok(generalInstruction.length < 1200);
   assert.match(generalInstruction, /natural, fluent Persian/);
