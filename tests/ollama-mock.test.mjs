@@ -559,8 +559,11 @@ test('long-text chunks receive the previous completed translation as reference c
     null,
     () => {}
   );
-  const requests = env.calls.filter(call => call.url.endsWith('/api/chat') &&
-    call.body.messages[0]?.content.startsWith('Translate the following text into'));
+  const requests = env.calls.filter(call => call.url.endsWith('/api/chat') && (
+    call.body.messages.some(message => message.role === 'system' &&
+      message.content.startsWith("Translate the user's text into natural, fluent")) ||
+    call.body.messages.some(message => message.content.startsWith('Translate the following text into'))
+  ));
   assert.equal(requests.length, 2);
   const first = requests[0].body.messages;
   const second = requests[1].body.messages;
