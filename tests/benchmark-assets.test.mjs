@@ -11,14 +11,15 @@ vm.runInContext(promptSource,context);
 const prompts=context.TAZINO_PROMPTS;
 
 test('benchmark corpus covers five translation domains in both directions',()=>{
-  assert.equal(corpus.cases.length,11);
-  assert.match(corpus.description,/eleven paired source cases/i);
-  assert.equal(corpus.corpus_version,'1.1.0');
+  assert.equal(corpus.cases.length,12);
+  assert.match(corpus.description,/twelve paired source cases/i);
+  assert.equal(corpus.corpus_version,'1.2.0');
   assert.deepEqual([...new Set(corpus.cases.map(x=>x.category))].sort(),[...corpus.categories].sort());
   for(const item of corpus.cases){
     assert.ok(item.id && item.english_source && item.persian_source && item.reference_fa && item.reference_en);
     assert.ok(Array.isArray(item.checks) && item.checks.length>=3);
   }
+  assert.ok(corpus.cases.some(x=>x.id==='fiction-04-terminology-and-uncertain-title'));
   assert.ok(corpus.cases.some(x=>x.english_source.includes('\n\n')));
   assert.ok(corpus.cases.some(x=>x.persian_source.includes('\n\n')));
   const continuity = corpus.cases.find(x=>x.id==='long-03-cross-chunk-continuity');
@@ -33,10 +34,11 @@ test('benchmark corpus covers five translation domains in both directions',()=>{
 
 test('translation prompts stay concise and follow the model-specific format',()=>{
   const hyInstruction = prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','fa',500);
-  assert.equal(hyInstruction, 'Translate the following text into Persian. Note that you should only output the translated result without any additional explanation:');
+  assert.ok(hyInstruction.startsWith('Translate the following text into Persian. Note that you should only output the translated result without any additional explanation:'));
+  assert.match(hyInstruction, /genuinely ambiguous expressions/i);
   assert.equal(prompts.getTranslationInstruction('Hy-MT3-1.8B-Q8_0:latest','en',500), 'Translate the following text into English. Note that you should only output the translated result without any additional explanation:');
   const generalInstruction = prompts.getTranslationInstruction('other-model','fa',500);
-  assert.ok(generalInstruction.length < 300);
+  assert.ok(generalInstruction.length < 1200);
   assert.match(generalInstruction, /natural, fluent Persian/);
   assert.match(generalInstruction, /Preserve its meaning, tone, details, names, and formatting/);
   assert.doesNotMatch(generalInstruction, /question mark|terminal punctuation|read the entire provided passage/i);

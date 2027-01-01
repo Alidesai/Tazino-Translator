@@ -33,7 +33,10 @@ test('Hy-MT3 uses the concise single-user-message translation format', () => {
   const messages = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'en', sample);
   assert.equal(messages.length, 1);
   assert.equal(messages[0].role, 'user');
-  assert.equal(messages[0].content, 'Translate the following text into English. Note that you should only output the translated result without any additional explanation:\n\n' + sample);
+  assert.ok(messages[0].content.startsWith('Translate the following text into English. Note that you should only output the translated result without any additional explanation:\n\n'));
+  assert.ok(messages[0].content.endsWith(sample));
+  assert.match(messages[0].content, /genuinely ambiguous expressions/i);
+  assert.match(messages[0].content, /preserve the original spelling/i);
 });
 
 test('translation prompt assembly does not apply keyword-based blocking to source text', () => {
@@ -71,4 +74,38 @@ test('previous translated context is reference-only and never replaces the curre
   assert.equal(hyMt.length, 1);
   assert.ok(hyMt[0].content.includes(previous));
   assert.ok(hyMt[0].content.endsWith(source));
+});
+
+
+test('terminology guidance translates clear common terms but preserves uncertain names and titles', () => {
+  for (const model of ['qwen2.5:7b', 'Hy-MT3-1.8B-Q8_0:latest']) {
+    const fa = prompts.buildTranslationMessages(model, 'fa', 'A demigod guarded the gate.');
+    const en = prompts.buildTranslationMessages(model, 'en', 'این یک اصطلاح ساختگی و مبهم است.');
+    const faInstruction = fa[0].content;
+    const enInstruction = en[0].content;
+    assert.match(faInstruction, /Translate a clear common term with its established Persian equivalent/i);
+    assert.match(faInstruction, /preserve the original spelling/i);
+    assert.match(enInstruction, /Translate a clear common term with its established English equivalent/i);
+    assert.match(enInstruction, /genuinely ambiguous expressions/i);
+    assert.ok(fa.some(message => message.content.endsWith('A demigod guarded the gate.')));
+    assert.ok(en.some(message => message.content.endsWith('این یک اصطلاح ساختگی و مبهم است.')));
+  }
+});
+
+test('the previous source/translation pair is reference-only terminology context', () => {
+  const currentSource = 'The guardian carried the same title.';
+  const previousSource = 'The village called her the Demigod.';
+  const previousTranslation = 'روستاییان او را با عنوان Demigod می‌خواندند.';
+
+  for (const model of ['qwen2.5:7b', 'Hy-MT3-1.8B-Q8_0:latest']) {
+    const messages = prompts.buildTranslationMessages(
+      model, 'fa', currentSource, previousTranslation, previousSource
+    );
+    const instruction = messages[0].content;
+    assert.match(instruction, /Previous source\/translation pair \(reference only/i);
+    assert.ok(instruction.includes(previousSource));
+    assert.ok(instruction.includes(previousTranslation));
+    assert.match(instruction, /Translate only the current source text below/i);
+    assert.ok(messages.some(message => message.content.endsWith(currentSource)));
+  }
 });

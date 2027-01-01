@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   temperature: 0.7,
   maxTokens: 4096,
   timeoutSeconds: 600,
-  think: false,
+  think: true,
   inputLimitMode: 'recommended',
   maxInputChars: 0,
   maxChunkChars: 10000,
@@ -31,7 +31,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   customMaxTokens: 4096
 });
 
-const SETTINGS_VERSION = 4;
+const SETTINGS_VERSION = 5;
 const HEALTH_TIMEOUT_MS = 7000;
 const NUM_CTX = 8192;
 const CUSTOM_TOTAL_LIMITS = new Set([0, 60000, 120000, 300000, 600000]);
@@ -135,6 +135,7 @@ async function getSettings() {
       maxChunkChars: DEFAULT_SETTINGS.maxChunkChars,
       customNumCtx: DEFAULT_SETTINGS.customNumCtx,
       customMaxTokens: DEFAULT_SETTINGS.customMaxTokens,
+      think: true,
       settingsVersion: SETTINGS_VERSION
     };
     await chrome.storage.local.set(migrated);
@@ -200,12 +201,28 @@ function capabilityKey(endpoint, model) {
   return `${endpoint}|${normalizeModelName(model)}`;
 }
 
+function chooseThinkingValue(values, defaultValue) {
+  if (!Array.isArray(values)) return null;
+  if (values.includes(true)) return true;
+  const strings = values.filter(value => typeof value === 'string' && value.trim());
+  if (!strings.length) return null;
+
+  // Send named values exactly as Ollama advertises them.
+  const priority = ['max', 'xhigh', 'high', 'medium', 'low', 'enabled', 'on'];
+  for (const level of priority) {
+    const match = strings.find(value => value.trim().toLowerCase() === level);
+    if (match) return match;
+  }
+  if (typeof defaultValue === 'string' && strings.includes(defaultValue)) return defaultValue;
+  return strings[0];
+}
+
 async function fetchModelCapabilities(endpoint, model) {
   const key = capabilityKey(endpoint, model);
-  // Tencent documents Hy-MT3 inference in non-thinking mode; keep the UI and requests aligned.
+  // Hy-MT3 is a translation-only model and does not expose Ollama thinking controls.
   if (isHyMtModel(model)) {
     const capabilities = [];
-    capabilitiesCache.set(key, { capabilities, at: Date.now() });
+    capabilitiesCache.set(key, { capabilities, thinkValue: null, at: Date.now() });
     return capabilities;
   }
   try {
@@ -220,21 +237,22 @@ async function fetchModelCapabilities(endpoint, model) {
     }
     const data = await response.json();
     let capabilities = null;
+    let thinkValue = null;
 
-    // Current Ollama versions report thinking controls in thinking.values.
-    // Keep the older capabilities array as a fallback for older Ollama builds.
+    // Ollama can advertise a boolean switch or named levels such as low/medium/high.
     if (Array.isArray(data?.thinking?.values)) {
-      const values = data.thinking.values;
-      const supported = values.some(value =>
-        value === true || (typeof value === 'string' && value.trim().length > 0)
-      );
-      capabilities = supported ? ['thinking'] : [];
+      thinkValue = chooseThinkingValue(data.thinking.values, data.thinking.default);
+      capabilities = thinkValue !== null ? ['thinking'] : [];
     } else if (Array.isArray(data.capabilities)) {
       capabilities = data.capabilities;
+      thinkValue = capabilities.includes('thinking') ? true : null;
     }
 
-    if (capabilities !== null) capabilitiesCache.set(key, { capabilities, at: Date.now() });
-    else capabilitiesCache.delete(key);
+    if (capabilities !== null) {
+      capabilitiesCache.set(key, { capabilities, thinkValue, at: Date.now() });
+    } else {
+      capabilitiesCache.delete(key);
+    }
     return capabilities;
   } catch {
     return null;
@@ -251,7 +269,13 @@ async function getModelCapabilities(endpoint, model) {
 async function getThinkingState(endpoint, model, wanted) {
   const capabilities = await getModelCapabilities(endpoint, model);
   const supported = capabilities ? capabilities.includes('thinking') : true;
-  return { supported, enabled: wanted === true && supported };
+  const cached = capabilitiesCache.get(capabilityKey(endpoint, model));
+  const advertisedValue = supported ? (cached?.thinkValue ?? true) : null;
+  return {
+    supported,
+    enabled: wanted === true && supported,
+    value: wanted === true && supported ? advertisedValue : false
+  };
 }
 
 async function getOllamaHealth() {
@@ -482,7 +506,13 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
   const buildBody = useThinkField => {
     const body = {
       model: settings.model || DEFAULT_SETTINGS.model,
-      messages: buildTranslationMessages(settings.model, target, text, context.previousTranslation || ''),
+      messages: buildTranslationMessages(
+        settings.model,
+        target,
+        text,
+        context.previousTranslation || '',
+        context.previousSource || ''
+      ),
       stream: true,
       keep_alive: normalizeKeepAlive(settings.keepAlive),
       options: {
@@ -495,11 +525,11 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking)
           instruction,
           text,
           hyMt ? HY_MT3_MAX_OUTPUT_TOKENS : Infinity,
-          context.previousTranslation || ''
+          [context.previousSource || '', context.previousTranslation || ''].filter(Boolean).join('\n')
         )
       }
     };
-    if (useThinkField && mayUseThinkField) body.think = thinkEnabled;
+    if (useThinkField && mayUseThinkField) body.think = settings.thinkValue ?? thinkEnabled;
     return body;
   };
 
@@ -661,6 +691,7 @@ function shouldRetrySmaller(error, text, depth) {
 async function translatePartAdaptively(text, context, signal, onThinking, depth = 0) {
   if (signal?.aborted) throw abortError();
   const previousTranslationBeforeAttempt = String(context.previousTranslation || '');
+  const previousSourceBeforeAttempt = String(context.previousSource || '');
   let buffered = '';
   let result;
   try {
@@ -676,11 +707,15 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     const priorContext = String(context.previousTranslation || '');
     context.previousTranslation = (priorContext ? priorContext + '\n' : '') + buffered.replace(/⟦\/?TZB\d+⟧/g, '');
     context.previousTranslation = context.previousTranslation.slice(-1200);
+    const priorSource = String(context.previousSource || '');
+    context.previousSource = (priorSource ? priorSource + '\n' : '') + text.replace(/⟦\/?TZB\d+⟧/g, '');
+    context.previousSource = context.previousSource.slice(-1200);
     return buffered;
   } catch (error) {
     // A failed parent attempt must not leak translations from successful child chunks
     // into the context used by a later retry.
     context.previousTranslation = previousTranslationBeforeAttempt;
+    context.previousSource = previousSourceBeforeAttempt;
     if (!shouldRetrySmaller(error, text, depth)) throw error;
     const nextLimit = Math.max(64, Math.floor(text.length / 2));
     const smaller = buildTranslationParts(text, nextLimit);
@@ -689,7 +724,11 @@ async function translatePartAdaptively(text, context, signal, onThinking, depth 
     }
     // Translate the retry tree against an isolated context. Commit its accumulated
     // reference text only after every child succeeds; otherwise no partial attempt leaks.
-    const retryContext = { ...context, previousTranslation: previousTranslationBeforeAttempt };
+    const retryContext = {
+      ...context,
+      previousTranslation: previousTranslationBeforeAttempt,
+      previousSource: previousSourceBeforeAttempt
+    };
     let combined = smaller[0]?.joiner || '';
     for (let index = 0; index < smaller.length; index++) {
       if (signal?.aborted) throw abortError();
@@ -711,7 +750,7 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
   if (!parts.length) throw userError('No text to translate.');
   const total = parts.length;
   const translatedParts = [];
-  const translationContext = { endpoint, settings, target, previousTranslation: '' };
+  const translationContext = { endpoint, settings, target, previousTranslation: '', previousSource: '' };
 
   for (let index = 0; index < parts.length; index++) {
     if (externalSignal?.aborted) throw abortError();
@@ -774,7 +813,12 @@ async function runFrameTranslation(tabId, text, targetLanguage, auto = true) {
     const parts = countParts(cleanSource, target);
     const thinking = await getThinkingState(endpoint, settings.model, settings.think);
     if (!isCurrent()) return;
-    const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
+    const effectiveSettings = {
+      ...settings,
+      think: thinking.enabled,
+      thinkSupported: thinking.supported,
+      thinkValue: thinking.value
+    };
     const startMessage = {
       type: 'TAZINO_TRANSLATE_START',
       requestId,
@@ -1141,7 +1185,12 @@ chrome.runtime.onConnect.addListener(port => {
       const parts = countParts(source, target);
       const thinking = await getThinkingState(endpoint, settings.model, settings.think);
       if (controller !== thisController || disconnected) return;
-      const effectiveSettings = { ...settings, think: thinking.enabled, thinkSupported: thinking.supported };
+      const effectiveSettings = {
+      ...settings,
+      think: thinking.enabled,
+      thinkSupported: thinking.supported,
+      thinkValue: thinking.value
+    };
       safePost({ type: 'start', requestNumber: currentRequest, target, parts });
       const loaded = await isSelectedModelLoaded(effectiveSettings);
       if (controller !== thisController || disconnected) return;

@@ -57,7 +57,9 @@ async function makeEnvironment({
   runningModels = ['Hy-MT3-1.8B-Q8_0:latest', 'qwen2.5:3b'],
   apiPsStatus = 200,
   doneReasons = [],
-  chatResponses = []
+  chatResponses = [],
+  thinkingValues = ['enabled'],
+  thinkingDefault = 'enabled'
 } = {}) {
   const local = makeStorage({
     settingsVersion: 1,
@@ -112,7 +114,7 @@ async function makeEnvironment({
       return makeJsonResponse({ models: runningModels.map(name => ({ name })) });
     }
     if (target.endsWith('/api/show')) {
-      return makeJsonResponse({ thinking: { values: ['enabled'] } });
+      return makeJsonResponse({ thinking: { values: thinkingValues, default: thinkingDefault } });
     }
     if (target.endsWith('/api/chat')) {
       const responseIndex = chatResponseIndex++;
@@ -173,7 +175,7 @@ async function makeEnvironment({
     vm.runInContext(moduleSources[name], context, { filename: name });
   }
   vm.runInContext(
-    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, translatePartAdaptively, getOllamaHealth, getSettings, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
+    originalBackground + '\nglobalThis.__tazinoTest = { streamTranslation, translatePartAdaptively, getOllamaHealth, getSettings, getThinkingState, getMaxInputChars, getMaxChunkChars, getNumCtx, getMaxOutputTokens, isSelectedModelLoaded, runFrameTranslation, parseStreamLine, createThinkFilter, addToHistory, readHistoryRaw, fitHistoryToStorageBudget, pruneExpiredHistory, areBoldMarkersBalanced, areBoldMarkersPreserved, storageMigrationReady, HISTORY_STORAGE_LIMIT_BYTES, HISTORY_RETENTION_MS };',
     context,
     { filename: 'background-mock-test.js' }
   );
@@ -325,6 +327,48 @@ test('health check reads the selected alternative model and its capabilities fro
   assert.ok(env.calls.some(call => call.url.endsWith('/api/tags')));
   const showCall = env.calls.find(call => call.url.endsWith('/api/show'));
   assert.equal(showCall.body.model, 'qwen2.5:3b');
+});
+
+test('the strongest advertised thinking level is sent using its exact Ollama value', async () => {
+  const env = await makeEnvironment({
+    thinkingValues: ['low', 'medium', 'high'],
+    thinkingDefault: 'medium'
+  });
+  const health = await env.context.__tazinoTest.getOllamaHealth();
+  assert.equal(health.ok, true);
+  const settings = await env.context.__tazinoTest.getSettings();
+  const state = await env.context.__tazinoTest.getThinkingState(settings.endpoint, 'qwen2.5:3b', true);
+  assert.equal(state.supported, true);
+  assert.equal(state.enabled, true);
+  assert.equal(state.value, 'high');
+
+  settings.model = 'qwen2.5:3b';
+  settings.think = true;
+  settings.thinkSupported = true;
+  settings.thinkValue = state.value;
+  await env.context.__tazinoTest.streamTranslation('Hello world.', settings, 'fa', null, () => {});
+  const call = env.calls.find(item => item.url.endsWith('/api/chat'));
+  assert.equal(call.body.think, 'high');
+});
+
+test('Hy-MT3 is correctly reported as not supporting model thinking', async () => {
+  const env = await makeEnvironment();
+  const state = await env.context.__tazinoTest.getThinkingState(
+    'http://127.0.0.1:11434',
+    'Hy-MT3-1.8B-Q8_0:latest',
+    true
+  );
+  assert.deepEqual(
+    { supported: state.supported, enabled: state.enabled, value: state.value },
+    { supported: false, enabled: false, value: false }
+  );
+});
+
+test('settings migration enables the quality-first thinking preference by default', async () => {
+  const env = await makeEnvironment();
+  const settings = await env.context.__tazinoTest.getSettings();
+  assert.equal(settings.think, true);
+  assert.equal(settings.settingsVersion, 5);
 });
 
 test('health check treats a malformed Ollama model list as unknown, not as a missing model', async () => {
@@ -564,13 +608,15 @@ test('failed recursive retries do not leak successful child translations into th
     endpoint: settings.endpoint,
     settings,
     target: 'fa',
-    previousTranslation: 'stable prior context'
+    previousTranslation: 'stable prior context',
+    previousSource: 'stable prior source'
   };
   await assert.rejects(
     env.context.__tazinoTest.translatePartAdaptively('A'.repeat(1000), context, null, null),
     /fatal test failure/i
   );
   assert.equal(context.previousTranslation, 'stable prior context');
+  assert.equal(context.previousSource, 'stable prior source');
 });
 
 test('withholds a completed chunk when its bold markers are missing before publishing it', async () => {
