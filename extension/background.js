@@ -601,6 +601,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking,
   let streamCompleted = false;
   let promptEvalCount = 0;
   let evalCount = 0;
+  let requestStartedAt = 0;
   const thinkFilter = createThinkFilter(rawChunk => {
     let chunk = TAZINO_TEXT.normalizeDigits(rawChunk);
     if (!started) {
@@ -620,6 +621,7 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking,
     for (const useThinkField of thinkAttempts) {
       armIdleTimer();
       if (context.processingStats) context.processingStats.inferenceCalls++;
+      requestStartedAt = Date.now();
       response = await fetch(`${endpoint}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -679,7 +681,11 @@ async function streamSinglePart(text, context, externalSignal, emit, onThinking,
     }
 
     if (!fullText.trim()) throw userError('The model returned an empty response. Check the model and Ollama status.');
-    if (context.processingStats) { context.processingStats.promptTokens += promptEvalCount; context.processingStats.outputTokens += evalCount; }
+    if (context.processingStats) {
+      context.processingStats.promptTokens += promptEvalCount;
+      context.processingStats.outputTokens += evalCount;
+      if (requestStartedAt) context.processingStats.elapsedMs += Date.now() - requestStartedAt;
+    }
     return { text: fullText, doneReason, promptEvalCount, evalCount };
   } catch (error) {
     // Preserve visible text held back for split-tag detection without exposing
@@ -738,10 +744,6 @@ function shouldRetrySmaller(error, text, depth) {
     /text is longer than the model.?s context window|too little room for a complete translation|context length|maximum context|too many tokens|exceeds the available context|context window|prompt input length/i.test(String(error?.message || ''));
 }
 
-function isSafeTranslationCandidate(source, candidate) {
-  return typeof candidate === 'string' && candidate.trim() && areBoldMarkersBalanced(candidate) &&
-    areBoldMarkersPreserved([{ text: source }], candidate);
-}
 function isLikelyInstructionLeak(source, candidate) {
   const src = String(source || '').toLowerCase(), out = String(candidate || '').toLowerCase();
   return [
@@ -750,10 +752,21 @@ function isLikelyInstructionLeak(source, candidate) {
     'translate the following text into persian',
     'translate the following text into english',
     "translate the user's text into natural, fluent persian",
-    "translate the user's text into natural, fluent english"
+    "translate the user's text into natural, fluent english",
+    'عبارات را با استفاده از جمله کامل',
+    'حروف بزرگ‌نویسی سرنخ است',
+    'فقط ترجمه را بازگردانید',
+    'اصطلاحات توصیفی معمولی'
   ].some(signature => out.includes(signature) && !src.includes(signature));
 }
+function isSafeTranslationCandidate(source, candidate) {
+  return typeof candidate === 'string' && candidate.trim() && !isLikelyInstructionLeak(source, candidate) &&
+    areBoldMarkersBalanced(candidate) && areBoldMarkersPreserved([{ text: source }], candidate);
+}
 function isReviewPass(value) { return /^\s*PASS[.\s]*$/i.test(String(value || '')); }
+function isActionableReview(value) {
+  return /^\s*(?:(?:\d{1,2}[.)])|[-*•]\s+|(?:ISSUE|ERROR|CORRECTION|FINDING|CRITICAL ISSUE)\s*:)/i.test(String(value || ''));
+}
 
 async function runQualityPass(text, draft, context, signal, level) {
   if (level !== 'intensive' && level !== 'maximum') return draft;
@@ -793,7 +806,13 @@ async function runQualityPass(text, draft, context, signal, level) {
         if (stats) stats.verificationOutcomes.push('verification-error');
         return draft;
       }
-    } else if (stats) stats.reviewOutcomes.push('findings');
+    } else {
+      if (!isActionableReview(review)) {
+        if (stats) stats.reviewOutcomes.push('inconclusive');
+        return draft;
+      }
+      if (stats) stats.reviewOutcomes.push('findings');
+    }
   } catch (error) {
     if (signal?.aborted) throw abortError();
     if (stats) stats.reviewOutcomes.push('review-error');
@@ -898,7 +917,7 @@ async function streamTranslation(text, settings, targetLanguage, externalSignal,
     endpoint, settings, target,
     processingProfile: settings.processingProfile || classifyModelProfile(settings.model),
     previousTranslation: '', previousSource: '',
-    processingStats: { inferenceCalls: 0, promptTokens: 0, outputTokens: 0,
+    processingStats: { inferenceCalls: 0, promptTokens: 0, outputTokens: 0, elapsedMs: 0,
       levels: { standard: 0, enhanced: 0, intensive: 0, maximum: 0 },
       reviewOutcomes: [], revisionOutcomes: [], verificationOutcomes: [] }
   };
