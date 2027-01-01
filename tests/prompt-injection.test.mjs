@@ -83,9 +83,9 @@ test('terminology guidance translates clear common terms but preserves uncertain
     const en = prompts.buildTranslationMessages(model, 'en', 'این یک اصطلاح ساختگی و مبهم است.');
     const faInstruction = fa[0].content;
     const enInstruction = en[0].content;
-    assert.match(faInstruction, /Translate a clear common term with its established Persian equivalent/i);
+    assert.match(faInstruction, /use "نیمه‌خدا" for the common noun "demigod"/i);
     assert.match(faInstruction, /preserve the original spelling/i);
-    assert.match(enInstruction, /Translate a clear common term with its established English equivalent/i);
+    assert.match(enInstruction, /translate "نیمه‌خدا" as "demigod" as a common noun/i);
     assert.match(enInstruction, /genuinely ambiguous expressions/i);
     assert.ok(fa.some(message => message.content.endsWith('A demigod guarded the gate.')));
     assert.ok(en.some(message => message.content.endsWith('این یک اصطلاح ساختگی و مبهم است.')));
