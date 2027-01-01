@@ -71,7 +71,7 @@ test('previous translated context is reference-only and never replaces the curre
   assert.equal(ordinary[1].role, 'user');
   assert.ok(ordinary[1].content.includes(previous));
   assert.equal(ordinary[2].content, source);
-  assert.doesNotMatch(ordinary[0].content, /Earlier translated context|reference-only context/);
+  assert.doesNotMatch(ordinary[0].content, /Earlier translated paragraph for terminology consistency/);
 
   const hyMt = prompts.buildTranslationMessages('Hy-MT3-1.8B-Q8_0:latest', 'fa', source, previous);
   assert.equal(hyMt.length, 1);
