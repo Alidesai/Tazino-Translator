@@ -419,7 +419,7 @@ test('the floating panel uses the Tazino namespace, not the legacy prefix', asyn
 test('Hy-MT3 is kept in its documented non-thinking mode', async () => {
   const background = await read('background.js');
   assert.match(background, /if \(isHyMtModel\(model\)\) \{[\s\S]*?const capabilities = \[\];/);
-  assert.match(background, /temperature: hyMt \? 0\.7/);
+  assert.match(background, /temperature: Number\.isFinite\(requestOptions\.temperature\).*hyMt \? 0\.7/);
   assert.match(background, /top_p: 0\.6, top_k: 20, repeat_penalty: 1\.05/);
   assert.match(background, /HY_MT3_MAX_OUTPUT_TOKENS = 4096/);
 });
@@ -512,7 +512,7 @@ test('models without Think support never receive a think request field', async (
   const background = await read('background.js');
   assert.match(background, /const mayUseThinkField = settings\.thinkSupported !== false && !hyMt;/);
   assert.match(background, /const thinkAttempts = mayUseThinkField \? \[true, false\] : \[false\];/);
-  assert.match(background, /if \(useThinkField && mayUseThinkField\) body\.think = settings\.thinkValue \?\? thinkEnabled;/);
+  assert.match(background, /if \(useThinkField && mayUseThinkField && requestOptions\.allowThinking !== false\) body\.think = settings\.thinkValue \?\? thinkEnabled;/);
   assert.equal((background.match(/thinkValue: thinking\.value/g) || []).length, 2);
 });
 
